@@ -1046,10 +1046,12 @@ function buildWorld() {
     for (let k = 0; k < n; ) { if (!W.grav[k]) { k++; continue; } let e = k; while (e < n && W.grav[e] === W.grav[k]) e++; if ((e - k) * W.ds < 20 && k > 0 && e < n) W.grav.fill(0, k, e); k = e; } // no gravel scraps
   }
   W.wallL = new Float32Array(n).fill(Infinity); W.wallR = new Float32Array(n).fill(Infinity);
+  W.nomL = new Float32Array(n); W.nomR = new Float32Array(n); // where the barrier would stand, gaps included (collision bake)
   if (setup.walls) for (let k = 0; k < n; k++) for (const side of [1, -1]) {
     const hs = side > 0 ? W.hwL[k] : W.hwR[k];
     let off = W.real ? (W.elev && W.elev[k] > 0 ? hs - 0.2 : hs + 0.5) : W.city ? hs + 3.2 : W.runoff[k] === side ? hs + 17 : hs + 13; // Taipei: water barriers on the kerb line, on a viaduct just inside the parapet
     const wx = X[k] + LX[k] * off * side, wz = Z[k] + LZ[k] * off * side;
+    (side > 0 ? W.nomL : W.nomR)[k] = off;
     if (gridSample(D, wx, wz) < off - 3 && (!W.anyElev || otherStretchNear(k, wx, wz, off - 3))) off = Infinity; // another stretch of track is nearer: leave a gap
     (side > 0 ? W.wallL : W.wallR)[k] = off;
   }
@@ -1064,6 +1066,7 @@ function buildWorld() {
   }
   W.apronL = W.apronR = null;
   if (setup.wideCorners && setup.walls) widenCorners();
+  bakeCollision();
   W.tid = trackId();
   buildProfile();
   analyzeCorners();
@@ -2294,6 +2297,7 @@ function physicsStep(dt, inp) {
   // the barrier points of consecutive samples (wallContact), measured where the car is now: at a sharp junction corner the
   // nearest sample's own sideways offset used to jump between the two legs and shove the car 2-4 m in one step
   // On the inside of a bend that line folds back on itself, so there the nearest sample's sideways offset is used as before.
+  if (W.col) colResolve(c, sp); else {
   const wc = wallContact(c.x, c.z, loc.k, loc.lat + dx * W.lx[loc.k] + dz * W.lz[loc.k]);
   if (wc && wc.d < 1.0) {
     const Lx = -wc.nx, Lz = -wc.nz, s = 1, e = 1.0 - wc.d; // L: outward normal of the barrier line at the contact
@@ -2316,6 +2320,7 @@ function physicsStep(dt, inp) {
       c.vx = Vx * fx2 + Vz * fz2; c.vy = Vx * lx2 + Vz * lz2; if (into) c.r *= 0.3;
       c.hit = Math.max(c.hit, Math.abs(vn)); c.wallT = state.t; // raceUpdate clears hit every frame; autoRecover reads the time
     }
+  }
   }
   const limE = W.sx / 2 - 4, limZ = W.sz / 2 - 4;
   if (Math.abs(c.x) > limE || Math.abs(c.z) > limZ) { c.x = clamp(c.x, -limE, limE); c.z = clamp(c.z, -limZ, limZ); c.vx *= 0.3; c.vy = 0; c.r = 0; }
@@ -2352,6 +2357,122 @@ function wallContact(x, z, k, lat) {
   }
   return best;
 }
+
+/* ================= Collision v2: baked boundary of the drivable area ================= */
+// The drivable area is the union of the strips between consecutive centreline samples, out to the barrier on each side.
+// Its true boundary is baked once per track (bakeCollision): every barrier edge is cut where it runs inside another strip
+// (the inside of a sharp corner, where the offset line folds back; a neighbouring stretch), and what is left is a set of
+// line pieces in a grid. The car is a set of contact points (COL_PTS); each is kept its radius clear of the nearest piece. Nothing
+// here asks which centreline sample the car is "at", so a junction corner cannot hand the car to the wrong leg.
+// Building footprints that reach into the area are colliders as well. window.TGP_COLLISION = 'v1' keeps the old contact.
+// contact points on the car: [m ahead of its centre, m to its left, radius]. The four corners of the body (4.5 x 1.7 m, the
+// audit's box less the radius), and three circles along the axis so a barrier corner cannot slip in between them
+const COL_PTS = [[2.25, 0.85, 0.1], [2.25, -0.85, 0.1], [-2.25, 0.85, 0.1], [-2.25, -0.85, 0.1], [1.3, 0, 0.9], [-1.3, 0, 0.9], [0, 0, 1.0]];
+function bakeCollision() {
+  W.col = null;
+  if (!setup.walls || window.TGP_COLLISION === 'v1') return;
+  const n = W.n, lev = !!W.anyElev, EPS = -0.02; // strips are taken 2 cm larger, so no seam is left between neighbours
+  const ys = new Float32Array(n); for (let k = 0; k < n; k++) ys[k] = Sq(W.x[k], W.z[k], k);
+  // barrier points per side (open: no barrier stands there; the strip still counts as drivable, its edge does not collide)
+  const side = sd => { const wall = sd > 0 ? W.wallL : W.wallR, nom = sd > 0 ? W.nomL : W.nomR, x = new Float64Array(n), z = new Float64Array(n), open = new Uint8Array(n);
+    for (let k = 0; k < n; k++) { const o = wall[k] < Infinity ? wall[k] : (open[k] = 1, Math.max(nom[k] || 0, (sd > 0 ? W.hwL[k] : W.hwR[k]) + 0.5)); x[k] = W.x[k] + W.lx[k] * o * sd; z[k] = W.z[k] + W.lz[k] * o * sd; }
+    return { x, z, open }; };
+  const S = [side(1), side(-1)];
+  // strips as triangles, in a 16 m grid
+  const T = [], TG = new Map(), tcs = 16;
+  const addTri = (ax, az, bx, bz, cx, cz, y, own) => {
+    let ar = (bx - ax) * (cz - az) - (bz - az) * (cx - ax); if (Math.abs(ar) < 1e-6) return;
+    if (ar < 0) { const tx = bx, tz = bz; bx = cx; bz = cz; cx = tx; cz = tz; }
+    const id = T.length; T.push([ax, az, bx, bz, cx, cz, y, own]);
+    const x0 = Math.floor(Math.min(ax, bx, cx) / tcs), x1 = Math.floor(Math.max(ax, bx, cx) / tcs), z0 = Math.floor(Math.min(az, bz, cz) / tcs), z1 = Math.floor(Math.max(az, bz, cz) / tcs);
+    for (let i = x0; i <= x1; i++) for (let j = z0; j <= z1; j++) { const key = i * 65536 + j; let l = TG.get(key); if (!l) TG.set(key, l = []); l.push(id); }
+  };
+  S.forEach((s, si) => { for (let i = 0; i < n; i++) { const j = (i + 1) % n, y = (ys[i] + ys[j]) / 2, own = si * n + i;
+    addTri(W.x[i], W.z[i], W.x[j], W.z[j], s.x[i], s.z[i], y, own); addTri(W.x[j], W.z[j], s.x[j], s.z[j], s.x[i], s.z[i], y, own); } });
+  // the part [t0, t1] of segment a→b that lies inside triangle t (grown by 2 cm), or null
+  const inTri = (ax, az, bx, bz, t) => { let t0 = 0, t1 = 1;
+    for (let e = 0; e < 3; e++) { const px = t[e * 2], pz = t[e * 2 + 1], qx = t[(e * 2 + 2) % 6], qz = t[(e * 2 + 3) % 6], L = Math.hypot(qx - px, qz - pz) || 1e-9, nx = -(qz - pz) / L, nz = (qx - px) / L;
+      const g0 = (ax - px) * nx + (az - pz) * nz - EPS, dg = (bx - ax) * nx + (bz - az) * nz;
+      if (Math.abs(dg) < 1e-12) { if (g0 < 0) return null; continue; }
+      const tt = -g0 / dg; if (dg > 0) { if (tt > t0) t0 = tt; } else if (tt < t1) t1 = tt;
+      if (t0 >= t1) return null; }
+    return [t0, t1]; };
+  const inside = (x, z, y) => { const l = TG.get(Math.floor(x / tcs) * 65536 + Math.floor(z / tcs)); if (!l) return false;
+    for (const id of l) { const t = T[id]; if (lev && Math.abs(t[6] - y) > 4) continue; if (inTri(x, z, x, z, t)) return true; } return false; };
+  const segs = []; // [ax, az, bx, bz, nx, nz, y]
+  const seen = new Set();
+  for (let si = 0; si < 2; si++) for (let i = 0; i < n; i++) { const s = S[si], j = (i + 1) % n, own = si * n + i; if (s.open[i] || s.open[j]) continue;
+    const ax = s.x[i], az = s.z[i], bx = s.x[j], bz = s.z[j], len = Math.hypot(bx - ax, bz - az), y = (ys[i] + ys[j]) / 2; if (len < 1e-4) continue;
+    let keep = [[0, 1]]; seen.clear();
+    const x0 = Math.floor(Math.min(ax, bx) / tcs), x1 = Math.floor(Math.max(ax, bx) / tcs), z0 = Math.floor(Math.min(az, bz) / tcs), z1 = Math.floor(Math.max(az, bz) / tcs);
+    for (let gi = x0; gi <= x1 && keep.length; gi++) for (let gj = z0; gj <= z1 && keep.length; gj++) { const l = TG.get(gi * 65536 + gj); if (!l) continue;
+      for (const id of l) { if (seen.has(id)) continue; seen.add(id); const t = T[id]; if (t[7] === own || (lev && Math.abs(t[6] - y) > 4)) continue; // its own strip: the edge is that strip's side
+        const cut = inTri(ax, az, bx, bz, t); if (!cut || (cut[1] - cut[0]) * len < 0.05) continue;
+        const nk = []; for (const [u, v] of keep) { if (cut[1] <= u || cut[0] >= v) { nk.push([u, v]); continue; } if (cut[0] > u) nk.push([u, cut[0]]); if (cut[1] < v) nk.push([cut[1], v]); }
+        keep = nk; if (!keep.length) break; } }
+    // inward normal: toward the centreline between the two samples
+    let nx = -(bz - az) / len, nz = (bx - ax) / len; const mx = (W.x[i] + W.x[j]) / 2 - (ax + bx) / 2, mz = (W.z[i] + W.z[j]) / 2 - (az + bz) / 2; if (nx * mx + nz * mz < 0) { nx = -nx; nz = -nz; }
+    for (const [u, v] of keep) if ((v - u) * len > 0.05) segs.push([ax + (bx - ax) * u, az + (bz - az) * u, ax + (bx - ax) * v, az + (bz - az) * v, nx, nz, y]);
+  }
+  // building footprints that reach into the drivable area: their walls stop the car too
+  let blds = 0;
+  const B = W.city && W.M && W.M.blds;
+  if (B) for (const b of B) { const p = b.p, m = p.length / 2; let hit = false;
+    for (let i = 0; i < m && !hit; i++) hit = inside(p[i * 2], p[i * 2 + 1], Hq(p[i * 2], p[i * 2 + 1]));
+    if (!hit) continue; blds++;
+    let area = 0; for (let i = 0; i < m; i++) { const j = (i + 1) % m; area += p[i * 2] * p[j * 2 + 1] - p[j * 2] * p[i * 2 + 1]; }
+    for (let i = 0; i < m; i++) { const j = (i + 1) % m, ax = p[i * 2], az = p[i * 2 + 1], bx = p[j * 2], bz = p[j * 2 + 1], len = Math.hypot(bx - ax, bz - az); if (len < 0.05) continue;
+      const sgn = area > 0 ? 1 : -1; segs.push([ax, az, bx, bz, (bz - az) / len * sgn, -(bx - ax) / len * sgn, Hq(ax, az)]); } // outward from the footprint
+  }
+  // pieces in an 8 m grid
+  const cs = 8; let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
+  for (const g of segs) { x0 = Math.min(x0, g[0], g[2]); x1 = Math.max(x1, g[0], g[2]); z0 = Math.min(z0, g[1], g[3]); z1 = Math.max(z1, g[1], g[3]); }
+  if (!segs.length) return;
+  x0 -= cs; z0 -= cs; const gw = Math.floor((x1 - x0) / cs) + 2, gh = Math.floor((z1 - z0) / cs) + 2, cells = new Array(gw * gh), N = segs.length;
+  const C = W.col = { cs, x0, z0, gw, gh, cells, n: N, lev, blds, ax: new Float32Array(N), az: new Float32Array(N), ex: new Float32Array(N), ez: new Float32Array(N), il: new Float32Array(N), nx: new Float32Array(N), nz: new Float32Array(N), y: new Float32Array(N) };
+  segs.forEach((g, s) => { C.ax[s] = g[0]; C.az[s] = g[1]; C.ex[s] = g[2] - g[0]; C.ez[s] = g[3] - g[1]; C.il[s] = 1 / (C.ex[s] * C.ex[s] + C.ez[s] * C.ez[s] || 1e-9); C.nx[s] = g[4]; C.nz[s] = g[5]; C.y[s] = g[6];
+    const i0 = Math.floor((Math.min(g[0], g[2]) - x0) / cs), i1 = Math.floor((Math.max(g[0], g[2]) - x0) / cs), j0 = Math.floor((Math.min(g[1], g[3]) - z0) / cs), j1 = Math.floor((Math.max(g[1], g[3]) - z0) / cs);
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) (cells[j * gw + i] || (cells[j * gw + i] = [])).push(s); });
+}
+// Nearest boundary piece to a point (within 8 m): { d: clearance (negative: past it), nx / nz: unit normal back into the
+// drivable area }, written into `out`; false when there is none near.
+function colContact(px, pz, y, out) {
+  const C = W.col, cs = C.cs, gi = Math.floor((px - C.x0) / cs), gj = Math.floor((pz - C.z0) / cs);
+  let bd = Infinity, bs = -1, pd = Infinity, px2 = 0, pz2 = 0; // nearest piece of all / nearest one the point is on the inner side of
+  for (let j = gj - 1; j <= gj + 1; j++) { if (j < 0 || j >= C.gh) continue;
+    for (let i = gi - 1; i <= gi + 1; i++) { if (i < 0 || i >= C.gw) continue; const cell = C.cells[j * C.gw + i]; if (!cell) continue;
+      for (let q = 0; q < cell.length; q++) { const s = cell[q]; if (C.lev && Math.abs(C.y[s] - y) > 4) continue;
+        const rx = px - C.ax[s], rz = pz - C.az[s], f = clamp((rx * C.ex[s] + rz * C.ez[s]) * C.il[s], 0, 1), dx = rx - C.ex[s] * f, dz = rz - C.ez[s] * f, dist = Math.hypot(dx, dz), dot = dx * C.nx[s] + dz * C.nz[s];
+        if (dist < bd) { bd = dist; bs = s; } if (dot > 0 && dist < pd) { pd = dist; px2 = dx; pz2 = dz; } } } }
+  if (bs < 0) return false;
+  // Where two pieces meet (an inside corner's apex; cut ends 2 cm apart) the nearer end can belong to the piece the point is
+  // behind while its neighbour, a hair further, faces it: the facing one counts. Past a piece means past it by less than a
+  // car's step can be (1.5 m); further than that the point is simply beyond the end of a barrier that faces away.
+  if (pd <= bd + 0.1 || bd > 1.5) { if (pd === Infinity) return false; out.d = pd; out.nx = px2 / (pd || 1e-9); out.nz = pz2 / (pd || 1e-9); }
+  else { out.d = -bd; out.nx = C.nx[bs]; out.nz = C.nz[bs]; }
+  return true;
+}
+const COL_OUT = { d: 0, nx: 0, nz: 0 };
+// Keep the car's contact points clear of the boundary. Each contact is an impulse at that point: it takes out the
+// speed into the barrier (a little bounce) and, off the car's centre, turns the car (a nose that clips the barrier swings
+// away from it). Some speed is scrubbed, as before.
+function colResolve(c, sp) {
+  for (let q = 0; q < COL_PTS.length; q++) { const a = COL_PTS[q][0], b = COL_PTS[q][1], R = COL_PTS[q][2];
+    const cp = Math.cos(c.psi), sn = Math.sin(c.psi), fx = cp, fz = -sn, lx = -sn, lz = -cp;
+    if (!colContact(c.x + fx * a + lx * b, c.z + fz * a + lz * b, c.y, COL_OUT) || COL_OUT.d >= R) continue;
+    const nx = COL_OUT.nx, nz = COL_OUT.nz, e = R - COL_OUT.d;
+    c.x += nx * e; c.z += nz * e;
+    // the point's own velocity: the car's, plus its turning about the centre (r x offset)
+    const Vx = c.vx * fx + c.vy * lx, Vz = c.vx * fz + c.vy * lz, tn = (a * lx - b * fx) * nx + (a * lz - b * fz) * nz, vn = Vx * nx + Vz * nz + c.r * tn;
+    if (vn >= 0) continue;
+    const im = 1 / sp.m + tn * tn / sp.Iz, J = -1.12 * vn / im, scrub = 1 - Math.min(0.22, 0.015 * -vn);
+    const nVx = (Vx + J / sp.m * nx) * scrub, nVz = (Vz + J / sp.m * nz) * scrub;
+    c.r = (c.r + J * tn / sp.Iz) * COL_YAW;
+    c.vx = nVx * fx + nVz * fz; c.vy = nVx * lx + nVz * lz;
+    c.hit = Math.max(c.hit, -vn); c.wallT = state.t; // raceUpdate clears hit every frame; autoRecover reads the time
+  }
+}
+const COL_YAW = 0.85; // share of the yaw rate kept through a contact (the tyres scrub sideways against the barrier)
 function gearLogic(dt, inp) {
   const c = car, sp = SPEC, spd = Math.hypot(c.vx, c.vy);
   if (c.gear >= 1 && spd < 0.6 && inp.brk > 0.5 && inp.thr < 0.05) { c.revT += dt; if (c.revT > 0.6) { c.gear = -1; c.revT = 0; } } else if (c.gear >= 1) c.revT = 0;
@@ -2441,6 +2562,10 @@ function autoRecover(dt, inp) {
   } else if (REC.phase === 'reverse') {
     if ((REC.activeRev && car.gear !== -1) || inp.uB > 0.1) { REC.phase = 'drive'; REC.t = 0; REC.activeRev = false; return; } // the player took over (改: braking counts too)
   }
+  if (REC.phase === 'drive' && W.col && state.t < (REC.aim || 0) && Math.abs(inp.steer) < 0.1) {
+    // just backed out, hands still off the wheel: steer along the road for a moment, or the car drives straight back in
+    const k = car.k || 0; let e = Math.atan2(-W.lx[k], -W.lz[k]) - car.psi; e = Math.atan2(Math.sin(e), Math.cos(e)); inp.steer = clamp(e * 2, -1, 1);
+  }
   if (REC.phase === 'drive') {
     if (inp.uB <= 0.1 && inp.thr > 0.5 && Math.abs(car.vx) < 0.8 && touching) {
       REC.t += dt;
@@ -2455,11 +2580,14 @@ function autoRecover(dt, inp) {
     const dist = Math.hypot(car.x - REC.x0, car.z - REC.z0);
     const k = car.k || 0, tx = -W.lz[k], tz = W.lx[k], cx = Math.cos(car.psi), cz = -Math.sin(car.psi);
     const angleDeg = Math.acos(clamp(cx * tx + cz * tz, -1, 1)) * (180 / Math.PI);
-    if (dist >= 2.5 || angleDeg < 35) REC.phase = 'resume';
-    else if (REC.t >= 2.0) {
+    // collision v2: the car has its real length and is no longer turned along the barrier by the contact itself, so it backs
+    // out further (5 m, up to 3 s) to have the room to turn
+    const far = W.col ? 5 : 2.5, tMax = W.col ? 3.0 : 2.0;
+    if (dist >= far || angleDeg < 35) REC.phase = 'resume';
+    else if (REC.t >= tMax) {
       if (dist < 0.3) { resetToTrack(); REC.phase = 'drive'; REC.t = 0; REC.activeRev = false; return; }
       REC.phase = 'resume';
-    } else if (REC.t >= 1.0 && dist >= 0.3) REC.phase = 'resume';
+    } else if (!W.col && REC.t >= 1.0 && dist >= 0.3) REC.phase = 'resume';
     if (REC.phase === 'reverse') {
       // 改: in reverse gear physicsStep() takes the brake pedal as the reverse throttle and the throttle as the brake (and
       // gearLogic() shifts back to 1st on throttle > 0.3), so the spec's thr = 0.7 / brk = 0 would have braked
@@ -2471,7 +2599,7 @@ function autoRecover(dt, inp) {
   }
   if (REC.phase === 'resume') {
     if (car.gear === -1) { car.gear = 1; car.shiftT = 0; } // 改: back to 1st directly (shift(+1) from reverse does the same)
-    REC.phase = 'drive'; REC.t = 0; REC.activeRev = false;
+    REC.phase = 'drive'; REC.t = 0; REC.activeRev = false; REC.aim = state.t + 2.5;
   }
 }
 /* P2-end */

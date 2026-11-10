@@ -37,6 +37,20 @@
   const pip = (x, z, p) => { let c = false; const m = p.length / 2; for (let i = 0, j = m - 1; i < m; j = i++) { const xi = p[i * 2], zi = p[i * 2 + 1], xj = p[j * 2], zj = p[j * 2 + 1];
     if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; };
   const inBld = (x, z) => { const l = grid.get(Math.floor(x / G) + ',' + Math.floor(z / G)); return !!l && l.some(bi => pip(x, z, M.blds[bi].p)); };
+  // 獨立的幾何檢查（不經過遊戲的碰撞程式）：可行駛範圍＝相鄰中線點之間、左右到護欄（缺口用原定位置 W.nomL／nomR）的條帶聯集。
+  // 車身五點（中心＋四角 ±2.3 × ±0.9 m）離這個範圍多遠（0＝在裡面）。缺口處沒有護欄，不算。
+  const TRI = [], TGR = new Map(), TCS = 16;
+  { const pt = (k, sd) => { const wall = sd > 0 ? W.wallL : W.wallR, nom = sd > 0 ? W.nomL : W.nomR, open = !isFinite(wall[k]), o = open ? ((nom && nom[k]) || (sd > 0 ? W.hwL[k] : W.hwR[k]) + 30) + 30 : wall[k]; return [W.x[k] + W.lx[k] * o * sd, W.z[k] + W.lz[k] * o * sd]; };
+    const add = (a, b, c) => { const id = TRI.length; TRI.push([a[0], a[1], b[0], b[1], c[0], c[1]]);
+      for (let i = Math.floor(Math.min(a[0], b[0], c[0]) / TCS); i <= Math.floor(Math.max(a[0], b[0], c[0]) / TCS); i++) for (let j = Math.floor(Math.min(a[1], b[1], c[1]) / TCS); j <= Math.floor(Math.max(a[1], b[1], c[1]) / TCS); j++) { const key = i + ',' + j; (TGR.get(key) || TGR.set(key, []).get(key)).push(id); } };
+    for (const sd of [1, -1]) for (let i = 0; i < n; i++) { const j = (i + 1) % n, ci = [W.x[i], W.z[i]], cj = [W.x[j], W.z[j]], wi = pt(i, sd), wj = pt(j, sd); add(ci, cj, wi); add(cj, wj, wi); } }
+  const segD = (x, z, ax, az, bx, bz) => { const ex = bx - ax, ez = bz - az, f = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez || 1e-9))); return Math.hypot(x - ax - ex * f, z - az - ez * f); };
+  const outside = (x, z) => { let best = Infinity; // distance from the drivable area (0: inside), looking 16 m around
+    for (let i = Math.floor(x / TCS) - 1; i <= Math.floor(x / TCS) + 1; i++) for (let j = Math.floor(z / TCS) - 1; j <= Math.floor(z / TCS) + 1; j++) { const l = TGR.get(i + ',' + j); if (!l) continue;
+      for (const id of l) { const t = TRI[id], d1 = (t[2] - t[0]) * (z - t[1]) - (t[3] - t[1]) * (x - t[0]), d2 = (t[4] - t[2]) * (z - t[3]) - (t[5] - t[3]) * (x - t[2]), d3 = (t[0] - t[4]) * (z - t[5]) - (t[1] - t[5]) * (x - t[4]);
+        if (!((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0))) return 0;
+        best = Math.min(best, segD(x, z, t[0], t[1], t[2], t[3]), segD(x, z, t[2], t[3], t[4], t[5]), segD(x, z, t[4], t[5], t[0], t[1])); } }
+    return best; };
   const road = k => W.rname ? (W.rname[((k % n) + n) % n] || '?') : '?';
   const r1 = v => Math.round(v * 10) / 10;
 
@@ -72,11 +86,11 @@
     X.resetRace(); RACE.on = false;
     if (sc.mode === 'ai') { T.setupGrid(); RACE.on = true; RACE.go(); } else T.placeCar(sc.k0 || 0, 0);
     if (sc.mode === 'wrong') { T.placeCar(sc.k0 || 30, 0); car.psi += Math.PI; }
-    if (sc.mode === 'perp') { const k = sc.k0 || 60, lim = (isFinite(W.wallL[k]) ? W.wallL[k] : W.hwL[k] + 2) - 1.0; T.placeCar(k, Math.max(0, lim - 0.3)); car.psi += Math.PI / 2; } // nose against the left barrier
+    if (sc.mode === 'perp') { const k = sc.k0 || 60, lim = (isFinite(W.wallL[k]) ? W.wallL[k] : W.hwL[k] + 2) - 1.0; T.placeCar(k, Math.max(0, lim - 0.3 - (W.col ? 1.4 : 0))); car.psi += Math.PI / 2; } // collision v2: the body has a length, so the centre stands 2.4 m off the barrier // nose against the left barrier
     T.state.mode = 'race'; T.state.t = 0; T.state.lap = 0; T.state.lapStart = 0; T.state.lastK = car.k; if (!RACE.on) X.startLap();
     for (const k in T.keys) T.keys[k] = false;
     const t = T.touch; t.sActive = true; t.gas = 0; t.brake = 0;
-    const ev = { wallHits: 0, aiStuck: 0, aiJump: 0, aiJumpMax: 0, maxOverWall: 0, beyondWall: 0, inBuilding: 0, kJump: 0, teleport: 0, spike: 0, spikeWall: 0, jolt: 0, stuck: 0, offTrackSec: 0, aiOverlapDeep: 0, aiContactSec: 0, aiAiDeep: 0 };
+    const ev = { wallHits: 0, aiStuck: 0, aiJump: 0, aiJumpMax: 0, maxOverWall: 0, beyondWall: 0, bodyOut: 0, maxBodyOut: 0, centreOut: 0, inBuilding: 0, kJump: 0, teleport: 0, spike: 0, spikeWall: 0, jolt: 0, stuck: 0, offTrackSec: 0, aiOverlapDeep: 0, aiContactSec: 0, aiAiDeep: 0 };
     const samples = {}; const keep = (kind, o) => { (samples[kind] = samples[kind] || []); if (samples[kind].length < 5) samples[kind].push(o); };
     let acc = 0, px = car.x, pz = car.z, pv = 0, pk = car.k, py = car.y, pdy = 0, still = 0, dist = 0, laps = [], lastLap = 0, wasStuck = false, dist60 = null, prog = 0, freedAt = null, resets = 0;
     let prevHit = 0; const k0 = car.k, x0 = car.x, z0 = car.z, aiPrev = new Map(), aiStill = new Map();
@@ -111,6 +125,8 @@
       if (Math.abs(car.lat) > lim + 0.05) { ev.beyondWall++; keep('beyondWall', { ...here, lat: r1(car.lat), lim: r1(lim) }); }
       const fx = Math.cos(car.psi), fz = -Math.sin(car.psi), lx = -Math.sin(car.psi), lz = -Math.cos(car.psi);
       const box = [[0, 0], [2.3, 0.9], [2.3, -0.9], [-2.3, 0.9], [-2.3, -0.9]].some(([a, b]) => inBld(car.x + fx * a + lx * b, car.z + fz * a + lz * b));
+      { let worst = 0; for (const [a, b] of [[0, 0], [2.3, 0.9], [2.3, -0.9], [-2.3, 0.9], [-2.3, -0.9]]) { const o = outside(car.x + fx * a + lx * b, car.z + fz * a + lz * b); if (o > worst) worst = o; if (!a && !b && o > 0.02) ev.centreOut++; }
+        if (worst > 0.05) { ev.bodyOut++; keep('bodyOut', { ...here, out: r1(worst) }); } if (worst > ev.maxBodyOut && worst < 1e9) { ev.maxBodyOut = Math.round(worst * 100) / 100; samples.maxBodyOut = [{ ...here, out: ev.maxBodyOut, hit: r1(hitNow) }]; } }
       if (box) { ev.inBuilding++; keep('inBuilding', { ...here, lat: r1(car.lat) }); }
       let dk = car.k - pk; if (dk > n / 2) dk -= n; if (dk < -n / 2) dk += n;
       const maxDk = Math.ceil((Math.max(pv, nv) * frameDt) / ds) + 4;
