@@ -191,7 +191,7 @@ def obb(ring):
     if hw > hl: hl, hw, ang = hw, hl, ang + math.pi / 2
     return ctr, hl, hw, ang
 
-def chinese_roof(bld, mat, cx, cy, ang, hl, hw, z0, H, hip=True, lift=0.8, poly=None, steps=7, ridge_mat='gold'):
+def chinese_roof(bld, mat, cx, cy, ang, hl, hw, z0, H, hip=True, lift=0.8, poly=None, steps=7, ridge_mat='gold', under='lattice'):
     """Curved roof with upturned corners. Rectangle (hip roof with a ridge when hip) or, with poly, a pyramidal roof over a polygon."""
     c, s = math.cos(ang), math.sin(ang)
     rings = []
@@ -217,7 +217,7 @@ def chinese_roof(bld, mat, cx, cy, ang, hl, hw, z0, H, hip=True, lift=0.8, poly=
             a, b2 = rings[k][i], rings[k][(i + 1) % m]; cc, d = rings[k + 1][(i + 1) % m], rings[k + 1][i]
             bld.quad(mat, a, b2, cc, d, [(i / 4, k / steps * 3), ((i + 1) / 4, k / steps * 3), ((i + 1) / 4, (k + 1) / steps * 3), (i / 4, (k + 1) / steps * 3)])
     # underside of the eave so the roof reads from below
-    bld.face('lattice', [p for p in rings[0]][::-1])
+    bld.face(under, [p for p in rings[0]][::-1])
     if not poly and hip:  # ridge beam
         a = hl - hw; bld.box(ridge_mat, cx, cy, z0 + H - 0.1, 2 * a + 0.6, 0.5, 0.6, ang)
 
@@ -298,14 +298,35 @@ def build_landmarks():
             chinese_roof(bld, 'tile_blue', pcx, pcy, 0, 0, 0, z0 + 50, 17.0, poly=[(pcx + (x - pcx) * 1.05, pcy + (y - pcy) * 1.05) for x, y in poly], lift=1.6)
             bld.cyl('gold', pcx, pcy, z0 + 66.5, 0.9, 4.0, 12, r2=0.15)
             done.add(name); continue
-        if name in ('國家戲劇院', '國家音樂廳'):
+        if name in ('國家戲劇院', '國家音樂廳'):  # 46 m to the ridge (兩廳院: 長106×寬86×高46 公尺); yellow glazed roofs, red columns
             ring = items[0][1]; (cx, cy), hl, hw, ang = obb(ring); cb = B(cx, cy)
             platform(bld, ring, z0, 6.0)
-            colonnade(bld, cb, hl, hw, ang, z0 + 6, 13.0, 3.5, spacing=5.0, r=0.6)
-            bld.box('lattice', cb[0], cb[1], z0 + 6, 2 * (hl - 7), 2 * (hw - 7), 13.0, ang)
-            chinese_roof(bld, 'tile_gold', cb[0], cb[1], ang, hl - 1.0, hw - 1.0, z0 + 19.0, 3.0, hip=True, lift=1.3, steps=3)
-            bld.box('lattice', cb[0], cb[1], z0 + 21.5, 2 * (hl - 10), 2 * (hw - 10), 3.5, ang)
-            chinese_roof(bld, 'tile_gold', cb[0], cb[1], ang, hl - 4.0, hw - 4.0, z0 + 25.0, 12.0, hip=True, lift=1.6)
+            colonnade(bld, cb, hl, hw, ang, z0 + 6, 17.0, 3.5, spacing=5.0, r=0.6)
+            bld.box('lattice', cb[0], cb[1], z0 + 6, 2 * (hl - 7), 2 * (hw - 7), 17.0, ang)
+            chinese_roof(bld, 'tile_gold', cb[0], cb[1], ang, hl - 1.0, hw - 1.0, z0 + 23.0, 3.5, hip=True, lift=1.3, steps=3)
+            bld.box('lattice', cb[0], cb[1], z0 + 26.0, 2 * (hl - 10), 2 * (hw - 10), 4.5, ang)
+            chinese_roof(bld, 'tile_gold', cb[0], cb[1], ang, hl - 4.0, hw - 4.0, z0 + 30.5, 15.5, hip=True, lift=1.6)
+            done.add(name); continue
+        if name in ('自由廣場門', '大忠門', '大孝門'):
+            # 牌樓, sizes from 中正紀念堂管理處 (cksmh.gov.tw/cp.aspx?n=6022): 自由廣場 30 m high, 80 m wide, 五間六柱十一樓;
+            # 大忠門 / 大孝門 13.8 m high, 19.7 m wide, 三間四柱三樓. White stone, blue glazed roofs.
+            big = name == '自由廣場門'
+            outline = max(items, key=lambda it: len(it[1]))[1]; (cx, cy), hl, hw, ang = obb(outline); cb = B(cx, cy); c, s_ = math.cos(ang), math.sin(ang)
+            if big:  # six piers: the small OSM parts are their feet, two per pier
+                feet = sorted(((sum(x for x, _ in r) / len(r) - cx) * c + (sum(y for _, y in r) / len(r) - cy) * s_ for _, r in items if len(r) <= 6))
+                ts = [(feet[2 * i] + feet[2 * i + 1]) / 2 for i in range(len(feet) // 2)] if len(feet) >= 12 else [-39 + 78 * i / 5 for i in range(6)]
+                tops, depth, pier, roof_h, col_roofs = [21.0, 25.5, 30.0, 25.5, 21.0], 7.0, 3.2, 4.2, True
+            else:
+                ts, tops, depth, pier, roof_h, col_roofs = [-9.0, -3.6, 3.6, 9.0], [10.8, 13.8, 10.8], 3.0, 1.3, 2.4, False
+            at = lambda t: (cb[0] + t * c, cb[1] + t * s_)
+            for i, top in enumerate(tops):  # one bay: lintel wall between two piers, bracket band, roof
+                t0, t1 = ts[i], ts[i + 1]; mid = at((t0 + t1) / 2); span = t1 - t0; band = roof_h * 0.9
+                bld.box('marble', *mid, z0 + top - roof_h - band * 2.0, span, depth * 0.8, band * 2.0, ang)  # lintel wall and bracket band, white
+                chinese_roof(bld, 'tile_blue', *mid, ang, span / 2 + (1.6 if big else 0.8), depth * 0.62, z0 + top - roof_h, roof_h, hip=True, lift=1.0 if big else 0.6, steps=3, under='marble')
+            for i, t in enumerate(ts):  # piers up to the lower neighbouring lintel; the big gate carries a small roof on each
+                low = min(tops[max(0, i - 1)], tops[min(len(tops) - 1, i)]); ph = low - roof_h - (roof_h * 0.9 * 0.5 if col_roofs else 0)
+                bld.box('marble', *at(t), z0, pier, depth, ph, ang)
+                if col_roofs: chinese_roof(bld, 'tile_blue', *at(t), ang, pier / 2 + 1.5, depth * 0.55, z0 + ph, roof_h * 0.55, hip=True, lift=0.6, steps=3, under='marble')
             done.add(name); continue
         # 自由廣場 gate, 大忠門, 大孝門 and other historic buildings: OSM parts as walls, curved blue roofs on the top parts
         ov = {k: v for c in CORR for k, v in (c.get('landmarks') or {}).get(name, {}).items() if k in ('h', 'rs', 'rh', 'rc', 'facade')}  # corridor parameters
