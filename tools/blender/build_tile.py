@@ -358,6 +358,69 @@ for f in sorted(os.listdir(os.path.join(DATA, 'corridors'))) if os.path.isdir(os
     if f.endswith('.json'): CORR.append(json.load(open(os.path.join(DATA, 'corridors', f))))
 CORR_AREAS = [[tuple(p) for p in c['area']] for c in CORR]
 CORR_REPLACES = {bi for c in CORR for bi in c.get('replaces', [])}  # data/taipei.json buildings the corridors rebuild
+# ---------- street facts read from photos (tools/streetview/facts_merge.py, sign_atlas.py): per-building overrides and real shop signs
+FACTS, REAL_SIGNS = {}, {}
+SF = os.path.join(DATA, 'street_facts')
+for f in sorted(os.listdir(SF)) if os.path.isdir(SF) else []:
+    if f.endswith('_signs.json'):
+        mat = 'signs_real_' + f[:-11]; MAT[mat] = img_mat(mat, mat, rough=0.4, emit=0.7, path=os.path.join(SF, f[:-5] + '.png')); DETAIL.add(mat)
+        for sg in json.load(open(os.path.join(SF, f))): REAL_SIGNS.setdefault(sg['building'], []).append(dict(sg, mat=mat))
+    elif f.endswith('.json') and f != 'xsec.json': FACTS.update(json.load(open(os.path.join(SF, f)))['buildings'])
+FACADE_RGB = json.load(open(os.path.join(AI_DIR, 'colours.json'))) if os.path.exists(os.path.join(AI_DIR, 'colours.json')) else {}
+FACADE_KIND = {'glass': ['glass_office_v2'], 'brick': ['red_brick_old', 'brown_brick_tile'], 'stone': ['stone_office', 'hotel_tiles'],
+               'tile': ['cream', 'pink', 'grey', 'blue_green_tile', 'green_tile_apts', 'yellow_tile_apts', 'brown_brick_tile', 'white_tile_apts', 'hotel_tiles', 'condo_1990s'],
+               'concrete': ['concrete', 'old_concrete_balcony', 'grey_wash', 'condo_1990s', 'white_tile_apts', 'cream', 'grey'], 'paint': ['grey_wash', 'cream', 'pink', 'white_tile_apts', 'concrete']}
+def facade_from_facts(F, h):
+    """The AI facade closest to what the photos show: material family first, then mean colour."""
+    if not F or F.get('n_obs', 0) < 3 or (F.get('material_agree') or 0) < 0.6: return None
+    names = [n for n in FACADE_KIND.get(F.get('material'), []) if 'facade_ai_' + n in MAT and n in FACADE_RGB]
+    if F.get('material') == 'glass' and h <= 24: return None
+    c = F.get('colour')
+    if not names or not c: return None
+    rgb = [int(c[i:i + 2], 16) for i in (1, 3, 5)]
+    ch = lambda q: (q[0] - q[1], q[2] - q[1], 0.15 * sum(q) / 3)  # hue matters more than brightness: the texture means include dark windows
+    return 'facade_ai_' + min(names, key=lambda n: sum((a - b) ** 2 for a, b in zip(ch(FACADE_RGB[n]), ch(rgb))))
+def real_signs(bld, stats, signs, ring, g0, top):
+    """Shop signs read from photos, each at the footprint edge nearest to where it was located."""
+    n = len(ring); used = {}
+    def slot(key, want, half, L):
+        iv = used.setdefault(key, [])
+        for d in sorted((k * 0.5 for k in range(-16, 17)), key=abs):
+            c = want + d
+            if c - half < 0.2 or c + half > L - 0.2: continue
+            if all(c + half <= a or c - half >= b for a, b in iv): iv.append((c - half, c + half)); return c
+    for sg in sorted(signs, key=lambda q: -(q.get('seen') or 1)):
+        best = None
+        for i in range(n):
+            (ax, ay), (bx, by) = ring[i], ring[(i + 1) % n]; ex, ey = bx - ax, by - ay; L = math.hypot(ex, ey)
+            if L < 2.5: continue
+            u = min(1, max(0, ((sg['x'] - ax) * ex + (sg['y'] - ay) * ey) / (L * L))); d = math.hypot(ax + ex * u - sg['x'], ay + ey * u - sg['y'])
+            if best is None or d < best[0]: best = (d, i, u, L)
+        if not best or best[0] > 12: continue
+        _, i, u, L = best; (ax, ay), (bx, by) = ring[i], ring[(i + 1) % n]; ux, uy = (bx - ax) / L, (by - ay) / L; nx_, ny_ = uy, -ux
+        u0, v0, u1, v1 = sg['uv']; fl = max(1, min(int(sg.get('floor') or 1), int((top - g0) // 3.2) + 1)); k = {'small': 0.7, 'medium': 1.0, 'large': 1.3}.get(sg.get('size'), 1.0)
+        if sg['vertical']:
+            hs = min(4.2 * k, top - g0 - 0.4); w = hs / 4
+            if hs < 2: continue
+            c = slot((i, 'v'), u * L, 0.8, L)
+            if c is None: continue
+            z0 = min(g0 + 0.3 + max(0, fl - 2) * 3.2, top - hs - 0.1)
+            cx, cy = B(ax + ux * c + nx_ * (0.25 + w / 2), ay + uy * c + ny_ * (0.25 + w / 2)); dx, dy = nx_ * w / 2, ny_ * w / 2; tx, ty = ux * 0.1, uy * 0.1
+            for side in (-1, 1):  # both faces read along the street
+                ox, oy = tx * side, ty * side
+                pts = [(cx - dx + ox, cy - dy + oy, z0), (cx + dx + ox, cy + dy + oy, z0), (cx + dx + ox, cy + dy + oy, z0 + hs), (cx - dx + ox, cy - dy + oy, z0 + hs)]
+                uvs = [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]
+                if side > 0: pts, uvs = pts[::-1], [uvs[1], uvs[0], uvs[3], uvs[2]]
+                bld.face(sg['mat'], pts, uvs)
+        else:
+            roof = sg.get('type') == 'rooftop'; w = min((6.0 if roof else 4.0) * k, L - 0.6); hh = w / 4
+            if w < 1.6: continue
+            c = slot((i, 'r' if roof else fl), u * L, w / 2 + 0.15, L)
+            if c is None: continue
+            z0 = top + 0.3 if roof else min(g0 + 0.12 + (fl - 1) * 3.2, top - hh - 0.1)
+            p0 = B(ax + ux * (c - w / 2) + nx_ * 0.14, ay + uy * (c - w / 2) + ny_ * 0.14); p1 = B(ax + ux * (c + w / 2) + nx_ * 0.14, ay + uy * (c + w / 2) + ny_ * 0.14)
+            bld.quad(sg['mat'], (*p0, z0), (*p1, z0), (*p1, z0 + hh), (*p0, z0 + hh), [(u0, v0), (u1, v0), (u1, v1), (u0, v1)])
+        stats['real_signs'] = stats.get('real_signs', 0) + 1
 def simple_ring(r):
     """no two non-adjacent edges cross (offset_ring can fold concave footprints)"""
     n = len(r)
@@ -409,6 +472,10 @@ def one_building(bld, stats, pal, bi, h, ring, gx, gy, P=None):
         if P and AI:  # schools, offices and museums get institutional facades; landmarks their own
             pick = LANDMARK_FACADE.get(lmk) or (INST_FACADES[(hsh // 7) % len(INST_FACADES)] if use in ('institutional', 'religious') else None)
             if pick and 'facade_ai_' + pick in MAT: fam = 'facade_ai_' + pick
+        F = FACTS.get(P['id']) if P else None; real = REAL_SIGNS.get(P['id']) if P else None
+        if F and AI and not lmk and use not in ('institutional', 'religious'):
+            pick = facade_from_facts(F, h)
+            if pick: fam = pick; stats['facade_from_photos'] = stats.get('facade_from_photos', 0) + 1
         rx, ry = FACADE_REPEAT(fam)
         base = min(dem(x, y) for x, y in ring) - 1.5; top = dem(gx, gy) + h
         n = len(ring)
@@ -421,6 +488,8 @@ def one_building(bld, stats, pal, bi, h, ring, gx, gy, P=None):
         lowrise = h <= 40 and fam != 'facade_glass'
         painted_grilles = fam.startswith('facade_ai')  # the AI facades already show window grilles; 3D cages would not line up with them
         arcade = (lowrise and h >= 7) if P is None else bool(P['arcade']) and h >= 7
+        if F and F.get('n_obs', 0) >= 3 and F.get('arcade') in ('yes', 'no') and (F.get('arcade_agree') or 0) >= 0.7 and lowrise:
+            arcade = F['arcade'] == 'yes' and h >= 7; stats['arcade_from_photos'] = stats.get('arcade_from_photos', 0) + 1
         shops = (P is None or use == 'storefront')
         details = P is None or use in ('storefront', 'residential')  # no cages, AC units or signboards on schools, offices, landmarks
         g0 = base + 1.5 + 4.5  # top of the ground floor
@@ -447,7 +516,7 @@ def one_building(bld, stats, pal, bi, h, ring, gx, gy, P=None):
                         px -= uy * 0.35; py += ux * 0.35
                         inst('column', *B(px, py), base, math.atan2(uy, ux))
                     # 橫式招牌: one lit sign per bay on the fascia above the arcade
-                    for k in range(int(L // 4.2)) if shops else ():
+                    for k in range(int(L // 4.2)) if shops and not real else ():
                         if R.random() < 0.25: continue
                         s0, s1 = k * 4.2 + 0.45, k * 4.2 + 4.05; zs = g0 + 0.15 + R.choice((0, 0, 0.3))
                         p0 = B(ax + ux * s0 + nx_ * 0.12, ay + uy * s0 + ny_ * 0.12); p1 = B(ax + ux * s1 + nx_ * 0.12, ay + uy * s1 + ny_ * 0.12)
@@ -472,7 +541,7 @@ def one_building(bld, stats, pal, bi, h, ring, gx, gy, P=None):
                         f = (k + 0.5) * 3 / L; px, py = ax + (bx - ax) * f + nx_ * 0.2, ay + (by - ay) * f + ny_ * 0.2
                         if not painted_grilles: inst('cage', *B(px, py), zf + 0.6, yaw); stats['cages'] += 1
                         if R.random() < 0.35: inst('ac', *B(px + ux * 0.9 + nx_ * 0.25, py + uy * 0.9 + ny_ * 0.25), zf + 0.15, yaw)
-                if h < 30 and shops:
+                if h < 30 and shops and not real:
                     for k in range(int(L // 7)):
                         if R.random() > 0.6: continue
                         f = (k + 0.5) * 7 / L; px, py = ax + (bx - ax) * f + nx_ * 0.9, ay + (by - ay) * f + ny_ * 0.9
@@ -488,6 +557,7 @@ def one_building(bld, stats, pal, bi, h, ring, gx, gy, P=None):
                             bld.face('signboards', pts, uvs)
                         stats['signs'] += 1
             per += L
+        if real: real_signs(bld, stats, real, ring, g0, top)
         # flat roof, rooftop water tank and stair hut
         roofs = [k for k in ('roof_ai_0', 'roof_ai_1') if k in AI]
         rm, rs = (roofs[hsh % len(roofs)], 16) if roofs else ('roof', 8)

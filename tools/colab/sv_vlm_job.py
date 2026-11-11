@@ -129,6 +129,9 @@ def run_model(name):
             f.write(json.dumps({'id': it['id'], 'raw': t, 'parsed': d}, ensure_ascii=False) + '\n')
         f.flush()
         if (s // a.batch) % 10 == 0: log(name, s + len(bb), '/', len(todo))
+        if (s // a.batch) % 5 == 0:  # the runner kills the job at its time limit: keep a zip of what is done so the fetch still gets it
+            with zipfile.ZipFile('/content/out.zip.tmp', 'w', zipfile.ZIP_DEFLATED) as z: z.write(fn, os.path.basename(fn))
+            os.replace('/content/out.zip.tmp', '/content/out.zip')
     f.close()
     RUN['models'][name] = {'n': len(todo), 'unparsed': bad, 'load_sec': round(tl), 'sec': round(time.time() - t0), 'peak_gb': round(torch.cuda.max_memory_allocated() / 2**30, 1)}
     del model; gc.collect(); torch.cuda.empty_cache(); torch.cuda.reset_peak_memory_stats()

@@ -339,7 +339,7 @@ function finishCity(M) {
 function loadTaipei() {
   if (CITY.taipei) return Promise.resolve(CITY.taipei);
   const get = u => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
-  return Promise.all([get('data/taipei.json'), get('data/taipei_osm.json').catch(() => null), get('models/taipei/tiles.json').catch(() => null), loadProps(), loadTreeAtlas(), get('data/skyline.json').catch(() => null), loadPacks(), get('models/taipei/footprints.json').catch(() => null)]).then(([d, o, tl, , , sky, packs, fp]) => {
+  return Promise.all([get('data/taipei.json'), get('data/taipei_osm.json').catch(() => null), get('models/taipei/tiles.json').catch(() => null), loadProps(), loadTreeAtlas(), get('data/skyline.json').catch(() => null), loadPacks(), get('models/taipei/footprints.json').catch(() => null), get('data/street_facts/xsec.json').catch(() => null)]).then(([d, o, tl, , , sky, packs, fp, xsec]) => {
     const sx = d.nx * d.d, sz = d.ny * d.d, cell = 10, nx = sx / cell + 1, nz = sz / cell + 1;
     const zr = atob(d.z), mr = atob(d.mask), dz = new Float32Array(d.nx * d.ny), dm = new Uint8Array(d.nx * d.ny);
     for (let k = 0; k < dz.length; k++) { let v = zr.charCodeAt(2 * k) | (zr.charCodeAt(2 * k + 1) << 8); if (v > 32767) v -= 65536; dz[k] = v / 100; dm[k] = mr.charCodeAt(k); }
@@ -378,7 +378,7 @@ function loadTaipei() {
     // Blender-built scenery tiles replace the generated buildings and landmarks inside their bounds
     const tiles = tl && window.THREE.GLTFLoader ? tl.tiles.map(t => ({ file: 'models/taipei/' + t.file, x0: t.x0 - sx / 2, x1: t.x1 - sx / 2, z0: sz / 2 - t.y1, z1: sz / 2 - t.y0 })) : [];
     addPackTracks(packs);
-    return (CITY.taipei = finishCity({ kind: 'city', id: 'taipei', name: d.name, sx, sz, nx, nz, raw, mask, base: 0, water: 0.35, roads, blds, env, tiles, skyline: sky, credits: d.credits + (o ? '；' + o.credits : '') + (sky ? '；' + sky.note : '') }));
+    return (CITY.taipei = finishCity({ kind: 'city', id: 'taipei', name: d.name, sx, sz, nx, nz, raw, mask, base: 0, water: 0.35, roads, blds, env, tiles, xsec, skyline: sky, credits: d.credits + (o ? '；' + o.credits : '') + (sky ? '；' + sky.note : '') }));
   });
 }
 // lat/lon → metres east (x) / south (z) of (lat0, lon0): local equirectangular with WGS84 metres per degree at lat0
@@ -1287,9 +1287,19 @@ function buildTaipeiStreet(grp, ribbon, S) {
     const c = o.slice(); for (let k = 0; k < n; k++) if (c[k]) for (let q = -2; q <= 2; q++) o[(k + q + n) % n] = 1; return o; };
   const walkM = new THREE.MeshStandardMaterial({ map: TEX.walk, roughness: 0.85, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
   const kerbM = new THREE.MeshStandardMaterial({ color: lin(0xa7a49c), roughness: 0.8, side: THREE.DoubleSide });
+  // what lies beyond the kerb, read from street photos (data/street_facts/xsec.json): planted belt instead of paving where the photos show one
+  const XS = W.M.xsec || [], belt = sd => { const g = new Uint8Array(n); if (!XS.length) return g;
+    for (let k = 0; k < n; k++) { let bd = 45 * 45, hit = null; const fx = -W.lz[k], fz = W.lx[k];
+      for (const r of XS) { const dx = r[0] - X[k], dz = r[1] - Z[k], d = dx * dx + dz * dz; if (d < bd && r[2] * fx + r[3] * fz > 0.6) { bd = d; hit = r; } }
+      if (hit && hit[sd > 0 ? 4 : 5] === 'g') g[k] = 1; }
+    return g; };
+  const beltM = new THREE.MeshStandardMaterial({ map: TEX.grass, color: lin(0x86a86a), roughness: 0.95, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+  W.beltN = [0, 0];
   for (const sd of [1, -1]) {
-    const op = open(sd), keep = r => !op[r] && !op[(r + 1) % n], hs = k => sd > 0 ? W.hwL[k] : -W.hwR[k];
-    ribbon(k => hs(k), k => hs(k) + sd * 3.5, 2, () => lin(0xffffff), 0.17, keep, false, walkM, 2);
+    const op = open(sd), gb = belt(sd), keep = r => !op[r] && !op[(r + 1) % n], hs = k => sd > 0 ? W.hwL[k] : -W.hwR[k];
+    const isG = r => gb[r] && gb[(r + 1) % n]; W.beltN[sd > 0 ? 0 : 1] = gb.reduce((a, b) => a + b, 0);
+    ribbon(k => hs(k), k => hs(k) + sd * 3.5, 2, () => lin(0xffffff), 0.17, r => keep(r) && !isG(r), false, walkM, 2);
+    if (W.beltN[sd > 0 ? 0 : 1]) ribbon(k => hs(k), k => hs(k) + sd * 3.5, 2, () => lin(0xffffff), 0.2, r => keep(r) && isG(r), false, beltM, 2);
     // kerb face: a thin vertical strip at the carriageway edge
     const kg = ribbonGeo((push, I) => { const w = lin(0xffffff), id = new Int32Array(n + 1);
       for (let r = 0; r <= n; r++) { const k = r % n, t = hs(k), x = X[k] + W.lx[k] * t, z = Z[k] + W.lz[k] * t, h = Hq(x, z); id[r] = push(x, h + 0.02, z, 0, 0, w); push(x, h + 0.17, z, 0, 1, w); }

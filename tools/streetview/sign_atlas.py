@@ -52,6 +52,6 @@ for s in signs:
         if hy < vy + CH: break
         x, y = hx, hy; hx += w
     atlas.paste(im, (x, y))
-    out.append({k: s.get(k) for k in ('building', 'text', 'type', 'floor', 'size', 'lit', 'edge', 'u', 'x', 'y', 'seen')} | {'vertical': vertical, 'uv': [round(x / S, 5), round(1 - (y + h) / S, 5), round((x + w) / S, 5), round(1 - y / S, 5)]})
+    out.append({k: s.get(k) for k in ('building', 'text', 'type', 'floor', 'size', 'lit', 'x', 'y', 'seen', 'loc')} | {'vertical': vertical, 'uv': [round(x / S, 5), round(1 - (y + h) / S, 5), round((x + w) / S, 5), round(1 - y / S, 5)]})
 atlas.save(a.png, optimize=True); json.dump(out, open(a.json, 'w'), ensure_ascii=False)
 print('signs drawn', len(out), 'of', len(signs), '->', a.png, os.path.getsize(a.png) // 1024, 'KB')
