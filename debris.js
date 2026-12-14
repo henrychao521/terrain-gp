@@ -138,6 +138,8 @@ class DebrisSystem {
     const colliderDesc = shape === 'cylinder'
       ? RAPIER.ColliderDesc.cylinder(hy, hx)
       : RAPIER.ColliderDesc.cuboid(hx, hy, hz);
+    // Rapier's cylinder runs along local Y; opts.axis 'z' turns it onto Z (a car tyre: lathed, then rotated onto its axle)
+    if (shape === 'cylinder' && o.axis === 'z') colliderDesc.setRotation({ x: Math.SQRT1_2, y: 0, z: 0, w: Math.SQRT1_2 });
 
     colliderDesc
       .setDensity(density)

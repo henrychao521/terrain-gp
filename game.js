@@ -732,8 +732,8 @@ function applyAtmo() {
   const oc = ATMO.cloud && !r, ocGrey = new THREE.Color(...CAL.sky).multiplyScalar(P.lum);
   if (oc) { SKY.horizon.lerp(ocGrey, 0.85); SKY_U.zenith.value.lerp(ocGrey.clone().multiplyScalar(0.92), 0.9); sun.intensity = P.si * 0.38; sun.color.lerp(new THREE.Color(1, 1, 1), 0.7); hemi.intensity = P.hi * 1.55; hemi.color.copy(lin(0xd9dee6)); }
   if (r) { SKY.horizon.lerp(grey, 0.75); SKY_U.zenith.value.lerp(grey.multiplyScalar(0.75), 0.8); }
-  SKY_U.cover.value = r ? 1 : oc ? 0.92 : 0; SKY_U.cloudLit.value = P.cl * (r ? 0.75 : oc ? 0.92 * CAL.sky[1] : 1); SKY_U.gain.value = oc ? CAL.skyGain : 1; // overcast: the cloud deck is the sky, brightened by the calibration SKY_U.sunGlow.value = r || oc ? 0 : P.glow;
-  scene.fog.color.copy(SKY.horizon).multiplyScalar(oc ? 0.95 / CAL.sky[1] : 0.95); // haze keeps its old tone: a brighter sky must not lift the far façades scene.fog.density = P.fog * (r ? 5 : oc ? 2.2 : 1);
+  SKY_U.cover.value = r ? 1 : oc ? 0.92 : 0; SKY_U.cloudLit.value = P.cl * (r ? 0.75 : oc ? 0.92 * CAL.sky[1] : 1); SKY_U.gain.value = oc ? CAL.skyGain : 1; /* overcast: the cloud deck is the sky, brightened by the calibration */ SKY_U.sunGlow.value = r || oc ? 0 : P.glow;
+  scene.fog.color.copy(SKY.horizon).multiplyScalar(oc ? 0.95 / CAL.sky[1] : 0.95); /* haze keeps its old tone: a brighter sky must not lift the far façades */ scene.fog.density = P.fog * (r ? 5 : oc ? 2.2 : 1);
   sun.shadow.radius = oc || r ? 7 : 2; const st = oc || r ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap; // PCF with a wide radius: soft overcast shadows (PCFSoft ignores radius in r128)
   if (renderer.shadowMap.type !== st) { renderer.shadowMap.type = st; if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { m.needsUpdate = true; }); }); }
   renderer.toneMappingExposure = P.exp * (oc ? CAL.exp : 1); if (POST.bloom) POST.bloom.strength = P.bloom; SKYLINE_U.lum.value = P.lum;
@@ -741,7 +741,7 @@ function applyAtmo() {
   if (W.lampPools) W.lampPools.visible = P.night > 0.3; if (W.lampPools) W.lampPools.material.opacity = 0.55 * P.night;
   if (W.asphalt) { W.asphalt.roughness = r ? 0.42 : 0.8; W.asphalt.envMapIntensity = r ? 0.75 : 0.5; W.asphalt.color.setScalar(r ? 0.5 : 1); W.asphalt.normalScale.setScalar(r ? 0.22 : 0.55); } // wet: darker, smoother, softer grain
   if (W.lineMesh) W.lineMesh.material.opacity = 0.72 * (1 - 0.5 * P.night); // the unlit guide would glare at night
-  RAIN.mesh.visible = r;
+  RAIN.mesh.visible = r; facadeLight();
   const grip = r ? 0.72 : 1; if (grip !== ATMO.grip) { ATMO.grip = grip; if (W.n) { buildProfile(); analyzeCorners(); } }
   envRefresh();
 }
@@ -954,6 +954,9 @@ function previewStep(dt) {
 }
 $('#pvSkip').onclick = () => endPreview();
 for (const id of ['#tod', '#weather']) $(id).addEventListener('change', () => { ATMO.tod = $('#tod').value; ATMO.rain = $('#weather').value === 'rain'; ATMO.cloud = $('#weather').value === 'overcast'; applyAtmo(); savePrefs(); });
+$('#photoFacades').addEventListener('change', () => { setup.photoFacades = $('#photoFacades').checked; savePrefs();
+  if (!setup.photoFacades) { for (const m of FACADE.mats) { if (m.map) m.map.dispose(); m.map = null; } FACADE.grp && FACADE.grp.children.filter(o => FACADE.mats.includes(o.material)).forEach(o => { FACADE.grp.remove(o); o.geometry.dispose(); }); FACADE.mats = []; FACADE.n = 0; FACADE.gen = (FACADE.gen || 0) + 1; const hc = $('#hudCredit'); hc.textContent = hc.textContent.replace(' · 外牆照片：Mapillary 貢獻者（CC BY-SA 4.0）', ''); }
+  else if (W.real && W.group) FACADE.promise = loadFacadePhotos(W.group); });
 $('#lineGuide').addEventListener('change', () => { setup.lineGuide = $('#lineGuide').checked; if (W.lineMesh) W.lineMesh.visible = setup.lineGuide; savePrefs(); });
 $('#elevated').addEventListener('change', () => { setup.elevated = $('#elevated').checked; mapDirty = true; refreshRoute(); drawEditor(); updateStartBtn(); });
 // deck height above the ground for each sample on an elevated road (0 elsewhere); W.deck is the surface height there
@@ -1368,7 +1371,7 @@ function buildTaipeiStreet(grp, ribbon, S) {
             if (clear) { m[k] = t - hs; (W.medHits ||= []).push([sd, k, r.n || '', r.w, +(t - hs).toFixed(1)]); } else t = 1e9; break; } } } } // a building in between: a street behind a block, not a divider
     for (let k = 0; k < n; ) { if (!m[k]) { k++; continue; } let e = k; while (e < n && m[e]) e++; if ((e - k) * W.ds < 25 || (e - k) && m.slice(k, e).reduce((a, b) => a + b, 0) / (e - k) < 1.8) m.fill(0, k, e); k = e; } // no scraps, no slivers
     return m; };
-  W.medL = median(1); W.medR = median(-1);
+  W.medHits = []; W.hedgeTris = 0; W.medL = median(1); W.medR = median(-1);
   const hedgeM = new THREE.MeshStandardMaterial({ map: TEX.hedge, color: calTint(new THREE.Color(1, 1, 1), 'vegModel'), roughness: 0.95, side: THREE.DoubleSide });
   const beltM = new THREE.MeshStandardMaterial({ map: TEX.grass, color: lin(0x86a86a), roughness: 0.95, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
   W.beltN = [0, 0];
@@ -1445,8 +1448,8 @@ function skylineImpostors(grp, S) {
 // buildings; tools/test/clutter_check.py re-checks every spot by brute force. CLUTTER.spots lists them (tests).
 const CLUTTER = { spots: [] };
 function inBuilding(x, z, pad) { // exact footprint test (the 4 m occupancy grid misses thin buildings), with a pad in metres
-  if (!W.bldGrid) { const G = new Map(), cs = 20; W.M.blds.forEach((b, bi) => { let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (let i = 0; i < b.p.length; i += 2) { x0 = Math.min(x0, b.p[i]); x1 = Math.max(x1, b.p[i]); z0 = Math.min(z0, b.p[i + 1]); z1 = Math.max(z1, b.p[i + 1]); }
-    for (let i = Math.floor(x0 / cs); i <= Math.floor(x1 / cs); i++) for (let j = Math.floor(z0 / cs); j <= Math.floor(z1 / cs); j++) { const k = i + ',' + j; if (!G.has(k)) G.set(k, []); G.get(k).push(bi); } }); W.bldGrid = { G, cs }; }
+  if (!W.bldGrid || W.bldGrid.M !== W.M) { const G = new Map(), cs = 20; W.M.blds.forEach((b, bi) => { let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (let i = 0; i < b.p.length; i += 2) { x0 = Math.min(x0, b.p[i]); x1 = Math.max(x1, b.p[i]); z0 = Math.min(z0, b.p[i + 1]); z1 = Math.max(z1, b.p[i + 1]); }
+    for (let i = Math.floor(x0 / cs); i <= Math.floor(x1 / cs); i++) for (let j = Math.floor(z0 / cs); j <= Math.floor(z1 / cs); j++) { const k = i + ',' + j; if (!G.has(k)) G.set(k, []); G.get(k).push(bi); } }); W.bldGrid = { G, cs, M: W.M }; } // W outlives a map: the index is keyed to the map it was built from
   const { G, cs } = W.bldGrid, lst = G.get(Math.floor(x / cs) + ',' + Math.floor(z / cs)); if (!lst) return false;
   for (const bi of lst) { const p = W.M.blds[bi].p, m = p.length / 2; let c = false, near = false;
     for (let i = 0, j = m - 1; i < m; j = i++) { const xi = p[i * 2], zi = p[i * 2 + 1], xj = p[j * 2], zj = p[j * 2 + 1]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c;
@@ -1488,7 +1491,7 @@ function buildClutter(grp) {
       for (let o = -26; o <= 26; o += 2) {
         if (Math.abs(o) < 5) { run.push(null); continue; } // the zebra and the corner radius stay clear
         const kk = (k + Math.round(o / ds) + n) % n, lat = sd * (hw[kk] + 2.2), [x, z] = at(kk, lat);
-        if ((sd > 0 ? W.medL : W.medR)[kk]) { run.push(null); continue; } // a divider island, not a frontage
+        const mdv = sd > 0 ? W.medL : W.medR; if (mdv && mdv.length === n && mdv[kk]) { run.push(null); continue; } // a divider island, not a frontage
         const fine = clutterFree(x, z) && buildingBehind(x, z, W.lx[kk] * sd, W.lz[kk] * sd, 2, 9);
         run.push(fine ? { kk, sd, x, z, lat } : null);
       }
@@ -1525,7 +1528,7 @@ function buildClutter(grp) {
   }
   const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), eu = new THREE.Euler(), ps = new THREE.Vector3(), sc = new THREE.Vector3(1, 1, 1);
   const place = (im, i, x, z, yaw, y = 0) => { ps.set(x, Hq(x, z) + y, z); eu.set(0, yaw, 0); q4.setFromEuler(eu); m4.compose(ps, q4, sc); im.setMatrixAt(i, m4); };
-  const add = im => { im.userData.detail = true; im.receiveShadow = true; grp.add(im); return im; };
+  const add = im => { im.userData.detail = true; im.receiveShadow = true; im.frustumCulled = false; grp.add(im); return im; }; // r128 culls an InstancedMesh by its base geometry at the origin
   if (scoot.length && PROPS && PROPS.scooter) PROPS.scooter.forEach((part, pi) => {
     const im = new THREE.InstancedMesh(part.g, part.m, scoot.length); scoot.forEach(([x, z, yaw], i) => { place(im, i, x, z, yaw); if (pi === 0) im.setColorAt(i, SCOOTER_COLORS[(i * 5 + ((x * 3) | 0)) & 7]); }); add(im).castShadow = pi === 0;
   });
@@ -1557,6 +1560,36 @@ function buildClutter(grp) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     const ls = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x1d1f22 })); ls.userData.detail = true; grp.add(ls);
   }
+}
+// ---- B: real façades from Mapillary street photos (data/facades, CC BY-SA 4.0, the photographers listed in CREDITS.md).
+// Each passing façade plane (photo coverage and two-photo agreement gates, streetview/realism_poc/tools/facade_texture3.py)
+// is a thin quad 6 cm in front of the tile's wall, its alpha the photo coverage, so the AI texture shows where no photo
+// reached. The photo already holds the daylight: unlit, dimmed with the time of day. Loaded after the world, not on 低.
+const FACADE = { n: 0, mats: [], promise: null };
+function loadFacadePhotos(grp) {
+  const gen = FACADE.gen = (FACADE.gen || 0) + 1; // first: a newer world (or 低) voids the callbacks still in flight
+  for (const m of FACADE.mats) if (m.map) m.map.dispose(); // the world teardown frees materials, not their photos
+  FACADE.n = 0; FACADE.mats = []; FACADE.grp = grp;
+  if (qLevel === 'low' || !setup.photoFacades) return Promise.resolve(0); // an experiment, off by default (see the setting)
+  return fetch('data/facades/facades.json').then(r => r.ok ? r.json() : null).catch(() => null).then(j => {
+    if (!j || gen !== FACADE.gen) return 0;
+    const L = new THREE.TextureLoader();
+    for (const f of j.facades) {
+      const [ox, oy] = f.o, [ux, uy] = f.u, [nx, ny] = f.n, e = 0.06, P = (u, h) => [ox + ux * u + nx * e, h, -(oy + uy * u + ny * e)]; // Blender (x, y, up) -> game (x, up, -y)
+      const g = new THREE.BufferGeometry(), a = P(f.u0, f.z1), b = P(f.u1, f.z1), c = P(f.u0, f.z0), d = P(f.u1, f.z0);
+      g.setAttribute('position', new THREE.Float32BufferAttribute([...a, ...b, ...c, ...d], 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 1, 1, 1, 0, 0, 1, 0], 2)); g.setIndex([0, 2, 1, 1, 2, 3]);
+      const m = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, toneMapped: false, fog: true });
+      const mesh = new THREE.Mesh(g, m); mesh.visible = false; // until its photo has loaded (no white quad)
+      L.load('data/facades/' + f.tex, t => { if (gen !== FACADE.gen) { t.dispose(); return; } t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; m.map = t; m.needsUpdate = true; mesh.visible = true; FACADE.loaded = (FACADE.loaded || 0) + 1; });
+      mesh.userData.detail = true; mesh.renderOrder = 1; grp.add(mesh); FACADE.mats.push(m); FACADE.n++;
+    }
+    facadeLight(); const cr = ' · 外牆照片：Mapillary 貢獻者（CC BY-SA 4.0）', hc = $('#hudCredit'); if (FACADE.n && !hc.textContent.includes(cr)) hc.textContent += cr;
+    return FACADE.n;
+  });
+}
+function facadeLight() { // the photos' own overcast daylight, scaled with the scene: lum of the time of day, darker in rain
+  const P = ATMO_P[ATMO.tod] || ATMO_P.day, k = P.lum * (ATMO.rain ? 0.7 : 1);
+  for (const m of FACADE.mats) m.color.setScalar(k);
 }
 function taipeiScenery(grp) {
   const env = W.M.env, D = W.dist, HWg = W.hwGrid, n = W.n;
@@ -2187,6 +2220,7 @@ function buildMeshes() {
     taipeiScenery(grp);
     if (W.M.occ && W.M.env) buildClutter(grp); // C: clutter at the crossings
     if (W.M.skyline) skylineImpostors(grp, W.M.skyline);
+    FACADE.promise = loadFacadePhotos(grp);
   }
   if (W.city && !W.real) {
     const spots = [], occ = M.occ, free = (x, z) => { const i = Math.floor((x + W.sx / 2) / occ.cs), j = Math.floor((z + W.sz / 2) / occ.cs); return i >= 0 && j >= 0 && i < occ.rw && j < occ.rh && !occ.a[j * occ.rw + i]; };
@@ -2720,7 +2754,7 @@ function loadRapier() {
   if (PHYS.loading || window.TGP_RAPIER === false) return PHYS.loading;
   let mod;
   try { mod = window.TGP_RAPIER_MODULE ? Promise.resolve(window.TGP_RAPIER_MODULE) : import(window.TGP_RAPIER_URL || RAPIER_URL); } catch (e) { mod = Promise.reject(e); }
-  PHYS.loading = mod.then(R => Promise.resolve(R.init()).then(() => R)).then(R => { PHYS.R = R; if (W.col) physWorld(); }).catch(() => { PHYS.R = null; });
+  PHYS.loading = mod.then(R => Promise.resolve(R.init()).then(() => R)).then(R => { PHYS.R = R; if (W.col) physWorld(); }).catch(() => { PHYS.R = null; PHYS.loading = null; }); // a failed load (offline, blocked CDN) can be retried
   return PHYS.loading;
 }
 // a fresh Rapier world for the track just built: the baked boundary as 0.5 m thick walls, the player's car, a debris ground
@@ -2800,14 +2834,14 @@ function physStep(c, dt) {
   for (const o of PHYS.opp.values()) if (o.b.isEnabled()) { o.b.setLinvel({ x: o.vx, y: 0, z: o.vz }, true); o.b.setAngvel({ x: 0, y: 0, z: 0 }, true); }
   w.step();
   const p = b.translation(), q = b.rotation(), v = b.linvel();
-  c.x = p.x; c.z = p.z; c.psi = 2 * Math.atan2(q.y, q.w); c.r = clamp(b.angvel().y, -10, 10); // a glancing box contact at 80 m/s can spin it faster than any real car
+  const r0 = c.r; c.x = p.x; c.z = p.z; c.psi = 2 * Math.atan2(q.y, q.w); c.r = clamp(b.angvel().y, -10, 10); // a glancing box contact at 80 m/s can spin it faster than any real car
   const c2 = Math.cos(c.psi), s2 = Math.sin(c.psi);
   c.vx = v.x * c2 - v.z * s2; c.vy = -v.x * s2 - v.z * c2;
   const dv = Math.hypot(v.x - Vx, v.z - Vz);
   for (const o of PHYS.opp.values()) if (o.b.isEnabled()) { const ov = o.b.linvel(), ex = ov.x - o.vx, ez = ov.z - o.vz; o.dvx += ex; o.dvz += ez; o.dr += o.b.angvel().y * dt; o.maxDv = Math.max(o.maxDv, Math.hypot(ex, ez)); o.vx = ov.x; o.vz = ov.z; } // it keeps the knock for the rest of the frame (re-commanding its own speed every step made it as if infinitely heavy)
   // nothing but a contact changes the car's velocity in the world step (no gravity, no damping): even a car pushing at a
   // barrier with its nose (a few cm/s a step) is touching it, which autoRecover reads from wallT
-  if (dv > 0.002 || (Math.abs(b.angvel().y - c.r) > 0.002 && Math.abs(c.r) < 10)) c.wallT = state.t;
+  if (dv > 0.002 || Math.abs(b.angvel().y - r0) > 0.002) c.wallT = state.t; // r0: the yaw rate the step started with
   if (dv > 0.15) { // a contact changed the car's velocity: where on the car, against what
     c.hit = Math.max(c.hit, dv / 1.25); c.wallT = state.t; PHYS.stat.hits++;
     let best = null, bi = 0;
@@ -2825,19 +2859,20 @@ function oppKnock() {
       const c = o.c, k = c.k % W.n, lx = W.lx[k], lz = W.lz[k];
       const dl = o.dvx * -lz + o.dvz * lx, ds = o.dvx * lx + o.dvz * lz; // along the track / toward its left
       c.v = Math.max(0, c.v + dl); c.kLat = (c.kLat || 0) + ds; c.kYawV = (c.kYawV || 0) + o.dr * 60;
-      if (o.maxDv > 0.5) crashDamage(c.model, null, -Math.sign(dl) * 2, -Math.sign(ds) * 0.8, o.maxDv, null, c);
+      if (o.maxDv > 0.5) crashDamage(c.model, null, -Math.sign(dl) * 2, Math.sign(ds) * 0.8, o.maxDv, null, c); // shoved left (ds > 0): hit on its right (+z)
     }
     o.dvx = o.dvz = o.dr = o.maxDv = 0;
   }
 }
-// Damage from a hit at (lx, lz) on the car (m ahead of its centre, m to its right) with a change of speed dv (m/s).
+// Damage from a hit at (lx, lz) in the car's frame (m ahead of its centre, m to its right = model +z, as Rapier's local
+// contact point; the wheels at z < 0 are the left ones) with a change of speed dv (m/s).
 // Front wing over 8 m/s at the nose, rear wing over 8 m/s at the tail, a wheel over 15 m/s at its corner (not on the
 // beginners' level); every hit over 5 m/s throws a few carbon chips. The part is hidden on the car and a copy flies off.
 const DMG = { FW: 1, RW: 2, W0: 4 }, DMG_NAME = { 1: '前翼', 2: '尾翼', 4: '左前輪', 8: '右前輪', 16: '左後輪', 32: '右後輪' };
 let CHIP = null;
 function crashDamage(mdl, c, lx, lz, dv, other, opp) {
   if (!mdl || dv < 5) return;
-  const host = c || opp, now = state.t; if (host.dmgT && now - host.dmgT < 0.25) return; host.dmgT = now;
+  const host = c || opp, now = state.t; if (host.dmgT && now >= host.dmgT && now - host.dmgT < 0.25) return; host.dmgT = now; /* a new race restarts state.t: an old stamp must not block it */
   const root = mdl.root; root.updateMatrixWorld(true);
   const vel = new THREE.Vector3();
   if (c) { const cp = Math.cos(c.psi), sn = Math.sin(c.psi); vel.set(c.vx * cp - c.vy * sn, 0, -c.vx * sn - c.vy * cp); }
@@ -2849,14 +2884,14 @@ function crashDamage(mdl, c, lx, lz, dv, other, opp) {
   if (lx > 1.4 && dv > 8 && !(mdl.dmg & DMG.FW)) { mdl.dmg |= DMG.FW; fly(mdl.fw, { x: 0.3, y: 0.08, z: 0.95 }, 'box', kick); lost.push(DMG.FW); }
   if (lx < -1.4 && dv > 8 && !(mdl.dmg & DMG.RW)) { mdl.dmg |= DMG.RW; fly(mdl.rw, { x: 0.3, y: 0.3, z: 0.5 }, 'box', kick); lost.push(DMG.RW); }
   if (dv > 15 && setup.level !== 'easy' && Math.abs(lx) > 0.9) {
-    const wi = mdl.wheels.findIndex(wh => (wh.front ? lx > 0 : lx < 0) && Math.sign(-wh.pivot.position.z) === Math.sign(lz || 1)), bit = DMG.W0 << wi;
+    const wi = mdl.wheels.findIndex(wh => (wh.front ? lx > 0 : lx < 0) && Math.sign(wh.pivot.position.z) === Math.sign(lz || 1)), bit = DMG.W0 << wi;
     if (wi >= 0 && !(mdl.dmg & bit)) { mdl.dmg |= bit; fly(mdl.wheels[wi].pivot, { x: 0.36, y: 0.2, z: 0.36 }, 'cylinder', kick); lost.push(bit); }
   }
   if (PHYS.debris) { // carbon chips from the point of contact
     if (!CHIP) CHIP = { g: [new THREE.BoxGeometry(0.22, 0.02, 0.14), new THREE.BoxGeometry(0.12, 0.02, 0.3), new THREE.TetrahedronGeometry(0.12)], m: new THREE.MeshStandardMaterial({ color: lin(0x15171a), roughness: 0.4, metalness: 0.3 }) };
-    const at = new THREE.Vector3(lx, 0.35, -lz).applyMatrix4(root.matrixWorld), n = Math.min(COARSE ? 3 : 5, 1 + Math.floor(dv / 4));
+    const at = new THREE.Vector3(lx, 0.35, lz).applyMatrix4(root.matrixWorld), n = Math.min(COARSE ? 3 : 5, 1 + Math.floor(dv / 4));
     for (let i = 0; i < n; i++) { const m = new THREE.Mesh(CHIP.g[i % 3], CHIP.m); m.position.copy(at).add(new THREE.Vector3(Math.random() - 0.5, Math.random() * 0.3, Math.random() - 0.5)); m.rotation.set(Math.random() * 6, Math.random() * 6, 0); scene.add(m);
-      PHYS.debris.spawn(m, { linvel: { x: vel.x * 0.5 + kick.x + (Math.random() - 0.5) * 6, y: 1.5 + Math.random() * 4, z: vel.z * 0.5 + kick.z + (Math.random() - 0.5) * 6 }, angvel: { x: 20 * Math.random(), y: 20 * Math.random(), z: 20 * Math.random() }, half: { x: 0.1, y: 0.02, z: 0.1 }, density: 600 }); }
+      PHYS.debris.spawn(m, { linvel: { x: vel.x * 0.5 + kick.x + (Math.random() - 0.5) * 6, y: 1.5 + Math.random() * 4, z: vel.z * 0.5 + kick.z + (Math.random() - 0.5) * 6 }, angvel: { x: 20 * Math.random(), y: 20 * Math.random(), z: 20 * Math.random() }, half: { x: 0.1, y: 0.02, z: 0.1 }, density: 600 }) || scene.remove(m); }
   }
   if (c && lost.length) { banner(lost.map(b => DMG_NAME[b]).join('、') + '損壞', 'bad'); shake = Math.max(shake, 0.25); }
   if (c) c.dmg = mdl.dmg;
@@ -2867,7 +2902,7 @@ function flyPart(obj, half, shape, vel, kick, dv) {
   const cl = obj.clone(true); obj.getWorldPosition(cl.position); obj.getWorldQuaternion(cl.quaternion); cl.visible = true;
   cl.traverse(o => { o.castShadow = false; o.visible = true; }); scene.add(cl);
   const r = () => (Math.random() - 0.5) * 2;
-  PHYS.debris.spawn(cl, { linvel: { x: vel.x * 0.6 + r() * 3 + kick.x, y: 2 + Math.random() * 3 + dv * 0.12, z: vel.z * 0.6 + r() * 3 + kick.z }, angvel: { x: r() * 8, y: r() * 8, z: r() * 8 }, half, shape });
+  PHYS.debris.spawn(cl, { linvel: { x: vel.x * 0.6 + r() * 3 + kick.x, y: 2 + Math.random() * 3 + dv * 0.12, z: vel.z * 0.6 + r() * 3 + kick.z }, angvel: { x: r() * 8, y: r() * 8, z: r() * 8 }, half, shape, axis: shape === 'cylinder' ? 'z' : undefined }) || scene.remove(cl); // not spawned: no orphan in the scene
 }
 // an online car's parts, as its own side reports them (presence dm): new losses fly off here too, a mended car is shown whole
 function remoteDamage(r, bits) {
@@ -3396,7 +3431,7 @@ function readSetup() {
   setup.elevated = $('#elevated').checked;
   setup.width = +$('#width').value; setup.banking = $('#banking').checked; setup.walls = $('#walls').checked; setup.wideCorners = $('#wideCorners').checked; setup.aero = +$('#aero').value; setup.bias = +$('#bias').value;
   setup.tc = $('#tc').checked; setup.abs = $('#abs').checked; setup.auto = $('#auto').checked; setup.esc = $('#esc').checked; setup.brakeAssist = $('#brakeAssist').checked;
-  setup.turnHints = $('#turnHints').checked; setup.preview = $('#previewOn').checked; setup.lineGuide = $('#lineGuide').checked;
+  setup.turnHints = $('#turnHints').checked; setup.preview = $('#previewOn').checked; setup.lineGuide = $('#lineGuide').checked; setup.photoFacades = $('#photoFacades').checked;
   setup.steerSens = +$('#steer').value; setup.assist = $('#assist').checked; setup.autogas = $('#autogas').checked; muted = !$('#sound').checked; setVolume(+$('#vol').value / 100, false);
   setup.laps = +$('#laps').value; setup.aiCount = +$('#aiCount').value; setup.aiSkill = +$('#aiSkill').value;
   if (setup.level === 'easy') Object.assign(setup, { aero: 0.5, bias: 57, tc: true, abs: true, auto: true, assist: true, esc: true, brakeAssist: true });
@@ -3631,12 +3666,12 @@ document.querySelectorAll('#steerMode button').forEach(b => b.onclick = () => { 
 document.querySelectorAll('#quality button').forEach(b => b.onclick = () => { setup.quality = b.dataset.q; document.querySelectorAll('#quality button').forEach(x => x.classList.toggle('sel', x === b)); setQuality(); savePrefs(); });
 if (document.fullscreenEnabled) { $('#btnFull').hidden = false; $('#btnFull').onclick = () => { document.documentElement.requestFullscreen().then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {}); }; }
 // per-viewer preferences
-function savePrefs() { try { localStorage.setItem('tgp-prefs', JSON.stringify({ nick: $('#nick').value, steerSens: setup.steerSens, steerMode: setup.steerMode, autogas: setup.autogas, quality: setup.quality, assist: setup.assist, sound: !muted, level: setup.level, volume, turnHints: setup.turnHints, preview: setup.preview, lineGuide: setup.lineGuide, tod: ATMO.tod, rain: ATMO.rain, cloud: ATMO.cloud, tut: TUT.done, wideCorners: setup.wideCorners })); } catch (e) { /* storage unavailable */ } }
+function savePrefs() { try { localStorage.setItem('tgp-prefs', JSON.stringify({ nick: $('#nick').value, steerSens: setup.steerSens, steerMode: setup.steerMode, autogas: setup.autogas, quality: setup.quality, assist: setup.assist, sound: !muted, level: setup.level, volume, turnHints: setup.turnHints, preview: setup.preview, lineGuide: setup.lineGuide, photoFacades: !!setup.photoFacades, tod: ATMO.tod, rain: ATMO.rain, cloud: ATMO.cloud, tut: TUT.done, wideCorners: setup.wideCorners })); } catch (e) { /* storage unavailable */ } }
 function loadPrefs() {
   try {
     const p = JSON.parse(localStorage.getItem('tgp-prefs') || 'null'); if (!p) return;
     if (p.nick) $('#nick').value = p.nick; if (p.steerSens) $('#steer').value = p.steerSens; if (p.steerMode) setup.steerMode = p.steerMode; if (p.quality) setup.quality = p.quality; if (p.level === 'pro' || p.level === 'easy') setup.level = p.level;
-    $('#autogas').checked = !!p.autogas; if (typeof p.wideCorners === 'boolean') $('#wideCorners').checked = p.wideCorners; $('#assist').checked = p.assist !== false; $('#sound').checked = p.sound !== false; if (typeof p.volume === 'number') $('#vol').value = Math.round(p.volume * 100); if (p.turnHints === false) $('#turnHints').checked = false; if (p.preview === false) $('#previewOn').checked = false; if (p.lineGuide === false) $('#lineGuide').checked = false; if (ATMO_P[p.tod]) { ATMO.tod = p.tod; $('#tod').value = p.tod; } if (p.rain) { ATMO.rain = true; ATMO.cloud = false; $('#weather').value = 'rain'; } else if (p.cloud === false) { ATMO.cloud = false; $('#weather').value = 'dry'; } TUT.done = !!p.tut;
+    $('#autogas').checked = !!p.autogas; if (typeof p.wideCorners === 'boolean') $('#wideCorners').checked = p.wideCorners; $('#assist').checked = p.assist !== false; $('#sound').checked = p.sound !== false; if (typeof p.volume === 'number') $('#vol').value = Math.round(p.volume * 100); if (p.turnHints === false) $('#turnHints').checked = false; if (p.preview === false) $('#previewOn').checked = false; if (p.lineGuide === false) $('#lineGuide').checked = false; if (ATMO_P[p.tod]) { ATMO.tod = p.tod; $('#tod').value = p.tod; } if (p.rain) { ATMO.rain = true; ATMO.cloud = false; $('#weather').value = 'rain'; } else if (p.cloud === false) { ATMO.cloud = false; $('#weather').value = 'dry'; } TUT.done = !!p.tut; if (p.photoFacades) { $('#photoFacades').checked = true; setup.photoFacades = true; }
     document.querySelectorAll('#quality button').forEach(x => x.classList.toggle('sel', x.dataset.q === setup.quality));
   } catch (e) { /* storage unavailable */ }
 }
@@ -4142,8 +4177,8 @@ function netOnPeers(ch) {
     if (!r) continue;
     r.inRace = inRace; r.model.root.visible = inRace;
     if (!inRace) continue;
-    if ((+pr.dm | 0) !== (r.model.dmg | 0)) remoteDamage(r, +pr.dm | 0);
     Object.assign(r, { tx: pr.x, ty: pr.y, tz: pr.z, tq: Array.isArray(pr.q) ? pr.q : [0, 0, 0, 1], v: +pr.v || 0, lat: +pr.lat || 0, prog: +pr.prog || 0, lap: +pr.lap || 0, fin: typeof pr.fin === 'number' ? pr.fin : NaN, best: typeof pr.best === 'number' ? pr.best : Infinity, t: performance.now() });
+    if ((+pr.dm | 0) !== (r.model.dmg | 0)) remoteDamage(r, +pr.dm | 0); // after the pose and speed: the parts fly from where the car is
   }
   if (!$('#setup').hidden) netUi(); else updateStartBtn();
 }
