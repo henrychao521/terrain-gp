@@ -2646,6 +2646,9 @@ function physStep(c, dt) {
   c.vx = v.x * c2 - v.z * s2; c.vy = -v.x * s2 - v.z * c2;
   const dv = Math.hypot(v.x - Vx, v.z - Vz);
   for (const o of PHYS.opp.values()) if (o.b.isEnabled()) { const ov = o.b.linvel(), ex = ov.x - o.vx, ez = ov.z - o.vz; o.dvx += ex; o.dvz += ez; o.dr += o.b.angvel().y * dt; o.maxDv = Math.max(o.maxDv, Math.hypot(ex, ez)); o.vx = ov.x; o.vz = ov.z; } // it keeps the knock for the rest of the frame (re-commanding its own speed every step made it as if infinitely heavy)
+  // nothing but a contact changes the car's velocity in the world step (no gravity, no damping): even a car pushing at a
+  // barrier with its nose (a few cm/s a step) is touching it, which autoRecover reads from wallT
+  if (dv > 0.002 || (Math.abs(b.angvel().y - c.r) > 0.002 && Math.abs(c.r) < 10)) c.wallT = state.t;
   if (dv > 0.15) { // a contact changed the car's velocity: where on the car, against what
     c.hit = Math.max(c.hit, dv / 1.25); c.wallT = state.t; PHYS.stat.hits++;
     let best = null, bi = 0;
