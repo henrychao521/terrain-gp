@@ -617,7 +617,12 @@ renderer.outputEncoding = THREE.sRGBEncoding;
 // AgX tone mapping (three r128 has none: it is put in as the custom operator; the same code three r160 ships), then a
 // small grade calibrated against Mapillary photos of the street (TONE: white balance, saturation, contrast around mid grey).
 // window.TGP_TONE = 'aces' keeps the old ACES curve for comparison.
-const TONE = { wb: [1, 1, 1], sat: 1, con: 1, mid: 0.18 };
+const TONE = { wb: [0.97, 1, 1.03], sat: 0.88, con: 1.06, mid: 0.18 };
+// colour calibration against Mapillary street photos of the 中正紀念堂 loop (Mask2Former classes, work/calib): the overcast
+// sky was 23 L* darker than the photos, sidewalks 28 brighter, façades 13 brighter and warmer, foliage far too yellow (b* +28).
+// Multipliers on the materials (linear colour); TONE above is the light global part. Re-measured with calib_fit.py --eval.
+const CAL = { exp: 0.82, skyGain: 2.3, sky: [1.0, 1.01, 1.04], walk: [0.34, 0.34, 0.35], bld: [0.59, 0.61, 0.68], veg: [0.8, 0.74, 1.4], vegModel: [0.8, 0.77, 0.76] }; // vegModel: the tree models share one material with the trunk: no blue lift there (it went violet)
+const calTint = (c, k) => c.setRGB(c.r * CAL[k][0], c.g * CAL[k][1], c.b * CAL[k][2]);
 function toneChunk() {
   const f = v => (+v).toFixed(5);
   THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace(/vec3 CustomToneMapping\( vec3 color \) \{ return color; \}|vec3 CustomToneMapping\(vec3 color\)\{[\s\S]*?\}\/\*tgp\*\//, `vec3 CustomToneMapping(vec3 color){
@@ -660,13 +665,13 @@ const RAIN = (() => { // streaks fall and wrap around the camera in the vertex s
     fragmentShader: 'void main(){ gl_FragColor = vec4(0.72, 0.77, 0.84, 0.32); }' });
   const mesh = new THREE.LineSegments(g, mat); mesh.frustumCulled = false; mesh.visible = false; return { mesh, u };
 })();
-const SKY_U = { sunDir: { value: SUN_DIR }, time: { value: 0 }, horizon: { value: SKY.horizon }, zenith: { value: new THREE.Color(0.07, 0.2, 0.55) }, cover: { value: 0 }, cloudLit: { value: 1 }, sunGlow: { value: 1 } };
+const SKY_U = { sunDir: { value: SUN_DIR }, time: { value: 0 }, horizon: { value: SKY.horizon }, zenith: { value: new THREE.Color(0.07, 0.2, 0.55) }, cover: { value: 0 }, cloudLit: { value: 1 }, sunGlow: { value: 1 }, gain: { value: 1 } };
 function skyMaterial() {
   // single-scattering style gradient, Mie glow around the sun and fbm cumulus projected on a cloud plane
   return new THREE.ShaderMaterial({
     uniforms: SKY_U,
     vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize(position); vec4 p = projectionMatrix * modelViewMatrix * vec4(position,1.0); gl_Position = p.xyww; }',
-    fragmentShader: `uniform vec3 sunDir, horizon, zenith; uniform float time, cover, cloudLit, sunGlow; varying vec3 vDir;
+    fragmentShader: `uniform vec3 sunDir, horizon, zenith; uniform float time, cover, cloudLit, sunGlow, gain; varying vec3 vDir;
       float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
         return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y); }
@@ -685,7 +690,7 @@ function skyMaterial() {
           c = mix(c, cc, cov * smoothstep(0.0, 0.2, d.y) * 0.95);
         }
         c = mix(c, horizon * 0.82, smoothstep(0.02, -0.06, d.y));
-        gl_FragColor = vec4(c, 1.0);
+        gl_FragColor = vec4(c * gain, 1.0);
         #include <tonemapping_fragment>
         #include <encodings_fragment>
       }`,
@@ -695,7 +700,9 @@ function skyMaterial() {
 const sky = new THREE.Mesh(new THREE.SphereGeometry(9000, 32, 16), skyMaterial()); sky.frustumCulled = false; sky.renderOrder = -1; scene.add(sky);
 const ENV_SCENE = new THREE.Scene(); ENV_SCENE.add(new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), skyMaterial()));
 function envRefresh() { // image-based light for paint, carbon and wet asphalt reflections, from the current sky
+  const g = SKY_U.gain.value; SKY_U.gain.value = 1; // the calibration's sky gain is for the eye (a clipped photo sky), not for the light it casts
   const pm = new THREE.PMREMGenerator(renderer), old = scene.environment; scene.environment = pm.fromScene(ENV_SCENE, 0.02).texture; pm.dispose(); if (old) old.dispose();
+  SKY_U.gain.value = g;
 }
 envRefresh();
 const hemi = new THREE.HemisphereLight(lin(0xbcd6f5), lin(0x5f5b4c), 0.62); scene.add(hemi);
@@ -720,14 +727,14 @@ function applyAtmo() {
   SKY.horizon.setRGB(...P.hor); SKY_U.zenith.value.setRGB(...P.zen);
   // overcast (the default): a bright, even grey sky; the sun is a dim, wide light, so shadows are faint and soft and the sky
   // light (hemisphere) carries the scene; a light haze. Rain is darker still and wins over overcast.
-  const oc = ATMO.cloud && !r, ocGrey = new THREE.Color(0.74, 0.76, 0.79).multiplyScalar(P.lum);
-  if (oc) { SKY.horizon.lerp(ocGrey, 0.85); SKY_U.zenith.value.lerp(ocGrey.clone().multiplyScalar(0.82), 0.9); sun.intensity = P.si * 0.38; sun.color.lerp(new THREE.Color(1, 1, 1), 0.7); hemi.intensity = P.hi * 1.55; hemi.color.copy(lin(0xd9dee6)); }
+  const oc = ATMO.cloud && !r, ocGrey = new THREE.Color(...CAL.sky).multiplyScalar(P.lum);
+  if (oc) { SKY.horizon.lerp(ocGrey, 0.85); SKY_U.zenith.value.lerp(ocGrey.clone().multiplyScalar(0.92), 0.9); sun.intensity = P.si * 0.38; sun.color.lerp(new THREE.Color(1, 1, 1), 0.7); hemi.intensity = P.hi * 1.55; hemi.color.copy(lin(0xd9dee6)); }
   if (r) { SKY.horizon.lerp(grey, 0.75); SKY_U.zenith.value.lerp(grey.multiplyScalar(0.75), 0.8); }
-  SKY_U.cover.value = r ? 1 : oc ? 0.92 : 0; SKY_U.cloudLit.value = P.cl * (r ? 0.75 : oc ? 0.92 : 1); SKY_U.sunGlow.value = r || oc ? 0 : P.glow;
-  scene.fog.color.copy(SKY.horizon).multiplyScalar(0.95); scene.fog.density = P.fog * (r ? 5 : oc ? 2.2 : 1);
+  SKY_U.cover.value = r ? 1 : oc ? 0.92 : 0; SKY_U.cloudLit.value = P.cl * (r ? 0.75 : oc ? 0.92 * CAL.sky[1] : 1); SKY_U.gain.value = oc ? CAL.skyGain : 1; // overcast: the cloud deck is the sky, brightened by the calibration SKY_U.sunGlow.value = r || oc ? 0 : P.glow;
+  scene.fog.color.copy(SKY.horizon).multiplyScalar(oc ? 0.95 / CAL.sky[1] : 0.95); // haze keeps its old tone: a brighter sky must not lift the far façades scene.fog.density = P.fog * (r ? 5 : oc ? 2.2 : 1);
   sun.shadow.radius = oc || r ? 7 : 2; const st = oc || r ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap; // PCF with a wide radius: soft overcast shadows (PCFSoft ignores radius in r128)
   if (renderer.shadowMap.type !== st) { renderer.shadowMap.type = st; if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { m.needsUpdate = true; }); }); }
-  renderer.toneMappingExposure = P.exp; if (POST.bloom) POST.bloom.strength = P.bloom; SKYLINE_U.lum.value = P.lum;
+  renderer.toneMappingExposure = P.exp * (oc ? CAL.exp : 1); if (POST.bloom) POST.bloom.strength = P.bloom; SKYLINE_U.lum.value = P.lum;
   headlight.intensity = P.night > 0.3 || r ? 2.2 + 2 * P.night : 0;
   if (W.lampPools) W.lampPools.visible = P.night > 0.3; if (W.lampPools) W.lampPools.material.opacity = 0.55 * P.night;
   if (W.asphalt) { W.asphalt.roughness = r ? 0.42 : 0.8; W.asphalt.envMapIntensity = r ? 0.75 : 0.5; W.asphalt.color.setScalar(r ? 0.5 : 1); W.asphalt.normalScale.setScalar(r ? 0.22 : 0.55); } // wet: darker, smoother, softer grain
@@ -1337,7 +1344,7 @@ function buildTaipeiStreet(grp, ribbon, S) {
     for (let k = 0; k < n; k++) { const hs = side > 0 ? W.hwL[k] : W.hwR[k], t = (hs + 1.8) * side, x = X[k] + W.lx[k] * t, z = Z[k] + W.lz[k] * t;
       if (onDeck(k) || sideStreetAt(x, z, -W.lz[k], W.lx[k]) || gridSample(W.dist, x, z) < hs + 1.2) o[k] = 1; }
     const c = o.slice(); for (let k = 0; k < n; k++) if (c[k]) for (let q = -2; q <= 2; q++) o[(k + q + n) % n] = 1; return o; };
-  const walkM = new THREE.MeshStandardMaterial({ map: TEX.walk, roughness: 0.85, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+  const walkM = new THREE.MeshStandardMaterial({ map: TEX.walk, color: calTint(new THREE.Color(1, 1, 1), 'walk'), roughness: 0.85, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
   const kerbM = new THREE.MeshStandardMaterial({ color: lin(0xa7a49c), roughness: 0.8, side: THREE.DoubleSide });
   // what lies beyond the kerb, read from street photos (data/street_facts/xsec.json): planted belt instead of paving where the photos show one
   const XS = W.M.xsec || [], belt = sd => { const g = new Uint8Array(n); if (!XS.length) return g;
@@ -1402,6 +1409,124 @@ function skylineImpostors(grp, S) {
   });
   mat.uniforms.lum = SKYLINE_U.lum; mat.uniforms.sunDir = { value: SUN_DIR }; // merge() clones: keep the live objects
   const mesh = new THREE.Mesh(g, mat); mesh.name = 'skyline'; mesh.frustumCulled = false; grp.add(mesh);
+}
+// ---- C: street clutter where a driver looks, at the crossings: scooters parked on the corner, standing lightbox signs,
+// crates and pots at the arcade mouths, wires over the road. Nothing ever stands on a carriageway: clutterFree() keeps clear
+// of the circuit's road and barrier band (W.dist / W.hwGrid), of every OSM street around (its width + margin) and of the
+// buildings; tools/test/clutter_check.py re-checks every spot by brute force. CLUTTER.spots lists them (tests).
+const CLUTTER = { spots: [] };
+function inBuilding(x, z, pad) { // exact footprint test (the 4 m occupancy grid misses thin buildings), with a pad in metres
+  if (!W.bldGrid) { const G = new Map(), cs = 20; W.M.blds.forEach((b, bi) => { let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (let i = 0; i < b.p.length; i += 2) { x0 = Math.min(x0, b.p[i]); x1 = Math.max(x1, b.p[i]); z0 = Math.min(z0, b.p[i + 1]); z1 = Math.max(z1, b.p[i + 1]); }
+    for (let i = Math.floor(x0 / cs); i <= Math.floor(x1 / cs); i++) for (let j = Math.floor(z0 / cs); j <= Math.floor(z1 / cs); j++) { const k = i + ',' + j; if (!G.has(k)) G.set(k, []); G.get(k).push(bi); } }); W.bldGrid = { G, cs }; }
+  const { G, cs } = W.bldGrid, lst = G.get(Math.floor(x / cs) + ',' + Math.floor(z / cs)); if (!lst) return false;
+  for (const bi of lst) { const p = W.M.blds[bi].p, m = p.length / 2; let c = false, near = false;
+    for (let i = 0, j = m - 1; i < m; j = i++) { const xi = p[i * 2], zi = p[i * 2 + 1], xj = p[j * 2], zj = p[j * 2 + 1]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c;
+      const dx = xj - xi, dz = zj - zi, f = clamp(((x - xi) * dx + (z - zi) * dz) / (dx * dx + dz * dz || 1), 0, 1); if (Math.hypot(x - xi - dx * f, z - zi - dz * f) < pad) near = true; }
+    if (c || near) return true; }
+  return false;
+}
+function clutterFree(x, z, margin = 0.6) {
+  if (inBuilding(x, z, 0.4)) return false;
+  const occ = W.M.occ, i = Math.floor((x + W.sx / 2) / occ.cs), j = Math.floor((z + W.sz / 2) / occ.cs);
+  if (i < 0 || j < 0 || i >= occ.rw || j >= occ.rh || occ.a[j * occ.rw + i]) return false;
+  if (gridSample(W.dist, x, z) < gridSample(W.hwGrid, x, z) + 1.0 + margin) return false;
+  const G = W.roadGrid; if (!G) return true;
+  const ci = Math.floor(x / G.cs), cj = Math.floor(z / G.cs);
+  for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) {
+    const lst = G.grid.get((ci + a) + ',' + (cj + b)); if (!lst) continue;
+    for (let e = 0; e < lst.length; e += 2) {
+      const r = W.M.roads[lst[e]], q = lst[e + 1], x0 = r.p[q], z0 = r.p[q + 1], dx = r.p[q + 2] - x0, dz = r.p[q + 3] - z0, l2 = dx * dx + dz * dz || 1;
+      const f = clamp(((x - x0) * dx + (z - z0) * dz) / l2, 0, 1);
+      if (Math.hypot(x - x0 - dx * f, z - z0 - dz * f) < (r.w || 6) / 2 + margin) return false;
+    }
+  }
+  return true;
+}
+function buildingBehind(x, z, ox, oz, d0, d1) { // a building within d0..d1 m along (ox, oz): a frontage, not a side street mouth
+  const occ = W.M.occ;
+  for (let d = d0; d <= d1; d += 1) { const i = Math.floor((x + ox * d + W.sx / 2) / occ.cs), j = Math.floor((z + oz * d + W.sz / 2) / occ.cs); if (i >= 0 && j >= 0 && i < occ.rw && j < occ.rh && occ.a[j * occ.rw + i]) return true; }
+  return false;
+}
+function buildClutter(grp) {
+  CLUTTER.spots = [];
+  const env = W.M.env, n = W.n, ds = W.ds, r = mulberry32(W.n * 7 + 11), S = CLUTTER.spots;
+  const ks = []; for (const [x, z] of env.crossings) { const k = nearestSample(x, z, 9); if (k >= 0 && !onDeck(k) && !ks.some(o => Math.min(Math.abs(o - k), n - Math.abs(o - k)) * ds < 40)) ks.push(k); }
+  const at = (k, lat) => [W.x[k] + W.lx[k] * lat, W.z[k] + W.lz[k] * lat];
+  const scoot = [], signs = [], crates = [], pots = [], wires = [];
+  for (const k of ks) {
+    const ok = [-1, 1].map(sd => { // the two sides of the road at this crossing
+      const hw = sd > 0 ? W.hwL : W.hwR, run = [];
+      for (let o = -26; o <= 26; o += 2) {
+        if (Math.abs(o) < 5) { run.push(null); continue; } // the zebra and the corner radius stay clear
+        const kk = (k + Math.round(o / ds) + n) % n, lat = sd * (hw[kk] + 2.2), [x, z] = at(kk, lat);
+        const fine = clutterFree(x, z) && buildingBehind(x, z, W.lx[kk] * sd, W.lz[kk] * sd, 2, 9);
+        run.push(fine ? { kk, sd, x, z, lat } : null);
+      }
+      return run;
+    });
+    for (const run of ok) {
+      // scooters: the longest stretch of good kerb on each side of the crossing, parked nose to the road, 0.85 m apart
+      for (const half of [run.slice(0, run.length >> 1), run.slice(run.length >> 1)]) {
+        let best = [], cur = []; for (const c of half) { if (c) { cur.push(c); if (cur.length > best.length) best = cur.slice(); } else cur = []; }
+        if (best.length < 2 || r() < 0.25) continue;
+        const a = best[0], b = best[best.length - 1], L = Math.hypot(b.x - a.x, b.z - a.z), cnt = Math.min(9, Math.floor(L / 0.85) + 1);
+        const ox = W.lx[a.kk] * a.sd, oz = W.lz[a.kk] * a.sd; // outward
+        for (let i = 0; i < cnt; i++) {
+          if (r() < 0.2) continue; // gaps in the row
+          const f = cnt > 1 ? i / (cnt - 1) : 0.5, x = a.x + (b.x - a.x) * f, z = a.z + (b.z - a.z) * f;
+          if (!clutterFree(x, z, 0.9)) continue; // the scooter's own length (1.8 m) stays off the road
+          scoot.push([x, z, Math.atan2(oz, -ox) + (r() - 0.5) * 0.25]); S.push({ kind: 'scooter', x, z });
+        }
+        // a standing lightbox sign at one end, crates or a pot at the other (nearer the shop fronts)
+        const e1 = r() < 0.5 ? a : b, e2 = e1 === a ? b : a;
+        { const [x, z] = [e1.x + ox * 1.3, e1.z + oz * 1.3]; if (clutterFree(x, z, 0.8)) { signs.push([x, z, Math.atan2(W.lz[e1.kk], -W.lx[e1.kk]) + (r() - 0.5) * 0.5, Math.floor(r() * 4)]); S.push({ kind: 'sign', x, z }); } } // the sign faces along the street, to the traffic either way
+        { const [x, z] = [e2.x + ox * 1.6, e2.z + oz * 1.6]; if (clutterFree(x, z, 0.8)) { if (r() < 0.6) { const nC = 1 + Math.floor(r() * 3); for (let i = 0; i < nC; i++) crates.push([x + (r() - 0.5) * 0.3, z + (r() - 0.5) * 0.3, r() * 3, i, Math.floor(r() * 3)]); } else pots.push([x, z]); S.push({ kind: 'crate', x, z }); } }
+      }
+    }
+    // wires across the road where both sides have a frontage close to the crossing
+    const kw = (k + Math.round((r() < 0.5 ? 7 : -7) / ds) + n) % n;
+    const L0 = W.hwR[kw] + 3, L1 = W.hwL[kw] + 3, [xa, za] = at(kw, -L0), [xb, zb] = at(kw, L1);
+    if (buildingBehind(xa, za, -W.lx[kw], -W.lz[kw], 0, 6) && buildingBehind(xb, zb, W.lx[kw], W.lz[kw], 0, 6) && r() < 0.7) {
+      const nW = 2 + Math.floor(r() * 3), ya = Hq(xa, za), yb = Hq(xb, zb);
+      for (let w = 0; w < nW; w++) { const h = 6.8 + w * 0.35 + r() * 0.3, sag = 0.5 + r() * 0.5, dz2 = (r() - 0.5) * 1.6, tx = -W.lz[kw] * dz2, tz = W.lx[kw] * dz2;
+        wires.push([xa + tx, ya + h, za + tz, xb - tx * 0.3, yb + h + (r() - 0.5) * 0.6, zb - tz * 0.3, sag]); }
+      S.push({ kind: 'wire', x: (xa + xb) / 2, z: (za + zb) / 2, overhead: true });
+    }
+  }
+  const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), eu = new THREE.Euler(), ps = new THREE.Vector3(), sc = new THREE.Vector3(1, 1, 1);
+  const place = (im, i, x, z, yaw, y = 0) => { ps.set(x, Hq(x, z) + y, z); eu.set(0, yaw, 0); q4.setFromEuler(eu); m4.compose(ps, q4, sc); im.setMatrixAt(i, m4); };
+  const add = im => { im.userData.detail = true; im.receiveShadow = true; grp.add(im); return im; };
+  if (scoot.length && PROPS && PROPS.scooter) PROPS.scooter.forEach((part, pi) => {
+    const im = new THREE.InstancedMesh(part.g, part.m, scoot.length); scoot.forEach(([x, z, yaw], i) => { place(im, i, x, z, yaw); if (pi === 0) im.setColorAt(i, SCOOTER_COLORS[(i * 5 + ((x * 3) | 0)) & 7]); }); add(im).castShadow = pi === 0;
+  });
+  if (signs.length) { // lightbox: white box, a vertical word per side in one of four colour schemes
+    const W4 = [['小吃', '#c4212a'], ['咖啡', '#2a5aa8'], ['早餐', '#d6831a'], ['藥局', '#1f8a4c']];
+    const tex = canvasTex(512, 256, (g, w, h) => { W4.forEach(([t, c], i) => { const x0 = i * 128; g.fillStyle = '#f6f4ee'; g.fillRect(x0, 0, 128, h); g.fillStyle = c; g.fillRect(x0 + 8, 8, 112, h - 16); g.fillStyle = '#ffffff'; g.font = '700 84px "Noto Sans TC", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t[0], x0 + 64, h * 0.29); g.fillText(t[1], x0 + 64, h * 0.71); }); }, true, false);
+    W4.forEach((_, d) => {
+      const list = signs.filter(s => s[3] === d); if (!list.length) return;
+      const g = new THREE.BoxGeometry(0.55, 1.8, 0.24); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, (d + uv.getX(i)) / 4); g.translate(0, 1.1, 0); // 2 m tall: reads over the water barriers
+      const base = new THREE.CylinderGeometry(0.05, 0.05, 0.2, 6); base.translate(0, 0.1, 0);
+      const im = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.4, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.18 }), list.length);
+      const ib = new THREE.InstancedMesh(base, new THREE.MeshStandardMaterial({ color: 0x3a3a3c, roughness: 0.6 }), list.length);
+      list.forEach(([x, z, yaw], i) => { place(im, i, x, z, yaw); place(ib, i, x, z, yaw); }); add(im).castShadow = true; add(ib);
+    });
+  }
+  if (crates.length) {
+    const g = new THREE.BoxGeometry(0.52, 0.3, 0.36); g.translate(0, 0.15, 0); const cols = [0x2a62b8, 0xc4302b, 0xe2b72f].map(c => lin(c));
+    const im = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ roughness: 0.55 }), crates.length);
+    crates.forEach(([x, z, yaw, lvl, c], i) => { place(im, i, x, z, yaw, lvl * 0.3); im.setColorAt(i, cols[c]); }); add(im);
+  }
+  if (pots.length) {
+    const g = new THREE.CylinderGeometry(0.3, 0.22, 0.5, 10); g.translate(0, 0.25, 0); const lf = new THREE.IcosahedronGeometry(0.42, 0); lf.translate(0, 0.78, 0);
+    const im = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: lin(0x7a5236), roughness: 0.8 }), pots.length), il = new THREE.InstancedMesh(lf, new THREE.MeshStandardMaterial({ color: lin(0x3c6a2e), roughness: 0.9, flatShading: true }), pots.length);
+    pots.forEach(([x, z], i) => { place(im, i, x, z, i); place(il, i, x, z, i * 1.7); }); add(im); add(il);
+  }
+  if (wires.length) { // sagging catenaries as line segments, 16 pieces each
+    const pos = [];
+    for (const [ax, ay, az, bx, by, bz, sag] of wires) for (let i = 0; i < 16; i++) for (const t of [i / 16, (i + 1) / 16]) pos.push(ax + (bx - ax) * t, ay + (by - ay) * t - 4 * sag * t * (1 - t), az + (bz - az) * t);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    const ls = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x1d1f22 })); ls.userData.detail = true; grp.add(ls);
+  }
 }
 function taipeiScenery(grp) {
   const env = W.M.env, D = W.dist, HWg = W.hwGrid, n = W.n;
@@ -1631,7 +1756,7 @@ function loadTile(file, M, retry = 1) {
   if (!TILE_CACHE.has(file)) TILE_CACHE.set(file, Promise.all([new Promise((ok, fail) => {
     gltfLoader().load(file, g => {
       const detail = [];
-      g.scene.traverse(o => { o.userData.tile = true; if (o.userData.detail) detail.push(o); if (o.isMesh) { o.castShadow = o.receiveShadow = true; const m = o.material; if (m.map) m.map.anisotropy = 4; } });
+      g.scene.traverse(o => { o.userData.tile = true; if (o.userData.detail) detail.push(o); if (o.isMesh) { o.castShadow = o.receiveShadow = true; const m = o.material; if (m.map) m.map.anisotropy = 4; if (/^(facade|storefront)/.test(m.name) && !m.userData.cal) { calTint(m.color, 'bld'); m.userData.cal = true; } } });
       g.scene.userData.detail = detail; ok(g.scene);
     }, undefined, fail);
   }), fetch(file.replace(/\.gltf$/, '.inst.json')).then(r => r.ok ? r.json() : null).catch(() => null)]).then(([sc, js]) => {
@@ -1649,7 +1774,7 @@ function loadProps() {
   if (!window.THREE.GLTFLoader) return Promise.resolve(null);
   return new Promise(ok => gltfLoader().load('models/props/props.gltf', g => {
     const P = {};
-    for (const node of g.scene.children) { const parts = []; node.traverse(o => { if (o.isMesh) { o.material.userData.prop = true; parts.push({ g: o.geometry, m: o.material }); } }); P[node.name] = parts; }
+    for (const node of g.scene.children) { const parts = []; node.traverse(o => { if (o.isMesh) { o.material.userData.prop = true; if (/^tree_/.test(o.material.name) && !o.material.userData.cal) { calTint(o.material.color, 'vegModel'); o.material.userData.cal = true; } parts.push({ g: o.geometry, m: o.material }); } }); P[node.name] = parts; }
     ok(PROPS = P);
   }, undefined, () => ok(null)));
 }
@@ -1743,7 +1868,7 @@ function buildMeshes() {
       else if (m === 2) { wg = 1; wd = 0.1; }
       else { wg = 0.08; ws = 1; }
       c.setRGB(1, 1, 1);
-      if (D[o] < hw + 10) { wg = 0; wd = 0; ws = 1; c.setRGB(0.86, 0.86, 0.86); }
+      if (D[o] < hw + 10) { wg = 0; wd = 0; ws = 1; calTint(c.setRGB(0.86, 0.86, 0.86), 'walk'); } else if (ws) calTint(c, 'walk'); // paving: darker, as in the photos
     } else {
       const t = (H[o] - lo) / (hi - lo + 1e-6);
       normalAt(x, z, nrm);
@@ -2010,7 +2135,7 @@ function buildMeshes() {
       spots.forEach(([x, z, s, kind], i) => {
         const side = TREE_ATLAS.size[MODEL[kind]] * s * 9 / NATIVE_H[kind];
         sc.set(side, side, side); ps.set(x, Hq(x, z) - 0.2, z); eu.set(0, tr() * Math.PI, 0); q4.setFromEuler(eu); m4.compose(ps, q4, sc);
-        cards.setMatrixAt(i, m4); cellA.setX(i, kind); tc.setHSL(0.25, 0.1, 0.45 + tr() * 0.1).multiplyScalar(2.1); cards.setColorAt(i, tc);
+        cards.setMatrixAt(i, m4); cellA.setX(i, kind); calTint(tc.setHSL(0.25, 0.1, 0.45 + tr() * 0.1).multiplyScalar(2.1), 'veg'); cards.setColorAt(i, tc);
       });
       q4.identity(); cards.castShadow = true; cards.receiveShadow = true; grp.add(cards); return cards;
     };
@@ -2019,7 +2144,7 @@ function buildMeshes() {
     if (PROPS && PROPS.tree_camphor) { // the species group of each surveyed tree picks its model
       const lr = mulberry32(8), kinds = {}; for (const k of MODEL) if (PROPS[k]) kinds[k] = PROPS[k];
       const mk = (x, z, s, kind) => { const h = s * 9, f = h / NATIVE_H[kind]; eu.set(0, lr() * Math.PI * 2, 0); q4.setFromEuler(eu); return new THREE.Matrix4().compose(new THREE.Vector3(x, Hq(x, z) - 0.2, z), q4.clone(), new THREE.Vector3(f, f, f)); };
-      const tint = () => new THREE.Color().setHSL(0.25, 0.1, 0.45 + lr() * 0.1).multiplyScalar(2.1);
+      const tint = () => calTint(new THREE.Color().setHSL(0.25, 0.1, 0.45 + lr() * 0.1).multiplyScalar(2.1), 'veg');
       // ~3500 triangles a model: the cards past this range carry the same silhouettes, so the near set can stay small
       const cap = COARSE ? 150 : 600, R = COARSE ? 70 : 160, item = ([x, z, s, kind]) => { const k = kinds[MODEL[kind]] ? kind : 0; return { m: mk(x, z, s, k), kind: MODEL[k], c: tint() }; };
       if (fs) nearLod(grp, fs, street.map(item), kinds, cap, R);
@@ -2027,6 +2152,7 @@ function buildMeshes() {
       q4.identity();
     }
     taipeiScenery(grp);
+    if (W.M.occ && W.M.env) buildClutter(grp); // C: clutter at the crossings
     if (W.M.skyline) skylineImpostors(grp, W.M.skyline);
   }
   if (W.city && !W.real) {
