@@ -2604,7 +2604,7 @@ function physWalls(force) {
     const len = Math.hypot(C.ex[s], C.ez[s]);
     const cx = C.ax[s] + C.ex[s] / 2 - C.nx[s] * 0.25, cz = C.az[s] + C.ez[s] / 2 - C.nz[s] * 0.25; // the inner face lies on the piece
     P.live.set(s, w.createCollider(R.ColliderDesc.cuboid(len / 2 + 0.04, 0.8, 0.25).setTranslation(cx, C.y[s] + 0.5, cz).setRotation(yawQ(Math.atan2(-C.ez[s], C.ex[s])))
-      .setFriction(0.35).setRestitution(0.2).setCollisionGroups(grp(G_WALL, G_CAR | G_OPP | G_DEB)), PHYS.fixed));
+      .setFriction(0.15).setRestitution(0.2).setCollisionGroups(grp(G_WALL, G_CAR | G_OPP | G_DEB)), PHYS.fixed)); // concrete and water barriers: a car scrapes along them
   }
 }
 const carCollider = R => R.ColliderDesc.cuboid(CAR_HX, CAR_HY, CAR_HZ).setTranslation(0, CAR_Y0, 0).setFriction(0.3).setRestitution(0.25)
@@ -2845,7 +2845,9 @@ function autoRecover(dt, inp) {
     // collision v2: the car has its real length and is no longer turned along the barrier by the contact itself, so it backs
     // out further (5 m, up to 3 s) to have the room to turn
     const far = W.col ? 5 : 2.5, tMax = W.col ? 3.0 : 2.0;
-    if (dist >= far || angleDeg < 35) REC.phase = 'resume';
+    // Rapier: a car wedged against a barrier that closes in at a few degrees stands still with its nose along the road, so
+    // 'already turned along the road' ends the reverse only once it has backed off a little (or it would cycle forever)
+    if (dist >= far || (angleDeg < 35 && (!PHYS.on || dist >= 1.5))) REC.phase = 'resume';
     else if (REC.t >= tMax) {
       if (dist < 0.3) { resetToTrack(); REC.phase = 'drive'; REC.t = 0; REC.activeRev = false; return; }
       REC.phase = 'resume';

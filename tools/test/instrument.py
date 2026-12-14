@@ -31,7 +31,7 @@ MARKER = '.tgp-instrumented-copy'  # written into every copy; a directory withou
 EXPORTS = [
     'sun', 'SUN_DIR', 'Sq', 'sky', 'RACE', 'opponentsStep', 'setupGrid', 'wrapGap', 'renderer', 'POST', 'state',
     'setup', 'CITY', 'PERF', 'scene', 'applyQuality', 'camera', 'car', 'physicsStep', 'readInput', 'inp', 'keys',
-    'touch', 'W', 'ATMO', 'applyAtmo', 'setTone', 'TONE', 'PHYS', 'loadRapier', 'physWorld', 'crashDamage', 'repairCar', 'dmgAero', 'placeCar', 'carModel', 'SPEC', 'genPreset', 'buildWorld', 'TER', 'selectMap', 'gearLogic',
+    'touch', 'W', 'ATMO', 'applyAtmo', 'setTone', 'TONE', 'PHYS', 'loadRapier', 'physWorld', 'crashDamage', 'repairCar', 'dmgAero', 'placeCar', 'carModel', 'REC', 'SPEC', 'genPreset', 'buildWorld', 'TER', 'selectMap', 'gearLogic',
 ]
 EXTRA = {'buildProfileFn': 'buildProfile', 'q': '() => qLevel'}  # exported under another name / as an expression
 
