@@ -614,7 +614,35 @@ const AA = wantAA(SAVED_Q);
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: AA, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, COARSE ? 1.5 : 2));
 renderer.outputEncoding = THREE.sRGBEncoding;
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
+// AgX tone mapping (three r128 has none: it is put in as the custom operator; the same code three r160 ships), then a
+// small grade calibrated against Mapillary photos of the street (TONE: white balance, saturation, contrast around mid grey).
+// window.TGP_TONE = 'aces' keeps the old ACES curve for comparison.
+const TONE = { wb: [1, 1, 1], sat: 1, con: 1, mid: 0.18 };
+function toneChunk() {
+  const f = v => (+v).toFixed(5);
+  THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace(/vec3 CustomToneMapping\( vec3 color \) \{ return color; \}|vec3 CustomToneMapping\(vec3 color\)\{[\s\S]*?\}\/\*tgp\*\//, `vec3 CustomToneMapping(vec3 color){
+  const mat3 s2r = mat3(vec3(0.6274, 0.0691, 0.0164), vec3(0.3293, 0.9195, 0.0880), vec3(0.0433, 0.0113, 0.8956));
+  const mat3 r2s = mat3(vec3(1.6605, -0.1246, -0.0182), vec3(-0.5876, 1.1329, -0.1006), vec3(-0.0728, -0.0083, 1.1187));
+  const mat3 agxIn = mat3(0.856627153315983, 0.137318972929847, 0.11189821299995, 0.0951212405381588, 0.761241990602591, 0.0767994186031903, 0.0482516061458583, 0.101439036467562, 0.811302368396859);
+  const mat3 agxOut = mat3(1.1271005818144368, -0.1413297634984383, -0.14132976349843826, -0.11060664309660323, 1.157823702216272, -0.11060664309660294, -0.016493938717834573, -0.016493938717834257, 1.2519364065950405);
+  color *= toneMappingExposure * vec3(${TONE.wb.map(f).join(', ')});
+  color = agxIn * (s2r * color);
+  color = clamp((log2(max(color, 1e-10)) + 12.47393) / 16.5, 0.0, 1.0);
+  vec3 x2 = color * color, x4 = x2 * x2;
+  color = 15.5 * x4 * x2 - 40.14 * x4 * color + 31.96 * x4 - 6.868 * x2 * color + 0.4298 * x2 + 0.1191 * color - 0.00232;
+  color = r2s * pow(max(vec3(0.0), agxOut * color), vec3(2.2));
+  float l = dot(color, vec3(0.2126, 0.7152, 0.0722));
+  color = mix(vec3(l), color, ${f(TONE.sat)});
+  color = ${f(TONE.mid)} * pow(max(color, 0.0) / ${f(TONE.mid)}, vec3(${f(TONE.con)}));
+  return clamp(color, 0.0, 1.0);
+}/*tgp*/`);
+}
+function setTone(o) { // o: part of TONE; recompiles every material
+  Object.assign(TONE, o || {}); toneChunk();
+  if (typeof scene !== 'undefined') scene.traverse(m => { if (m.material) [].concat(m.material).forEach(x => { x.needsUpdate = true; }); });
+}
+toneChunk();
+renderer.toneMapping = window.TGP_TONE === 'aces' ? THREE.ACESFilmicToneMapping : THREE.CustomToneMapping; renderer.toneMappingExposure = 0.95;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene();
 const SUN_DIR = new THREE.Vector3(-0.45, 0.62, 0.38).normalize();
@@ -677,7 +705,7 @@ Object.assign(sun.shadow.camera, { left: -70, right: 70, top: 70, bottom: -70, n
 sun.shadow.camera.updateProjectionMatrix(); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04;
 scene.add(sun); scene.add(sun.target);
 // time of day and weather: sun, sky, fog, exposure, street-lamp pools, headlight, rain, wet asphalt and grip
-const ATMO = { tod: 'day', rain: false, grip: 1 };
+const ATMO = { tod: 'day', rain: false, cloud: true, grip: 1 }; // cloud: overcast (the default: Taipei street photos are mostly grey-sky days)
 const ATMO_P = {
   day: { dir: [-0.45, 0.62, 0.38], sun: 0xfff1dc, si: 2.6, hs: 0xbcd6f5, hg: 0x5f5b4c, hi: 0.62, hor: [0.6, 0.71, 0.83], zen: [0.07, 0.2, 0.55], fog: 0.00017, exp: 0.95, cl: 1, glow: 1, bloom: 0.2, lum: 1, night: 0 },
   dusk: { dir: [-0.8, 0.11, 0.45], sun: 0xffa463, si: 1.8, hs: 0x8f94b8, hg: 0x45362a, hi: 0.45, hor: [0.98, 0.6, 0.4], zen: [0.12, 0.15, 0.36], fog: 0.00022, exp: 1.0, cl: 0.8, glow: 1, bloom: 0.32, lum: 0.75, night: 0.4 },
@@ -690,9 +718,15 @@ function applyAtmo() {
   SUN_DIR.set(...P.dir).normalize(); sun.color.copy(lin(P.sun)); sun.intensity = P.si * (r ? 0.3 : 1);
   hemi.color.copy(lin(P.hs)); hemi.groundColor.copy(lin(P.hg)); hemi.intensity = P.hi * (r ? 1.15 : 1);
   SKY.horizon.setRGB(...P.hor); SKY_U.zenith.value.setRGB(...P.zen);
+  // overcast (the default): a bright, even grey sky; the sun is a dim, wide light, so shadows are faint and soft and the sky
+  // light (hemisphere) carries the scene; a light haze. Rain is darker still and wins over overcast.
+  const oc = ATMO.cloud && !r, ocGrey = new THREE.Color(0.74, 0.76, 0.79).multiplyScalar(P.lum);
+  if (oc) { SKY.horizon.lerp(ocGrey, 0.85); SKY_U.zenith.value.lerp(ocGrey.clone().multiplyScalar(0.82), 0.9); sun.intensity = P.si * 0.38; sun.color.lerp(new THREE.Color(1, 1, 1), 0.7); hemi.intensity = P.hi * 1.55; hemi.color.copy(lin(0xd9dee6)); }
   if (r) { SKY.horizon.lerp(grey, 0.75); SKY_U.zenith.value.lerp(grey.multiplyScalar(0.75), 0.8); }
-  SKY_U.cover.value = r ? 1 : 0; SKY_U.cloudLit.value = P.cl * (r ? 0.75 : 1); SKY_U.sunGlow.value = r ? 0 : P.glow;
-  scene.fog.color.copy(SKY.horizon).multiplyScalar(0.95); scene.fog.density = P.fog * (r ? 5 : 1);
+  SKY_U.cover.value = r ? 1 : oc ? 0.92 : 0; SKY_U.cloudLit.value = P.cl * (r ? 0.75 : oc ? 0.92 : 1); SKY_U.sunGlow.value = r || oc ? 0 : P.glow;
+  scene.fog.color.copy(SKY.horizon).multiplyScalar(0.95); scene.fog.density = P.fog * (r ? 5 : oc ? 2.2 : 1);
+  sun.shadow.radius = oc || r ? 7 : 2; const st = oc || r ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap; // PCF with a wide radius: soft overcast shadows (PCFSoft ignores radius in r128)
+  if (renderer.shadowMap.type !== st) { renderer.shadowMap.type = st; if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { m.needsUpdate = true; }); }); }
   renderer.toneMappingExposure = P.exp; if (POST.bloom) POST.bloom.strength = P.bloom; SKYLINE_U.lum.value = P.lum;
   headlight.intensity = P.night > 0.3 || r ? 2.2 + 2 * P.night : 0;
   if (W.lampPools) W.lampPools.visible = P.night > 0.3; if (W.lampPools) W.lampPools.material.opacity = 0.55 * P.night;
@@ -910,7 +944,7 @@ function previewStep(dt) {
   drivingNotes(k, Math.max(8, RACE.prof[k]) * PV.f, dt);
 }
 $('#pvSkip').onclick = () => endPreview();
-for (const id of ['#tod', '#weather']) $(id).addEventListener('change', () => { ATMO.tod = $('#tod').value; ATMO.rain = $('#weather').value === 'rain'; applyAtmo(); savePrefs(); });
+for (const id of ['#tod', '#weather']) $(id).addEventListener('change', () => { ATMO.tod = $('#tod').value; ATMO.rain = $('#weather').value === 'rain'; ATMO.cloud = $('#weather').value === 'overcast'; applyAtmo(); savePrefs(); });
 $('#lineGuide').addEventListener('change', () => { setup.lineGuide = $('#lineGuide').checked; if (W.lineMesh) W.lineMesh.visible = setup.lineGuide; savePrefs(); });
 $('#elevated').addEventListener('change', () => { setup.elevated = $('#elevated').checked; mapDirty = true; refreshRoute(); drawEditor(); updateStartBtn(); });
 // deck height above the ground for each sample on an elevated road (0 elsewhere); W.deck is the surface height there
@@ -1067,6 +1101,7 @@ function buildWorld() {
   W.apronL = W.apronR = null;
   if (setup.wideCorners && setup.walls) widenCorners();
   bakeCollision();
+  if (PHYS.R) physWorld(); else loadRapier();
   W.tid = trackId();
   buildProfile();
   analyzeCorners();
@@ -1104,6 +1139,23 @@ function widenCorners() {
   W.apronL = L; W.apronR = R;
 }
 // ground shader: blends grass / dirt / rock / special by per-vertex weights, sampled in world metres with a low-frequency macro layer to hide tiling
+// Large-scale wear on city asphalt: patched and repaved squares, darker oil bands, worn lighter areas, from world-space
+// value noise in the shader (no texture, no extra draw call). Scales 3 m, 9 m and 30 m.
+function roadPatches(mat) {
+  mat.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vRp;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvRp = (modelMatrix * vec4(transformed, 1.0)).xz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec2 vRp;
+      float rpH(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float rpN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(rpH(i), rpH(i + vec2(1.0, 0.0)), f.x), mix(rpH(i + vec2(0.0, 1.0)), rpH(i + vec2(1.0, 1.0)), f.x), f.y); }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+      { float big = rpN(vRp / 30.0), mid = rpN(vRp / 9.0 + 7.3), cell = rpH(floor(vRp / vec2(3.2, 2.4)));
+        float patchM = step(0.93, cell) * step(0.55, big);           // repaved squares, darker and fresher
+        float w = 0.92 + 0.12 * big + 0.06 * (mid - 0.5) - 0.1 * patchM;
+        diffuseColor.rgb *= w; }`);
+  };
+  return mat;
+}
 function splatMaterial(special, lambert) {
   const mat = lambert ? new THREE.MeshLambertMaterial({ vertexColors: true }) : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.96, metalness: 0, envMapIntensity: 0.25 });
   mat.onBeforeCompile = sh => {
@@ -1787,7 +1839,7 @@ function buildMeshes() {
     const edge = smooth((t > 0 ? W.hwL[k] : W.hwR[k]) - 1.2, t > 0 ? W.hwL[k] : W.hwR[k], Math.abs(t)) * 0.12;
     return tmpC.copy(asph).lerp(asph2, shade[k] * 0.4).multiplyScalar(1 - rub * 0.22 - streak * 0.32 + edge).clone();
   }, 0.05, null, false,
-    W.asphalt = new THREE.MeshStandardMaterial({ vertexColors: true, map: TEX.asphalt2, normalMap: TEX.asphaltN, normalScale: new THREE.Vector2(0.55, 0.55), roughness: 0.8, envMapIntensity: 0.5, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), 6);
+    W.asphalt = roadPatches(new THREE.MeshStandardMaterial({ vertexColors: true, map: TEX.asphalt2, normalMap: TEX.asphaltN, normalScale: new THREE.Vector2(0.55, 0.55), roughness: 0.8, envMapIntensity: 0.5, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 })), 6);
   if (W.apronL) { // beginners' corner apron: plain asphalt from the road edge to the moved barrier, above the sidewalk
     const apC = lin(0x707074);
     for (const [A, H, sd] of [[W.apronL, W.hwL, 1], [W.apronR, W.hwR, -1]])
@@ -2065,6 +2117,8 @@ function buildCar(color, ghost, lite) {
     cs.rotation.x = -Math.PI / 2; cs.position.set(-0.1, 0.035, 0); cs.renderOrder = 1; root.add(cs);
   }
   const add = (geo, mat, x = 0, y = 0, z = 0, parent = body) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = !ghost && !lite; parent.add(m); return m; };
+  // parts that can come off in a crash (crashDamage): front wing and rear wing are groups of their own, wheels have their pivots
+  const fw = new THREE.Group(), rw = new THREE.Group(); body.add(fw); body.add(rw);
   const D = (...a) => lite ? null : add(...a); // detail parts skipped on opponents' cars
   // floor & plank
   const floor = new THREE.Shape([[2.0, 0.42], [1.2, 0.72], [-1.6, 0.8], [-2.05, 0.55], [-2.05, -0.55], [-1.6, -0.8], [1.2, -0.72], [2.0, -0.42]].map(([x, z]) => new THREE.Vector2(x, z)));
@@ -2088,26 +2142,26 @@ function buildCar(color, ghost, lite) {
     D(new THREE.BoxGeometry(0.05, 0.07, 0.16), paint, 0.5, 0.68, s * 0.5);
     D(new THREE.BoxGeometry(0.02, 0.02, 0.14), carbon, 0.5, 0.64, s * 0.4);
     // front wing endplates
-    add(new THREE.BoxGeometry(0.62, 0.28, 0.025), carbon, 2.72, 0.2, s * 0.97);
+    add(new THREE.BoxGeometry(0.62, 0.28, 0.025), carbon, 2.72, 0.2, s * 0.97, fw);
     // rear wing endplates
     const ep = new THREE.Shape([new THREE.Vector2(-2.0, 0.45), new THREE.Vector2(-2.7, 0.45), new THREE.Vector2(-2.7, 1.05), new THREE.Vector2(-2.12, 1.05)]);
-    const epg = new THREE.ExtrudeGeometry(ep, { depth: 0.022, bevelEnabled: false }); epg.translate(0, 0, s * 0.5 - 0.011); add(epg, carbon);
+    const epg = new THREE.ExtrudeGeometry(ep, { depth: 0.022, bevelEnabled: false }); epg.translate(0, 0, s * 0.5 - 0.011); add(epg, carbon, 0, 0, 0, rw);
     // wishbones
     if (!lite) for (const [ax, wz, wy] of [[SPEC.a, 0.8, 0.4], [SPEC.a, 0.8, 0.26], [-SPEC.b, 0.76, 0.42], [-SPEC.b, 0.76, 0.26]]) {
       const len = wz - 0.32, arm = add(new THREE.CylinderGeometry(0.018, 0.018, len, 6), carbon, ax, wy, s * (0.32 + len / 2)); arm.rotation.x = Math.PI / 2;
     }
   }
   // front wing: main plane + two flaps
-  add(new THREE.BoxGeometry(0.42, 0.025, 1.92), carbon, 2.78, 0.1, 0);
-  const f1 = add(new THREE.BoxGeometry(0.26, 0.02, 1.86), accent, 2.62, 0.155, 0); f1.rotation.z = -0.18;
-  const f2 = add(new THREE.BoxGeometry(0.18, 0.018, 1.8), white, 2.5, 0.215, 0); f2.rotation.z = -0.35;
-  for (const s of [-1, 1]) D(new THREE.BoxGeometry(0.3, 0.12, 0.02), carbon, 2.7, 0.16, s * 0.12);
+  add(new THREE.BoxGeometry(0.42, 0.025, 1.92), carbon, 2.78, 0.1, 0, fw);
+  const f1 = add(new THREE.BoxGeometry(0.26, 0.02, 1.86), accent, 2.62, 0.155, 0, fw); f1.rotation.z = -0.18;
+  const f2 = add(new THREE.BoxGeometry(0.18, 0.018, 1.8), white, 2.5, 0.215, 0, fw); f2.rotation.z = -0.35;
+  for (const s of [-1, 1]) D(new THREE.BoxGeometry(0.3, 0.12, 0.02), carbon, 2.7, 0.16, s * 0.12, fw);
   // rear wing, beam wing, diffuser
-  add(new THREE.BoxGeometry(0.4, 0.04, 1.0), accent, -2.4, 0.88, 0);
-  const flap = new THREE.Group(); flap.position.set(-2.16, 0.99, 0); body.add(flap);
+  add(new THREE.BoxGeometry(0.4, 0.04, 1.0), accent, -2.4, 0.88, 0, rw);
+  const flap = new THREE.Group(); flap.position.set(-2.16, 0.99, 0); rw.add(flap);
   add(new THREE.BoxGeometry(0.26, 0.03, 0.98), white, -0.12, 0, 0, flap);
   D(new THREE.BoxGeometry(0.24, 0.025, 0.86), carbon, -2.3, 0.5, 0);
-  if (!lite) add(new THREE.BoxGeometry(0.08, 0.5, 0.04), carbon, -2.25, 0.66, 0).rotation.z = 0.35;
+  if (!lite) add(new THREE.BoxGeometry(0.08, 0.5, 0.04), carbon, -2.25, 0.66, 0, rw).rotation.z = 0.35;
   const dif = add(new THREE.BoxGeometry(0.5, 0.025, 1.05), carbon, -2.15, 0.18, 0); dif.rotation.z = 0.28;
   for (let i = -2; i <= 2; i++) D(new THREE.BoxGeometry(0.46, 0.12, 0.012), carbon, -2.14, 0.22, i * 0.22);
   // halo
@@ -2132,9 +2186,9 @@ function buildCar(color, ghost, lite) {
   }
   if (ghost) root.traverse(o => { o.castShadow = false; });
   // one draw call per material instead of one per part; parts the frame loop moves stay separate
-  const keep = new Set([flap, light]); mergeParts(body, keep);
+  const keep = new Set([flap, light, fw, rw]); mergeParts(body, keep); mergeParts(fw, keep); mergeParts(rw, keep);
   for (const w of wheels) { if (w.mark) keep.add(w.mark); mergeParts(w.spin, keep); }
-  return { root, body, wheels, flap, light };
+  return { root, body, wheels, flap, light, fw, rw, dmg: 0 };
 }
 function mergeParts(group, keep) {
   group.updateMatrixWorld(true);
@@ -2192,13 +2246,14 @@ function placeCar(k, lat = 0, keepTyres = false) {
     x: W.x[k] + W.lx[k] * lat, z: W.z[k] + W.lz[k] * lat, psi: Math.atan2(-W.lx[k], -W.lz[k]), vx: 0, vy: 0, r: 0, delta: 0, steerUser: 0,
     gear: 1, rpm: SPEC.idle, shiftT: 0, k, lat, axs: 0, ays: 0, fzc: 0, wheelRot: 0, drs: false, revT: 0,
     thr: 0, brk: 0, aF: 0, aR: 0, Fzf: 0, Fzr: 0, down: 0, drag: 0, rho: 1.2, surf: 0, spin: false, lockF: false, tcAct: false, grade: 0, bankV: 0,
-    tf, tr: trr, hit: 0,
+    tf, tr: trr, hit: 0, dmg: keepTyres ? car.dmg || 0 : 0,
   });
+  if (!keepTyres && typeof carModel !== 'undefined') repairCar(carModel, car);
   car.y = Sq(car.x, car.z, car.k) + surfLift(car.k, lat);
 }
 
 function physicsStep(dt, inp) {
-  const c = car, sp = SPEC, ae = aeroOf(setup.aero);
+  const c = car, sp = SPEC, ae = dmgAero(aeroOf(setup.aero), c.dmg);
   const loc = trackLocate(c.x, c.z, c.k); c.k = loc.k; c.lat = loc.lat;
   const hw = (loc.lat > 0 ? W.hwL[loc.k] : W.hwR[loc.k]) + (W.apronL ? (loc.lat > 0 ? W.apronL : W.apronR)[loc.k] : 0), al = Math.abs(loc.lat); // + the beginners' corner apron
   const gs = W.grav[loc.k];
@@ -2221,7 +2276,8 @@ function physicsStep(dt, inp) {
   const Wn = Math.max(0, sp.m * G * nrm.y + c.fzc), tr = sp.m * c.axs * sp.h / sp.L;
   const Fzf = Math.max(0, Wn * sp.b / sp.L + down * ae.front - tr), Fzr = Math.max(0, Wn * sp.a / sp.L + down * (1 - ae.front) + tr);
   const fz0f = sp.m * G * sp.b / sp.L, fz0r = sp.m * G * sp.a / sp.L;
-  const muF = mu0 * loadSens(Fzf / fz0f) * tyreGrip(c.tf), muR = mu0 * loadSens(Fzr / fz0r) * tyreGrip(c.tr);
+  let muF = mu0 * loadSens(Fzf / fz0f) * tyreGrip(c.tf), muR = mu0 * loadSens(Fzr / fz0r) * tyreGrip(c.tr);
+  if (c.dmg & 60) { if (c.dmg & 12) muF *= 0.55; if (c.dmg & 48) muR *= 0.55; } // a wheel gone: that axle has about half its grip
   c.Fzf = Fzf; c.Fzr = Fzr;
   const cd = Math.cos(c.delta), sd = Math.sin(c.delta);
   const vyf = c.vy + sp.a * c.r, vyr = c.vy - sp.b * c.r;
@@ -2290,7 +2346,8 @@ function physicsStep(dt, inp) {
   const Froll = sv * crr * (Fzf + Fzr);
   const Fdx = spd > 0.01 ? -drag * c.vx / spd : 0, Fdy = spd > 0.01 ? -drag * c.vy / spd : 0;
   const grass = surf === 2 && !off ? 0.045 * sp.m : surf === 3 ? 0.2 * sp.m : 0;
-  const Mz = sp.a * (FxF * sd + FyF * cd) - sp.b * FyR + Mesc;
+  const pull = c.dmg & 60 ? ((c.dmg & 20 ? 1 : 0) - (c.dmg & 40 ? 1 : 0)) * 900 * Math.min(1, spd / 10) : 0; // the side missing a wheel drags
+  const Mz = sp.a * (FxF * sd + FyF * cd) - sp.b * FyR + Mesc + pull;
   const Fx = FxR + FxF * cd - FyF * sd + Fdx - Froll - grass * c.vx + sp.m * gLong;
   const Fy = FyR + FxF * sd + FyF * cd + Fdy - grass * c.vy + sp.m * gLat;
   c.vx += (Fx / sp.m + c.vy * c.r) * dt;
@@ -2300,6 +2357,7 @@ function physicsStep(dt, inp) {
   if (brk > 0.05 && Math.abs(c.vx) < 0.3 && Fdrive === 0) { c.vx *= 0.8; c.vy *= 0.8; c.r *= 0.8; }
   c.axs += ((Fx - sp.m * gLong) / sp.m - c.axs) * Math.min(1, dt * 20);
   c.ays += ((Fy - sp.m * gLat) / sp.m - c.ays) * Math.min(1, dt * 20);
+  if (PHYS.on) physStep(c, dt); else { // Rapier moves the car and resolves its contacts; otherwise as before
   c.psi += c.r * dt;
   const dx = (c.vx * fp.x + c.vy * lp.x) * dt, dz = (c.vx * fp.z + c.vy * lp.z) * dt;
   c.x += dx; c.z += dz;
@@ -2330,6 +2388,7 @@ function physicsStep(dt, inp) {
       c.vx = Vx * fx2 + Vz * fz2; c.vy = Vx * lx2 + Vz * lz2; if (into) c.r *= 0.3;
       c.hit = Math.max(c.hit, Math.abs(vn)); c.wallT = state.t; // raceUpdate clears hit every frame; autoRecover reads the time
     }
+  }
   }
   }
   const limE = W.sx / 2 - 4, limZ = W.sz / 2 - 4;
@@ -2483,6 +2542,196 @@ function colResolve(c, sp) {
   }
 }
 const COL_YAW = 0.85; // share of the yaw rate kept through a contact (the tyres scrub sideways against the barrier)
+
+/* ================= Crash physics (Rapier) ================= */
+// Rapier (WASM, @dimforge/rapier3d-compat 0.21.0 from jsDelivr) resolves the contacts: the car against the barrier and the
+// building walls of the baked boundary (bakeCollision), against computer and online cars, and the parts that fly off.
+// The tyres stay ours: every 1/240 s physicsStep works out the car's velocity from its tyre model, Rapier moves the bodies and
+// resolves the contacts (rebound, spin, friction against the wall), and the velocity it leaves becomes the car's again.
+// Planar: car bodies keep the road height (set every step) and only turn about the vertical. Computer cars are bodies driven at
+// their own speed each step; what a contact does to them goes back into their track coordinates (speed, a sideways shove, a
+// spin) through oppKnock. Online cars are bodies too, each side resolving its own car. Until Rapier has loaded (or offline,
+// or window.TGP_RAPIER = false, or in Node without window.TGP_RAPIER_MODULE) collision v2 (colResolve) runs as before.
+const RAPIER_URL = 'https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/dist/rapier.mjs';
+const PHYS = { R: null, world: null, on: false, car: null, carCol: null, opp: new Map(), byCol: new Map(), ground: null, groundCol: null, debris: null, loading: null, stat: { steps: 0, ms: 0, hits: 0 } };
+const G_CAR = 1, G_OPP = 2, G_WALL = 4, G_DEB = 8, G_GND = 16, grp = (m, f) => ((m << 16) | f) >>> 0;
+const CAR_HX = 2.35, CAR_HZ = 0.95, CAR_HY = 0.4, CAR_Y0 = 0.45; // collider box: 4.7 x 1.9 m, 0.05 - 0.85 m above the road
+const yawQ = a => ({ x: 0, y: Math.sin(a / 2), z: 0, w: Math.cos(a / 2) });
+function loadRapier() {
+  if (PHYS.loading || window.TGP_RAPIER === false) return PHYS.loading;
+  let mod;
+  try { mod = window.TGP_RAPIER_MODULE ? Promise.resolve(window.TGP_RAPIER_MODULE) : import(window.TGP_RAPIER_URL || RAPIER_URL); } catch (e) { mod = Promise.reject(e); }
+  PHYS.loading = mod.then(R => Promise.resolve(R.init()).then(() => R)).then(R => { PHYS.R = R; if (W.col) physWorld(); }).catch(() => { PHYS.R = null; });
+  return PHYS.loading;
+}
+// a fresh Rapier world for the track just built: the baked boundary as 0.5 m thick walls, the player's car, a debris ground
+function physWorld() {
+  const R = PHYS.R; PHYS.on = false;
+  if (PHYS.debris) PHYS.debris.clear();
+  for (const o of PHYS.opp.values()) if (o.mdl) o.mdl = null;
+  PHYS.opp.clear(); PHYS.byCol.clear();
+  if (PHYS.world) { try { PHYS.world.free(); } catch (e) { /* already gone */ } PHYS.world = null; }
+  if (!R || !W.col) return;
+  const w = PHYS.world = new R.World({ x: 0, y: -9.81, z: 0 }); w.timestep = DT;
+  // walls only near the player: Rapier's cost grows with the number of colliders (5,000 → 0.24 ms a step, 300 → 0.03 ms),
+  // so the segments are bucketed on a 40 m grid and the ones within WALL_R of the car are kept in the world (physWalls)
+  const C = W.col; PHYS.fixed = w.createRigidBody(R.RigidBodyDesc.fixed());
+  const cells = new Map(); PHYS.wall = { cells, live: new Map(), cx: 1e9, cz: 1e9 };
+  for (let s = 0; s < C.n; s++) {
+    if (Math.hypot(C.ex[s], C.ez[s]) < 0.05) continue;
+    const k = wallCell(C.ax[s] + C.ex[s] / 2, C.az[s] + C.ez[s] / 2); let a = cells.get(k); if (!a) cells.set(k, a = []); a.push(s);
+  }
+  const cb = w.createRigidBody(R.RigidBodyDesc.dynamic().enabledTranslations(true, false, true).enabledRotations(false, true, false).setGravityScale(0).setCanSleep(false).setCcdEnabled(true));
+  PHYS.car = cb; PHYS.carCol = w.createCollider(carCollider(R).setCollisionGroups(grp(G_CAR, G_WALL | G_OPP)), cb);
+  PHYS.ground = w.createRigidBody(R.RigidBodyDesc.fixed().setTranslation(0, -1000, 0));
+  PHYS.groundCol = w.createCollider(R.ColliderDesc.cuboid(30, 0.5, 30).setTranslation(0, -0.5, 0).setFriction(0.9).setRestitution(0.25).setCollisionGroups(grp(G_GND, G_DEB)), PHYS.ground);
+  if (window.DebrisSystem) PHYS.debris = new window.DebrisSystem({ THREE, RAPIER: R, world: w, scene, maxPieces: COARSE ? 24 : 40, life: 4, fade: 1, group: grp(G_DEB, G_WALL | G_GND | G_DEB) });
+  PHYS.on = true; physWalls(true);
+}
+const WALL_CELL = 40, WALL_R = 3; // cells each way: ±120–160 m around the car
+const wallCell = (x, z) => Math.floor(x / WALL_CELL) * 65536 + Math.floor(z / WALL_CELL);
+function physWalls(force) {
+  const P = PHYS.wall; if (!P) return;
+  if (!force && (car.x - P.cx) ** 2 + (car.z - P.cz) ** 2 < 20 * 20) return;
+  P.cx = car.x; P.cz = car.z;
+  const R = PHYS.R, w = PHYS.world, C = W.col, want = new Set();
+  const ix = Math.floor(car.x / WALL_CELL), iz = Math.floor(car.z / WALL_CELL);
+  for (let i = -WALL_R; i <= WALL_R; i++) for (let j = -WALL_R; j <= WALL_R; j++) {
+    const a = P.cells.get((ix + i) * 65536 + iz + j); if (a) for (const s of a) want.add(s);
+  }
+  for (const [s, col] of P.live) if (!want.has(s)) { w.removeCollider(col, false); P.live.delete(s); }
+  for (const s of want) if (!P.live.has(s)) {
+    const len = Math.hypot(C.ex[s], C.ez[s]);
+    const cx = C.ax[s] + C.ex[s] / 2 - C.nx[s] * 0.25, cz = C.az[s] + C.ez[s] / 2 - C.nz[s] * 0.25; // the inner face lies on the piece
+    P.live.set(s, w.createCollider(R.ColliderDesc.cuboid(len / 2 + 0.04, 0.8, 0.25).setTranslation(cx, C.y[s] + 0.5, cz).setRotation(yawQ(Math.atan2(-C.ez[s], C.ex[s])))
+      .setFriction(0.35).setRestitution(0.2).setCollisionGroups(grp(G_WALL, G_CAR | G_OPP | G_DEB)), PHYS.fixed));
+  }
+}
+const carCollider = R => R.ColliderDesc.cuboid(CAR_HX, CAR_HY, CAR_HZ).setTranslation(0, CAR_Y0, 0).setFriction(0.3).setRestitution(0.25)
+  .setMassProperties(SPEC.m, { x: 0, y: 0, z: 0 }, { x: 300, y: SPEC.Iz, z: 1100 }, { x: 0, y: 0, z: 0, w: 1 });
+// computer and online cars near the player get bodies (farther ones are switched off); called once a frame before the steps
+function physSyncOpps() {
+  if (!PHYS.on) return;
+  physWalls(false);
+  const R = PHYS.R, w = PHYS.world, list = [];
+  for (const c of RACE.cars) if (state.t >= c.delay && c.x !== undefined) list.push([c, c, false]);
+  for (const [id, r] of NET.remote) if (r.inRace && r.x !== undefined && r.psi !== undefined) list.push([r, r, true]);
+  const live = new Set();
+  for (const [key, c, remote] of list) {
+    const near = (c.x - car.x) ** 2 + (c.z - car.z) ** 2 < 70 * 70; let o = PHYS.opp.get(key);
+    if (!o && !near) continue;
+    if (!o) {
+      const b = w.createRigidBody(R.RigidBodyDesc.dynamic().enabledTranslations(true, false, true).enabledRotations(false, true, false).setGravityScale(0).setCanSleep(false));
+      const col = w.createCollider(carCollider(R).setCollisionGroups(grp(G_OPP, G_CAR | G_WALL)), b);
+      o = { b, col, c, remote, vx: 0, vz: 0, dvx: 0, dvz: 0, dr: 0, maxDv: 0 }; PHYS.opp.set(key, o); PHYS.byCol.set(col.handle, o);
+    }
+    live.add(key); o.b.setEnabled(near); if (!near) continue;
+    const v = remote ? c.v || 0 : c.v, psi = c.psi, y = remote ? c.model.root.position.y : Sq(c.x, c.z, c.k);
+    o.vx = Math.cos(psi) * v; o.vz = -Math.sin(psi) * v;
+    o.b.setTranslation({ x: c.x, y, z: c.z }, true); o.b.setRotation(yawQ(psi), true); o.b.setLinvel({ x: o.vx, y: 0, z: o.vz }, true); o.b.setAngvel({ x: 0, y: 0, z: 0 }, true);
+  }
+  for (const [key, o] of PHYS.opp) if (!live.has(key)) { PHYS.byCol.delete(o.col.handle); w.removeRigidBody(o.b); PHYS.opp.delete(key); }
+}
+const PT = { x: 0, y: 0, z: 0 };
+// one 1/240 s step of the player's car through Rapier (in place of the integration and colResolve at the end of physicsStep)
+function physStep(c, dt) {
+  const w = PHYS.world, b = PHYS.car, t0 = performance.now();
+  const cp = Math.cos(c.psi), sn = Math.sin(c.psi), Vx = c.vx * cp - c.vy * sn, Vz = -c.vx * sn - c.vy * cp;
+  b.setTranslation({ x: c.x, y: c.y, z: c.z }, true); b.setRotation(yawQ(c.psi), true); b.setLinvel({ x: Vx, y: 0, z: Vz }, true); b.setAngvel({ x: 0, y: c.r, z: 0 }, true);
+  for (const o of PHYS.opp.values()) if (o.b.isEnabled()) { o.b.setLinvel({ x: o.vx, y: 0, z: o.vz }, true); o.b.setAngvel({ x: 0, y: 0, z: 0 }, true); }
+  w.step();
+  const p = b.translation(), q = b.rotation(), v = b.linvel();
+  c.x = p.x; c.z = p.z; c.psi = 2 * Math.atan2(q.y, q.w); c.r = clamp(b.angvel().y, -10, 10); // a glancing box contact at 80 m/s can spin it faster than any real car
+  const c2 = Math.cos(c.psi), s2 = Math.sin(c.psi);
+  c.vx = v.x * c2 - v.z * s2; c.vy = -v.x * s2 - v.z * c2;
+  const dv = Math.hypot(v.x - Vx, v.z - Vz);
+  for (const o of PHYS.opp.values()) if (o.b.isEnabled()) { const ov = o.b.linvel(), ex = ov.x - o.vx, ez = ov.z - o.vz; o.dvx += ex; o.dvz += ez; o.dr += o.b.angvel().y * dt; o.maxDv = Math.max(o.maxDv, Math.hypot(ex, ez)); o.vx = ov.x; o.vz = ov.z; } // it keeps the knock for the rest of the frame (re-commanding its own speed every step made it as if infinitely heavy)
+  if (dv > 0.15) { // a contact changed the car's velocity: where on the car, against what
+    c.hit = Math.max(c.hit, dv / 1.25); c.wallT = state.t; PHYS.stat.hits++;
+    let best = null, bi = 0;
+    w.contactPairsWith(PHYS.carCol, other => w.contactPair(PHYS.carCol, other, (m, flipped) => {
+      for (let i = 0; i < m.numContacts(); i++) { const imp = m.contactImpulse(i); if (imp >= bi) { bi = imp; const lp = flipped ? m.localContactPoint2(i) : m.localContactPoint1(i); if (lp) { best = other; PT.x = lp.x; PT.y = lp.y; PT.z = lp.z; } } }
+    }));
+    if (best) crashDamage(carModel, c, PT.x, PT.z, dv, PHYS.byCol.get(best.handle));
+  }
+  PHYS.stat.steps++; PHYS.stat.ms += performance.now() - t0;
+}
+// after the frame's steps: what the contacts did to the computer cars goes into their track coordinates
+function oppKnock() {
+  for (const o of PHYS.opp.values()) {
+    if (!o.remote && (o.dvx || o.dvz)) {
+      const c = o.c, k = c.k % W.n, lx = W.lx[k], lz = W.lz[k];
+      const dl = o.dvx * -lz + o.dvz * lx, ds = o.dvx * lx + o.dvz * lz; // along the track / toward its left
+      c.v = Math.max(0, c.v + dl); c.kLat = (c.kLat || 0) + ds; c.kYawV = (c.kYawV || 0) + o.dr * 60;
+      if (o.maxDv > 0.5) crashDamage(c.model, null, -Math.sign(dl) * 2, -Math.sign(ds) * 0.8, o.maxDv, null, c);
+    }
+    o.dvx = o.dvz = o.dr = o.maxDv = 0;
+  }
+}
+// Damage from a hit at (lx, lz) on the car (m ahead of its centre, m to its right) with a change of speed dv (m/s).
+// Front wing over 8 m/s at the nose, rear wing over 8 m/s at the tail, a wheel over 15 m/s at its corner (not on the
+// beginners' level); every hit over 5 m/s throws a few carbon chips. The part is hidden on the car and a copy flies off.
+const DMG = { FW: 1, RW: 2, W0: 4 }, DMG_NAME = { 1: '前翼', 2: '尾翼', 4: '左前輪', 8: '右前輪', 16: '左後輪', 32: '右後輪' };
+let CHIP = null;
+function crashDamage(mdl, c, lx, lz, dv, other, opp) {
+  if (!mdl || dv < 5) return;
+  const host = c || opp, now = state.t; if (host.dmgT && now - host.dmgT < 0.25) return; host.dmgT = now;
+  const root = mdl.root; root.updateMatrixWorld(true);
+  const vel = new THREE.Vector3();
+  if (c) { const cp = Math.cos(c.psi), sn = Math.sin(c.psi); vel.set(c.vx * cp - c.vy * sn, 0, -c.vx * sn - c.vy * cp); }
+  else if (opp) vel.set(Math.cos(opp.psi) * opp.v, 0, -Math.sin(opp.psi) * opp.v);
+  groundAt(root.position);
+  const lost = [];
+  const fly = (obj, half, shape, kick) => flyPart(obj, half, shape, vel, kick, dv);
+  const kick = new THREE.Vector3(-lx, 0, -lz).applyQuaternion(root.quaternion).setLength(Math.min(6, dv * 0.3));
+  if (lx > 1.4 && dv > 8 && !(mdl.dmg & DMG.FW)) { mdl.dmg |= DMG.FW; fly(mdl.fw, { x: 0.3, y: 0.08, z: 0.95 }, 'box', kick); lost.push(DMG.FW); }
+  if (lx < -1.4 && dv > 8 && !(mdl.dmg & DMG.RW)) { mdl.dmg |= DMG.RW; fly(mdl.rw, { x: 0.3, y: 0.3, z: 0.5 }, 'box', kick); lost.push(DMG.RW); }
+  if (dv > 15 && setup.level !== 'easy' && Math.abs(lx) > 0.9) {
+    const wi = mdl.wheels.findIndex(wh => (wh.front ? lx > 0 : lx < 0) && Math.sign(-wh.pivot.position.z) === Math.sign(lz || 1)), bit = DMG.W0 << wi;
+    if (wi >= 0 && !(mdl.dmg & bit)) { mdl.dmg |= bit; fly(mdl.wheels[wi].pivot, { x: 0.36, y: 0.2, z: 0.36 }, 'cylinder', kick); lost.push(bit); }
+  }
+  if (PHYS.debris) { // carbon chips from the point of contact
+    if (!CHIP) CHIP = { g: [new THREE.BoxGeometry(0.22, 0.02, 0.14), new THREE.BoxGeometry(0.12, 0.02, 0.3), new THREE.TetrahedronGeometry(0.12)], m: new THREE.MeshStandardMaterial({ color: lin(0x15171a), roughness: 0.4, metalness: 0.3 }) };
+    const at = new THREE.Vector3(lx, 0.35, -lz).applyMatrix4(root.matrixWorld), n = Math.min(COARSE ? 3 : 5, 1 + Math.floor(dv / 4));
+    for (let i = 0; i < n; i++) { const m = new THREE.Mesh(CHIP.g[i % 3], CHIP.m); m.position.copy(at).add(new THREE.Vector3(Math.random() - 0.5, Math.random() * 0.3, Math.random() - 0.5)); m.rotation.set(Math.random() * 6, Math.random() * 6, 0); scene.add(m);
+      PHYS.debris.spawn(m, { linvel: { x: vel.x * 0.5 + kick.x + (Math.random() - 0.5) * 6, y: 1.5 + Math.random() * 4, z: vel.z * 0.5 + kick.z + (Math.random() - 0.5) * 6 }, angvel: { x: 20 * Math.random(), y: 20 * Math.random(), z: 20 * Math.random() }, half: { x: 0.1, y: 0.02, z: 0.1 }, density: 600 }); }
+  }
+  if (c && lost.length) { banner(lost.map(b => DMG_NAME[b]).join('、') + '損壞', 'bad'); shake = Math.max(shake, 0.25); }
+  if (c) c.dmg = mdl.dmg;
+}
+// a copy of a car part flies off (the part itself is hidden on the car)
+function flyPart(obj, half, shape, vel, kick, dv) {
+  if (!obj.visible) return; obj.visible = false; if (!PHYS.debris) return;
+  const cl = obj.clone(true); obj.getWorldPosition(cl.position); obj.getWorldQuaternion(cl.quaternion); cl.visible = true;
+  cl.traverse(o => { o.castShadow = false; o.visible = true; }); scene.add(cl);
+  const r = () => (Math.random() - 0.5) * 2;
+  PHYS.debris.spawn(cl, { linvel: { x: vel.x * 0.6 + r() * 3 + kick.x, y: 2 + Math.random() * 3 + dv * 0.12, z: vel.z * 0.6 + r() * 3 + kick.z }, angvel: { x: r() * 8, y: r() * 8, z: r() * 8 }, half, shape });
+}
+// an online car's parts, as its own side reports them (presence dm): new losses fly off here too, a mended car is shown whole
+function remoteDamage(r, bits) {
+  const mdl = r.model; if (mdl.dmg & ~bits) repairCar(mdl);
+  const add = bits & ~mdl.dmg; mdl.dmg = bits; if (!add) return;
+  const vel = new THREE.Vector3(Math.cos(r.psi || 0) * (r.v || 0), 0, -Math.sin(r.psi || 0) * (r.v || 0)), kick = new THREE.Vector3(); groundAt(mdl.root.position);
+  if (add & DMG.FW) flyPart(mdl.fw, { x: 0.3, y: 0.08, z: 0.95 }, 'box', vel, kick, 10);
+  if (add & DMG.RW) flyPart(mdl.rw, { x: 0.3, y: 0.3, z: 0.5 }, 'box', vel, kick, 10);
+  mdl.wheels.forEach((w, i) => { if (add & (DMG.W0 << i)) flyPart(w.pivot, { x: 0.36, y: 0.2, z: 0.36 }, 'cylinder', vel, kick, 16); });
+}
+// the debris ground: a 60 m square under the crash, tilted to the road
+const GQ = new THREE.Quaternion(), GN = new THREE.Vector3();
+function groundAt(p) {
+  if (!PHYS.ground) return; const k = trackLocate(p.x, p.z, car.k).k; normalS(p.x, p.z, k, GN); GQ.setFromUnitVectors(UP, GN);
+  PHYS.ground.setTranslation({ x: p.x, y: Sq(p.x, p.z, k), z: p.z }, true); PHYS.ground.setRotation({ x: GQ.x, y: GQ.y, z: GQ.z, w: GQ.w }, true);
+}
+// a car whose parts came off is mended by 回到賽道 and at the start of a race
+function repairCar(mdl, c) {
+  if (!mdl) return; mdl.dmg = 0; mdl.fw.visible = mdl.rw.visible = true; for (const w of mdl.wheels) w.pivot.visible = true; if (c) c.dmg = 0;
+}
+// what missing parts do to the car: less downforce (and its balance) without a wing, much less grip at a missing wheel's axle
+function dmgAero(ae, dmg) {
+  if (!dmg) return ae;
+  const fw = dmg & DMG.FW ? 1 : 0, rwg = dmg & DMG.RW ? 1 : 0;
+  return { CdA: ae.CdA * (1 - 0.06 * fw - 0.12 * rwg), ClA: ae.ClA * (1 - 0.3 * fw - 0.35 * rwg), front: clamp(ae.front - 0.16 * fw + 0.14 * rwg, 0.2, 0.62) };
+}
 function gearLogic(dt, inp) {
   const c = car, sp = SPEC, spd = Math.hypot(c.vx, c.vy);
   if (c.gear >= 1 && spd < 0.6 && inp.brk > 0.5 && inp.thr < 0.05) { c.revT += dt; if (c.revT > 0.6) { c.gear = -1; c.revT = 0; } } else if (c.gear >= 1) c.revT = 0;
@@ -2658,7 +2907,7 @@ function startLap() {
 }
 function resetToTrack() {
   if (state.mode !== 'race') return;
-  const loc = trackLocate(car.x, car.z, car.k); placeCar(loc.k, 0, true); banner('回到賽道', 'info');
+  const loc = trackLocate(car.x, car.z, car.k); placeCar(loc.k, 0, true); repairCar(carModel, car); banner('回到賽道', 'info');
 }
 function raceUpdate() {
   const n = W.n, k = car.k, lk = state.lastK, t = state.t - state.lapStart, fwd = (k - lk + n) % n;
@@ -3218,12 +3467,12 @@ document.querySelectorAll('#steerMode button').forEach(b => b.onclick = () => { 
 document.querySelectorAll('#quality button').forEach(b => b.onclick = () => { setup.quality = b.dataset.q; document.querySelectorAll('#quality button').forEach(x => x.classList.toggle('sel', x === b)); setQuality(); savePrefs(); });
 if (document.fullscreenEnabled) { $('#btnFull').hidden = false; $('#btnFull').onclick = () => { document.documentElement.requestFullscreen().then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {}); }; }
 // per-viewer preferences
-function savePrefs() { try { localStorage.setItem('tgp-prefs', JSON.stringify({ nick: $('#nick').value, steerSens: setup.steerSens, steerMode: setup.steerMode, autogas: setup.autogas, quality: setup.quality, assist: setup.assist, sound: !muted, level: setup.level, volume, turnHints: setup.turnHints, preview: setup.preview, lineGuide: setup.lineGuide, tod: ATMO.tod, rain: ATMO.rain, tut: TUT.done, wideCorners: setup.wideCorners })); } catch (e) { /* storage unavailable */ } }
+function savePrefs() { try { localStorage.setItem('tgp-prefs', JSON.stringify({ nick: $('#nick').value, steerSens: setup.steerSens, steerMode: setup.steerMode, autogas: setup.autogas, quality: setup.quality, assist: setup.assist, sound: !muted, level: setup.level, volume, turnHints: setup.turnHints, preview: setup.preview, lineGuide: setup.lineGuide, tod: ATMO.tod, rain: ATMO.rain, cloud: ATMO.cloud, tut: TUT.done, wideCorners: setup.wideCorners })); } catch (e) { /* storage unavailable */ } }
 function loadPrefs() {
   try {
     const p = JSON.parse(localStorage.getItem('tgp-prefs') || 'null'); if (!p) return;
     if (p.nick) $('#nick').value = p.nick; if (p.steerSens) $('#steer').value = p.steerSens; if (p.steerMode) setup.steerMode = p.steerMode; if (p.quality) setup.quality = p.quality; if (p.level === 'pro' || p.level === 'easy') setup.level = p.level;
-    $('#autogas').checked = !!p.autogas; if (typeof p.wideCorners === 'boolean') $('#wideCorners').checked = p.wideCorners; $('#assist').checked = p.assist !== false; $('#sound').checked = p.sound !== false; if (typeof p.volume === 'number') $('#vol').value = Math.round(p.volume * 100); if (p.turnHints === false) $('#turnHints').checked = false; if (p.preview === false) $('#previewOn').checked = false; if (p.lineGuide === false) $('#lineGuide').checked = false; if (ATMO_P[p.tod]) { ATMO.tod = p.tod; $('#tod').value = p.tod; } if (p.rain) { ATMO.rain = true; $('#weather').value = 'rain'; } TUT.done = !!p.tut;
+    $('#autogas').checked = !!p.autogas; if (typeof p.wideCorners === 'boolean') $('#wideCorners').checked = p.wideCorners; $('#assist').checked = p.assist !== false; $('#sound').checked = p.sound !== false; if (typeof p.volume === 'number') $('#vol').value = Math.round(p.volume * 100); if (p.turnHints === false) $('#turnHints').checked = false; if (p.preview === false) $('#previewOn').checked = false; if (p.lineGuide === false) $('#lineGuide').checked = false; if (ATMO_P[p.tod]) { ATMO.tod = p.tod; $('#tod').value = p.tod; } if (p.rain) { ATMO.rain = true; ATMO.cloud = false; $('#weather').value = 'rain'; } else if (p.cloud === false) { ATMO.cloud = false; $('#weather').value = 'dry'; } TUT.done = !!p.tut;
     document.querySelectorAll('#quality button').forEach(x => x.classList.toggle('sel', x.dataset.q === setup.quality));
   } catch (e) { /* storage unavailable */ }
 }
@@ -3423,7 +3672,7 @@ function poseOpponent(c) {
   const L = W.len, n = W.n, sm = ((c.s % L) + L) % L, f = sm / W.ds, k = Math.floor(f) % n, k1 = (k + 1) % n, t = f - Math.floor(f);
   const lx = W.lx[k] + (W.lx[k1] - W.lx[k]) * t, lz = W.lz[k] + (W.lz[k1] - W.lz[k]) * t;
   const x = W.x[k] + (W.x[k1] - W.x[k]) * t + lx * c.lat, z = W.z[k] + (W.z[k1] - W.z[k]) * t + lz * c.lat;
-  c.k = k; c.x = x; c.z = z; c.psi = Math.atan2(-lx, -lz) + Math.atan2(c.latV, Math.max(c.v, 2));
+  c.k = k; c.x = x; c.z = z; c.psi = Math.atan2(-lx, -lz) + Math.atan2(c.latV, Math.max(c.v, 2)) + (c.kYaw || 0);
   poseModel(c.model, x, z, c.psi, k);
   const tag = c.model.root.children[c.model.root.children.length - 1]; if (tag && tag.isSprite) tag.visible = camera.position.distanceToSquared(c.model.root.position) > 144;
   c.wheel += c.v / SPEC.rw * (1 / 60);
@@ -3502,8 +3751,11 @@ function opponentsStep(dt) {
     }
     c.stuckT = c.v < 2 && c.finT !== c.finT ? (c.stuckT || 0) + dt : 0; // watchdog: stopped for 2 s, crawl out to the widest gap
     if (c.stuckT > 2) { latT = (hi - c.lat > c.lat - lo) ? hi : lo; vT = Math.max(vT, 5); latRate = 4; }
+    if (c.model.dmg) vT *= (c.model.dmg & 60 ? 0.45 : 1) * (c.model.dmg & 3 ? 0.93 : 1); // parts lost in a crash
     if (c.v < vT) c.v = Math.min(vT, c.v + accelAt(c.v) * (0.88 + 0.12 * c.skill) * dt); else c.v = Math.max(vT, c.v - 34 * dt);
     c.latV = clamp((latT - c.lat) * 1.1, -latRate, latRate); c.lat = clamp(c.lat + c.latV * dt, -(W.hwR[k] - 1), W.hwL[k] - 1);
+    if (c.kLat) { c.lat = clamp(c.lat + c.kLat * dt, -(W.hwR[k] - 1), W.hwL[k] - 1); c.kLat *= Math.exp(-2.5 * dt); if (Math.abs(c.kLat) < 0.05) c.kLat = 0; } // shoved by a contact (oppKnock)
+    if (c.kYawV || c.kYaw) { c.kYaw = ((c.kYaw || 0) + (c.kYawV || 0) * dt) * Math.exp(-1.5 * dt); c.kYawV = (c.kYawV || 0) * Math.exp(-3 * dt); if (Math.abs(c.kYaw) < 0.002 && Math.abs(c.kYawV) < 0.01) c.kYaw = c.kYawV = 0; }
     c.s += c.v * dt * W.ds / RACE.lineStep[k]; // c.s is centreline distance; the line is shorter through a corner
     const done = Math.floor(c.s / L);
     if (done > c.lap) {
@@ -3694,9 +3946,9 @@ function netPresence() {
     trk: NET.isHost ? myTrack() : null, go: NET.isHost ? NET.myGo : null };
   if (racing) {
     const q = carModel.root.quaternion;
-    Object.assign(p, { x: +car.x.toFixed(2), y: +(car.y || 0).toFixed(2), z: +car.z.toFixed(2), q: [q.x, q.y, q.z, q.w].map(v => +v.toFixed(4)), v: +Math.hypot(car.vx, car.vy).toFixed(2),
+    Object.assign(p, { dm: carModel.dmg | 0, x: +car.x.toFixed(2), y: +(car.y || 0).toFixed(2), z: +car.z.toFixed(2), q: [q.x, q.y, q.z, q.w].map(v => +v.toFixed(4)), v: +Math.hypot(car.vx, car.vy).toFixed(2),
       lat: +car.lat.toFixed(2), prog: +playerProgress().toFixed(1), lap: state.lap, fin: RACE.done ? +RACE.finT.toFixed(3) : null, best: isFinite(state.best) ? +state.best.toFixed(3) : null });
-  } else Object.assign(p, { x: null, y: null, z: null, q: null, v: null, lat: null, prog: null, lap: null, fin: null, best: null });
+  } else Object.assign(p, { dm: 0, x: null, y: null, z: null, q: null, v: null, lat: null, prog: null, lap: null, fin: null, best: null });
   NET.room2.presence(p).catch(() => {});
 }
 function netTick(dt) {
@@ -3726,6 +3978,7 @@ function netOnPeers(ch) {
     if (!r) continue;
     r.inRace = inRace; r.model.root.visible = inRace;
     if (!inRace) continue;
+    if ((+pr.dm | 0) !== (r.model.dmg | 0)) remoteDamage(r, +pr.dm | 0);
     Object.assign(r, { tx: pr.x, ty: pr.y, tz: pr.z, tq: Array.isArray(pr.q) ? pr.q : [0, 0, 0, 1], v: +pr.v || 0, lat: +pr.lat || 0, prog: +pr.prog || 0, lap: +pr.lap || 0, fin: typeof pr.fin === 'number' ? pr.fin : NaN, best: typeof pr.best === 'number' ? pr.best : Infinity, t: performance.now() });
   }
   if (!$('#setup').hidden) netUi(); else updateStartBtn();
@@ -3943,7 +4196,9 @@ function frame(now) {
     drsReq = false;
     if (car.drs && (!W.drs[car.k] || inp.brk > 0.1)) car.drs = false;
     acc += dt;
+    if (PHYS.on) physSyncOpps();
     while (acc >= DT) { physicsStep(DT, inp); acc -= DT; state.t += DT; }
+    if (PHYS.on) { oppKnock(); if (PHYS.debris) PHYS.debris.update(dt); }
     raceUpdate();
     opponentsStep(dt);
   }
@@ -3954,6 +4209,7 @@ function frame(now) {
   if (state.mode === 'preview') previewStep(dt);
   else if (state.mode === 'menu0') { const t = now / 1000 * 0.08, R = 26; camera.position.set(car.x + Math.cos(t) * R, (car.y || 0) + 9, car.z + Math.sin(t) * R); camera.up.copy(UP); camera.lookAt(car.x, (car.y || 0) + 0.5, car.z); }
   else updateCamera(dt);
+  if (window.TGP_CAM) { const c = window.TGP_CAM; camera.position.set(c.p[0], c.p[1], c.p[2]); camera.up.copy(UP); camera.lookAt(c.l[0], c.l[1], c.l[2]); if (c.fov && camera.fov !== c.fov) { camera.fov = c.fov; camera.updateProjectionMatrix(); } } // test hook: a fixed camera (street-photo comparison)
   sky.position.copy(camera.position); SKY_U.time.value = now / 1000; updateTiles(dt);
   if (RAIN.mesh.visible) { RAIN.u.time.value = now / 1000; RAIN.u.cam.value.copy(camera.position); }
   TEX.waterN.offset.set(now * 0.000011, now * 0.000006);
@@ -3971,6 +4227,7 @@ HILL_DEF = hillSig(); // the page's default terrain and road settings, before sa
 newHillTrack(HILL_STD);
 loadPrefs(); applyLevel(); readSetup(); syncLabels(); applyControls(); applyRaceMode();
 setQuality();
+loadRapier(); // crash physics: fetched while the menus are up
 if (!COARSE && innerWidth >= 900) { $('#tele').hidden = false; $('#bTele').classList.add('on'); }
 drawEditorBase();
 buildWorld(); mapDirty = false;

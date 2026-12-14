@@ -554,7 +554,7 @@ body.tut-on .zhint{display:none} /* the card says the same, and needs the room o
           <div class="group">
             <h3>時段與天氣</h3>
             <div class="field"><label for="tod">時段</label><select id="tod"><option value="day">白天</option><option value="dusk">黃昏</option><option value="night">夜晚（路燈、招牌點亮）</option></select></div>
-            <div class="field"><label for="weather">天氣</label><select id="weather"><option value="dry">晴天</option><option value="rain">下雨（路面濕滑，抓地力約剩七成）</option></select></div>
+            <div class="field"><label for="weather">天氣</label><select id="weather"><option value="overcast" selected>陰天（臺北常見，光線柔和）</option><option value="dry">晴天</option><option value="rain">下雨（路面濕滑，抓地力約剩七成）</option></select></div>
           </div>
           <p class="hint">在左邊（直向時在上方）的地圖上點擊放點、拖曳調整。藍色箭頭是起跑線與行駛方向。</p>
         </div>
@@ -705,6 +705,7 @@ body.tut-on .zhint{display:none} /* the card says the same, and needs the room o
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
+<script src="debris.js" charset="utf-8"></script>
 <script src="game.js" charset="utf-8"></script>
 </body>
 </html>
