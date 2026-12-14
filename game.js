@@ -108,6 +108,8 @@ const lerp3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, 
   TEX.snow = pixTex(128, 128, (u, v) => { const a = n1(u, v, 8, 4); return lerp3([214, 222, 232], [248, 250, 252], a); });
   TEX.pave = pixTex(256, 256, (u, v, i, j) => { const a = n2(u, v, 8, 4), joint = (i % 64 < 2 || j % 64 < 2) ? 0.72 : 1, c = sp(); return lerp3([150, 146, 138], [184, 180, 172], a).map(x => x * joint * (0.92 + 0.12 * c)); });
   // Taipei sidewalk: 32 cm grey pavers with terracotta bands, 2 m per texture tile
+  // clipped hedge (Ficus / Murraya on Taipei's planted dividers): dense small leaves, dark gaps
+  TEX.hedge = pixTex(256, 256, (u, v) => { const a = n1(u, v, 16, 4), b = n3(u, v, 64, 2), c = sp(); return lerp3([34, 58, 26], [86, 116, 52], a * 0.6 + b * 0.4).map(x => x * (c < 0.08 ? 0.45 : 0.85 + 0.3 * c)); }, { srgb: true });
   TEX.walk = pixTex(256, 256, (u, v, i, j) => { const a = n2(u, v, 8, 3), c = sp(), joint = (i % 32 < 2 || j % 32 < 2) ? 0.7 : 1, band = (j >> 5) % 4 === 3; return (band ? lerp3([150, 92, 72], [176, 112, 88], a) : lerp3([156, 154, 148], [186, 184, 176], a)).map(x => x * joint * (0.9 + 0.14 * c)); }, { srgb: true });
   TEX.gravel = pixTex(256, 256, (u, v) => { const a = n3(u, v, 32, 2), c = sp(); return lerp3([168, 150, 118], [212, 196, 164], a).map(x => x * (0.7 + 0.45 * c)); }, { srgb: true });
   TEX.macro = pixTex(128, 128, (u, v) => { const a = n1(u, v, 4, 5) * 255; return [a, a, a]; });
@@ -1352,13 +1354,40 @@ function buildTaipeiStreet(grp, ribbon, S) {
       for (const r of XS) { const dx = r[0] - X[k], dz = r[1] - Z[k], d = dx * dx + dz * dz; if (d < bd && r[2] * fx + r[3] * fz > 0.6) { bd = d; hit = r; } }
       if (hit && hit[sd > 0 ? 4 : 5] === 'g') g[k] = 1; }
     return g; };
+  // the street's cross-section from OpenStreetMap: a parallel carriageway (the other half of a dual road, or a slow lane) a few
+  // metres beyond the kerb means a divider island lies between: planted, with a clipped hedge, not a paved sidewalk
+  const median = sd => { const m = new Float32Array(n), G = W.roadGrid; if (!G) return m;
+    for (let k = 0; k < n; k++) { if (onDeck(k)) continue; const hs = sd > 0 ? W.hwL[k] : W.hwR[k], tx = -W.lz[k], tz = W.lx[k];
+      for (let t = hs + 1.5; t <= hs + 14 && !m[k]; t += 0.5) { const x = X[k] + W.lx[k] * t * sd, z = Z[k] + W.lz[k] * t * sd, lst = G.grid.get(Math.floor(x / G.cs) + ',' + Math.floor(z / G.cs)); if (!lst) continue;
+        for (let e = 0; e < lst.length; e += 2) { const r = W.M.roads[lst[e]], i = lst[e + 1], x0 = r.p[i], z0 = r.p[i + 1], dx = r.p[i + 2] - x0, dz = r.p[i + 3] - z0, l2 = dx * dx + dz * dz || 1, l = Math.sqrt(l2);
+          if (Math.abs(dx * tx + dz * tz) / l < 0.94) continue; // not parallel
+          const nb = nm => (nm || '').replace(/[一二三四五六七八九十]+段$/, ''); if (r.n && W.rname[k] && nb(r.n) !== nb(W.rname[k])) continue; // the other half of our own road only
+          const f = clamp(((x - x0) * dx + (z - z0) * dz) / l2, 0, 1), d = Math.hypot(x - x0 - dx * f, z - z0 - dz * f);
+          const f0 = clamp(((X[k] - x0) * dx + (Z[k] - z0) * dz) / l2, 0, 1); if (Math.hypot(X[k] - x0 - dx * f0, Z[k] - z0 - dz * f0) < hs + 1) continue; // our own street
+          if (d < (r.w || 6) / 2) { let clear = true; for (let u = hs + 0.5; u < t && clear; u += 1) { const ux = X[k] + W.lx[k] * u * sd, uz = Z[k] + W.lz[k] * u * sd; if (inBuilding(ux, uz, 0)) clear = false; }
+            if (clear) { m[k] = t - hs; (W.medHits ||= []).push([sd, k, r.n || '', r.w, +(t - hs).toFixed(1)]); } else t = 1e9; break; } } } } // a building in between: a street behind a block, not a divider
+    for (let k = 0; k < n; ) { if (!m[k]) { k++; continue; } let e = k; while (e < n && m[e]) e++; if ((e - k) * W.ds < 25 || (e - k) && m.slice(k, e).reduce((a, b) => a + b, 0) / (e - k) < 1.8) m.fill(0, k, e); k = e; } // no scraps, no slivers
+    return m; };
+  W.medL = median(1); W.medR = median(-1);
+  const hedgeM = new THREE.MeshStandardMaterial({ map: TEX.hedge, color: calTint(new THREE.Color(1, 1, 1), 'vegModel'), roughness: 0.95, side: THREE.DoubleSide });
   const beltM = new THREE.MeshStandardMaterial({ map: TEX.grass, color: lin(0x86a86a), roughness: 0.95, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
   W.beltN = [0, 0];
   for (const sd of [1, -1]) {
-    const op = open(sd), gb = belt(sd), keep = r => !op[r] && !op[(r + 1) % n], hs = k => sd > 0 ? W.hwL[k] : -W.hwR[k];
-    const isG = r => gb[r] && gb[(r + 1) % n]; W.beltN[sd > 0 ? 0 : 1] = gb.reduce((a, b) => a + b, 0);
+    const op = open(sd), gb = belt(sd), md = sd > 0 ? W.medL : W.medR, keep = r => !op[r] && !op[(r + 1) % n], hs = k => sd > 0 ? W.hwL[k] : -W.hwR[k];
+    for (let k = 0; k < n; k++) if (md[k]) gb[k] = 1;
+    const isG = r => gb[r] && gb[(r + 1) % n], wide = k => md[k] ? Math.max(1.2, md[k] - 0.3) : 3.5; W.beltN[sd > 0 ? 0 : 1] = gb.reduce((a, b) => a + b, 0);
     ribbon(k => hs(k), k => hs(k) + sd * 3.5, 2, () => lin(0xffffff), 0.17, r => keep(r) && !isG(r), false, walkM, 2);
-    if (W.beltN[sd > 0 ? 0 : 1]) ribbon(k => hs(k), k => hs(k) + sd * 3.5, 2, () => lin(0xffffff), 0.2, r => keep(r) && isG(r), false, beltM, 2);
+    if (W.beltN[sd > 0 ? 0 : 1]) ribbon(k => hs(k), k => hs(k) + sd * wide(k), 2, () => lin(0xffffff), 0.2, r => keep(r) && isG(r), false, beltM, 2);
+    // clipped hedge on the planted belts and dividers: 0.95 m tall, 1.1 m in from the kerb (clear of the water barriers)
+    const hg = ribbonGeo((push, I) => { const w = lin(0xffffff), hh = 0.95;
+      for (let r = 0; r < n; r++) { if (!keep(r) || !isG(r)) continue; const r1 = (r + 1) % n, ws = Math.min(wide(r), wide(r1)); if (ws < 2.0) continue;
+        const a = 1.1, b = Math.min(ws - 0.4, 2.7), pts = [r, r1].map(k => [a, b].map(t => { const tt = hs(k) + sd * t, x = X[k] + W.lx[k] * tt, z = Z[k] + W.lz[k] * tt; return [x, Hq(x, z) + 0.2, z]; }));
+        const u0 = r * W.ds / 2, u1 = (r + 1) * W.ds / 2, q = (A, B, C, D, uA, uB, vA, vB) => { const i0 = push(...A, uA, vA, w), i1 = push(...B, uB, vA, w), i2 = push(...C, uA, vB, w), i3 = push(...D, uB, vB, w); sd > 0 ? I.push(i0, i2, i1, i1, i2, i3) : I.push(i0, i1, i2, i1, i3, i2); };
+        const up = ([x, y, z]) => [x, y + hh, z], [[ia, ib], [ja, jb]] = pts;
+        q(up(ia), up(ja), up(ib), up(jb), u0, u1, 0, (b - a) / 2); // top
+        q(ia, ja, up(ia), up(ja), u0, u1, 0, hh / 2); // road side
+        q(ib, jb, up(ib), up(jb), u0, u1, 0, hh / 2); } }); // back
+    if (hg.index.count) { const hm = new THREE.Mesh(hg, hedgeM); hm.castShadow = hm.receiveShadow = true; hm.userData.detail = true; grp.add(hm); W.hedgeTris = (W.hedgeTris || 0) + hg.index.count / 3; }
     // kerb face: a thin vertical strip at the carriageway edge
     const kg = ribbonGeo((push, I) => { const w = lin(0xffffff), id = new Int32Array(n + 1);
       for (let r = 0; r <= n; r++) { const k = r % n, t = hs(k), x = X[k] + W.lx[k] * t, z = Z[k] + W.lz[k] * t, h = Hq(x, z); id[r] = push(x, h + 0.02, z, 0, 0, w); push(x, h + 0.17, z, 0, 1, w); }
@@ -1459,6 +1488,7 @@ function buildClutter(grp) {
       for (let o = -26; o <= 26; o += 2) {
         if (Math.abs(o) < 5) { run.push(null); continue; } // the zebra and the corner radius stay clear
         const kk = (k + Math.round(o / ds) + n) % n, lat = sd * (hw[kk] + 2.2), [x, z] = at(kk, lat);
+        if ((sd > 0 ? W.medL : W.medR)[kk]) { run.push(null); continue; } // a divider island, not a frontage
         const fine = clutterFree(x, z) && buildingBehind(x, z, W.lx[kk] * sd, W.lz[kk] * sd, 2, 9);
         run.push(fine ? { kk, sd, x, z, lat } : null);
       }
@@ -2127,28 +2157,31 @@ function buildMeshes() {
       if (gridSample(D, x, z) < gridSample(HWg, x, z) + 1.4) continue; // keep the carriageway and barrier line clear
       (pk ? park : street).push([x, z, h / 9, kind]); // surveyed height; the stand-in card is 8.5 m at scale 1
     }
+    // street-tree volume from the photos (work/calib masks): real kerb trees are pruned high and narrow, the canopy starting
+    // above the traffic; the models' crowns are low and wide. Street trees only, parks keep their natural shape.
+    const TSH = { w: 0.8, h: 1.12 };
     const MODEL = ['tree_camphor', 'tree_banyan', 'tree_luan', 'tree_palm', 'tree_tall'], NATIVE_H = [9.5, 8.5, 9.0, 9.8, 10.5];
-    const placeCards = spots => { // side views of the same models on crossed cards; the near range swaps in the models
+    const placeCards = (spots, shape = null) => { // side views of the same models on crossed cards; the near range swaps in the models
       const cnt = spots.length; if (!cnt) return;
       const g = crossGeo(0.4), cellA = new THREE.InstancedBufferAttribute(new Float32Array(cnt), 1); g.setAttribute('aCell', cellA);
       const mat = atlasFoliage(TREE_ATLAS.tex, TREE_ATLAS.cols), cards = new THREE.InstancedMesh(g, mat, cnt); cards.customDepthMaterial = mat.userData.depth;
       spots.forEach(([x, z, s, kind], i) => {
         const side = TREE_ATLAS.size[MODEL[kind]] * s * 9 / NATIVE_H[kind];
-        sc.set(side, side, side); ps.set(x, Hq(x, z) - 0.2, z); eu.set(0, tr() * Math.PI, 0); q4.setFromEuler(eu); m4.compose(ps, q4, sc);
+        if (shape) sc.set(side * shape.w, side * shape.h, side * shape.w); else sc.set(side, side, side); ps.set(x, Hq(x, z) - 0.2, z); eu.set(0, tr() * Math.PI, 0); q4.setFromEuler(eu); m4.compose(ps, q4, sc);
         cards.setMatrixAt(i, m4); cellA.setX(i, kind); calTint(tc.setHSL(0.25, 0.1, 0.45 + tr() * 0.1).multiplyScalar(2.1), 'veg'); cards.setColorAt(i, tc);
       });
       q4.identity(); cards.castShadow = true; cards.receiveShadow = true; grp.add(cards); return cards;
     };
     const atlas = TREE_ATLAS && PROPS && PROPS.tree_camphor;
-    const fs = atlas ? placeCards(street) : placeTrees(street, true), fp = atlas ? placeCards(park) : placeTrees(park, true);
+    const fs = atlas ? placeCards(street, TSH) : placeTrees(street, true), fp = atlas ? placeCards(park) : placeTrees(park, true);
     if (PROPS && PROPS.tree_camphor) { // the species group of each surveyed tree picks its model
       const lr = mulberry32(8), kinds = {}; for (const k of MODEL) if (PROPS[k]) kinds[k] = PROPS[k];
-      const mk = (x, z, s, kind) => { const h = s * 9, f = h / NATIVE_H[kind]; eu.set(0, lr() * Math.PI * 2, 0); q4.setFromEuler(eu); return new THREE.Matrix4().compose(new THREE.Vector3(x, Hq(x, z) - 0.2, z), q4.clone(), new THREE.Vector3(f, f, f)); };
+      const mk = (x, z, s, kind, sh) => { const h = s * 9, f = h / NATIVE_H[kind]; eu.set(0, lr() * Math.PI * 2, 0); q4.setFromEuler(eu); return new THREE.Matrix4().compose(new THREE.Vector3(x, Hq(x, z) - 0.2, z), q4.clone(), sh ? new THREE.Vector3(f * sh.w, f * sh.h, f * sh.w) : new THREE.Vector3(f, f, f)); };
       const tint = () => calTint(new THREE.Color().setHSL(0.25, 0.1, 0.45 + lr() * 0.1).multiplyScalar(2.1), 'veg');
       // ~3500 triangles a model: the cards past this range carry the same silhouettes, so the near set can stay small
-      const cap = COARSE ? 150 : 600, R = COARSE ? 70 : 160, item = ([x, z, s, kind]) => { const k = kinds[MODEL[kind]] ? kind : 0; return { m: mk(x, z, s, k), kind: MODEL[k], c: tint() }; };
-      if (fs) nearLod(grp, fs, street.map(item), kinds, cap, R);
-      if (fp) nearLod(grp, fp, park.map(item), kinds, cap >> 1, R);
+      const cap = COARSE ? 150 : 600, R = COARSE ? 70 : 160, item = sh => ([x, z, s, kind]) => { const k = kinds[MODEL[kind]] ? kind : 0; return { m: mk(x, z, s, k, sh), kind: MODEL[k], c: tint() }; };
+      if (fs) nearLod(grp, fs, street.map(item(TSH)), kinds, cap, R);
+      if (fp) nearLod(grp, fp, park.map(item(null)), kinds, cap >> 1, R);
       q4.identity();
     }
     taipeiScenery(grp);
