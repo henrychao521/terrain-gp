@@ -108,6 +108,8 @@ const lerp3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, 
   TEX.snow = pixTex(128, 128, (u, v) => { const a = n1(u, v, 8, 4); return lerp3([214, 222, 232], [248, 250, 252], a); });
   TEX.pave = pixTex(256, 256, (u, v, i, j) => { const a = n2(u, v, 8, 4), joint = (i % 64 < 2 || j % 64 < 2) ? 0.72 : 1, c = sp(); return lerp3([150, 146, 138], [184, 180, 172], a).map(x => x * joint * (0.92 + 0.12 * c)); });
   // Taipei sidewalk: 32 cm grey pavers with terracotta bands, 2 m per texture tile
+  // clipped hedge (Ficus / Murraya on Taipei's planted dividers): dense small leaves, dark gaps
+  TEX.hedge = pixTex(256, 256, (u, v) => { const a = n1(u, v, 16, 4), b = n3(u, v, 64, 2), c = sp(); return lerp3([34, 58, 26], [86, 116, 52], a * 0.6 + b * 0.4).map(x => x * (c < 0.08 ? 0.45 : 0.85 + 0.3 * c)); }, { srgb: true });
   TEX.walk = pixTex(256, 256, (u, v, i, j) => { const a = n2(u, v, 8, 3), c = sp(), joint = (i % 32 < 2 || j % 32 < 2) ? 0.7 : 1, band = (j >> 5) % 4 === 3; return (band ? lerp3([150, 92, 72], [176, 112, 88], a) : lerp3([156, 154, 148], [186, 184, 176], a)).map(x => x * joint * (0.9 + 0.14 * c)); }, { srgb: true });
   TEX.gravel = pixTex(256, 256, (u, v) => { const a = n3(u, v, 32, 2), c = sp(); return lerp3([168, 150, 118], [212, 196, 164], a).map(x => x * (0.7 + 0.45 * c)); }, { srgb: true });
   TEX.macro = pixTex(128, 128, (u, v) => { const a = n1(u, v, 4, 5) * 255; return [a, a, a]; });
@@ -339,7 +341,7 @@ function finishCity(M) {
 function loadTaipei() {
   if (CITY.taipei) return Promise.resolve(CITY.taipei);
   const get = u => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
-  return Promise.all([get('data/taipei.json'), get('data/taipei_osm.json').catch(() => null), get('models/taipei/tiles.json').catch(() => null), loadProps(), loadTreeAtlas(), get('data/skyline.json').catch(() => null), loadPacks(), get('models/taipei/footprints.json').catch(() => null)]).then(([d, o, tl, , , sky, packs, fp]) => {
+  return Promise.all([get('data/taipei.json'), get('data/taipei_osm.json').catch(() => null), get('models/taipei/tiles.json').catch(() => null), loadProps(), loadTreeAtlas(), get('data/skyline.json').catch(() => null), loadPacks(), get('models/taipei/footprints.json').catch(() => null), get('data/street_facts/xsec.json').catch(() => null)]).then(([d, o, tl, , , sky, packs, fp, xsec]) => {
     const sx = d.nx * d.d, sz = d.ny * d.d, cell = 10, nx = sx / cell + 1, nz = sz / cell + 1;
     const zr = atob(d.z), mr = atob(d.mask), dz = new Float32Array(d.nx * d.ny), dm = new Uint8Array(d.nx * d.ny);
     for (let k = 0; k < dz.length; k++) { let v = zr.charCodeAt(2 * k) | (zr.charCodeAt(2 * k + 1) << 8); if (v > 32767) v -= 65536; dz[k] = v / 100; dm[k] = mr.charCodeAt(k); }
@@ -378,7 +380,7 @@ function loadTaipei() {
     // Blender-built scenery tiles replace the generated buildings and landmarks inside their bounds
     const tiles = tl && window.THREE.GLTFLoader ? tl.tiles.map(t => ({ file: 'models/taipei/' + t.file, x0: t.x0 - sx / 2, x1: t.x1 - sx / 2, z0: sz / 2 - t.y1, z1: sz / 2 - t.y0 })) : [];
     addPackTracks(packs);
-    return (CITY.taipei = finishCity({ kind: 'city', id: 'taipei', name: d.name, sx, sz, nx, nz, raw, mask, base: 0, water: 0.35, roads, blds, env, tiles, skyline: sky, credits: d.credits + (o ? '；' + o.credits : '') + (sky ? '；' + sky.note : '') }));
+    return (CITY.taipei = finishCity({ kind: 'city', id: 'taipei', name: d.name, sx, sz, nx, nz, raw, mask, base: 0, water: 0.35, roads, blds, env, tiles, xsec, skyline: sky, credits: d.credits + (o ? '；' + o.credits : '') + (sky ? '；' + sky.note : '') }));
   });
 }
 // lat/lon → metres east (x) / south (z) of (lat0, lon0): local equirectangular with WGS84 metres per degree at lat0
@@ -614,7 +616,40 @@ const AA = wantAA(SAVED_Q);
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: AA, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, COARSE ? 1.5 : 2));
 renderer.outputEncoding = THREE.sRGBEncoding;
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
+// AgX tone mapping (three r128 has none: it is put in as the custom operator; the same code three r160 ships), then a
+// small grade calibrated against Mapillary photos of the street (TONE: white balance, saturation, contrast around mid grey).
+// window.TGP_TONE = 'aces' keeps the old ACES curve for comparison.
+const TONE = { wb: [0.97, 1, 1.03], sat: 0.88, con: 1.06, mid: 0.18 };
+// colour calibration against Mapillary street photos of the 中正紀念堂 loop (Mask2Former classes, work/calib): the overcast
+// sky was 23 L* darker than the photos, sidewalks 28 brighter, façades 13 brighter and warmer, foliage far too yellow (b* +28).
+// Multipliers on the materials (linear colour); TONE above is the light global part. Re-measured with calib_fit.py --eval.
+const CAL = { exp: 0.82, skyGain: 2.3, sky: [1.0, 1.01, 1.04], walk: [0.34, 0.34, 0.35], bld: [0.59, 0.61, 0.68], veg: [0.8, 0.74, 1.4], vegModel: [0.8, 0.77, 0.76] }; // vegModel: the tree models share one material with the trunk: no blue lift there (it went violet)
+const calTint = (c, k) => c.setRGB(c.r * CAL[k][0], c.g * CAL[k][1], c.b * CAL[k][2]);
+function toneChunk() {
+  const f = v => (+v).toFixed(5);
+  THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace(/vec3 CustomToneMapping\( vec3 color \) \{ return color; \}|vec3 CustomToneMapping\(vec3 color\)\{[\s\S]*?\}\/\*tgp\*\//, `vec3 CustomToneMapping(vec3 color){
+  const mat3 s2r = mat3(vec3(0.6274, 0.0691, 0.0164), vec3(0.3293, 0.9195, 0.0880), vec3(0.0433, 0.0113, 0.8956));
+  const mat3 r2s = mat3(vec3(1.6605, -0.1246, -0.0182), vec3(-0.5876, 1.1329, -0.1006), vec3(-0.0728, -0.0083, 1.1187));
+  const mat3 agxIn = mat3(0.856627153315983, 0.137318972929847, 0.11189821299995, 0.0951212405381588, 0.761241990602591, 0.0767994186031903, 0.0482516061458583, 0.101439036467562, 0.811302368396859);
+  const mat3 agxOut = mat3(1.1271005818144368, -0.1413297634984383, -0.14132976349843826, -0.11060664309660323, 1.157823702216272, -0.11060664309660294, -0.016493938717834573, -0.016493938717834257, 1.2519364065950405);
+  color *= toneMappingExposure * vec3(${TONE.wb.map(f).join(', ')});
+  color = agxIn * (s2r * color);
+  color = clamp((log2(max(color, 1e-10)) + 12.47393) / 16.5, 0.0, 1.0);
+  vec3 x2 = color * color, x4 = x2 * x2;
+  color = 15.5 * x4 * x2 - 40.14 * x4 * color + 31.96 * x4 - 6.868 * x2 * color + 0.4298 * x2 + 0.1191 * color - 0.00232;
+  color = r2s * pow(max(vec3(0.0), agxOut * color), vec3(2.2));
+  float l = dot(color, vec3(0.2126, 0.7152, 0.0722));
+  color = mix(vec3(l), color, ${f(TONE.sat)});
+  color = ${f(TONE.mid)} * pow(max(color, 0.0) / ${f(TONE.mid)}, vec3(${f(TONE.con)}));
+  return clamp(color, 0.0, 1.0);
+}/*tgp*/`);
+}
+function setTone(o) { // o: part of TONE; recompiles every material
+  Object.assign(TONE, o || {}); toneChunk();
+  if (typeof scene !== 'undefined') scene.traverse(m => { if (m.material) [].concat(m.material).forEach(x => { x.needsUpdate = true; }); });
+}
+toneChunk();
+renderer.toneMapping = window.TGP_TONE === 'aces' ? THREE.ACESFilmicToneMapping : THREE.CustomToneMapping; renderer.toneMappingExposure = 0.95;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene();
 const SUN_DIR = new THREE.Vector3(-0.45, 0.62, 0.38).normalize();
@@ -632,13 +667,13 @@ const RAIN = (() => { // streaks fall and wrap around the camera in the vertex s
     fragmentShader: 'void main(){ gl_FragColor = vec4(0.72, 0.77, 0.84, 0.32); }' });
   const mesh = new THREE.LineSegments(g, mat); mesh.frustumCulled = false; mesh.visible = false; return { mesh, u };
 })();
-const SKY_U = { sunDir: { value: SUN_DIR }, time: { value: 0 }, horizon: { value: SKY.horizon }, zenith: { value: new THREE.Color(0.07, 0.2, 0.55) }, cover: { value: 0 }, cloudLit: { value: 1 }, sunGlow: { value: 1 } };
+const SKY_U = { sunDir: { value: SUN_DIR }, time: { value: 0 }, horizon: { value: SKY.horizon }, zenith: { value: new THREE.Color(0.07, 0.2, 0.55) }, cover: { value: 0 }, cloudLit: { value: 1 }, sunGlow: { value: 1 }, gain: { value: 1 } };
 function skyMaterial() {
   // single-scattering style gradient, Mie glow around the sun and fbm cumulus projected on a cloud plane
   return new THREE.ShaderMaterial({
     uniforms: SKY_U,
     vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize(position); vec4 p = projectionMatrix * modelViewMatrix * vec4(position,1.0); gl_Position = p.xyww; }',
-    fragmentShader: `uniform vec3 sunDir, horizon, zenith; uniform float time, cover, cloudLit, sunGlow; varying vec3 vDir;
+    fragmentShader: `uniform vec3 sunDir, horizon, zenith; uniform float time, cover, cloudLit, sunGlow, gain; varying vec3 vDir;
       float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
         return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y); }
@@ -657,7 +692,7 @@ function skyMaterial() {
           c = mix(c, cc, cov * smoothstep(0.0, 0.2, d.y) * 0.95);
         }
         c = mix(c, horizon * 0.82, smoothstep(0.02, -0.06, d.y));
-        gl_FragColor = vec4(c, 1.0);
+        gl_FragColor = vec4(c * gain, 1.0);
         #include <tonemapping_fragment>
         #include <encodings_fragment>
       }`,
@@ -667,7 +702,9 @@ function skyMaterial() {
 const sky = new THREE.Mesh(new THREE.SphereGeometry(9000, 32, 16), skyMaterial()); sky.frustumCulled = false; sky.renderOrder = -1; scene.add(sky);
 const ENV_SCENE = new THREE.Scene(); ENV_SCENE.add(new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), skyMaterial()));
 function envRefresh() { // image-based light for paint, carbon and wet asphalt reflections, from the current sky
+  const g = SKY_U.gain.value; SKY_U.gain.value = 1; // the calibration's sky gain is for the eye (a clipped photo sky), not for the light it casts
   const pm = new THREE.PMREMGenerator(renderer), old = scene.environment; scene.environment = pm.fromScene(ENV_SCENE, 0.02).texture; pm.dispose(); if (old) old.dispose();
+  SKY_U.gain.value = g;
 }
 envRefresh();
 const hemi = new THREE.HemisphereLight(lin(0xbcd6f5), lin(0x5f5b4c), 0.62); scene.add(hemi);
@@ -677,7 +714,7 @@ Object.assign(sun.shadow.camera, { left: -70, right: 70, top: 70, bottom: -70, n
 sun.shadow.camera.updateProjectionMatrix(); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04;
 scene.add(sun); scene.add(sun.target);
 // time of day and weather: sun, sky, fog, exposure, street-lamp pools, headlight, rain, wet asphalt and grip
-const ATMO = { tod: 'day', rain: false, grip: 1 };
+const ATMO = { tod: 'day', rain: false, cloud: true, grip: 1 }; // cloud: overcast (the default: Taipei street photos are mostly grey-sky days)
 const ATMO_P = {
   day: { dir: [-0.45, 0.62, 0.38], sun: 0xfff1dc, si: 2.6, hs: 0xbcd6f5, hg: 0x5f5b4c, hi: 0.62, hor: [0.6, 0.71, 0.83], zen: [0.07, 0.2, 0.55], fog: 0.00017, exp: 0.95, cl: 1, glow: 1, bloom: 0.2, lum: 1, night: 0 },
   dusk: { dir: [-0.8, 0.11, 0.45], sun: 0xffa463, si: 1.8, hs: 0x8f94b8, hg: 0x45362a, hi: 0.45, hor: [0.98, 0.6, 0.4], zen: [0.12, 0.15, 0.36], fog: 0.00022, exp: 1.0, cl: 0.8, glow: 1, bloom: 0.32, lum: 0.75, night: 0.4 },
@@ -690,15 +727,21 @@ function applyAtmo() {
   SUN_DIR.set(...P.dir).normalize(); sun.color.copy(lin(P.sun)); sun.intensity = P.si * (r ? 0.3 : 1);
   hemi.color.copy(lin(P.hs)); hemi.groundColor.copy(lin(P.hg)); hemi.intensity = P.hi * (r ? 1.15 : 1);
   SKY.horizon.setRGB(...P.hor); SKY_U.zenith.value.setRGB(...P.zen);
+  // overcast (the default): a bright, even grey sky; the sun is a dim, wide light, so shadows are faint and soft and the sky
+  // light (hemisphere) carries the scene; a light haze. Rain is darker still and wins over overcast.
+  const oc = ATMO.cloud && !r, ocGrey = new THREE.Color(...CAL.sky).multiplyScalar(P.lum);
+  if (oc) { SKY.horizon.lerp(ocGrey, 0.85); SKY_U.zenith.value.lerp(ocGrey.clone().multiplyScalar(0.92), 0.9); sun.intensity = P.si * 0.38; sun.color.lerp(new THREE.Color(1, 1, 1), 0.7); hemi.intensity = P.hi * 1.55; hemi.color.copy(lin(0xd9dee6)); }
   if (r) { SKY.horizon.lerp(grey, 0.75); SKY_U.zenith.value.lerp(grey.multiplyScalar(0.75), 0.8); }
-  SKY_U.cover.value = r ? 1 : 0; SKY_U.cloudLit.value = P.cl * (r ? 0.75 : 1); SKY_U.sunGlow.value = r ? 0 : P.glow;
-  scene.fog.color.copy(SKY.horizon).multiplyScalar(0.95); scene.fog.density = P.fog * (r ? 5 : 1);
-  renderer.toneMappingExposure = P.exp; if (POST.bloom) POST.bloom.strength = P.bloom; SKYLINE_U.lum.value = P.lum;
+  SKY_U.cover.value = r ? 1 : oc ? 0.92 : 0; SKY_U.cloudLit.value = P.cl * (r ? 0.75 : oc ? 0.92 * CAL.sky[1] : 1); SKY_U.gain.value = oc ? CAL.skyGain : 1; /* overcast: the cloud deck is the sky, brightened by the calibration */ SKY_U.sunGlow.value = r || oc ? 0 : P.glow;
+  scene.fog.color.copy(SKY.horizon).multiplyScalar(oc ? 0.95 / CAL.sky[1] : 0.95); /* haze keeps its old tone: a brighter sky must not lift the far façades */ scene.fog.density = P.fog * (r ? 5 : oc ? 2.2 : 1);
+  sun.shadow.radius = oc || r ? 7 : 2; const st = oc || r ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap; // PCF with a wide radius: soft overcast shadows (PCFSoft ignores radius in r128)
+  if (renderer.shadowMap.type !== st) { renderer.shadowMap.type = st; if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { m.needsUpdate = true; }); }); }
+  renderer.toneMappingExposure = P.exp * (oc ? CAL.exp : 1); if (POST.bloom) POST.bloom.strength = P.bloom; SKYLINE_U.lum.value = P.lum;
   headlight.intensity = P.night > 0.3 || r ? 2.2 + 2 * P.night : 0;
   if (W.lampPools) W.lampPools.visible = P.night > 0.3; if (W.lampPools) W.lampPools.material.opacity = 0.55 * P.night;
   if (W.asphalt) { W.asphalt.roughness = r ? 0.42 : 0.8; W.asphalt.envMapIntensity = r ? 0.75 : 0.5; W.asphalt.color.setScalar(r ? 0.5 : 1); W.asphalt.normalScale.setScalar(r ? 0.22 : 0.55); } // wet: darker, smoother, softer grain
   if (W.lineMesh) W.lineMesh.material.opacity = 0.72 * (1 - 0.5 * P.night); // the unlit guide would glare at night
-  RAIN.mesh.visible = r;
+  RAIN.mesh.visible = r; facadeLight();
   const grip = r ? 0.72 : 1; if (grip !== ATMO.grip) { ATMO.grip = grip; if (W.n) { buildProfile(); analyzeCorners(); } }
   envRefresh();
 }
@@ -910,7 +953,10 @@ function previewStep(dt) {
   drivingNotes(k, Math.max(8, RACE.prof[k]) * PV.f, dt);
 }
 $('#pvSkip').onclick = () => endPreview();
-for (const id of ['#tod', '#weather']) $(id).addEventListener('change', () => { ATMO.tod = $('#tod').value; ATMO.rain = $('#weather').value === 'rain'; applyAtmo(); savePrefs(); });
+for (const id of ['#tod', '#weather']) $(id).addEventListener('change', () => { ATMO.tod = $('#tod').value; ATMO.rain = $('#weather').value === 'rain'; ATMO.cloud = $('#weather').value === 'overcast'; applyAtmo(); savePrefs(); });
+$('#photoFacades').addEventListener('change', () => { setup.photoFacades = $('#photoFacades').checked; savePrefs();
+  if (!setup.photoFacades) { for (const m of FACADE.mats) { if (m.map) m.map.dispose(); m.map = null; } FACADE.grp && FACADE.grp.children.filter(o => FACADE.mats.includes(o.material)).forEach(o => { FACADE.grp.remove(o); o.geometry.dispose(); }); FACADE.mats = []; FACADE.n = 0; FACADE.gen = (FACADE.gen || 0) + 1; const hc = $('#hudCredit'); hc.textContent = hc.textContent.replace(' · 外牆照片：Mapillary 貢獻者（CC BY-SA 4.0）', ''); }
+  else if (W.real && W.group) FACADE.promise = loadFacadePhotos(W.group); });
 $('#lineGuide').addEventListener('change', () => { setup.lineGuide = $('#lineGuide').checked; if (W.lineMesh) W.lineMesh.visible = setup.lineGuide; savePrefs(); });
 $('#elevated').addEventListener('change', () => { setup.elevated = $('#elevated').checked; mapDirty = true; refreshRoute(); drawEditor(); updateStartBtn(); });
 // deck height above the ground for each sample on an elevated road (0 elsewhere); W.deck is the surface height there
@@ -1046,10 +1092,12 @@ function buildWorld() {
     for (let k = 0; k < n; ) { if (!W.grav[k]) { k++; continue; } let e = k; while (e < n && W.grav[e] === W.grav[k]) e++; if ((e - k) * W.ds < 20 && k > 0 && e < n) W.grav.fill(0, k, e); k = e; } // no gravel scraps
   }
   W.wallL = new Float32Array(n).fill(Infinity); W.wallR = new Float32Array(n).fill(Infinity);
+  W.nomL = new Float32Array(n); W.nomR = new Float32Array(n); // where the barrier would stand, gaps included (collision bake)
   if (setup.walls) for (let k = 0; k < n; k++) for (const side of [1, -1]) {
     const hs = side > 0 ? W.hwL[k] : W.hwR[k];
     let off = W.real ? (W.elev && W.elev[k] > 0 ? hs - 0.2 : hs + 0.5) : W.city ? hs + 3.2 : W.runoff[k] === side ? hs + 17 : hs + 13; // Taipei: water barriers on the kerb line, on a viaduct just inside the parapet
     const wx = X[k] + LX[k] * off * side, wz = Z[k] + LZ[k] * off * side;
+    (side > 0 ? W.nomL : W.nomR)[k] = off;
     if (gridSample(D, wx, wz) < off - 3 && (!W.anyElev || otherStretchNear(k, wx, wz, off - 3))) off = Infinity; // another stretch of track is nearer: leave a gap
     (side > 0 ? W.wallL : W.wallR)[k] = off;
   }
@@ -1064,6 +1112,8 @@ function buildWorld() {
   }
   W.apronL = W.apronR = null;
   if (setup.wideCorners && setup.walls) widenCorners();
+  bakeCollision();
+  if (PHYS.R) physWorld(); else loadRapier();
   W.tid = trackId();
   buildProfile();
   analyzeCorners();
@@ -1101,6 +1151,23 @@ function widenCorners() {
   W.apronL = L; W.apronR = R;
 }
 // ground shader: blends grass / dirt / rock / special by per-vertex weights, sampled in world metres with a low-frequency macro layer to hide tiling
+// Large-scale wear on city asphalt: patched and repaved squares, darker oil bands, worn lighter areas, from world-space
+// value noise in the shader (no texture, no extra draw call). Scales 3 m, 9 m and 30 m.
+function roadPatches(mat) {
+  mat.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vRp;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvRp = (modelMatrix * vec4(transformed, 1.0)).xz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec2 vRp;
+      float rpH(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float rpN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(rpH(i), rpH(i + vec2(1.0, 0.0)), f.x), mix(rpH(i + vec2(0.0, 1.0)), rpH(i + vec2(1.0, 1.0)), f.x), f.y); }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+      { float big = rpN(vRp / 30.0), mid = rpN(vRp / 9.0 + 7.3), cell = rpH(floor(vRp / vec2(3.2, 2.4)));
+        float patchM = step(0.93, cell) * step(0.55, big);           // repaved squares, darker and fresher
+        float w = 0.92 + 0.12 * big + 0.06 * (mid - 0.5) - 0.1 * patchM;
+        diffuseColor.rgb *= w; }`);
+  };
+  return mat;
+}
 function splatMaterial(special, lambert) {
   const mat = lambert ? new THREE.MeshLambertMaterial({ vertexColors: true }) : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.96, metalness: 0, envMapIntensity: 0.25 });
   mat.onBeforeCompile = sh => {
@@ -1282,11 +1349,48 @@ function buildTaipeiStreet(grp, ribbon, S) {
     for (let k = 0; k < n; k++) { const hs = side > 0 ? W.hwL[k] : W.hwR[k], t = (hs + 1.8) * side, x = X[k] + W.lx[k] * t, z = Z[k] + W.lz[k] * t;
       if (onDeck(k) || sideStreetAt(x, z, -W.lz[k], W.lx[k]) || gridSample(W.dist, x, z) < hs + 1.2) o[k] = 1; }
     const c = o.slice(); for (let k = 0; k < n; k++) if (c[k]) for (let q = -2; q <= 2; q++) o[(k + q + n) % n] = 1; return o; };
-  const walkM = new THREE.MeshStandardMaterial({ map: TEX.walk, roughness: 0.85, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+  const walkM = new THREE.MeshStandardMaterial({ map: TEX.walk, color: calTint(new THREE.Color(1, 1, 1), 'walk'), roughness: 0.85, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
   const kerbM = new THREE.MeshStandardMaterial({ color: lin(0xa7a49c), roughness: 0.8, side: THREE.DoubleSide });
+  // what lies beyond the kerb, read from street photos (data/street_facts/xsec.json): planted belt instead of paving where the photos show one
+  const XS = W.M.xsec || [], belt = sd => { const g = new Uint8Array(n); if (!XS.length) return g;
+    for (let k = 0; k < n; k++) { let bd = 45 * 45, hit = null; const fx = -W.lz[k], fz = W.lx[k];
+      for (const r of XS) { const dx = r[0] - X[k], dz = r[1] - Z[k], d = dx * dx + dz * dz; if (d < bd && r[2] * fx + r[3] * fz > 0.6) { bd = d; hit = r; } }
+      if (hit && hit[sd > 0 ? 4 : 5] === 'g') g[k] = 1; }
+    return g; };
+  // the street's cross-section from OpenStreetMap: a parallel carriageway (the other half of a dual road, or a slow lane) a few
+  // metres beyond the kerb means a divider island lies between: planted, with a clipped hedge, not a paved sidewalk
+  const median = sd => { const m = new Float32Array(n), G = W.roadGrid; if (!G) return m;
+    for (let k = 0; k < n; k++) { if (onDeck(k)) continue; const hs = sd > 0 ? W.hwL[k] : W.hwR[k], tx = -W.lz[k], tz = W.lx[k];
+      for (let t = hs + 1.5; t <= hs + 14 && !m[k]; t += 0.5) { const x = X[k] + W.lx[k] * t * sd, z = Z[k] + W.lz[k] * t * sd, lst = G.grid.get(Math.floor(x / G.cs) + ',' + Math.floor(z / G.cs)); if (!lst) continue;
+        for (let e = 0; e < lst.length; e += 2) { const r = W.M.roads[lst[e]], i = lst[e + 1], x0 = r.p[i], z0 = r.p[i + 1], dx = r.p[i + 2] - x0, dz = r.p[i + 3] - z0, l2 = dx * dx + dz * dz || 1, l = Math.sqrt(l2);
+          if (Math.abs(dx * tx + dz * tz) / l < 0.94) continue; // not parallel
+          const nb = nm => (nm || '').replace(/[一二三四五六七八九十]+段$/, ''); if (r.n && W.rname[k] && nb(r.n) !== nb(W.rname[k])) continue; // the other half of our own road only
+          const f = clamp(((x - x0) * dx + (z - z0) * dz) / l2, 0, 1), d = Math.hypot(x - x0 - dx * f, z - z0 - dz * f);
+          const f0 = clamp(((X[k] - x0) * dx + (Z[k] - z0) * dz) / l2, 0, 1); if (Math.hypot(X[k] - x0 - dx * f0, Z[k] - z0 - dz * f0) < hs + 1) continue; // our own street
+          if (d < (r.w || 6) / 2) { let clear = true; for (let u = hs + 0.5; u < t && clear; u += 1) { const ux = X[k] + W.lx[k] * u * sd, uz = Z[k] + W.lz[k] * u * sd; if (inBuilding(ux, uz, 0)) clear = false; }
+            if (clear) { m[k] = t - hs; (W.medHits ||= []).push([sd, k, r.n || '', r.w, +(t - hs).toFixed(1)]); } else t = 1e9; break; } } } } // a building in between: a street behind a block, not a divider
+    for (let k = 0; k < n; ) { if (!m[k]) { k++; continue; } let e = k; while (e < n && m[e]) e++; if ((e - k) * W.ds < 25 || (e - k) && m.slice(k, e).reduce((a, b) => a + b, 0) / (e - k) < 1.8) m.fill(0, k, e); k = e; } // no scraps, no slivers
+    return m; };
+  W.medHits = []; W.hedgeTris = 0; W.medL = median(1); W.medR = median(-1);
+  const hedgeM = new THREE.MeshStandardMaterial({ map: TEX.hedge, color: calTint(new THREE.Color(1, 1, 1), 'vegModel'), roughness: 0.95, side: THREE.DoubleSide });
+  const beltM = new THREE.MeshStandardMaterial({ map: TEX.grass, color: lin(0x86a86a), roughness: 0.95, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+  W.beltN = [0, 0];
   for (const sd of [1, -1]) {
-    const op = open(sd), keep = r => !op[r] && !op[(r + 1) % n], hs = k => sd > 0 ? W.hwL[k] : -W.hwR[k];
-    ribbon(k => hs(k), k => hs(k) + sd * 3.5, 2, () => lin(0xffffff), 0.17, keep, false, walkM, 2);
+    const op = open(sd), gb = belt(sd), md = sd > 0 ? W.medL : W.medR, keep = r => !op[r] && !op[(r + 1) % n], hs = k => sd > 0 ? W.hwL[k] : -W.hwR[k];
+    for (let k = 0; k < n; k++) if (md[k]) gb[k] = 1;
+    const isG = r => gb[r] && gb[(r + 1) % n], wide = k => md[k] ? Math.max(1.2, md[k] - 0.3) : 3.5; W.beltN[sd > 0 ? 0 : 1] = gb.reduce((a, b) => a + b, 0);
+    ribbon(k => hs(k), k => hs(k) + sd * 3.5, 2, () => lin(0xffffff), 0.17, r => keep(r) && !isG(r), false, walkM, 2);
+    if (W.beltN[sd > 0 ? 0 : 1]) ribbon(k => hs(k), k => hs(k) + sd * wide(k), 2, () => lin(0xffffff), 0.2, r => keep(r) && isG(r), false, beltM, 2);
+    // clipped hedge on the planted belts and dividers: 0.95 m tall, 1.1 m in from the kerb (clear of the water barriers)
+    const hg = ribbonGeo((push, I) => { const w = lin(0xffffff), hh = 0.95;
+      for (let r = 0; r < n; r++) { if (!keep(r) || !isG(r)) continue; const r1 = (r + 1) % n, ws = Math.min(wide(r), wide(r1)); if (ws < 2.0) continue;
+        const a = 1.1, b = Math.min(ws - 0.4, 2.7), pts = [r, r1].map(k => [a, b].map(t => { const tt = hs(k) + sd * t, x = X[k] + W.lx[k] * tt, z = Z[k] + W.lz[k] * tt; return [x, Hq(x, z) + 0.2, z]; }));
+        const u0 = r * W.ds / 2, u1 = (r + 1) * W.ds / 2, q = (A, B, C, D, uA, uB, vA, vB) => { const i0 = push(...A, uA, vA, w), i1 = push(...B, uB, vA, w), i2 = push(...C, uA, vB, w), i3 = push(...D, uB, vB, w); sd > 0 ? I.push(i0, i2, i1, i1, i2, i3) : I.push(i0, i1, i2, i1, i3, i2); };
+        const up = ([x, y, z]) => [x, y + hh, z], [[ia, ib], [ja, jb]] = pts;
+        q(up(ia), up(ja), up(ib), up(jb), u0, u1, 0, (b - a) / 2); // top
+        q(ia, ja, up(ia), up(ja), u0, u1, 0, hh / 2); // road side
+        q(ib, jb, up(ib), up(jb), u0, u1, 0, hh / 2); } }); // back
+    if (hg.index.count) { const hm = new THREE.Mesh(hg, hedgeM); hm.castShadow = hm.receiveShadow = true; hm.userData.detail = true; grp.add(hm); W.hedgeTris = (W.hedgeTris || 0) + hg.index.count / 3; }
     // kerb face: a thin vertical strip at the carriageway edge
     const kg = ribbonGeo((push, I) => { const w = lin(0xffffff), id = new Int32Array(n + 1);
       for (let r = 0; r <= n; r++) { const k = r % n, t = hs(k), x = X[k] + W.lx[k] * t, z = Z[k] + W.lz[k] * t, h = Hq(x, z); id[r] = push(x, h + 0.02, z, 0, 0, w); push(x, h + 0.17, z, 0, 1, w); }
@@ -1337,6 +1441,155 @@ function skylineImpostors(grp, S) {
   });
   mat.uniforms.lum = SKYLINE_U.lum; mat.uniforms.sunDir = { value: SUN_DIR }; // merge() clones: keep the live objects
   const mesh = new THREE.Mesh(g, mat); mesh.name = 'skyline'; mesh.frustumCulled = false; grp.add(mesh);
+}
+// ---- C: street clutter where a driver looks, at the crossings: scooters parked on the corner, standing lightbox signs,
+// crates and pots at the arcade mouths, wires over the road. Nothing ever stands on a carriageway: clutterFree() keeps clear
+// of the circuit's road and barrier band (W.dist / W.hwGrid), of every OSM street around (its width + margin) and of the
+// buildings; tools/test/clutter_check.py re-checks every spot by brute force. CLUTTER.spots lists them (tests).
+const CLUTTER = { spots: [] };
+function inBuilding(x, z, pad) { // exact footprint test (the 4 m occupancy grid misses thin buildings), with a pad in metres
+  if (!W.bldGrid || W.bldGrid.M !== W.M) { const G = new Map(), cs = 20; W.M.blds.forEach((b, bi) => { let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (let i = 0; i < b.p.length; i += 2) { x0 = Math.min(x0, b.p[i]); x1 = Math.max(x1, b.p[i]); z0 = Math.min(z0, b.p[i + 1]); z1 = Math.max(z1, b.p[i + 1]); }
+    for (let i = Math.floor(x0 / cs); i <= Math.floor(x1 / cs); i++) for (let j = Math.floor(z0 / cs); j <= Math.floor(z1 / cs); j++) { const k = i + ',' + j; if (!G.has(k)) G.set(k, []); G.get(k).push(bi); } }); W.bldGrid = { G, cs, M: W.M }; } // W outlives a map: the index is keyed to the map it was built from
+  const { G, cs } = W.bldGrid, lst = G.get(Math.floor(x / cs) + ',' + Math.floor(z / cs)); if (!lst) return false;
+  for (const bi of lst) { const p = W.M.blds[bi].p, m = p.length / 2; let c = false, near = false;
+    for (let i = 0, j = m - 1; i < m; j = i++) { const xi = p[i * 2], zi = p[i * 2 + 1], xj = p[j * 2], zj = p[j * 2 + 1]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c;
+      const dx = xj - xi, dz = zj - zi, f = clamp(((x - xi) * dx + (z - zi) * dz) / (dx * dx + dz * dz || 1), 0, 1); if (Math.hypot(x - xi - dx * f, z - zi - dz * f) < pad) near = true; }
+    if (c || near) return true; }
+  return false;
+}
+function clutterFree(x, z, margin = 0.6) {
+  if (inBuilding(x, z, 0.4)) return false;
+  const occ = W.M.occ, i = Math.floor((x + W.sx / 2) / occ.cs), j = Math.floor((z + W.sz / 2) / occ.cs);
+  if (i < 0 || j < 0 || i >= occ.rw || j >= occ.rh || occ.a[j * occ.rw + i]) return false;
+  if (gridSample(W.dist, x, z) < gridSample(W.hwGrid, x, z) + 1.0 + margin) return false;
+  const G = W.roadGrid; if (!G) return true;
+  const ci = Math.floor(x / G.cs), cj = Math.floor(z / G.cs);
+  for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) {
+    const lst = G.grid.get((ci + a) + ',' + (cj + b)); if (!lst) continue;
+    for (let e = 0; e < lst.length; e += 2) {
+      const r = W.M.roads[lst[e]], q = lst[e + 1], x0 = r.p[q], z0 = r.p[q + 1], dx = r.p[q + 2] - x0, dz = r.p[q + 3] - z0, l2 = dx * dx + dz * dz || 1;
+      const f = clamp(((x - x0) * dx + (z - z0) * dz) / l2, 0, 1);
+      if (Math.hypot(x - x0 - dx * f, z - z0 - dz * f) < (r.w || 6) / 2 + margin) return false;
+    }
+  }
+  return true;
+}
+function buildingBehind(x, z, ox, oz, d0, d1) { // a building within d0..d1 m along (ox, oz): a frontage, not a side street mouth
+  const occ = W.M.occ;
+  for (let d = d0; d <= d1; d += 1) { const i = Math.floor((x + ox * d + W.sx / 2) / occ.cs), j = Math.floor((z + oz * d + W.sz / 2) / occ.cs); if (i >= 0 && j >= 0 && i < occ.rw && j < occ.rh && occ.a[j * occ.rw + i]) return true; }
+  return false;
+}
+function buildClutter(grp) {
+  CLUTTER.spots = [];
+  const env = W.M.env, n = W.n, ds = W.ds, r = mulberry32(W.n * 7 + 11), S = CLUTTER.spots;
+  const ks = []; for (const [x, z] of env.crossings) { const k = nearestSample(x, z, 9); if (k >= 0 && !onDeck(k) && !ks.some(o => Math.min(Math.abs(o - k), n - Math.abs(o - k)) * ds < 40)) ks.push(k); }
+  const at = (k, lat) => [W.x[k] + W.lx[k] * lat, W.z[k] + W.lz[k] * lat];
+  const scoot = [], signs = [], crates = [], pots = [], wires = [];
+  for (const k of ks) {
+    const ok = [-1, 1].map(sd => { // the two sides of the road at this crossing
+      const hw = sd > 0 ? W.hwL : W.hwR, run = [];
+      for (let o = -26; o <= 26; o += 2) {
+        if (Math.abs(o) < 5) { run.push(null); continue; } // the zebra and the corner radius stay clear
+        const kk = (k + Math.round(o / ds) + n) % n, lat = sd * (hw[kk] + 2.2), [x, z] = at(kk, lat);
+        const mdv = sd > 0 ? W.medL : W.medR; if (mdv && mdv.length === n && mdv[kk]) { run.push(null); continue; } // a divider island, not a frontage
+        const fine = clutterFree(x, z) && buildingBehind(x, z, W.lx[kk] * sd, W.lz[kk] * sd, 2, 9);
+        run.push(fine ? { kk, sd, x, z, lat } : null);
+      }
+      return run;
+    });
+    for (const run of ok) {
+      // scooters: the longest stretch of good kerb on each side of the crossing, parked nose to the road, 0.85 m apart
+      for (const half of [run.slice(0, run.length >> 1), run.slice(run.length >> 1)]) {
+        let best = [], cur = []; for (const c of half) { if (c) { cur.push(c); if (cur.length > best.length) best = cur.slice(); } else cur = []; }
+        if (best.length < 2 || r() < 0.25) continue;
+        const a = best[0], b = best[best.length - 1], L = Math.hypot(b.x - a.x, b.z - a.z), cnt = Math.min(9, Math.floor(L / 0.85) + 1);
+        const ox = W.lx[a.kk] * a.sd, oz = W.lz[a.kk] * a.sd; // outward
+        for (let i = 0; i < cnt; i++) {
+          if (r() < 0.2) continue; // gaps in the row
+          const f = cnt > 1 ? i / (cnt - 1) : 0.5, x = a.x + (b.x - a.x) * f, z = a.z + (b.z - a.z) * f;
+          if (!clutterFree(x, z, 0.9)) continue; // the scooter's own length (1.8 m) stays off the road
+          scoot.push([x, z, Math.atan2(oz, -ox) + (r() - 0.5) * 0.25]); S.push({ kind: 'scooter', x, z });
+        }
+        // a standing lightbox sign at one end, crates or a pot at the other (nearer the shop fronts)
+        const e1 = r() < 0.5 ? a : b, e2 = e1 === a ? b : a;
+        { const [x, z] = [e1.x + ox * 1.3, e1.z + oz * 1.3]; if (clutterFree(x, z, 0.8)) { signs.push([x, z, Math.atan2(W.lz[e1.kk], -W.lx[e1.kk]) + (r() - 0.5) * 0.5, Math.floor(r() * 4)]); S.push({ kind: 'sign', x, z }); } } // the sign faces along the street, to the traffic either way
+        { const [x, z] = [e2.x + ox * 1.6, e2.z + oz * 1.6]; if (clutterFree(x, z, 0.8)) { if (r() < 0.6) { const nC = 1 + Math.floor(r() * 3); for (let i = 0; i < nC; i++) crates.push([x + (r() - 0.5) * 0.3, z + (r() - 0.5) * 0.3, r() * 3, i, Math.floor(r() * 3)]); } else pots.push([x, z]); S.push({ kind: 'crate', x, z }); } }
+      }
+    }
+    // wires across the road where both sides have a frontage close to the crossing
+    const kw = (k + Math.round((r() < 0.5 ? 7 : -7) / ds) + n) % n;
+    const L0 = W.hwR[kw] + 3, L1 = W.hwL[kw] + 3, [xa, za] = at(kw, -L0), [xb, zb] = at(kw, L1);
+    if (buildingBehind(xa, za, -W.lx[kw], -W.lz[kw], 0, 6) && buildingBehind(xb, zb, W.lx[kw], W.lz[kw], 0, 6) && r() < 0.7) {
+      const nW = 2 + Math.floor(r() * 3), ya = Hq(xa, za), yb = Hq(xb, zb);
+      for (let w = 0; w < nW; w++) { const h = 6.8 + w * 0.35 + r() * 0.3, sag = 0.5 + r() * 0.5, dz2 = (r() - 0.5) * 1.6, tx = -W.lz[kw] * dz2, tz = W.lx[kw] * dz2;
+        wires.push([xa + tx, ya + h, za + tz, xb - tx * 0.3, yb + h + (r() - 0.5) * 0.6, zb - tz * 0.3, sag]); }
+      S.push({ kind: 'wire', x: (xa + xb) / 2, z: (za + zb) / 2, overhead: true });
+    }
+  }
+  const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), eu = new THREE.Euler(), ps = new THREE.Vector3(), sc = new THREE.Vector3(1, 1, 1);
+  const place = (im, i, x, z, yaw, y = 0) => { ps.set(x, Hq(x, z) + y, z); eu.set(0, yaw, 0); q4.setFromEuler(eu); m4.compose(ps, q4, sc); im.setMatrixAt(i, m4); };
+  const add = im => { im.userData.detail = true; im.receiveShadow = true; im.frustumCulled = false; grp.add(im); return im; }; // r128 culls an InstancedMesh by its base geometry at the origin
+  if (scoot.length && PROPS && PROPS.scooter) PROPS.scooter.forEach((part, pi) => {
+    const im = new THREE.InstancedMesh(part.g, part.m, scoot.length); scoot.forEach(([x, z, yaw], i) => { place(im, i, x, z, yaw); if (pi === 0) im.setColorAt(i, SCOOTER_COLORS[(i * 5 + ((x * 3) | 0)) & 7]); }); add(im).castShadow = pi === 0;
+  });
+  if (signs.length) { // lightbox: white box, a vertical word per side in one of four colour schemes
+    const W4 = [['小吃', '#c4212a'], ['咖啡', '#2a5aa8'], ['早餐', '#d6831a'], ['藥局', '#1f8a4c']];
+    const tex = canvasTex(512, 256, (g, w, h) => { W4.forEach(([t, c], i) => { const x0 = i * 128; g.fillStyle = '#f6f4ee'; g.fillRect(x0, 0, 128, h); g.fillStyle = c; g.fillRect(x0 + 8, 8, 112, h - 16); g.fillStyle = '#ffffff'; g.font = '700 84px "Noto Sans TC", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t[0], x0 + 64, h * 0.29); g.fillText(t[1], x0 + 64, h * 0.71); }); }, true, false);
+    W4.forEach((_, d) => {
+      const list = signs.filter(s => s[3] === d); if (!list.length) return;
+      const g = new THREE.BoxGeometry(0.55, 1.8, 0.24); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, (d + uv.getX(i)) / 4); g.translate(0, 1.1, 0); // 2 m tall: reads over the water barriers
+      const base = new THREE.CylinderGeometry(0.05, 0.05, 0.2, 6); base.translate(0, 0.1, 0);
+      const im = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.4, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.18 }), list.length);
+      const ib = new THREE.InstancedMesh(base, new THREE.MeshStandardMaterial({ color: 0x3a3a3c, roughness: 0.6 }), list.length);
+      list.forEach(([x, z, yaw], i) => { place(im, i, x, z, yaw); place(ib, i, x, z, yaw); }); add(im).castShadow = true; add(ib);
+    });
+  }
+  if (crates.length) {
+    const g = new THREE.BoxGeometry(0.52, 0.3, 0.36); g.translate(0, 0.15, 0); const cols = [0x2a62b8, 0xc4302b, 0xe2b72f].map(c => lin(c));
+    const im = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ roughness: 0.55 }), crates.length);
+    crates.forEach(([x, z, yaw, lvl, c], i) => { place(im, i, x, z, yaw, lvl * 0.3); im.setColorAt(i, cols[c]); }); add(im);
+  }
+  if (pots.length) {
+    const g = new THREE.CylinderGeometry(0.3, 0.22, 0.5, 10); g.translate(0, 0.25, 0); const lf = new THREE.IcosahedronGeometry(0.42, 0); lf.translate(0, 0.78, 0);
+    const im = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: lin(0x7a5236), roughness: 0.8 }), pots.length), il = new THREE.InstancedMesh(lf, new THREE.MeshStandardMaterial({ color: lin(0x3c6a2e), roughness: 0.9, flatShading: true }), pots.length);
+    pots.forEach(([x, z], i) => { place(im, i, x, z, i); place(il, i, x, z, i * 1.7); }); add(im); add(il);
+  }
+  if (wires.length) { // sagging catenaries as line segments, 16 pieces each
+    const pos = [];
+    for (const [ax, ay, az, bx, by, bz, sag] of wires) for (let i = 0; i < 16; i++) for (const t of [i / 16, (i + 1) / 16]) pos.push(ax + (bx - ax) * t, ay + (by - ay) * t - 4 * sag * t * (1 - t), az + (bz - az) * t);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    const ls = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x1d1f22 })); ls.userData.detail = true; grp.add(ls);
+  }
+}
+// ---- B: real façades from Mapillary street photos (data/facades, CC BY-SA 4.0, the photographers listed in CREDITS.md).
+// Each passing façade plane (photo coverage and two-photo agreement gates, streetview/realism_poc/tools/facade_texture3.py)
+// is a thin quad 6 cm in front of the tile's wall, its alpha the photo coverage, so the AI texture shows where no photo
+// reached. The photo already holds the daylight: unlit, dimmed with the time of day. Loaded after the world, not on 低.
+const FACADE = { n: 0, mats: [], promise: null };
+function loadFacadePhotos(grp) {
+  const gen = FACADE.gen = (FACADE.gen || 0) + 1; // first: a newer world (or 低) voids the callbacks still in flight
+  for (const m of FACADE.mats) if (m.map) m.map.dispose(); // the world teardown frees materials, not their photos
+  FACADE.n = 0; FACADE.mats = []; FACADE.grp = grp;
+  if (qLevel === 'low' || !setup.photoFacades) return Promise.resolve(0); // an experiment, off by default (see the setting)
+  return fetch('data/facades/facades.json').then(r => r.ok ? r.json() : null).catch(() => null).then(j => {
+    if (!j || gen !== FACADE.gen) return 0;
+    const L = new THREE.TextureLoader();
+    for (const f of j.facades) {
+      const [ox, oy] = f.o, [ux, uy] = f.u, [nx, ny] = f.n, e = 0.06, P = (u, h) => [ox + ux * u + nx * e, h, -(oy + uy * u + ny * e)]; // Blender (x, y, up) -> game (x, up, -y)
+      const g = new THREE.BufferGeometry(), a = P(f.u0, f.z1), b = P(f.u1, f.z1), c = P(f.u0, f.z0), d = P(f.u1, f.z0);
+      g.setAttribute('position', new THREE.Float32BufferAttribute([...a, ...b, ...c, ...d], 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 1, 1, 1, 0, 0, 1, 0], 2)); g.setIndex([0, 2, 1, 1, 2, 3]);
+      const m = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, toneMapped: false, fog: true });
+      const mesh = new THREE.Mesh(g, m); mesh.visible = false; // until its photo has loaded (no white quad)
+      L.load('data/facades/' + f.tex, t => { if (gen !== FACADE.gen) { t.dispose(); return; } t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; m.map = t; m.needsUpdate = true; mesh.visible = true; FACADE.loaded = (FACADE.loaded || 0) + 1; });
+      mesh.userData.detail = true; mesh.renderOrder = 1; grp.add(mesh); FACADE.mats.push(m); FACADE.n++;
+    }
+    facadeLight(); const cr = ' · 外牆照片：Mapillary 貢獻者（CC BY-SA 4.0）', hc = $('#hudCredit'); if (FACADE.n && !hc.textContent.includes(cr)) hc.textContent += cr;
+    return FACADE.n;
+  });
+}
+function facadeLight() { // the photos' own overcast daylight, scaled with the scene: lum of the time of day, darker in rain
+  const P = ATMO_P[ATMO.tod] || ATMO_P.day, k = P.lum * (ATMO.rain ? 0.7 : 1);
+  for (const m of FACADE.mats) m.color.setScalar(k);
 }
 function taipeiScenery(grp) {
   const env = W.M.env, D = W.dist, HWg = W.hwGrid, n = W.n;
@@ -1566,7 +1819,7 @@ function loadTile(file, M, retry = 1) {
   if (!TILE_CACHE.has(file)) TILE_CACHE.set(file, Promise.all([new Promise((ok, fail) => {
     gltfLoader().load(file, g => {
       const detail = [];
-      g.scene.traverse(o => { o.userData.tile = true; if (o.userData.detail) detail.push(o); if (o.isMesh) { o.castShadow = o.receiveShadow = true; const m = o.material; if (m.map) m.map.anisotropy = 4; } });
+      g.scene.traverse(o => { o.userData.tile = true; if (o.userData.detail) detail.push(o); if (o.isMesh) { o.castShadow = o.receiveShadow = true; const m = o.material; if (m.map) m.map.anisotropy = 4; if (/^(facade|storefront)/.test(m.name) && !m.userData.cal) { calTint(m.color, 'bld'); m.userData.cal = true; } } });
       g.scene.userData.detail = detail; ok(g.scene);
     }, undefined, fail);
   }), fetch(file.replace(/\.gltf$/, '.inst.json')).then(r => r.ok ? r.json() : null).catch(() => null)]).then(([sc, js]) => {
@@ -1584,7 +1837,7 @@ function loadProps() {
   if (!window.THREE.GLTFLoader) return Promise.resolve(null);
   return new Promise(ok => gltfLoader().load('models/props/props.gltf', g => {
     const P = {};
-    for (const node of g.scene.children) { const parts = []; node.traverse(o => { if (o.isMesh) { o.material.userData.prop = true; parts.push({ g: o.geometry, m: o.material }); } }); P[node.name] = parts; }
+    for (const node of g.scene.children) { const parts = []; node.traverse(o => { if (o.isMesh) { o.material.userData.prop = true; if (/^tree_/.test(o.material.name) && !o.material.userData.cal) { calTint(o.material.color, 'vegModel'); o.material.userData.cal = true; } parts.push({ g: o.geometry, m: o.material }); } }); P[node.name] = parts; }
     ok(PROPS = P);
   }, undefined, () => ok(null)));
 }
@@ -1678,7 +1931,7 @@ function buildMeshes() {
       else if (m === 2) { wg = 1; wd = 0.1; }
       else { wg = 0.08; ws = 1; }
       c.setRGB(1, 1, 1);
-      if (D[o] < hw + 10) { wg = 0; wd = 0; ws = 1; c.setRGB(0.86, 0.86, 0.86); }
+      if (D[o] < hw + 10) { wg = 0; wd = 0; ws = 1; calTint(c.setRGB(0.86, 0.86, 0.86), 'walk'); } else if (ws) calTint(c, 'walk'); // paving: darker, as in the photos
     } else {
       const t = (H[o] - lo) / (hi - lo + 1e-6);
       normalAt(x, z, nrm);
@@ -1774,7 +2027,7 @@ function buildMeshes() {
     const edge = smooth((t > 0 ? W.hwL[k] : W.hwR[k]) - 1.2, t > 0 ? W.hwL[k] : W.hwR[k], Math.abs(t)) * 0.12;
     return tmpC.copy(asph).lerp(asph2, shade[k] * 0.4).multiplyScalar(1 - rub * 0.22 - streak * 0.32 + edge).clone();
   }, 0.05, null, false,
-    W.asphalt = new THREE.MeshStandardMaterial({ vertexColors: true, map: TEX.asphalt2, normalMap: TEX.asphaltN, normalScale: new THREE.Vector2(0.55, 0.55), roughness: 0.8, envMapIntensity: 0.5, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), 6);
+    W.asphalt = roadPatches(new THREE.MeshStandardMaterial({ vertexColors: true, map: TEX.asphalt2, normalMap: TEX.asphaltN, normalScale: new THREE.Vector2(0.55, 0.55), roughness: 0.8, envMapIntensity: 0.5, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 })), 6);
   if (W.apronL) { // beginners' corner apron: plain asphalt from the road edge to the moved barrier, above the sidewalk
     const apC = lin(0x707074);
     for (const [A, H, sd] of [[W.apronL, W.hwL, 1], [W.apronR, W.hwR, -1]])
@@ -1937,32 +2190,37 @@ function buildMeshes() {
       if (gridSample(D, x, z) < gridSample(HWg, x, z) + 1.4) continue; // keep the carriageway and barrier line clear
       (pk ? park : street).push([x, z, h / 9, kind]); // surveyed height; the stand-in card is 8.5 m at scale 1
     }
+    // street-tree volume from the photos (work/calib masks): real kerb trees are pruned high and narrow, the canopy starting
+    // above the traffic; the models' crowns are low and wide. Street trees only, parks keep their natural shape.
+    const TSH = { w: 0.8, h: 1.12 };
     const MODEL = ['tree_camphor', 'tree_banyan', 'tree_luan', 'tree_palm', 'tree_tall'], NATIVE_H = [9.5, 8.5, 9.0, 9.8, 10.5];
-    const placeCards = spots => { // side views of the same models on crossed cards; the near range swaps in the models
+    const placeCards = (spots, shape = null) => { // side views of the same models on crossed cards; the near range swaps in the models
       const cnt = spots.length; if (!cnt) return;
       const g = crossGeo(0.4), cellA = new THREE.InstancedBufferAttribute(new Float32Array(cnt), 1); g.setAttribute('aCell', cellA);
       const mat = atlasFoliage(TREE_ATLAS.tex, TREE_ATLAS.cols), cards = new THREE.InstancedMesh(g, mat, cnt); cards.customDepthMaterial = mat.userData.depth;
       spots.forEach(([x, z, s, kind], i) => {
         const side = TREE_ATLAS.size[MODEL[kind]] * s * 9 / NATIVE_H[kind];
-        sc.set(side, side, side); ps.set(x, Hq(x, z) - 0.2, z); eu.set(0, tr() * Math.PI, 0); q4.setFromEuler(eu); m4.compose(ps, q4, sc);
-        cards.setMatrixAt(i, m4); cellA.setX(i, kind); tc.setHSL(0.25, 0.1, 0.45 + tr() * 0.1).multiplyScalar(2.1); cards.setColorAt(i, tc);
+        if (shape) sc.set(side * shape.w, side * shape.h, side * shape.w); else sc.set(side, side, side); ps.set(x, Hq(x, z) - 0.2, z); eu.set(0, tr() * Math.PI, 0); q4.setFromEuler(eu); m4.compose(ps, q4, sc);
+        cards.setMatrixAt(i, m4); cellA.setX(i, kind); calTint(tc.setHSL(0.25, 0.1, 0.45 + tr() * 0.1).multiplyScalar(2.1), 'veg'); cards.setColorAt(i, tc);
       });
       q4.identity(); cards.castShadow = true; cards.receiveShadow = true; grp.add(cards); return cards;
     };
     const atlas = TREE_ATLAS && PROPS && PROPS.tree_camphor;
-    const fs = atlas ? placeCards(street) : placeTrees(street, true), fp = atlas ? placeCards(park) : placeTrees(park, true);
+    const fs = atlas ? placeCards(street, TSH) : placeTrees(street, true), fp = atlas ? placeCards(park) : placeTrees(park, true);
     if (PROPS && PROPS.tree_camphor) { // the species group of each surveyed tree picks its model
       const lr = mulberry32(8), kinds = {}; for (const k of MODEL) if (PROPS[k]) kinds[k] = PROPS[k];
-      const mk = (x, z, s, kind) => { const h = s * 9, f = h / NATIVE_H[kind]; eu.set(0, lr() * Math.PI * 2, 0); q4.setFromEuler(eu); return new THREE.Matrix4().compose(new THREE.Vector3(x, Hq(x, z) - 0.2, z), q4.clone(), new THREE.Vector3(f, f, f)); };
-      const tint = () => new THREE.Color().setHSL(0.25, 0.1, 0.45 + lr() * 0.1).multiplyScalar(2.1);
+      const mk = (x, z, s, kind, sh) => { const h = s * 9, f = h / NATIVE_H[kind]; eu.set(0, lr() * Math.PI * 2, 0); q4.setFromEuler(eu); return new THREE.Matrix4().compose(new THREE.Vector3(x, Hq(x, z) - 0.2, z), q4.clone(), sh ? new THREE.Vector3(f * sh.w, f * sh.h, f * sh.w) : new THREE.Vector3(f, f, f)); };
+      const tint = () => calTint(new THREE.Color().setHSL(0.25, 0.1, 0.45 + lr() * 0.1).multiplyScalar(2.1), 'veg');
       // ~3500 triangles a model: the cards past this range carry the same silhouettes, so the near set can stay small
-      const cap = COARSE ? 150 : 600, R = COARSE ? 70 : 160, item = ([x, z, s, kind]) => { const k = kinds[MODEL[kind]] ? kind : 0; return { m: mk(x, z, s, k), kind: MODEL[k], c: tint() }; };
-      if (fs) nearLod(grp, fs, street.map(item), kinds, cap, R);
-      if (fp) nearLod(grp, fp, park.map(item), kinds, cap >> 1, R);
+      const cap = COARSE ? 150 : 600, R = COARSE ? 70 : 160, item = sh => ([x, z, s, kind]) => { const k = kinds[MODEL[kind]] ? kind : 0; return { m: mk(x, z, s, k, sh), kind: MODEL[k], c: tint() }; };
+      if (fs) nearLod(grp, fs, street.map(item(TSH)), kinds, cap, R);
+      if (fp) nearLod(grp, fp, park.map(item(null)), kinds, cap >> 1, R);
       q4.identity();
     }
     taipeiScenery(grp);
+    if (W.M.occ && W.M.env) buildClutter(grp); // C: clutter at the crossings
     if (W.M.skyline) skylineImpostors(grp, W.M.skyline);
+    FACADE.promise = loadFacadePhotos(grp);
   }
   if (W.city && !W.real) {
     const spots = [], occ = M.occ, free = (x, z) => { const i = Math.floor((x + W.sx / 2) / occ.cs), j = Math.floor((z + W.sz / 2) / occ.cs); return i >= 0 && j >= 0 && i < occ.rw && j < occ.rh && !occ.a[j * occ.rw + i]; };
@@ -2052,6 +2310,8 @@ function buildCar(color, ghost, lite) {
     cs.rotation.x = -Math.PI / 2; cs.position.set(-0.1, 0.035, 0); cs.renderOrder = 1; root.add(cs);
   }
   const add = (geo, mat, x = 0, y = 0, z = 0, parent = body) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = !ghost && !lite; parent.add(m); return m; };
+  // parts that can come off in a crash (crashDamage): front wing and rear wing are groups of their own, wheels have their pivots
+  const fw = new THREE.Group(), rw = new THREE.Group(); body.add(fw); body.add(rw);
   const D = (...a) => lite ? null : add(...a); // detail parts skipped on opponents' cars
   // floor & plank
   const floor = new THREE.Shape([[2.0, 0.42], [1.2, 0.72], [-1.6, 0.8], [-2.05, 0.55], [-2.05, -0.55], [-1.6, -0.8], [1.2, -0.72], [2.0, -0.42]].map(([x, z]) => new THREE.Vector2(x, z)));
@@ -2075,26 +2335,26 @@ function buildCar(color, ghost, lite) {
     D(new THREE.BoxGeometry(0.05, 0.07, 0.16), paint, 0.5, 0.68, s * 0.5);
     D(new THREE.BoxGeometry(0.02, 0.02, 0.14), carbon, 0.5, 0.64, s * 0.4);
     // front wing endplates
-    add(new THREE.BoxGeometry(0.62, 0.28, 0.025), carbon, 2.72, 0.2, s * 0.97);
+    add(new THREE.BoxGeometry(0.62, 0.28, 0.025), carbon, 2.72, 0.2, s * 0.97, fw);
     // rear wing endplates
     const ep = new THREE.Shape([new THREE.Vector2(-2.0, 0.45), new THREE.Vector2(-2.7, 0.45), new THREE.Vector2(-2.7, 1.05), new THREE.Vector2(-2.12, 1.05)]);
-    const epg = new THREE.ExtrudeGeometry(ep, { depth: 0.022, bevelEnabled: false }); epg.translate(0, 0, s * 0.5 - 0.011); add(epg, carbon);
+    const epg = new THREE.ExtrudeGeometry(ep, { depth: 0.022, bevelEnabled: false }); epg.translate(0, 0, s * 0.5 - 0.011); add(epg, carbon, 0, 0, 0, rw);
     // wishbones
     if (!lite) for (const [ax, wz, wy] of [[SPEC.a, 0.8, 0.4], [SPEC.a, 0.8, 0.26], [-SPEC.b, 0.76, 0.42], [-SPEC.b, 0.76, 0.26]]) {
       const len = wz - 0.32, arm = add(new THREE.CylinderGeometry(0.018, 0.018, len, 6), carbon, ax, wy, s * (0.32 + len / 2)); arm.rotation.x = Math.PI / 2;
     }
   }
   // front wing: main plane + two flaps
-  add(new THREE.BoxGeometry(0.42, 0.025, 1.92), carbon, 2.78, 0.1, 0);
-  const f1 = add(new THREE.BoxGeometry(0.26, 0.02, 1.86), accent, 2.62, 0.155, 0); f1.rotation.z = -0.18;
-  const f2 = add(new THREE.BoxGeometry(0.18, 0.018, 1.8), white, 2.5, 0.215, 0); f2.rotation.z = -0.35;
-  for (const s of [-1, 1]) D(new THREE.BoxGeometry(0.3, 0.12, 0.02), carbon, 2.7, 0.16, s * 0.12);
+  add(new THREE.BoxGeometry(0.42, 0.025, 1.92), carbon, 2.78, 0.1, 0, fw);
+  const f1 = add(new THREE.BoxGeometry(0.26, 0.02, 1.86), accent, 2.62, 0.155, 0, fw); f1.rotation.z = -0.18;
+  const f2 = add(new THREE.BoxGeometry(0.18, 0.018, 1.8), white, 2.5, 0.215, 0, fw); f2.rotation.z = -0.35;
+  for (const s of [-1, 1]) D(new THREE.BoxGeometry(0.3, 0.12, 0.02), carbon, 2.7, 0.16, s * 0.12, fw);
   // rear wing, beam wing, diffuser
-  add(new THREE.BoxGeometry(0.4, 0.04, 1.0), accent, -2.4, 0.88, 0);
-  const flap = new THREE.Group(); flap.position.set(-2.16, 0.99, 0); body.add(flap);
+  add(new THREE.BoxGeometry(0.4, 0.04, 1.0), accent, -2.4, 0.88, 0, rw);
+  const flap = new THREE.Group(); flap.position.set(-2.16, 0.99, 0); rw.add(flap);
   add(new THREE.BoxGeometry(0.26, 0.03, 0.98), white, -0.12, 0, 0, flap);
   D(new THREE.BoxGeometry(0.24, 0.025, 0.86), carbon, -2.3, 0.5, 0);
-  if (!lite) add(new THREE.BoxGeometry(0.08, 0.5, 0.04), carbon, -2.25, 0.66, 0).rotation.z = 0.35;
+  if (!lite) add(new THREE.BoxGeometry(0.08, 0.5, 0.04), carbon, -2.25, 0.66, 0, rw).rotation.z = 0.35;
   const dif = add(new THREE.BoxGeometry(0.5, 0.025, 1.05), carbon, -2.15, 0.18, 0); dif.rotation.z = 0.28;
   for (let i = -2; i <= 2; i++) D(new THREE.BoxGeometry(0.46, 0.12, 0.012), carbon, -2.14, 0.22, i * 0.22);
   // halo
@@ -2119,9 +2379,9 @@ function buildCar(color, ghost, lite) {
   }
   if (ghost) root.traverse(o => { o.castShadow = false; });
   // one draw call per material instead of one per part; parts the frame loop moves stay separate
-  const keep = new Set([flap, light]); mergeParts(body, keep);
+  const keep = new Set([flap, light, fw, rw]); mergeParts(body, keep); mergeParts(fw, keep); mergeParts(rw, keep);
   for (const w of wheels) { if (w.mark) keep.add(w.mark); mergeParts(w.spin, keep); }
-  return { root, body, wheels, flap, light };
+  return { root, body, wheels, flap, light, fw, rw, dmg: 0 };
 }
 function mergeParts(group, keep) {
   group.updateMatrixWorld(true);
@@ -2179,13 +2439,14 @@ function placeCar(k, lat = 0, keepTyres = false) {
     x: W.x[k] + W.lx[k] * lat, z: W.z[k] + W.lz[k] * lat, psi: Math.atan2(-W.lx[k], -W.lz[k]), vx: 0, vy: 0, r: 0, delta: 0, steerUser: 0,
     gear: 1, rpm: SPEC.idle, shiftT: 0, k, lat, axs: 0, ays: 0, fzc: 0, wheelRot: 0, drs: false, revT: 0,
     thr: 0, brk: 0, aF: 0, aR: 0, Fzf: 0, Fzr: 0, down: 0, drag: 0, rho: 1.2, surf: 0, spin: false, lockF: false, tcAct: false, grade: 0, bankV: 0,
-    tf, tr: trr, hit: 0,
+    tf, tr: trr, hit: 0, dmg: keepTyres ? car.dmg || 0 : 0,
   });
+  if (!keepTyres && typeof carModel !== 'undefined') repairCar(carModel, car);
   car.y = Sq(car.x, car.z, car.k) + surfLift(car.k, lat);
 }
 
 function physicsStep(dt, inp) {
-  const c = car, sp = SPEC, ae = aeroOf(setup.aero);
+  const c = car, sp = SPEC, ae = dmgAero(aeroOf(setup.aero), c.dmg);
   const loc = trackLocate(c.x, c.z, c.k); c.k = loc.k; c.lat = loc.lat;
   const hw = (loc.lat > 0 ? W.hwL[loc.k] : W.hwR[loc.k]) + (W.apronL ? (loc.lat > 0 ? W.apronL : W.apronR)[loc.k] : 0), al = Math.abs(loc.lat); // + the beginners' corner apron
   const gs = W.grav[loc.k];
@@ -2208,7 +2469,8 @@ function physicsStep(dt, inp) {
   const Wn = Math.max(0, sp.m * G * nrm.y + c.fzc), tr = sp.m * c.axs * sp.h / sp.L;
   const Fzf = Math.max(0, Wn * sp.b / sp.L + down * ae.front - tr), Fzr = Math.max(0, Wn * sp.a / sp.L + down * (1 - ae.front) + tr);
   const fz0f = sp.m * G * sp.b / sp.L, fz0r = sp.m * G * sp.a / sp.L;
-  const muF = mu0 * loadSens(Fzf / fz0f) * tyreGrip(c.tf), muR = mu0 * loadSens(Fzr / fz0r) * tyreGrip(c.tr);
+  let muF = mu0 * loadSens(Fzf / fz0f) * tyreGrip(c.tf), muR = mu0 * loadSens(Fzr / fz0r) * tyreGrip(c.tr);
+  if (c.dmg & 60) { if (c.dmg & 12) muF *= 0.55; if (c.dmg & 48) muR *= 0.55; } // a wheel gone: that axle has about half its grip
   c.Fzf = Fzf; c.Fzr = Fzr;
   const cd = Math.cos(c.delta), sd = Math.sin(c.delta);
   const vyf = c.vy + sp.a * c.r, vyr = c.vy - sp.b * c.r;
@@ -2277,7 +2539,8 @@ function physicsStep(dt, inp) {
   const Froll = sv * crr * (Fzf + Fzr);
   const Fdx = spd > 0.01 ? -drag * c.vx / spd : 0, Fdy = spd > 0.01 ? -drag * c.vy / spd : 0;
   const grass = surf === 2 && !off ? 0.045 * sp.m : surf === 3 ? 0.2 * sp.m : 0;
-  const Mz = sp.a * (FxF * sd + FyF * cd) - sp.b * FyR + Mesc;
+  const pull = c.dmg & 60 ? ((c.dmg & 20 ? 1 : 0) - (c.dmg & 40 ? 1 : 0)) * 900 * Math.min(1, spd / 10) : 0; // the side missing a wheel drags
+  const Mz = sp.a * (FxF * sd + FyF * cd) - sp.b * FyR + Mesc + pull;
   const Fx = FxR + FxF * cd - FyF * sd + Fdx - Froll - grass * c.vx + sp.m * gLong;
   const Fy = FyR + FxF * sd + FyF * cd + Fdy - grass * c.vy + sp.m * gLat;
   c.vx += (Fx / sp.m + c.vy * c.r) * dt;
@@ -2287,6 +2550,7 @@ function physicsStep(dt, inp) {
   if (brk > 0.05 && Math.abs(c.vx) < 0.3 && Fdrive === 0) { c.vx *= 0.8; c.vy *= 0.8; c.r *= 0.8; }
   c.axs += ((Fx - sp.m * gLong) / sp.m - c.axs) * Math.min(1, dt * 20);
   c.ays += ((Fy - sp.m * gLat) / sp.m - c.ays) * Math.min(1, dt * 20);
+  if (PHYS.on) physStep(c, dt); else { // Rapier moves the car and resolves its contacts; otherwise as before
   c.psi += c.r * dt;
   const dx = (c.vx * fp.x + c.vy * lp.x) * dt, dz = (c.vx * fp.z + c.vy * lp.z) * dt;
   c.x += dx; c.z += dz;
@@ -2294,6 +2558,7 @@ function physicsStep(dt, inp) {
   // the barrier points of consecutive samples (wallContact), measured where the car is now: at a sharp junction corner the
   // nearest sample's own sideways offset used to jump between the two legs and shove the car 2-4 m in one step
   // On the inside of a bend that line folds back on itself, so there the nearest sample's sideways offset is used as before.
+  if (W.col) colResolve(c, sp); else {
   const wc = wallContact(c.x, c.z, loc.k, loc.lat + dx * W.lx[loc.k] + dz * W.lz[loc.k]);
   if (wc && wc.d < 1.0) {
     const Lx = -wc.nx, Lz = -wc.nz, s = 1, e = 1.0 - wc.d; // L: outward normal of the barrier line at the contact
@@ -2316,6 +2581,8 @@ function physicsStep(dt, inp) {
       c.vx = Vx * fx2 + Vz * fz2; c.vy = Vx * lx2 + Vz * lz2; if (into) c.r *= 0.3;
       c.hit = Math.max(c.hit, Math.abs(vn)); c.wallT = state.t; // raceUpdate clears hit every frame; autoRecover reads the time
     }
+  }
+  }
   }
   const limE = W.sx / 2 - 4, limZ = W.sz / 2 - 4;
   if (Math.abs(c.x) > limE || Math.abs(c.z) > limZ) { c.x = clamp(c.x, -limE, limE); c.z = clamp(c.z, -limZ, limZ); c.vx *= 0.3; c.vy = 0; c.r = 0; }
@@ -2351,6 +2618,316 @@ function wallContact(x, z, k, lat) {
     }
   }
   return best;
+}
+
+/* ================= Collision v2: baked boundary of the drivable area ================= */
+// The drivable area is the union of the strips between consecutive centreline samples, out to the barrier on each side.
+// Its true boundary is baked once per track (bakeCollision): every barrier edge is cut where it runs inside another strip
+// (the inside of a sharp corner, where the offset line folds back; a neighbouring stretch), and what is left is a set of
+// line pieces in a grid. The car is a set of contact points (COL_PTS); each is kept its radius clear of the nearest piece. Nothing
+// here asks which centreline sample the car is "at", so a junction corner cannot hand the car to the wrong leg.
+// Building footprints that reach into the area are colliders as well. window.TGP_COLLISION = 'v1' keeps the old contact.
+// contact points on the car: [m ahead of its centre, m to its left, radius]. The four corners of the body (4.5 x 1.7 m, the
+// audit's box less the radius), and three circles along the axis so a barrier corner cannot slip in between them
+const COL_PTS = [[2.25, 0.85, 0.1], [2.25, -0.85, 0.1], [-2.25, 0.85, 0.1], [-2.25, -0.85, 0.1], [1.3, 0, 0.9], [-1.3, 0, 0.9], [0, 0, 1.0]];
+function bakeCollision() {
+  W.col = null;
+  if (!setup.walls || window.TGP_COLLISION === 'v1') return;
+  const n = W.n, lev = !!W.anyElev, EPS = -0.02; // strips are taken 2 cm larger, so no seam is left between neighbours
+  const ys = new Float32Array(n); for (let k = 0; k < n; k++) ys[k] = Sq(W.x[k], W.z[k], k);
+  // barrier points per side (open: no barrier stands there; the strip still counts as drivable, its edge does not collide)
+  const side = sd => { const wall = sd > 0 ? W.wallL : W.wallR, nom = sd > 0 ? W.nomL : W.nomR, x = new Float64Array(n), z = new Float64Array(n), open = new Uint8Array(n);
+    for (let k = 0; k < n; k++) { const o = wall[k] < Infinity ? wall[k] : (open[k] = 1, Math.max(nom[k] || 0, (sd > 0 ? W.hwL[k] : W.hwR[k]) + 0.5)); x[k] = W.x[k] + W.lx[k] * o * sd; z[k] = W.z[k] + W.lz[k] * o * sd; }
+    return { x, z, open }; };
+  const S = [side(1), side(-1)];
+  // strips as triangles, in a 16 m grid
+  const T = [], TG = new Map(), tcs = 16;
+  const addTri = (ax, az, bx, bz, cx, cz, y, own) => {
+    let ar = (bx - ax) * (cz - az) - (bz - az) * (cx - ax); if (Math.abs(ar) < 1e-6) return;
+    if (ar < 0) { const tx = bx, tz = bz; bx = cx; bz = cz; cx = tx; cz = tz; }
+    const id = T.length; T.push([ax, az, bx, bz, cx, cz, y, own]);
+    const x0 = Math.floor(Math.min(ax, bx, cx) / tcs), x1 = Math.floor(Math.max(ax, bx, cx) / tcs), z0 = Math.floor(Math.min(az, bz, cz) / tcs), z1 = Math.floor(Math.max(az, bz, cz) / tcs);
+    for (let i = x0; i <= x1; i++) for (let j = z0; j <= z1; j++) { const key = i * 65536 + j; let l = TG.get(key); if (!l) TG.set(key, l = []); l.push(id); }
+  };
+  S.forEach((s, si) => { for (let i = 0; i < n; i++) { const j = (i + 1) % n, y = (ys[i] + ys[j]) / 2, own = si * n + i;
+    addTri(W.x[i], W.z[i], W.x[j], W.z[j], s.x[i], s.z[i], y, own); addTri(W.x[j], W.z[j], s.x[j], s.z[j], s.x[i], s.z[i], y, own); } });
+  // the part [t0, t1] of segment a→b that lies inside triangle t (grown by 2 cm), or null
+  const inTri = (ax, az, bx, bz, t) => { let t0 = 0, t1 = 1;
+    for (let e = 0; e < 3; e++) { const px = t[e * 2], pz = t[e * 2 + 1], qx = t[(e * 2 + 2) % 6], qz = t[(e * 2 + 3) % 6], L = Math.hypot(qx - px, qz - pz) || 1e-9, nx = -(qz - pz) / L, nz = (qx - px) / L;
+      const g0 = (ax - px) * nx + (az - pz) * nz - EPS, dg = (bx - ax) * nx + (bz - az) * nz;
+      if (Math.abs(dg) < 1e-12) { if (g0 < 0) return null; continue; }
+      const tt = -g0 / dg; if (dg > 0) { if (tt > t0) t0 = tt; } else if (tt < t1) t1 = tt;
+      if (t0 >= t1) return null; }
+    return [t0, t1]; };
+  const inside = (x, z, y) => { const l = TG.get(Math.floor(x / tcs) * 65536 + Math.floor(z / tcs)); if (!l) return false;
+    for (const id of l) { const t = T[id]; if (lev && Math.abs(t[6] - y) > 4) continue; if (inTri(x, z, x, z, t)) return true; } return false; };
+  const segs = []; // [ax, az, bx, bz, nx, nz, y]
+  const seen = new Set();
+  for (let si = 0; si < 2; si++) for (let i = 0; i < n; i++) { const s = S[si], j = (i + 1) % n, own = si * n + i; if (s.open[i] || s.open[j]) continue;
+    const ax = s.x[i], az = s.z[i], bx = s.x[j], bz = s.z[j], len = Math.hypot(bx - ax, bz - az), y = (ys[i] + ys[j]) / 2; if (len < 1e-4) continue;
+    let keep = [[0, 1]]; seen.clear();
+    const x0 = Math.floor(Math.min(ax, bx) / tcs), x1 = Math.floor(Math.max(ax, bx) / tcs), z0 = Math.floor(Math.min(az, bz) / tcs), z1 = Math.floor(Math.max(az, bz) / tcs);
+    for (let gi = x0; gi <= x1 && keep.length; gi++) for (let gj = z0; gj <= z1 && keep.length; gj++) { const l = TG.get(gi * 65536 + gj); if (!l) continue;
+      for (const id of l) { if (seen.has(id)) continue; seen.add(id); const t = T[id]; if (t[7] === own || (lev && Math.abs(t[6] - y) > 4)) continue; // its own strip: the edge is that strip's side
+        const cut = inTri(ax, az, bx, bz, t); if (!cut || (cut[1] - cut[0]) * len < 0.05) continue;
+        const nk = []; for (const [u, v] of keep) { if (cut[1] <= u || cut[0] >= v) { nk.push([u, v]); continue; } if (cut[0] > u) nk.push([u, cut[0]]); if (cut[1] < v) nk.push([cut[1], v]); }
+        keep = nk; if (!keep.length) break; } }
+    // inward normal: toward the centreline between the two samples
+    let nx = -(bz - az) / len, nz = (bx - ax) / len; const mx = (W.x[i] + W.x[j]) / 2 - (ax + bx) / 2, mz = (W.z[i] + W.z[j]) / 2 - (az + bz) / 2; if (nx * mx + nz * mz < 0) { nx = -nx; nz = -nz; }
+    for (const [u, v] of keep) if ((v - u) * len > 0.05) segs.push([ax + (bx - ax) * u, az + (bz - az) * u, ax + (bx - ax) * v, az + (bz - az) * v, nx, nz, y]);
+  }
+  // building footprints that reach into the drivable area: their walls stop the car too
+  let blds = 0;
+  const B = W.city && W.M && W.M.blds;
+  if (B) for (const b of B) { const p = b.p, m = p.length / 2; let hit = false;
+    for (let i = 0; i < m && !hit; i++) hit = inside(p[i * 2], p[i * 2 + 1], Hq(p[i * 2], p[i * 2 + 1]));
+    if (!hit) continue; blds++;
+    let area = 0; for (let i = 0; i < m; i++) { const j = (i + 1) % m; area += p[i * 2] * p[j * 2 + 1] - p[j * 2] * p[i * 2 + 1]; }
+    for (let i = 0; i < m; i++) { const j = (i + 1) % m, ax = p[i * 2], az = p[i * 2 + 1], bx = p[j * 2], bz = p[j * 2 + 1], len = Math.hypot(bx - ax, bz - az); if (len < 0.05) continue;
+      const sgn = area > 0 ? 1 : -1; segs.push([ax, az, bx, bz, (bz - az) / len * sgn, -(bx - ax) / len * sgn, Hq(ax, az)]); } // outward from the footprint
+  }
+  // pieces in an 8 m grid
+  const cs = 8; let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
+  for (const g of segs) { x0 = Math.min(x0, g[0], g[2]); x1 = Math.max(x1, g[0], g[2]); z0 = Math.min(z0, g[1], g[3]); z1 = Math.max(z1, g[1], g[3]); }
+  if (!segs.length) return;
+  x0 -= cs; z0 -= cs; const gw = Math.floor((x1 - x0) / cs) + 2, gh = Math.floor((z1 - z0) / cs) + 2, cells = new Array(gw * gh), N = segs.length;
+  const C = W.col = { cs, x0, z0, gw, gh, cells, n: N, lev, blds, ax: new Float32Array(N), az: new Float32Array(N), ex: new Float32Array(N), ez: new Float32Array(N), il: new Float32Array(N), nx: new Float32Array(N), nz: new Float32Array(N), y: new Float32Array(N) };
+  segs.forEach((g, s) => { C.ax[s] = g[0]; C.az[s] = g[1]; C.ex[s] = g[2] - g[0]; C.ez[s] = g[3] - g[1]; C.il[s] = 1 / (C.ex[s] * C.ex[s] + C.ez[s] * C.ez[s] || 1e-9); C.nx[s] = g[4]; C.nz[s] = g[5]; C.y[s] = g[6];
+    const i0 = Math.floor((Math.min(g[0], g[2]) - x0) / cs), i1 = Math.floor((Math.max(g[0], g[2]) - x0) / cs), j0 = Math.floor((Math.min(g[1], g[3]) - z0) / cs), j1 = Math.floor((Math.max(g[1], g[3]) - z0) / cs);
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) (cells[j * gw + i] || (cells[j * gw + i] = [])).push(s); });
+}
+// Nearest boundary piece to a point (within 8 m): { d: clearance (negative: past it), nx / nz: unit normal back into the
+// drivable area }, written into `out`; false when there is none near.
+function colContact(px, pz, y, out) {
+  const C = W.col, cs = C.cs, gi = Math.floor((px - C.x0) / cs), gj = Math.floor((pz - C.z0) / cs);
+  let bd = Infinity, bs = -1, pd = Infinity, px2 = 0, pz2 = 0; // nearest piece of all / nearest one the point is on the inner side of
+  for (let j = gj - 1; j <= gj + 1; j++) { if (j < 0 || j >= C.gh) continue;
+    for (let i = gi - 1; i <= gi + 1; i++) { if (i < 0 || i >= C.gw) continue; const cell = C.cells[j * C.gw + i]; if (!cell) continue;
+      for (let q = 0; q < cell.length; q++) { const s = cell[q]; if (C.lev && Math.abs(C.y[s] - y) > 4) continue;
+        const rx = px - C.ax[s], rz = pz - C.az[s], f = clamp((rx * C.ex[s] + rz * C.ez[s]) * C.il[s], 0, 1), dx = rx - C.ex[s] * f, dz = rz - C.ez[s] * f, dist = Math.hypot(dx, dz), dot = dx * C.nx[s] + dz * C.nz[s];
+        if (dist < bd) { bd = dist; bs = s; } if (dot > 0 && dist < pd) { pd = dist; px2 = dx; pz2 = dz; } } } }
+  if (bs < 0) return false;
+  // Where two pieces meet (an inside corner's apex; cut ends 2 cm apart) the nearer end can belong to the piece the point is
+  // behind while its neighbour, a hair further, faces it: the facing one counts. Past a piece means past it by less than a
+  // car's step can be (1.5 m); further than that the point is simply beyond the end of a barrier that faces away.
+  if (pd <= bd + 0.1 || bd > 1.5) { if (pd === Infinity) return false; out.d = pd; out.nx = px2 / (pd || 1e-9); out.nz = pz2 / (pd || 1e-9); }
+  else { out.d = -bd; out.nx = C.nx[bs]; out.nz = C.nz[bs]; }
+  return true;
+}
+const COL_OUT = { d: 0, nx: 0, nz: 0 };
+// Keep the car's contact points clear of the boundary. Each contact is an impulse at that point: it takes out the
+// speed into the barrier (a little bounce) and, off the car's centre, turns the car (a nose that clips the barrier swings
+// away from it). Some speed is scrubbed, as before.
+function colResolve(c, sp) {
+  for (let q = 0; q < COL_PTS.length; q++) { const a = COL_PTS[q][0], b = COL_PTS[q][1], R = COL_PTS[q][2];
+    const cp = Math.cos(c.psi), sn = Math.sin(c.psi), fx = cp, fz = -sn, lx = -sn, lz = -cp;
+    if (!colContact(c.x + fx * a + lx * b, c.z + fz * a + lz * b, c.y, COL_OUT) || COL_OUT.d >= R) continue;
+    const nx = COL_OUT.nx, nz = COL_OUT.nz, e = R - COL_OUT.d;
+    c.x += nx * e; c.z += nz * e;
+    // the point's own velocity: the car's, plus its turning about the centre (r x offset)
+    const Vx = c.vx * fx + c.vy * lx, Vz = c.vx * fz + c.vy * lz, tn = (a * lx - b * fx) * nx + (a * lz - b * fz) * nz, vn = Vx * nx + Vz * nz + c.r * tn;
+    if (vn >= 0) continue;
+    const im = 1 / sp.m + tn * tn / sp.Iz, J = -1.12 * vn / im, scrub = 1 - Math.min(0.22, 0.015 * -vn);
+    const nVx = (Vx + J / sp.m * nx) * scrub, nVz = (Vz + J / sp.m * nz) * scrub;
+    c.r = (c.r + J * tn / sp.Iz) * COL_YAW;
+    c.vx = nVx * fx + nVz * fz; c.vy = nVx * lx + nVz * lz;
+    c.hit = Math.max(c.hit, -vn); c.wallT = state.t; // raceUpdate clears hit every frame; autoRecover reads the time
+  }
+}
+const COL_YAW = 0.85; // share of the yaw rate kept through a contact (the tyres scrub sideways against the barrier)
+
+/* ================= Crash physics (Rapier) ================= */
+// Rapier (WASM, @dimforge/rapier3d-compat 0.21.0 from jsDelivr) resolves the contacts: the car against the barrier and the
+// building walls of the baked boundary (bakeCollision), against computer and online cars, and the parts that fly off.
+// The tyres stay ours: every 1/240 s physicsStep works out the car's velocity from its tyre model, Rapier moves the bodies and
+// resolves the contacts (rebound, spin, friction against the wall), and the velocity it leaves becomes the car's again.
+// Planar: car bodies keep the road height (set every step) and only turn about the vertical. Computer cars are bodies driven at
+// their own speed each step; what a contact does to them goes back into their track coordinates (speed, a sideways shove, a
+// spin) through oppKnock. Online cars are bodies too, each side resolving its own car. Until Rapier has loaded (or offline,
+// or window.TGP_RAPIER = false, or in Node without window.TGP_RAPIER_MODULE) collision v2 (colResolve) runs as before.
+const RAPIER_URL = 'https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/dist/rapier.mjs';
+const PHYS = { R: null, world: null, on: false, car: null, carCol: null, opp: new Map(), byCol: new Map(), ground: null, groundCol: null, debris: null, loading: null, stat: { steps: 0, ms: 0, hits: 0 } };
+const G_CAR = 1, G_OPP = 2, G_WALL = 4, G_DEB = 8, G_GND = 16, grp = (m, f) => ((m << 16) | f) >>> 0;
+const CAR_HX = 2.35, CAR_HZ = 0.95, CAR_HY = 0.4, CAR_Y0 = 0.45; // collider box: 4.7 x 1.9 m, 0.05 - 0.85 m above the road
+const yawQ = a => ({ x: 0, y: Math.sin(a / 2), z: 0, w: Math.cos(a / 2) });
+function loadRapier() {
+  if (PHYS.loading || window.TGP_RAPIER === false) return PHYS.loading;
+  let mod;
+  try { mod = window.TGP_RAPIER_MODULE ? Promise.resolve(window.TGP_RAPIER_MODULE) : import(window.TGP_RAPIER_URL || RAPIER_URL); } catch (e) { mod = Promise.reject(e); }
+  PHYS.loading = mod.then(R => Promise.resolve(R.init()).then(() => R)).then(R => { PHYS.R = R; if (W.col) physWorld(); }).catch(() => { PHYS.R = null; PHYS.loading = null; }); // a failed load (offline, blocked CDN) can be retried
+  return PHYS.loading;
+}
+// a fresh Rapier world for the track just built: the baked boundary as 0.5 m thick walls, the player's car, a debris ground
+function physWorld() {
+  const R = PHYS.R; PHYS.on = false;
+  if (PHYS.debris) PHYS.debris.clear();
+  for (const o of PHYS.opp.values()) if (o.mdl) o.mdl = null;
+  PHYS.opp.clear(); PHYS.byCol.clear();
+  if (PHYS.world) { try { PHYS.world.free(); } catch (e) { /* already gone */ } PHYS.world = null; }
+  if (!R || !W.col) return;
+  const w = PHYS.world = new R.World({ x: 0, y: -9.81, z: 0 }); w.timestep = DT;
+  // walls only near the player: Rapier's cost grows with the number of colliders (5,000 → 0.24 ms a step, 300 → 0.03 ms),
+  // so the segments are bucketed on a 40 m grid and the ones within WALL_R of the car are kept in the world (physWalls)
+  const C = W.col; PHYS.fixed = w.createRigidBody(R.RigidBodyDesc.fixed());
+  const cells = new Map(); PHYS.wall = { cells, live: new Map(), cx: 1e9, cz: 1e9 };
+  for (let s = 0; s < C.n; s++) {
+    if (Math.hypot(C.ex[s], C.ez[s]) < 0.05) continue;
+    const k = wallCell(C.ax[s] + C.ex[s] / 2, C.az[s] + C.ez[s] / 2); let a = cells.get(k); if (!a) cells.set(k, a = []); a.push(s);
+  }
+  const cb = w.createRigidBody(R.RigidBodyDesc.dynamic().enabledTranslations(true, false, true).enabledRotations(false, true, false).setGravityScale(0).setCanSleep(false).setCcdEnabled(true));
+  PHYS.car = cb; PHYS.carCol = w.createCollider(carCollider(R).setCollisionGroups(grp(G_CAR, G_WALL | G_OPP)), cb);
+  PHYS.ground = w.createRigidBody(R.RigidBodyDesc.fixed().setTranslation(0, -1000, 0));
+  PHYS.groundCol = w.createCollider(R.ColliderDesc.cuboid(30, 0.5, 30).setTranslation(0, -0.5, 0).setFriction(0.9).setRestitution(0.25).setCollisionGroups(grp(G_GND, G_DEB)), PHYS.ground);
+  if (window.DebrisSystem) PHYS.debris = new window.DebrisSystem({ THREE, RAPIER: R, world: w, scene, maxPieces: COARSE ? 24 : 40, life: 4, fade: 1, group: grp(G_DEB, G_WALL | G_GND | G_DEB) });
+  PHYS.on = true; physWalls(true);
+}
+const WALL_CELL = 40, WALL_R = 3; // cells each way: ±120–160 m around the car
+const wallCell = (x, z) => Math.floor(x / WALL_CELL) * 65536 + Math.floor(z / WALL_CELL);
+function physWalls(force) {
+  const P = PHYS.wall; if (!P) return;
+  if (!force && (car.x - P.cx) ** 2 + (car.z - P.cz) ** 2 < 20 * 20) return;
+  P.cx = car.x; P.cz = car.z;
+  const R = PHYS.R, w = PHYS.world, C = W.col, want = new Set();
+  const ix = Math.floor(car.x / WALL_CELL), iz = Math.floor(car.z / WALL_CELL);
+  for (let i = -WALL_R; i <= WALL_R; i++) for (let j = -WALL_R; j <= WALL_R; j++) {
+    const a = P.cells.get((ix + i) * 65536 + iz + j); if (a) for (const s of a) want.add(s);
+  }
+  for (const [s, col] of P.live) if (!want.has(s)) { w.removeCollider(col, false); P.live.delete(s); }
+  for (const s of want) if (!P.live.has(s)) {
+    const len = Math.hypot(C.ex[s], C.ez[s]);
+    const cx = C.ax[s] + C.ex[s] / 2 - C.nx[s] * 0.25, cz = C.az[s] + C.ez[s] / 2 - C.nz[s] * 0.25; // the inner face lies on the piece
+    P.live.set(s, w.createCollider(R.ColliderDesc.cuboid(len / 2 + 0.04, 0.8, 0.25).setTranslation(cx, C.y[s] + 0.5, cz).setRotation(yawQ(Math.atan2(-C.ez[s], C.ex[s])))
+      .setFriction(0.15).setRestitution(0.2).setCollisionGroups(grp(G_WALL, G_CAR | G_OPP | G_DEB)), PHYS.fixed)); // concrete and water barriers: a car scrapes along them
+  }
+}
+const carCollider = R => R.ColliderDesc.cuboid(CAR_HX, CAR_HY, CAR_HZ).setTranslation(0, CAR_Y0, 0).setFriction(0.3).setRestitution(0.25)
+  .setMassProperties(SPEC.m, { x: 0, y: 0, z: 0 }, { x: 300, y: SPEC.Iz, z: 1100 }, { x: 0, y: 0, z: 0, w: 1 });
+// computer and online cars near the player get bodies (farther ones are switched off); called once a frame before the steps
+function physSyncOpps() {
+  if (!PHYS.on) return;
+  physWalls(false);
+  const R = PHYS.R, w = PHYS.world, list = [];
+  for (const c of RACE.cars) if (state.t >= c.delay && c.x !== undefined) list.push([c, c, false]);
+  for (const [id, r] of NET.remote) if (r.inRace && r.x !== undefined && r.psi !== undefined) list.push([r, r, true]);
+  const live = new Set();
+  for (const [key, c, remote] of list) {
+    const near = (c.x - car.x) ** 2 + (c.z - car.z) ** 2 < 70 * 70; let o = PHYS.opp.get(key);
+    if (!o && !near) continue;
+    if (!o) {
+      const b = w.createRigidBody(R.RigidBodyDesc.dynamic().enabledTranslations(true, false, true).enabledRotations(false, true, false).setGravityScale(0).setCanSleep(false));
+      const col = w.createCollider(carCollider(R).setCollisionGroups(grp(G_OPP, G_CAR | G_WALL)), b);
+      o = { b, col, c, remote, vx: 0, vz: 0, dvx: 0, dvz: 0, dr: 0, maxDv: 0 }; PHYS.opp.set(key, o); PHYS.byCol.set(col.handle, o);
+    }
+    live.add(key); o.b.setEnabled(near); if (!near) continue;
+    const v = remote ? c.v || 0 : c.v, psi = c.psi, y = remote ? c.model.root.position.y : Sq(c.x, c.z, c.k);
+    o.vx = Math.cos(psi) * v; o.vz = -Math.sin(psi) * v;
+    o.b.setTranslation({ x: c.x, y, z: c.z }, true); o.b.setRotation(yawQ(psi), true); o.b.setLinvel({ x: o.vx, y: 0, z: o.vz }, true); o.b.setAngvel({ x: 0, y: 0, z: 0 }, true);
+  }
+  for (const [key, o] of PHYS.opp) if (!live.has(key)) { PHYS.byCol.delete(o.col.handle); w.removeRigidBody(o.b); PHYS.opp.delete(key); }
+}
+const PT = { x: 0, y: 0, z: 0 };
+// one 1/240 s step of the player's car through Rapier (in place of the integration and colResolve at the end of physicsStep)
+function physStep(c, dt) {
+  const w = PHYS.world, b = PHYS.car, t0 = performance.now();
+  const cp = Math.cos(c.psi), sn = Math.sin(c.psi), Vx = c.vx * cp - c.vy * sn, Vz = -c.vx * sn - c.vy * cp;
+  b.setTranslation({ x: c.x, y: c.y, z: c.z }, true); b.setRotation(yawQ(c.psi), true); b.setLinvel({ x: Vx, y: 0, z: Vz }, true); b.setAngvel({ x: 0, y: c.r, z: 0 }, true);
+  for (const o of PHYS.opp.values()) if (o.b.isEnabled()) { o.b.setLinvel({ x: o.vx, y: 0, z: o.vz }, true); o.b.setAngvel({ x: 0, y: 0, z: 0 }, true); }
+  w.step();
+  const p = b.translation(), q = b.rotation(), v = b.linvel();
+  const r0 = c.r; c.x = p.x; c.z = p.z; c.psi = 2 * Math.atan2(q.y, q.w); c.r = clamp(b.angvel().y, -10, 10); // a glancing box contact at 80 m/s can spin it faster than any real car
+  const c2 = Math.cos(c.psi), s2 = Math.sin(c.psi);
+  c.vx = v.x * c2 - v.z * s2; c.vy = -v.x * s2 - v.z * c2;
+  const dv = Math.hypot(v.x - Vx, v.z - Vz);
+  for (const o of PHYS.opp.values()) if (o.b.isEnabled()) { const ov = o.b.linvel(), ex = ov.x - o.vx, ez = ov.z - o.vz; o.dvx += ex; o.dvz += ez; o.dr += o.b.angvel().y * dt; o.maxDv = Math.max(o.maxDv, Math.hypot(ex, ez)); o.vx = ov.x; o.vz = ov.z; } // it keeps the knock for the rest of the frame (re-commanding its own speed every step made it as if infinitely heavy)
+  // nothing but a contact changes the car's velocity in the world step (no gravity, no damping): even a car pushing at a
+  // barrier with its nose (a few cm/s a step) is touching it, which autoRecover reads from wallT
+  if (dv > 0.002 || Math.abs(b.angvel().y - r0) > 0.002) c.wallT = state.t; // r0: the yaw rate the step started with
+  if (dv > 0.15) { // a contact changed the car's velocity: where on the car, against what
+    c.hit = Math.max(c.hit, dv / 1.25); c.wallT = state.t; PHYS.stat.hits++;
+    let best = null, bi = 0;
+    w.contactPairsWith(PHYS.carCol, other => w.contactPair(PHYS.carCol, other, (m, flipped) => {
+      for (let i = 0; i < m.numContacts(); i++) { const imp = m.contactImpulse(i); if (imp >= bi) { bi = imp; const lp = flipped ? m.localContactPoint2(i) : m.localContactPoint1(i); if (lp) { best = other; PT.x = lp.x; PT.y = lp.y; PT.z = lp.z; } } }
+    }));
+    if (best) crashDamage(carModel, c, PT.x, PT.z, dv, PHYS.byCol.get(best.handle));
+  }
+  PHYS.stat.steps++; PHYS.stat.ms += performance.now() - t0;
+}
+// after the frame's steps: what the contacts did to the computer cars goes into their track coordinates
+function oppKnock() {
+  for (const o of PHYS.opp.values()) {
+    if (!o.remote && (o.dvx || o.dvz)) {
+      const c = o.c, k = c.k % W.n, lx = W.lx[k], lz = W.lz[k];
+      const dl = o.dvx * -lz + o.dvz * lx, ds = o.dvx * lx + o.dvz * lz; // along the track / toward its left
+      c.v = Math.max(0, c.v + dl); c.kLat = (c.kLat || 0) + ds; c.kYawV = (c.kYawV || 0) + o.dr * 60;
+      if (o.maxDv > 0.5) crashDamage(c.model, null, -Math.sign(dl) * 2, Math.sign(ds) * 0.8, o.maxDv, null, c); // shoved left (ds > 0): hit on its right (+z)
+    }
+    o.dvx = o.dvz = o.dr = o.maxDv = 0;
+  }
+}
+// Damage from a hit at (lx, lz) in the car's frame (m ahead of its centre, m to its right = model +z, as Rapier's local
+// contact point; the wheels at z < 0 are the left ones) with a change of speed dv (m/s).
+// Front wing over 8 m/s at the nose, rear wing over 8 m/s at the tail, a wheel over 15 m/s at its corner (not on the
+// beginners' level); every hit over 5 m/s throws a few carbon chips. The part is hidden on the car and a copy flies off.
+const DMG = { FW: 1, RW: 2, W0: 4 }, DMG_NAME = { 1: '前翼', 2: '尾翼', 4: '左前輪', 8: '右前輪', 16: '左後輪', 32: '右後輪' };
+let CHIP = null;
+function crashDamage(mdl, c, lx, lz, dv, other, opp) {
+  if (!mdl || dv < 5) return;
+  const host = c || opp, now = state.t; if (host.dmgT && now >= host.dmgT && now - host.dmgT < 0.25) return; host.dmgT = now; /* a new race restarts state.t: an old stamp must not block it */
+  const root = mdl.root; root.updateMatrixWorld(true);
+  const vel = new THREE.Vector3();
+  if (c) { const cp = Math.cos(c.psi), sn = Math.sin(c.psi); vel.set(c.vx * cp - c.vy * sn, 0, -c.vx * sn - c.vy * cp); }
+  else if (opp) vel.set(Math.cos(opp.psi) * opp.v, 0, -Math.sin(opp.psi) * opp.v);
+  groundAt(root.position);
+  const lost = [];
+  const fly = (obj, half, shape, kick) => flyPart(obj, half, shape, vel, kick, dv);
+  const kick = new THREE.Vector3(-lx, 0, -lz).applyQuaternion(root.quaternion).setLength(Math.min(6, dv * 0.3));
+  if (lx > 1.4 && dv > 8 && !(mdl.dmg & DMG.FW)) { mdl.dmg |= DMG.FW; fly(mdl.fw, { x: 0.3, y: 0.08, z: 0.95 }, 'box', kick); lost.push(DMG.FW); }
+  if (lx < -1.4 && dv > 8 && !(mdl.dmg & DMG.RW)) { mdl.dmg |= DMG.RW; fly(mdl.rw, { x: 0.3, y: 0.3, z: 0.5 }, 'box', kick); lost.push(DMG.RW); }
+  if (dv > 15 && setup.level !== 'easy' && Math.abs(lx) > 0.9) {
+    const wi = mdl.wheels.findIndex(wh => (wh.front ? lx > 0 : lx < 0) && Math.sign(wh.pivot.position.z) === Math.sign(lz || 1)), bit = DMG.W0 << wi;
+    if (wi >= 0 && !(mdl.dmg & bit)) { mdl.dmg |= bit; fly(mdl.wheels[wi].pivot, { x: 0.36, y: 0.2, z: 0.36 }, 'cylinder', kick); lost.push(bit); }
+  }
+  if (PHYS.debris) { // carbon chips from the point of contact
+    if (!CHIP) CHIP = { g: [new THREE.BoxGeometry(0.22, 0.02, 0.14), new THREE.BoxGeometry(0.12, 0.02, 0.3), new THREE.TetrahedronGeometry(0.12)], m: new THREE.MeshStandardMaterial({ color: lin(0x15171a), roughness: 0.4, metalness: 0.3 }) };
+    const at = new THREE.Vector3(lx, 0.35, lz).applyMatrix4(root.matrixWorld), n = Math.min(COARSE ? 3 : 5, 1 + Math.floor(dv / 4));
+    for (let i = 0; i < n; i++) { const m = new THREE.Mesh(CHIP.g[i % 3], CHIP.m); m.position.copy(at).add(new THREE.Vector3(Math.random() - 0.5, Math.random() * 0.3, Math.random() - 0.5)); m.rotation.set(Math.random() * 6, Math.random() * 6, 0); scene.add(m);
+      PHYS.debris.spawn(m, { linvel: { x: vel.x * 0.5 + kick.x + (Math.random() - 0.5) * 6, y: 1.5 + Math.random() * 4, z: vel.z * 0.5 + kick.z + (Math.random() - 0.5) * 6 }, angvel: { x: 20 * Math.random(), y: 20 * Math.random(), z: 20 * Math.random() }, half: { x: 0.1, y: 0.02, z: 0.1 }, density: 600 }) || scene.remove(m); }
+  }
+  if (c && lost.length) { banner(lost.map(b => DMG_NAME[b]).join('、') + '損壞', 'bad'); shake = Math.max(shake, 0.25); }
+  if (c) c.dmg = mdl.dmg;
+}
+// a copy of a car part flies off (the part itself is hidden on the car)
+function flyPart(obj, half, shape, vel, kick, dv) {
+  if (!obj.visible) return; obj.visible = false; if (!PHYS.debris) return;
+  const cl = obj.clone(true); obj.getWorldPosition(cl.position); obj.getWorldQuaternion(cl.quaternion); cl.visible = true;
+  cl.traverse(o => { o.castShadow = false; o.visible = true; }); scene.add(cl);
+  const r = () => (Math.random() - 0.5) * 2;
+  PHYS.debris.spawn(cl, { linvel: { x: vel.x * 0.6 + r() * 3 + kick.x, y: 2 + Math.random() * 3 + dv * 0.12, z: vel.z * 0.6 + r() * 3 + kick.z }, angvel: { x: r() * 8, y: r() * 8, z: r() * 8 }, half, shape, axis: shape === 'cylinder' ? 'z' : undefined }) || scene.remove(cl); // not spawned: no orphan in the scene
+}
+// an online car's parts, as its own side reports them (presence dm): new losses fly off here too, a mended car is shown whole
+function remoteDamage(r, bits) {
+  const mdl = r.model; if (mdl.dmg & ~bits) repairCar(mdl);
+  const add = bits & ~mdl.dmg; mdl.dmg = bits; if (!add) return;
+  const vel = new THREE.Vector3(Math.cos(r.psi || 0) * (r.v || 0), 0, -Math.sin(r.psi || 0) * (r.v || 0)), kick = new THREE.Vector3(); groundAt(mdl.root.position);
+  if (add & DMG.FW) flyPart(mdl.fw, { x: 0.3, y: 0.08, z: 0.95 }, 'box', vel, kick, 10);
+  if (add & DMG.RW) flyPart(mdl.rw, { x: 0.3, y: 0.3, z: 0.5 }, 'box', vel, kick, 10);
+  mdl.wheels.forEach((w, i) => { if (add & (DMG.W0 << i)) flyPart(w.pivot, { x: 0.36, y: 0.2, z: 0.36 }, 'cylinder', vel, kick, 16); });
+}
+// the debris ground: a 60 m square under the crash, tilted to the road
+const GQ = new THREE.Quaternion(), GN = new THREE.Vector3();
+function groundAt(p) {
+  if (!PHYS.ground) return; const k = trackLocate(p.x, p.z, car.k).k; normalS(p.x, p.z, k, GN); GQ.setFromUnitVectors(UP, GN);
+  PHYS.ground.setTranslation({ x: p.x, y: Sq(p.x, p.z, k), z: p.z }, true); PHYS.ground.setRotation({ x: GQ.x, y: GQ.y, z: GQ.z, w: GQ.w }, true);
+}
+// a car whose parts came off is mended by 回到賽道 and at the start of a race
+function repairCar(mdl, c) {
+  if (!mdl) return; mdl.dmg = 0; mdl.fw.visible = mdl.rw.visible = true; for (const w of mdl.wheels) w.pivot.visible = true; if (c) c.dmg = 0;
+}
+// what missing parts do to the car: less downforce (and its balance) without a wing, much less grip at a missing wheel's axle
+function dmgAero(ae, dmg) {
+  if (!dmg) return ae;
+  const fw = dmg & DMG.FW ? 1 : 0, rwg = dmg & DMG.RW ? 1 : 0;
+  return { CdA: ae.CdA * (1 - 0.06 * fw - 0.12 * rwg), ClA: ae.ClA * (1 - 0.3 * fw - 0.35 * rwg), front: clamp(ae.front - 0.16 * fw + 0.14 * rwg, 0.2, 0.62) };
 }
 function gearLogic(dt, inp) {
   const c = car, sp = SPEC, spd = Math.hypot(c.vx, c.vy);
@@ -2441,6 +3018,10 @@ function autoRecover(dt, inp) {
   } else if (REC.phase === 'reverse') {
     if ((REC.activeRev && car.gear !== -1) || inp.uB > 0.1) { REC.phase = 'drive'; REC.t = 0; REC.activeRev = false; return; } // the player took over (改: braking counts too)
   }
+  if (REC.phase === 'drive' && W.col && state.t < (REC.aim || 0) && Math.abs(inp.steer) < 0.1) {
+    // just backed out, hands still off the wheel: steer along the road for a moment, or the car drives straight back in
+    const k = car.k || 0; let e = Math.atan2(-W.lx[k], -W.lz[k]) - car.psi; e = Math.atan2(Math.sin(e), Math.cos(e)); inp.steer = clamp(e * 2, -1, 1);
+  }
   if (REC.phase === 'drive') {
     if (inp.uB <= 0.1 && inp.thr > 0.5 && Math.abs(car.vx) < 0.8 && touching) {
       REC.t += dt;
@@ -2455,11 +3036,16 @@ function autoRecover(dt, inp) {
     const dist = Math.hypot(car.x - REC.x0, car.z - REC.z0);
     const k = car.k || 0, tx = -W.lz[k], tz = W.lx[k], cx = Math.cos(car.psi), cz = -Math.sin(car.psi);
     const angleDeg = Math.acos(clamp(cx * tx + cz * tz, -1, 1)) * (180 / Math.PI);
-    if (dist >= 2.5 || angleDeg < 35) REC.phase = 'resume';
-    else if (REC.t >= 2.0) {
+    // collision v2: the car has its real length and is no longer turned along the barrier by the contact itself, so it backs
+    // out further (5 m, up to 3 s) to have the room to turn
+    const far = W.col ? 5 : 2.5, tMax = W.col ? 3.0 : 2.0;
+    // Rapier: a car wedged against a barrier that closes in at a few degrees stands still with its nose along the road, so
+    // 'already turned along the road' ends the reverse only once it has backed off a little (or it would cycle forever)
+    if (dist >= far || (angleDeg < 35 && (!PHYS.on || dist >= 1.5))) REC.phase = 'resume';
+    else if (REC.t >= tMax) {
       if (dist < 0.3) { resetToTrack(); REC.phase = 'drive'; REC.t = 0; REC.activeRev = false; return; }
       REC.phase = 'resume';
-    } else if (REC.t >= 1.0 && dist >= 0.3) REC.phase = 'resume';
+    } else if (!W.col && REC.t >= 1.0 && dist >= 0.3) REC.phase = 'resume';
     if (REC.phase === 'reverse') {
       // 改: in reverse gear physicsStep() takes the brake pedal as the reverse throttle and the throttle as the brake (and
       // gearLogic() shifts back to 1st on throttle > 0.3), so the spec's thr = 0.7 / brk = 0 would have braked
@@ -2471,7 +3057,7 @@ function autoRecover(dt, inp) {
   }
   if (REC.phase === 'resume') {
     if (car.gear === -1) { car.gear = 1; car.shiftT = 0; } // 改: back to 1st directly (shift(+1) from reverse does the same)
-    REC.phase = 'drive'; REC.t = 0; REC.activeRev = false;
+    REC.phase = 'drive'; REC.t = 0; REC.activeRev = false; REC.aim = state.t + 2.5;
   }
 }
 /* P2-end */
@@ -2520,7 +3106,7 @@ function startLap() {
 }
 function resetToTrack() {
   if (state.mode !== 'race') return;
-  const loc = trackLocate(car.x, car.z, car.k); placeCar(loc.k, 0, true); banner('回到賽道', 'info');
+  const loc = trackLocate(car.x, car.z, car.k); placeCar(loc.k, 0, true); repairCar(carModel, car); banner('回到賽道', 'info');
 }
 function raceUpdate() {
   const n = W.n, k = car.k, lk = state.lastK, t = state.t - state.lapStart, fwd = (k - lk + n) % n;
@@ -2845,7 +3431,7 @@ function readSetup() {
   setup.elevated = $('#elevated').checked;
   setup.width = +$('#width').value; setup.banking = $('#banking').checked; setup.walls = $('#walls').checked; setup.wideCorners = $('#wideCorners').checked; setup.aero = +$('#aero').value; setup.bias = +$('#bias').value;
   setup.tc = $('#tc').checked; setup.abs = $('#abs').checked; setup.auto = $('#auto').checked; setup.esc = $('#esc').checked; setup.brakeAssist = $('#brakeAssist').checked;
-  setup.turnHints = $('#turnHints').checked; setup.preview = $('#previewOn').checked; setup.lineGuide = $('#lineGuide').checked;
+  setup.turnHints = $('#turnHints').checked; setup.preview = $('#previewOn').checked; setup.lineGuide = $('#lineGuide').checked; setup.photoFacades = $('#photoFacades').checked;
   setup.steerSens = +$('#steer').value; setup.assist = $('#assist').checked; setup.autogas = $('#autogas').checked; muted = !$('#sound').checked; setVolume(+$('#vol').value / 100, false);
   setup.laps = +$('#laps').value; setup.aiCount = +$('#aiCount').value; setup.aiSkill = +$('#aiSkill').value;
   if (setup.level === 'easy') Object.assign(setup, { aero: 0.5, bias: 57, tc: true, abs: true, auto: true, assist: true, esc: true, brakeAssist: true });
@@ -3080,12 +3666,12 @@ document.querySelectorAll('#steerMode button').forEach(b => b.onclick = () => { 
 document.querySelectorAll('#quality button').forEach(b => b.onclick = () => { setup.quality = b.dataset.q; document.querySelectorAll('#quality button').forEach(x => x.classList.toggle('sel', x === b)); setQuality(); savePrefs(); });
 if (document.fullscreenEnabled) { $('#btnFull').hidden = false; $('#btnFull').onclick = () => { document.documentElement.requestFullscreen().then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {}); }; }
 // per-viewer preferences
-function savePrefs() { try { localStorage.setItem('tgp-prefs', JSON.stringify({ nick: $('#nick').value, steerSens: setup.steerSens, steerMode: setup.steerMode, autogas: setup.autogas, quality: setup.quality, assist: setup.assist, sound: !muted, level: setup.level, volume, turnHints: setup.turnHints, preview: setup.preview, lineGuide: setup.lineGuide, tod: ATMO.tod, rain: ATMO.rain, tut: TUT.done, wideCorners: setup.wideCorners })); } catch (e) { /* storage unavailable */ } }
+function savePrefs() { try { localStorage.setItem('tgp-prefs', JSON.stringify({ nick: $('#nick').value, steerSens: setup.steerSens, steerMode: setup.steerMode, autogas: setup.autogas, quality: setup.quality, assist: setup.assist, sound: !muted, level: setup.level, volume, turnHints: setup.turnHints, preview: setup.preview, lineGuide: setup.lineGuide, photoFacades: !!setup.photoFacades, tod: ATMO.tod, rain: ATMO.rain, cloud: ATMO.cloud, tut: TUT.done, wideCorners: setup.wideCorners })); } catch (e) { /* storage unavailable */ } }
 function loadPrefs() {
   try {
     const p = JSON.parse(localStorage.getItem('tgp-prefs') || 'null'); if (!p) return;
     if (p.nick) $('#nick').value = p.nick; if (p.steerSens) $('#steer').value = p.steerSens; if (p.steerMode) setup.steerMode = p.steerMode; if (p.quality) setup.quality = p.quality; if (p.level === 'pro' || p.level === 'easy') setup.level = p.level;
-    $('#autogas').checked = !!p.autogas; if (typeof p.wideCorners === 'boolean') $('#wideCorners').checked = p.wideCorners; $('#assist').checked = p.assist !== false; $('#sound').checked = p.sound !== false; if (typeof p.volume === 'number') $('#vol').value = Math.round(p.volume * 100); if (p.turnHints === false) $('#turnHints').checked = false; if (p.preview === false) $('#previewOn').checked = false; if (p.lineGuide === false) $('#lineGuide').checked = false; if (ATMO_P[p.tod]) { ATMO.tod = p.tod; $('#tod').value = p.tod; } if (p.rain) { ATMO.rain = true; $('#weather').value = 'rain'; } TUT.done = !!p.tut;
+    $('#autogas').checked = !!p.autogas; if (typeof p.wideCorners === 'boolean') $('#wideCorners').checked = p.wideCorners; $('#assist').checked = p.assist !== false; $('#sound').checked = p.sound !== false; if (typeof p.volume === 'number') $('#vol').value = Math.round(p.volume * 100); if (p.turnHints === false) $('#turnHints').checked = false; if (p.preview === false) $('#previewOn').checked = false; if (p.lineGuide === false) $('#lineGuide').checked = false; if (ATMO_P[p.tod]) { ATMO.tod = p.tod; $('#tod').value = p.tod; } if (p.rain) { ATMO.rain = true; ATMO.cloud = false; $('#weather').value = 'rain'; } else if (p.cloud === false) { ATMO.cloud = false; $('#weather').value = 'dry'; } TUT.done = !!p.tut; if (p.photoFacades) { $('#photoFacades').checked = true; setup.photoFacades = true; }
     document.querySelectorAll('#quality button').forEach(x => x.classList.toggle('sel', x.dataset.q === setup.quality));
   } catch (e) { /* storage unavailable */ }
 }
@@ -3285,7 +3871,7 @@ function poseOpponent(c) {
   const L = W.len, n = W.n, sm = ((c.s % L) + L) % L, f = sm / W.ds, k = Math.floor(f) % n, k1 = (k + 1) % n, t = f - Math.floor(f);
   const lx = W.lx[k] + (W.lx[k1] - W.lx[k]) * t, lz = W.lz[k] + (W.lz[k1] - W.lz[k]) * t;
   const x = W.x[k] + (W.x[k1] - W.x[k]) * t + lx * c.lat, z = W.z[k] + (W.z[k1] - W.z[k]) * t + lz * c.lat;
-  c.k = k; c.x = x; c.z = z; c.psi = Math.atan2(-lx, -lz) + Math.atan2(c.latV, Math.max(c.v, 2));
+  c.k = k; c.x = x; c.z = z; c.psi = Math.atan2(-lx, -lz) + Math.atan2(c.latV, Math.max(c.v, 2)) + (c.kYaw || 0);
   poseModel(c.model, x, z, c.psi, k);
   const tag = c.model.root.children[c.model.root.children.length - 1]; if (tag && tag.isSprite) tag.visible = camera.position.distanceToSquared(c.model.root.position) > 144;
   c.wheel += c.v / SPEC.rw * (1 / 60);
@@ -3364,8 +3950,11 @@ function opponentsStep(dt) {
     }
     c.stuckT = c.v < 2 && c.finT !== c.finT ? (c.stuckT || 0) + dt : 0; // watchdog: stopped for 2 s, crawl out to the widest gap
     if (c.stuckT > 2) { latT = (hi - c.lat > c.lat - lo) ? hi : lo; vT = Math.max(vT, 5); latRate = 4; }
+    if (c.model.dmg) vT *= (c.model.dmg & 60 ? 0.45 : 1) * (c.model.dmg & 3 ? 0.93 : 1); // parts lost in a crash
     if (c.v < vT) c.v = Math.min(vT, c.v + accelAt(c.v) * (0.88 + 0.12 * c.skill) * dt); else c.v = Math.max(vT, c.v - 34 * dt);
     c.latV = clamp((latT - c.lat) * 1.1, -latRate, latRate); c.lat = clamp(c.lat + c.latV * dt, -(W.hwR[k] - 1), W.hwL[k] - 1);
+    if (c.kLat) { c.lat = clamp(c.lat + c.kLat * dt, -(W.hwR[k] - 1), W.hwL[k] - 1); c.kLat *= Math.exp(-2.5 * dt); if (Math.abs(c.kLat) < 0.05) c.kLat = 0; } // shoved by a contact (oppKnock)
+    if (c.kYawV || c.kYaw) { c.kYaw = ((c.kYaw || 0) + (c.kYawV || 0) * dt) * Math.exp(-1.5 * dt); c.kYawV = (c.kYawV || 0) * Math.exp(-3 * dt); if (Math.abs(c.kYaw) < 0.002 && Math.abs(c.kYawV) < 0.01) c.kYaw = c.kYawV = 0; }
     c.s += c.v * dt * W.ds / RACE.lineStep[k]; // c.s is centreline distance; the line is shorter through a corner
     const done = Math.floor(c.s / L);
     if (done > c.lap) {
@@ -3556,9 +4145,9 @@ function netPresence() {
     trk: NET.isHost ? myTrack() : null, go: NET.isHost ? NET.myGo : null };
   if (racing) {
     const q = carModel.root.quaternion;
-    Object.assign(p, { x: +car.x.toFixed(2), y: +(car.y || 0).toFixed(2), z: +car.z.toFixed(2), q: [q.x, q.y, q.z, q.w].map(v => +v.toFixed(4)), v: +Math.hypot(car.vx, car.vy).toFixed(2),
+    Object.assign(p, { dm: carModel.dmg | 0, x: +car.x.toFixed(2), y: +(car.y || 0).toFixed(2), z: +car.z.toFixed(2), q: [q.x, q.y, q.z, q.w].map(v => +v.toFixed(4)), v: +Math.hypot(car.vx, car.vy).toFixed(2),
       lat: +car.lat.toFixed(2), prog: +playerProgress().toFixed(1), lap: state.lap, fin: RACE.done ? +RACE.finT.toFixed(3) : null, best: isFinite(state.best) ? +state.best.toFixed(3) : null });
-  } else Object.assign(p, { x: null, y: null, z: null, q: null, v: null, lat: null, prog: null, lap: null, fin: null, best: null });
+  } else Object.assign(p, { dm: 0, x: null, y: null, z: null, q: null, v: null, lat: null, prog: null, lap: null, fin: null, best: null });
   NET.room2.presence(p).catch(() => {});
 }
 function netTick(dt) {
@@ -3589,6 +4178,7 @@ function netOnPeers(ch) {
     r.inRace = inRace; r.model.root.visible = inRace;
     if (!inRace) continue;
     Object.assign(r, { tx: pr.x, ty: pr.y, tz: pr.z, tq: Array.isArray(pr.q) ? pr.q : [0, 0, 0, 1], v: +pr.v || 0, lat: +pr.lat || 0, prog: +pr.prog || 0, lap: +pr.lap || 0, fin: typeof pr.fin === 'number' ? pr.fin : NaN, best: typeof pr.best === 'number' ? pr.best : Infinity, t: performance.now() });
+    if ((+pr.dm | 0) !== (r.model.dmg | 0)) remoteDamage(r, +pr.dm | 0); // after the pose and speed: the parts fly from where the car is
   }
   if (!$('#setup').hidden) netUi(); else updateStartBtn();
 }
@@ -3805,7 +4395,9 @@ function frame(now) {
     drsReq = false;
     if (car.drs && (!W.drs[car.k] || inp.brk > 0.1)) car.drs = false;
     acc += dt;
+    if (PHYS.on) physSyncOpps();
     while (acc >= DT) { physicsStep(DT, inp); acc -= DT; state.t += DT; }
+    if (PHYS.on) { oppKnock(); if (PHYS.debris) PHYS.debris.update(dt); }
     raceUpdate();
     opponentsStep(dt);
   }
@@ -3816,6 +4408,7 @@ function frame(now) {
   if (state.mode === 'preview') previewStep(dt);
   else if (state.mode === 'menu0') { const t = now / 1000 * 0.08, R = 26; camera.position.set(car.x + Math.cos(t) * R, (car.y || 0) + 9, car.z + Math.sin(t) * R); camera.up.copy(UP); camera.lookAt(car.x, (car.y || 0) + 0.5, car.z); }
   else updateCamera(dt);
+  if (window.TGP_CAM) { const c = window.TGP_CAM; camera.position.set(c.p[0], c.p[1], c.p[2]); camera.up.copy(UP); camera.lookAt(c.l[0], c.l[1], c.l[2]); if (c.fov && camera.fov !== c.fov) { camera.fov = c.fov; camera.updateProjectionMatrix(); } } // test hook: a fixed camera (street-photo comparison)
   sky.position.copy(camera.position); SKY_U.time.value = now / 1000; updateTiles(dt);
   if (RAIN.mesh.visible) { RAIN.u.time.value = now / 1000; RAIN.u.cam.value.copy(camera.position); }
   TEX.waterN.offset.set(now * 0.000011, now * 0.000006);
@@ -3833,6 +4426,7 @@ HILL_DEF = hillSig(); // the page's default terrain and road settings, before sa
 newHillTrack(HILL_STD);
 loadPrefs(); applyLevel(); readSetup(); syncLabels(); applyControls(); applyRaceMode();
 setQuality();
+loadRapier(); // crash physics: fetched while the menus are up
 if (!COARSE && innerWidth >= 900) { $('#tele').hidden = false; $('#bTele').classList.add('on'); }
 drawEditorBase();
 buildWorld(); mapDirty = false;

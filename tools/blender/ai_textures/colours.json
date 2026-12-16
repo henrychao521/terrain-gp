@@ -1,0 +1,92 @@
+{
+"blue_green_tile": [
+113,
+114,
+95
+],
+"brown_brick_tile": [
+122,
+103,
+90
+],
+"concrete": [
+111,
+107,
+102
+],
+"condo_1990s": [
+121,
+119,
+117
+],
+"cream": [
+144,
+139,
+131
+],
+"glass_office_v2": [
+136,
+139,
+143
+],
+"green_tile_apts": [
+111,
+128,
+98
+],
+"grey": [
+128,
+127,
+125
+],
+"grey_wash": [
+123,
+119,
+115
+],
+"hotel_tiles": [
+140,
+124,
+106
+],
+"old_concrete_balcony": [
+110,
+105,
+93
+],
+"pink": [
+138,
+112,
+109
+],
+"red_brick_old": [
+118,
+82,
+73
+],
+"school_corridor": [
+143,
+131,
+114
+],
+"shophouse_arcade": [
+130,
+115,
+97
+],
+"stone_office": [
+120,
+121,
+122
+],
+"white_tile_apts": [
+139,
+135,
+128
+],
+"yellow_tile_apts": [
+133,
+115,
+78
+]
+}

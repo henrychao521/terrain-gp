@@ -191,7 +191,7 @@ def obb(ring):
     if hw > hl: hl, hw, ang = hw, hl, ang + math.pi / 2
     return ctr, hl, hw, ang
 
-def chinese_roof(bld, mat, cx, cy, ang, hl, hw, z0, H, hip=True, lift=0.8, poly=None, steps=7, ridge_mat='gold'):
+def chinese_roof(bld, mat, cx, cy, ang, hl, hw, z0, H, hip=True, lift=0.8, poly=None, steps=7, ridge_mat='gold', under='lattice'):
     """Curved roof with upturned corners. Rectangle (hip roof with a ridge when hip) or, with poly, a pyramidal roof over a polygon."""
     c, s = math.cos(ang), math.sin(ang)
     rings = []
@@ -217,7 +217,7 @@ def chinese_roof(bld, mat, cx, cy, ang, hl, hw, z0, H, hip=True, lift=0.8, poly=
             a, b2 = rings[k][i], rings[k][(i + 1) % m]; cc, d = rings[k + 1][(i + 1) % m], rings[k + 1][i]
             bld.quad(mat, a, b2, cc, d, [(i / 4, k / steps * 3), ((i + 1) / 4, k / steps * 3), ((i + 1) / 4, (k + 1) / steps * 3), (i / 4, (k + 1) / steps * 3)])
     # underside of the eave so the roof reads from below
-    bld.face('lattice', [p for p in rings[0]][::-1])
+    bld.face(under, [p for p in rings[0]][::-1])
     if not poly and hip:  # ridge beam
         a = hl - hw; bld.box(ridge_mat, cx, cy, z0 + H - 0.1, 2 * a + 0.6, 0.5, 0.6, ang)
 
@@ -298,14 +298,35 @@ def build_landmarks():
             chinese_roof(bld, 'tile_blue', pcx, pcy, 0, 0, 0, z0 + 50, 17.0, poly=[(pcx + (x - pcx) * 1.05, pcy + (y - pcy) * 1.05) for x, y in poly], lift=1.6)
             bld.cyl('gold', pcx, pcy, z0 + 66.5, 0.9, 4.0, 12, r2=0.15)
             done.add(name); continue
-        if name in ('國家戲劇院', '國家音樂廳'):
+        if name in ('國家戲劇院', '國家音樂廳'):  # 46 m to the ridge (兩廳院: 長106×寬86×高46 公尺); yellow glazed roofs, red columns
             ring = items[0][1]; (cx, cy), hl, hw, ang = obb(ring); cb = B(cx, cy)
             platform(bld, ring, z0, 6.0)
-            colonnade(bld, cb, hl, hw, ang, z0 + 6, 13.0, 3.5, spacing=5.0, r=0.6)
-            bld.box('lattice', cb[0], cb[1], z0 + 6, 2 * (hl - 7), 2 * (hw - 7), 13.0, ang)
-            chinese_roof(bld, 'tile_gold', cb[0], cb[1], ang, hl - 1.0, hw - 1.0, z0 + 19.0, 3.0, hip=True, lift=1.3, steps=3)
-            bld.box('lattice', cb[0], cb[1], z0 + 21.5, 2 * (hl - 10), 2 * (hw - 10), 3.5, ang)
-            chinese_roof(bld, 'tile_gold', cb[0], cb[1], ang, hl - 4.0, hw - 4.0, z0 + 25.0, 12.0, hip=True, lift=1.6)
+            colonnade(bld, cb, hl, hw, ang, z0 + 6, 17.0, 3.5, spacing=5.0, r=0.6)
+            bld.box('lattice', cb[0], cb[1], z0 + 6, 2 * (hl - 7), 2 * (hw - 7), 17.0, ang)
+            chinese_roof(bld, 'tile_gold', cb[0], cb[1], ang, hl - 1.0, hw - 1.0, z0 + 23.0, 3.5, hip=True, lift=1.3, steps=3)
+            bld.box('lattice', cb[0], cb[1], z0 + 26.0, 2 * (hl - 10), 2 * (hw - 10), 4.5, ang)
+            chinese_roof(bld, 'tile_gold', cb[0], cb[1], ang, hl - 4.0, hw - 4.0, z0 + 30.5, 15.5, hip=True, lift=1.6)
+            done.add(name); continue
+        if name in ('自由廣場門', '大忠門', '大孝門'):
+            # 牌樓, sizes from 中正紀念堂管理處 (cksmh.gov.tw/cp.aspx?n=6022): 自由廣場 30 m high, 80 m wide, 五間六柱十一樓;
+            # 大忠門 / 大孝門 13.8 m high, 19.7 m wide, 三間四柱三樓. White stone, blue glazed roofs.
+            big = name == '自由廣場門'
+            outline = max(items, key=lambda it: len(it[1]))[1]; (cx, cy), hl, hw, ang = obb(outline); cb = B(cx, cy); c, s_ = math.cos(ang), math.sin(ang)
+            if big:  # six piers: the small OSM parts are their feet, two per pier
+                feet = sorted(((sum(x for x, _ in r) / len(r) - cx) * c + (sum(y for _, y in r) / len(r) - cy) * s_ for _, r in items if len(r) <= 6))
+                ts = [(feet[2 * i] + feet[2 * i + 1]) / 2 for i in range(len(feet) // 2)] if len(feet) >= 12 else [-39 + 78 * i / 5 for i in range(6)]
+                tops, depth, pier, roof_h, col_roofs = [21.0, 25.5, 30.0, 25.5, 21.0], 7.0, 3.2, 4.2, True
+            else:
+                ts, tops, depth, pier, roof_h, col_roofs = [-9.0, -3.6, 3.6, 9.0], [10.8, 13.8, 10.8], 3.0, 1.3, 2.4, False
+            at = lambda t: (cb[0] + t * c, cb[1] + t * s_)
+            for i, top in enumerate(tops):  # one bay: lintel wall between two piers, bracket band, roof
+                t0, t1 = ts[i], ts[i + 1]; mid = at((t0 + t1) / 2); span = t1 - t0; band = roof_h * 0.9
+                bld.box('marble', *mid, z0 + top - roof_h - band * 2.0, span, depth * 0.8, band * 2.0, ang)  # lintel wall and bracket band, white
+                chinese_roof(bld, 'tile_blue', *mid, ang, span / 2 + (1.6 if big else 0.8), depth * 0.62, z0 + top - roof_h, roof_h, hip=True, lift=1.0 if big else 0.6, steps=3, under='marble')
+            for i, t in enumerate(ts):  # piers up to the lower neighbouring lintel; the big gate carries a small roof on each
+                low = min(tops[max(0, i - 1)], tops[min(len(tops) - 1, i)]); ph = low - roof_h - (roof_h * 0.9 * 0.5 if col_roofs else 0)
+                bld.box('marble', *at(t), z0, pier, depth, ph, ang)
+                if col_roofs: chinese_roof(bld, 'tile_blue', *at(t), ang, pier / 2 + 1.5, depth * 0.55, z0 + ph, roof_h * 0.55, hip=True, lift=0.6, steps=3, under='marble')
             done.add(name); continue
         # 自由廣場 gate, 大忠門, 大孝門 and other historic buildings: OSM parts as walls, curved blue roofs on the top parts
         ov = {k: v for c in CORR for k, v in (c.get('landmarks') or {}).get(name, {}).items() if k in ('h', 'rs', 'rh', 'rc', 'facade')}  # corridor parameters
@@ -337,6 +358,69 @@ for f in sorted(os.listdir(os.path.join(DATA, 'corridors'))) if os.path.isdir(os
     if f.endswith('.json'): CORR.append(json.load(open(os.path.join(DATA, 'corridors', f))))
 CORR_AREAS = [[tuple(p) for p in c['area']] for c in CORR]
 CORR_REPLACES = {bi for c in CORR for bi in c.get('replaces', [])}  # data/taipei.json buildings the corridors rebuild
+# ---------- street facts read from photos (tools/streetview/facts_merge.py, sign_atlas.py): per-building overrides and real shop signs
+FACTS, REAL_SIGNS = {}, {}
+SF = os.path.join(DATA, 'street_facts')
+for f in sorted(os.listdir(SF)) if os.path.isdir(SF) else []:
+    if f.endswith('_signs.json'):
+        mat = 'signs_real_' + f[:-11]; MAT[mat] = img_mat(mat, mat, rough=0.4, emit=0.7, path=os.path.join(SF, f[:-5] + '.png')); DETAIL.add(mat)
+        for sg in json.load(open(os.path.join(SF, f))): REAL_SIGNS.setdefault(sg['building'], []).append(dict(sg, mat=mat))
+    elif f.endswith('.json') and f != 'xsec.json': FACTS.update(json.load(open(os.path.join(SF, f)))['buildings'])
+FACADE_RGB = json.load(open(os.path.join(AI_DIR, 'colours.json'))) if os.path.exists(os.path.join(AI_DIR, 'colours.json')) else {}
+FACADE_KIND = {'glass': ['glass_office_v2'], 'brick': ['red_brick_old', 'brown_brick_tile'], 'stone': ['stone_office', 'hotel_tiles'],
+               'tile': ['cream', 'pink', 'grey', 'blue_green_tile', 'green_tile_apts', 'yellow_tile_apts', 'brown_brick_tile', 'white_tile_apts', 'hotel_tiles', 'condo_1990s'],
+               'concrete': ['concrete', 'old_concrete_balcony', 'grey_wash', 'condo_1990s', 'white_tile_apts', 'cream', 'grey'], 'paint': ['grey_wash', 'cream', 'pink', 'white_tile_apts', 'concrete']}
+def facade_from_facts(F, h):
+    """The AI facade closest to what the photos show: material family first, then mean colour."""
+    if not F or F.get('n_obs', 0) < 3 or (F.get('material_agree') or 0) < 0.6: return None
+    names = [n for n in FACADE_KIND.get(F.get('material'), []) if 'facade_ai_' + n in MAT and n in FACADE_RGB]
+    if F.get('material') == 'glass' and h <= 24: return None
+    c = F.get('colour')
+    if not names or not c: return None
+    rgb = [int(c[i:i + 2], 16) for i in (1, 3, 5)]
+    ch = lambda q: (q[0] - q[1], q[2] - q[1], 0.15 * sum(q) / 3)  # hue matters more than brightness: the texture means include dark windows
+    return 'facade_ai_' + min(names, key=lambda n: sum((a - b) ** 2 for a, b in zip(ch(FACADE_RGB[n]), ch(rgb))))
+def real_signs(bld, stats, signs, ring, g0, top):
+    """Shop signs read from photos, each at the footprint edge nearest to where it was located."""
+    n = len(ring); used = {}
+    def slot(key, want, half, L):
+        iv = used.setdefault(key, [])
+        for d in sorted((k * 0.5 for k in range(-16, 17)), key=abs):
+            c = want + d
+            if c - half < 0.2 or c + half > L - 0.2: continue
+            if all(c + half <= a or c - half >= b for a, b in iv): iv.append((c - half, c + half)); return c
+    for sg in sorted(signs, key=lambda q: -(q.get('seen') or 1)):
+        best = None
+        for i in range(n):
+            (ax, ay), (bx, by) = ring[i], ring[(i + 1) % n]; ex, ey = bx - ax, by - ay; L = math.hypot(ex, ey)
+            if L < 2.5: continue
+            u = min(1, max(0, ((sg['x'] - ax) * ex + (sg['y'] - ay) * ey) / (L * L))); d = math.hypot(ax + ex * u - sg['x'], ay + ey * u - sg['y'])
+            if best is None or d < best[0]: best = (d, i, u, L)
+        if not best or best[0] > 12: continue
+        _, i, u, L = best; (ax, ay), (bx, by) = ring[i], ring[(i + 1) % n]; ux, uy = (bx - ax) / L, (by - ay) / L; nx_, ny_ = uy, -ux
+        u0, v0, u1, v1 = sg['uv']; fl = max(1, min(int(sg.get('floor') or 1), int((top - g0) // 3.2) + 1)); k = {'small': 0.7, 'medium': 1.0, 'large': 1.3}.get(sg.get('size'), 1.0)
+        if sg['vertical']:
+            hs = min(4.2 * k, top - g0 - 0.4); w = hs / 4
+            if hs < 2: continue
+            c = slot((i, 'v'), u * L, 0.8, L)
+            if c is None: continue
+            z0 = min(g0 + 0.3 + max(0, fl - 2) * 3.2, top - hs - 0.1)
+            cx, cy = B(ax + ux * c + nx_ * (0.25 + w / 2), ay + uy * c + ny_ * (0.25 + w / 2)); dx, dy = nx_ * w / 2, ny_ * w / 2; tx, ty = ux * 0.1, uy * 0.1
+            for side in (-1, 1):  # both faces read along the street
+                ox, oy = tx * side, ty * side
+                pts = [(cx - dx + ox, cy - dy + oy, z0), (cx + dx + ox, cy + dy + oy, z0), (cx + dx + ox, cy + dy + oy, z0 + hs), (cx - dx + ox, cy - dy + oy, z0 + hs)]
+                uvs = [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]
+                if side > 0: pts, uvs = pts[::-1], [uvs[1], uvs[0], uvs[3], uvs[2]]
+                bld.face(sg['mat'], pts, uvs)
+        else:
+            roof = sg.get('type') == 'rooftop'; w = min((6.0 if roof else 4.0) * k, L - 0.6); hh = w / 4
+            if w < 1.6: continue
+            c = slot((i, 'r' if roof else fl), u * L, w / 2 + 0.15, L)
+            if c is None: continue
+            z0 = top + 0.3 if roof else min(g0 + 0.12 + (fl - 1) * 3.2, top - hh - 0.1)
+            p0 = B(ax + ux * (c - w / 2) + nx_ * 0.14, ay + uy * (c - w / 2) + ny_ * 0.14); p1 = B(ax + ux * (c + w / 2) + nx_ * 0.14, ay + uy * (c + w / 2) + ny_ * 0.14)
+            bld.quad(sg['mat'], (*p0, z0), (*p1, z0), (*p1, z0 + hh), (*p0, z0 + hh), [(u0, v0), (u1, v0), (u1, v1), (u0, v1)])
+        stats['real_signs'] = stats.get('real_signs', 0) + 1
 def simple_ring(r):
     """no two non-adjacent edges cross (offset_ring can fold concave footprints)"""
     n = len(r)
@@ -388,6 +472,10 @@ def one_building(bld, stats, pal, bi, h, ring, gx, gy, P=None):
         if P and AI:  # schools, offices and museums get institutional facades; landmarks their own
             pick = LANDMARK_FACADE.get(lmk) or (INST_FACADES[(hsh // 7) % len(INST_FACADES)] if use in ('institutional', 'religious') else None)
             if pick and 'facade_ai_' + pick in MAT: fam = 'facade_ai_' + pick
+        F = FACTS.get(P['id']) if P else None; real = REAL_SIGNS.get(P['id']) if P else None
+        if F and AI and not lmk and use not in ('institutional', 'religious'):
+            pick = facade_from_facts(F, h)
+            if pick: fam = pick; stats['facade_from_photos'] = stats.get('facade_from_photos', 0) + 1
         rx, ry = FACADE_REPEAT(fam)
         base = min(dem(x, y) for x, y in ring) - 1.5; top = dem(gx, gy) + h
         n = len(ring)
@@ -400,6 +488,8 @@ def one_building(bld, stats, pal, bi, h, ring, gx, gy, P=None):
         lowrise = h <= 40 and fam != 'facade_glass'
         painted_grilles = fam.startswith('facade_ai')  # the AI facades already show window grilles; 3D cages would not line up with them
         arcade = (lowrise and h >= 7) if P is None else bool(P['arcade']) and h >= 7
+        if F and F.get('n_obs', 0) >= 3 and F.get('arcade') in ('yes', 'no') and (F.get('arcade_agree') or 0) >= 0.7 and lowrise:
+            arcade = F['arcade'] == 'yes' and h >= 7; stats['arcade_from_photos'] = stats.get('arcade_from_photos', 0) + 1
         shops = (P is None or use == 'storefront')
         details = P is None or use in ('storefront', 'residential')  # no cages, AC units or signboards on schools, offices, landmarks
         g0 = base + 1.5 + 4.5  # top of the ground floor
@@ -426,7 +516,7 @@ def one_building(bld, stats, pal, bi, h, ring, gx, gy, P=None):
                         px -= uy * 0.35; py += ux * 0.35
                         inst('column', *B(px, py), base, math.atan2(uy, ux))
                     # 橫式招牌: one lit sign per bay on the fascia above the arcade
-                    for k in range(int(L // 4.2)) if shops else ():
+                    for k in range(int(L // 4.2)) if shops and not real else ():
                         if R.random() < 0.25: continue
                         s0, s1 = k * 4.2 + 0.45, k * 4.2 + 4.05; zs = g0 + 0.15 + R.choice((0, 0, 0.3))
                         p0 = B(ax + ux * s0 + nx_ * 0.12, ay + uy * s0 + ny_ * 0.12); p1 = B(ax + ux * s1 + nx_ * 0.12, ay + uy * s1 + ny_ * 0.12)
@@ -451,7 +541,7 @@ def one_building(bld, stats, pal, bi, h, ring, gx, gy, P=None):
                         f = (k + 0.5) * 3 / L; px, py = ax + (bx - ax) * f + nx_ * 0.2, ay + (by - ay) * f + ny_ * 0.2
                         if not painted_grilles: inst('cage', *B(px, py), zf + 0.6, yaw); stats['cages'] += 1
                         if R.random() < 0.35: inst('ac', *B(px + ux * 0.9 + nx_ * 0.25, py + uy * 0.9 + ny_ * 0.25), zf + 0.15, yaw)
-                if h < 30 and shops:
+                if h < 30 and shops and not real:
                     for k in range(int(L // 7)):
                         if R.random() > 0.6: continue
                         f = (k + 0.5) * 7 / L; px, py = ax + (bx - ax) * f + nx_ * 0.9, ay + (by - ay) * f + ny_ * 0.9
@@ -467,6 +557,7 @@ def one_building(bld, stats, pal, bi, h, ring, gx, gy, P=None):
                             bld.face('signboards', pts, uvs)
                         stats['signs'] += 1
             per += L
+        if real: real_signs(bld, stats, real, ring, g0, top)
         # flat roof, rooftop water tank and stair hut
         roofs = [k for k in ('roof_ai_0', 'roof_ai_1') if k in AI]
         rm, rs = (roofs[hsh % len(roofs)], 16) if roofs else ('roof', 8)

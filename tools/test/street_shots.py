@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+"""Shoot the game from street-photo poses (Mapillary comparison, colour calibration).
+
+  python3 tools/test/street_shots.py --poses poses.json --out 目錄 [--preset 0] [--weather overcast|dry|rain]
+         [--tone '{"wb": [1, 1, 1], "sat": 1, "con": 1}'] [--exposure 0.95] [--size 1024x576] [--quality high]
+
+poses.json: a list of {"id", "X", "Y", "heading", "pitch", "fov", "eye"} in data coordinates (m east / north of
+TWD97 E 299000 / N 2766400), heading in degrees clockwise from north, fov horizontal. Writes <out>/<id>.png and
+<out>/shots.json (settings used). Opens Chrome with a window, like the other browser checks (harness.py).
+"""
+import argparse, json, os, sys, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import harness as H  # noqa: E402
+import instrument  # noqa: E402
+
+POSE_JS = """([p, w, h]) => { const M = TGP.CITY.taipei, x = p.X - M.sx / 2, z = M.sz / 2 - p.Y, hd = p.heading * Math.PI / 180, W = TGP.W;
+  let bk = 0, bd = 1e18; for (let k = 0; k < W.n; k++) { const d = (W.x[k] - x) ** 2 + (W.z[k] - z) ** 2; if (d < bd) { bd = d; bk = k; } }
+  TGP.placeCar((bk + 60) % W.n, 0); TGP.state.mode = 'shot'; TGP.car.k = bk; // the car out of sight; tiles and near models follow the camera
+  const y = TGP.Sq(x, z, bk) + (p.eye || 1.5), vf = 2 * Math.atan(Math.tan((p.fov || 70) * Math.PI / 360) / (w / h)) * 180 / Math.PI, pt = (p.pitch || 0) * Math.PI / 180;
+  window.TGP_CAM = { p: [x, y, z], l: [x + Math.sin(hd) * 10, y + Math.tan(pt) * 10, z - Math.cos(hd) * 10], fov: vf }; return { k: bk, off: Math.sqrt(bd) }; }"""
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--poses', required=True); ap.add_argument('--out', required=True)
+    ap.add_argument('--preset', type=int, default=0); ap.add_argument('--weather', default='overcast')
+    ap.add_argument('--tone', default=None); ap.add_argument('--exposure', type=float, default=None)
+    ap.add_argument('--size', default='1024x576'); ap.add_argument('--quality', default='high')
+    ap.add_argument('--settle', type=float, default=2.5); ap.add_argument('--src', default=os.path.join(os.path.dirname(__file__), '..', '..'))
+    ap.add_argument('--aces', action='store_true', help='old ACES tone curve, for before/after')
+    a = ap.parse_args()
+    w, h = map(int, a.size.split('x')); poses = json.load(open(a.poses)); os.makedirs(a.out, exist_ok=True)
+    src = os.path.realpath(a.src); root = instrument.DEFAULT_OUT_ROOT; dst = os.path.join(root, f'shots-{os.getpid()}')
+    instrument.instrument(src, dst, root)
+    try:
+        with H.serve(dst) as url, H.chrome() as br:
+            g = H.Game(br, url, ['TGP_CAM', 'setTone'], viewport=(w, h))
+            if a.aces: g.pg.add_init_script("window.TGP_TONE = 'aces'")
+            g.open(a.quality)
+            g.pg.evaluate("v => { const s = document.querySelector('#weather'); s.value = v; s.dispatchEvent(new Event('change')); }", a.weather)
+            g.taipei(a.preset); g.start()
+            g.pg.add_style_tag(content='body > *:not(canvas){visibility:hidden !important}')
+            if a.tone: g.pg.evaluate("t => TGP.setTone(t)", json.loads(a.tone))
+            if a.exposure is not None: g.pg.evaluate("e => { TGP.renderer.toneMappingExposure = e; }", a.exposure)
+            info = {}
+            for p in poses:
+                info[p['id']] = g.pg.evaluate(POSE_JS, [p, w, h])
+                time.sleep(a.settle)
+                g.pg.screenshot(path=os.path.join(a.out, p['id'] + '.png'))
+            json.dump({'poses': os.path.realpath(a.poses), 'weather': a.weather, 'tone': a.tone, 'exposure': a.exposure, 'aces': a.aces, 'size': [w, h],
+                       'quality': a.quality, 'info': info, 'errors': g.errors, 'src': H.git_info(src)}, open(os.path.join(a.out, 'shots.json'), 'w'), ensure_ascii=False, indent=1)
+            print(json.dumps({'ok': not g.errors, 'n': len(poses), 'out': a.out, 'errors': g.errors[:5]}, ensure_ascii=False))
+    finally:
+        instrument.remove_copy(dst, root, src)
+
+if __name__ == '__main__':
+    main()

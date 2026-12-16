@@ -20,8 +20,21 @@ F1 風格的瀏覽器賽車，可用高度圖、臺北實測地形或 OpenStreet
 
 - `data/corridors/`：個別走廊的逐棟建物參數（輪廓、高度、屋頂、騎樓、用途、地標），`build_tile.py` 在範圍內改用它；目前有建中周邊（`tools/jianzhong/derive_params.py` 產生，說明見 `docs/jianzhong/`）。
 
+- `debris.js`：撞擊後的零件飛散（翼片、輪拱蓋、碳纖維碎片）。碎片數量與存活時間都有上限，到期淡出移除。
+  車輛碰撞與接觸由 [Rapier](https://rapier.rs)（`@dimforge/rapier3d-compat` 0.21，Apache-2.0，WASM，從 jsDelivr 載入）處理；輪胎模型照舊 240 Hz，Rapier 只接手位置積分與接觸。護欄只建立車子附近的碰撞體。
+
+- `data/facades/`：中正紀念堂環線 400–1700 m 一帶，用 Mapillary 街景照片投影出來的真實外牆貼圖（41 片、RGBA WebP，透明的地方仍顯示原本的貼圖）。
+  屬實驗功能，預設關閉，在設定勾「照片外牆（實驗）」才載入；遊戲牆面和真實建物位置有落差，近看會模糊、錯位。
+  這是 Mapillary 照片的衍生作品，依原授權以 **CC BY-SA 4.0** 釋出，攝影者名單在 `data/facades/CREDITS.md`。
+  只用 Mapillary 已模糊人臉與車牌的版本，再以 macOS Vision 模糊人與文字；語意分割（Mask2Former，Mapillary Vistas）只保留建物與招牌像素。
+  照片覆蓋率 ≥ 30%、兩張照片一致率 ≥ 0.5 的牆面才會收錄。產生程式在 terrain-gp-jianzhong 的 `streetview/realism_poc/tools/`（`mly_fetch.py` → `mly_download2.py` → `facade_extract.py` → `facade_texture3.py`）。
+
+- 寫實化（2026-12）：陰天打光（AgX 色調、軟陰影、霧），以 Mapillary 實景照語意分割後比對校色（game.js 的 `CAL`）；
+  路口街道雜物（停放機車、直立招牌、箱子、盆栽、電線），`tools/test/clutter_check.py` 逐點確認沒有雜物落在車道、側街或建物內；
+  OSM 雙向分隔道路的分隔島改成綠帶加樹籬；撞車示範 `tools/test/crash_demo.py`。
+
 - `tools/test/`：回歸測試與量測工具（建物有沒有長在車道裡、行車線、電腦車模擬、賽車性能、畫面效能、新手機器人）。`python3 tools/test/run.py quick` 約 35 秒跑完不需要獨佔電腦的檢查，說明見 `tools/test/README.md`。
 
 線上對戰使用 claude.ai Artifact 的即時房間功能，只在 claude.ai 上開啟時可用；GitHub Pages 版本支援單人計時與電腦對手。
 
-資料來源：內政部國土測繪中心 2025 年 20 m DEM（政府資料開放授權條款第 1 版）；臺北市 3D 近似建物模型（sheethub/tpe3d）；道路 © OpenStreetMap contributors（ODbL）。
+資料來源：內政部國土測繪中心 2025 年 20 m DEM（政府資料開放授權條款第 1 版）；臺北市 3D 近似建物模型（sheethub/tpe3d）；道路 © OpenStreetMap contributors（ODbL）。外牆照片貼圖（`data/facades/`）：Mapillary 貢獻者，CC BY-SA 4.0（名單見 `data/facades/CREDITS.md`）。物理引擎 Rapier：Dimforge，Apache-2.0。
