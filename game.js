@@ -741,7 +741,7 @@ function applyAtmo() {
   if (W.lampPools) W.lampPools.visible = P.night > 0.3; if (W.lampPools) W.lampPools.material.opacity = 0.55 * P.night;
   if (W.asphalt) { W.asphalt.roughness = r ? 0.42 : 0.8; W.asphalt.envMapIntensity = r ? 0.75 : 0.5; W.asphalt.color.setScalar(r ? 0.5 : 1); W.asphalt.normalScale.setScalar(r ? 0.22 : 0.55); } // wet: darker, smoother, softer grain
   if (W.lineMesh) W.lineMesh.material.opacity = 0.72 * (1 - 0.5 * P.night); // the unlit guide would glare at night
-  RAIN.mesh.visible = r; facadeLight();
+  RAIN.mesh.visible = r; facadeLight(); if (window.TGPStreet) TGPStreet.setLight({ night: P.night, cal: CAL.bld });
   const grip = r ? 0.72 : 1; if (grip !== ATMO.grip) { ATMO.grip = grip; if (W.n) { buildProfile(); analyzeCorners(); } }
   envRefresh();
 }
@@ -1781,7 +1781,7 @@ function tileInstances(js, M) {
       const im = new THREE.InstancedMesh(part.g, part.m, n);
       for (let i = 0; i < n; i++) { p.set(ox + a[i * 4] / 10, a[i * 4 + 2] / 10, oz - a[i * 4 + 1] / 10); e.set(0, a[i * 4 + 3] / 10000, 0); q.setFromEuler(e); m.compose(p, q, sc); im.setMatrixAt(i, m); }
       if (k === 'scooter' && pi === 0) for (let i = 0; i < n; i++) im.setColorAt(i, SCOOTER_COLORS[(a[i * 4] * 7 + a[i * 4 + 1] * 13) & 7]);
-      im.castShadow = k !== 'cage' && k !== 'scooter'; im.receiveShadow = true; im.userData.tile = true; im.userData.detail = true; grp.add(im);
+      im.castShadow = k !== 'cage' && k !== 'scooter'; im.receiveShadow = true; im.userData.tile = true; im.userData.detail = true; grp.add(window.TGPStreet ? TGPStreet.bound(im) : im); /* bound: r128 culls an InstancedMesh by one copy at the origin, which hid the arcade columns and parked scooters almost everywhere */
     });
   }
   return grp;
@@ -1815,16 +1815,30 @@ function gltfLoader() {
   }
   return L;
 }
+// the street fronts a driver sees (street.js), from <tile>.walls.json; only listed tiles have one. The tile's glTF leaves those walls out,
+// so a front that fails to load fails the tile, which is then tried again.
+function streetWalls(file) {
+  if (!window.TGPStreet || !STREET_TILES) return Promise.resolve(null);
+  return STREET_TILES.then(set => !set.has(file.replace(/^.*\/|\.gltf$/g, '')) ? null : Promise.all([TGPStreet.load(), fetch(file.replace(/\.gltf$/, '.walls.json')).then(r => { if (!r.ok) throw new Error('walls ' + r.status); return r.json(); })]).then(a => a[1]));
+}
+let STREET_TILES = null; // which tiles have a walls file, asked for with the first one
 function loadTile(file, M, retry = 1) {
+  if (!STREET_TILES && window.TGPStreet) STREET_TILES = fetch('models/taipei/street/tiles.json').then(r => r.ok ? r.json() : []).catch(() => []).then(a => new Set(a));
   if (!TILE_CACHE.has(file)) TILE_CACHE.set(file, Promise.all([new Promise((ok, fail) => {
     gltfLoader().load(file, g => {
       const detail = [];
       g.scene.traverse(o => { o.userData.tile = true; if (o.userData.detail) detail.push(o); if (o.isMesh) { o.castShadow = o.receiveShadow = true; const m = o.material; if (m.map) m.map.anisotropy = 4; if (/^(facade|storefront)/.test(m.name) && !m.userData.cal) { calTint(m.color, 'bld'); m.userData.cal = true; } } });
       g.scene.userData.detail = detail; ok(g.scene);
     }, undefined, fail);
-  }), fetch(file.replace(/\.gltf$/, '.inst.json')).then(r => r.ok ? r.json() : null).catch(() => null)]).then(([sc, js]) => {
+  }), fetch(file.replace(/\.gltf$/, '.inst.json')).then(r => r.ok ? r.json() : null).catch(() => null), streetWalls(file)]).then(([sc, js, walls]) => {
     if (js) { const ig = tileInstances(js, M); ig.userData.tile = true; sc.add(ig); sc.userData.detail.push(...ig.children); }
-    return sc;
+    const back = []; if (window.TGPStreet) sc.traverse(o => { if (o.isMesh && o.material.name === 'back_wall') back.push(o); }); // walls no circuit looks at: windows come from the shader
+    if (!walls && !back.length) return sc;
+    return TGPStreet.load().then(() => {
+      back.forEach(TGPStreet.adopt);
+      if (walls) { const st = TGPStreet.build(walls, M, tileParts()); sc.add(st.group); sc.userData.detail.push(...st.detail); sc.userData.street = st.stats; }
+      return sc;
+    });
   }).catch(e => { // one more try a moment later rather than a missing block of the city
     TILE_CACHE.delete(file); if (!retry) throw e;
     return new Promise(ok => setTimeout(ok, 800)).then(() => loadTile(file, M, retry - 1));
