@@ -1796,13 +1796,22 @@ function pickTiles(M, maxD = 1200) {
 // Every tile's glTF names the same shared textures in models/taipei/tex. Left to itself each tile's parser decodes its
 // own copy: fifteen tiles x ~50 images at once, a GPU copy each, and now and then Chrome fails a decode ("The source image
 // could not be decoded") and drops the tile. This plugin hands every parser one texture per image URL and sampler.
-const SHARED_TEX = new Map();
+// A texture that will not load (a phone changing cells) is asked for again, and in the end replaced by a plain one: many tiles
+// share each picture, and a wall without its picture is better than ten blocks without buildings.
+const SHARED_TEX = new Map(), wait = ms => new Promise(ok => setTimeout(ok, ms)), TEX_WAITS = [500, 1500, 4000];
+function plainTexture(uri) { // a flat normal for the _n maps, a light concrete grey for the rest
+  const t = new THREE.DataTexture(new Uint8Array(/_n\.\w+$/.test(uri) ? [128, 128, 255, 255] : [176, 172, 166, 255]), 1, 1, THREE.RGBAFormat);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.flipY = false; t.needsUpdate = true; return t;
+}
 function sharedTextures(parser) {
   const own = parser.loadTextureImage.bind(parser);
   parser.loadTextureImage = (ti, source, loader) => {
     if (!source.uri) return own(ti, source, loader);
     const td = parser.json.textures[ti], key = (/^(https?:|data:|blob:|\/)/.test(source.uri) ? source.uri : (parser.options.path || '') + source.uri) + '|' + JSON.stringify(td.sampler != null ? parser.json.samplers[td.sampler] : null);
-    if (!SHARED_TEX.has(key)) SHARED_TEX.set(key, own(ti, source, loader).catch(e => { SHARED_TEX.delete(key); throw e; }));
+    if (!SHARED_TEX.has(key)) {
+      const get = i => own(ti, source, loader).catch(e => { if (i < TEX_WAITS.length) return wait(TEX_WAITS[i]).then(() => get(i + 1)); console.warn('texture', source.uri, e); return plainTexture(source.uri); });
+      SHARED_TEX.set(key, get(0));
+    }
     return SHARED_TEX.get(key);
   };
   return { name: 'tgp_shared_textures' };
@@ -1822,7 +1831,7 @@ function streetWalls(file) {
   return STREET_TILES.then(set => !set.has(file.replace(/^.*\/|\.gltf$/g, '')) ? null : Promise.all([TGPStreet.load(), fetch(file.replace(/\.gltf$/, '.walls.json')).then(r => { if (!r.ok) throw new Error('walls ' + r.status); return r.json(); })]).then(a => a[1]));
 }
 let STREET_TILES = null; // which tiles have a walls file, asked for with the first one
-function loadTile(file, M, retry = 1) {
+function loadTile(file, M, retry = 4) {
   if (!STREET_TILES && window.TGPStreet) STREET_TILES = fetch('models/taipei/street/tiles.json').then(r => r.ok ? r.json() : []).catch(() => []).then(a => new Set(a));
   if (!TILE_CACHE.has(file)) TILE_CACHE.set(file, Promise.all([new Promise((ok, fail) => {
     gltfLoader().load(file, g => {
@@ -1839,9 +1848,9 @@ function loadTile(file, M, retry = 1) {
       if (walls) { const st = TGPStreet.build(walls, M, tileParts()); sc.add(st.group); sc.userData.detail.push(...st.detail); sc.userData.street = st.stats; }
       return sc;
     });
-  }).catch(e => { // one more try a moment later rather than a missing block of the city
+  }).catch(e => { // more tries, each a little later (0.8, 1.6, 3.2, 6.4 s), rather than a missing block of the city
     TILE_CACHE.delete(file); if (!retry) throw e;
-    return new Promise(ok => setTimeout(ok, 800)).then(() => loadTile(file, M, retry - 1));
+    return wait(800 * 2 ** (4 - retry)).then(() => loadTile(file, M, retry - 1));
   }));
   return TILE_CACHE.get(file);
 }
