@@ -8,6 +8,8 @@ text, and text the reader was not sure of (sure < 0.5) become loose strokes that
 Run it after the readings changed and before walls.py, which places the signs; it also lists the pages in atlas.json for street.js.
 """
 import argparse, collections, concurrent.futures as cf, glob, hashlib, json, math, os, random, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import readings
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 REPO = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
@@ -70,13 +72,15 @@ def draw(s, wm, hm, ppm, sd):
     text = re.sub(r'[｜|/／、,，]+', ' ', (s.get('t') or '')).strip(); text = re.sub(r'\s+', ' ', text)[:26]
     if s.get('sure', 0) < .5 and text: text = '□' * min(6, len(text.replace(' ', '')))
     im = Image.new('RGB', (W, H), bg); d = ImageDraw.Draw(im); vert = H > W * 1.25; deco = seed('deco', sd) % 100; m = min(W, H); letters = s['k'] == 'wall' and sum(abs(a - b) for a, b in zip(bg, rgb(s.get('_wall'), (-999, 0, 0)))) < 60
+    empty = not text and s.get('bg') and str(s.get('bg')).lower() == str(s.get('fg')).lower()  # a board without lettering
     if not text: # a sign is there, nobody can say what it says
         n = max(2, min(6, round((H / W if vert else W / H) * .8))); text = '□' * n
     px, py = m * (.09 if not vert else .12), m * .10; box = [px, py, W - px, H - py]
     if not letters and deco < 14 and not vert: b = H * rnd.uniform(.12, .2); d.rectangle([0, H - b, W, H], fill=fg); box[3] -= b * .8
     elif not letters and deco < 40: k = max(2, int(m * .03)); d.rectangle([m * .05, m * .05, W - m * .05, H - m * .05], outline=fg, width=k)
     bw, bh = box[2] - box[0], box[3] - box[1]; words = text.split(' ')
-    if vert:
+    if empty: pass
+    elif vert:
         L = column(text, style, bw, bh, fg, rnd, bg); im.paste(L, (int(box[0]), int(box[1])), L)
     else:
         two = len(words) > 1 and bw / bh < 1.0 * len(text.replace(' ', '')); lines = [words[0], ' '.join(words[1:])] if two else [text]
@@ -119,10 +123,7 @@ def main():
     for f in glob.glob(os.path.join(a.dump, 't_*.json')):
         for b in json.load(open(f))['buildings']:
             if not b.get('dropped'): tile_of[b.get('id') or f"tp:{b['bid']}"] = os.path.basename(f)[:-5]
-    fronts = json.load(open(os.path.join(a.work, 'jobs.json')))['fronts']; R = {}
-    for f in sorted(glob.glob(os.path.join(a.readings, '*.json'))):
-        for r in json.load(open(f)):
-            if r.get('id') in fronts: R[r['id']] = r
+    fronts = json.load(open(os.path.join(a.work, 'jobs.json')))['fronts']; R = readings.load(a.readings, fronts)
     todo = set(a.tiles.split(',')) if a.tiles else None; per = collections.defaultdict(list); n = collections.Counter()
     for i, r in sorted(R.items()):
         t = tile_of.get(fronts[i]['key']) or tile_of.get(fronts[i]['key'] + '#0')

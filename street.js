@@ -158,10 +158,10 @@ vec4 pickT(sampler2D t, vec4 r, vec2 q, vec2 gx, vec2 gy){ vec2 s = r.zw - r.xy;
     const { base, near, inst } = out, [yb, yg, yt] = w.z, seed = rng(w.q || 1), r0 = seed(); let gMax = 0; const L = f.L;
     for (const s of w.s) {
       const [u0, u1] = s.u, W = u1 - u0; if (W < 0.05) continue;
-      const col = hex(s.c), kind = MAT[s.m] ?? 0, old = s.o || 0, top = s.t, g0 = yg + s.g, n = Math.max(1, s.n), fh = n > 1 ? (top - g0) / (n - 1) : 0, tc = s.tc ? hex(s.tc) : shade(col, 0.9), bands = s.tr === 'bands' || s.tr === 'both', piers = s.tr === 'piers' || s.tr === 'both'; gMax = Math.max(gMax, s.g);
+      const wcol = hex(s.c), wkind = MAT[s.m] ?? 0, old = s.o || 0, top = s.t, g0 = yg + s.g, n = Math.max(1, s.n), fh = n > 1 ? (top - g0) / (n - 1) : 0, tc = s.tc ? hex(s.tc) : shade(wcol, 0.9), bands = s.tr === 'bands' || s.tr === 'both', piers = s.tr === 'piers' || s.tr === 'both', bcol = s.b ? hex(s.b[1]) : null, bkind = s.b ? MAT[s.b[2]] ?? 0 : 0; gMax = Math.max(gMax, s.g);
       const edges = new Set();
       for (let fl = 2; fl <= n; fl++) {
-        const y0 = g0 + (fl - 2) * fh, y1 = y0 + fh, row = s.r.find(q => fl >= q[0] && fl <= q[1]) || s.r[s.r.length - 1], ao = 0.86 + 0.14 * Math.min(1, (y0 - yg) / 12), low = y0 - yg < 13, mid = y0 - yg < 27;
+        const onBase = s.b && fl <= s.b[0], col = onBase ? bcol : wcol, kind = onBase ? bkind : wkind, y0 = g0 + (fl - 2) * fh, y1 = y0 + fh, row = s.r.find(q => fl >= q[0] && fl <= q[1]) || s.r[s.r.length - 1], ao = 0.86 + 0.14 * Math.min(1, (y0 - yg) / 12), low = y0 - yg < 13, mid = y0 - yg < 27;
         if (!row) { rect(base, f, u0, u1, y0, y1, 0, A.plain, col, ao, ao, kind, 0, old); continue; }
         const sum = row[2].reduce((a, b) => a + b[1], 0) || 1; let b0 = u0 - (s.cut ? s.cut[0] : 0); const full = W + (s.cut ? s.cut[0] + s.cut[1] : 0);
         for (const [type, wd] of row[2]) {
@@ -190,32 +190,33 @@ vec4 pickT(sampler2D t, vec4 r, vec2 q, vec2 gx, vec2 gy){ vec2 s = r.zw - r.xy;
         }
         if (bands) box(near, f, u0, u1, y0 - 0.2, y0 + 0.16, 0, 0.1, tc, ao, 0, old);
       }
+      const col = wcol, kind = wkind;
       if (n > 1 && bands) box(near, f, u0, u1, top - 0.35, top, 0, 0.14, tc, 1, 0, old);
       if (piers && n > 1) for (const e of [u0 + 0.25, ...edges, u1 - 0.25]) if (e > u0 + 0.2 && e < u1 - 0.2) box(near, f, e - 0.24, e + 0.24, g0, top, 0, 0.2, s.tr === 'piers' ? tc : col, 1, kind, old, null, null, false);
       // ---- what stands on the roof edge
-      const dp = Math.min(w.d || 8, 9), rk = s.rf;
-      if (rk === 'sheet' && s.rh) { const rc = s.rc ? hex(s.rc) : [130, 142, 136], a = u0 + 0.35, b = u1 - 0.35, h = Math.min(s.rh, 6); if (b - a > 1.5) { box(near, f, a, b, top, top + h * 0.82, -dp, -0.5, rc, 0.95, 6, Math.max(1, old), null, null, false); f.at(a - 0.2, -0.15, P, 0, top + h * 0.8); f.at(b + 0.2, -0.15, P, 3, top + h * 0.8); f.at(b + 0.2, -dp, P, 6, top + h); f.at(a - 0.2, -dp, P, 9, top + h); near.add(P, [f.nx * 0.2, 0.97, f.nz * 0.2], A.plain, shade(rc, 1.08), 1, 1, 6, 0, old, 1); } }
-      else if (rk === 'setback' && s.rh && W > 5) { const a = u0 + Math.min(1.6, W * 0.12), b = u1 - Math.min(1.6, W * 0.12), h = Math.min(s.rh, 14), m = Math.max(1, Math.round(h / 3.2)); for (let i = 0; i < m; i++) { const y0 = top + i * h / m, y1 = y0 + h / m, k = Math.max(1, Math.round((b - a) / 3.4)); for (let j = 0; j < k; j++) { const c = pick('slide', (b - a) / k / (h / m), seed(), r0); rect(base, f, a + (b - a) * j / k, a + (b - a) * (j + 1) / k, y0, y1, -2.6, c.uv, col, 0.95, 0.95, kind, seed() < 0.4 ? 255 : 0, old); } } side(base, f, a, top, top + h, -dp, -2.6, -1, A.plain, col, 0.9, kind, old); side(base, f, b, top, top + h, -dp, -2.6, 1, A.plain, col, 0.9, kind, old); level(base, f, a, b, top + h, -dp, -2.6, true, A.plain, [150, 148, 142], 1, 0, 1); }
+      const dp = Math.min(w.d || 8, 9), v0 = s.ru ? Math.max(u0, s.ru[0]) : u0, v1 = s.ru ? Math.min(u1, s.ru[1]) : u1, V = v1 - v0, rk = V > 0.5 ? s.rf : 'flat'; // a roof piece may cover part of the front (ru)
+      if (rk === 'sheet' && s.rh) { const rc = s.rc ? hex(s.rc) : [130, 142, 136], a = v0 + (s.ru ? 0 : 0.35), b = v1 - (s.ru ? 0 : 0.35), h = Math.min(s.rh, 6); if (b - a > 1.5) { box(near, f, a, b, top, top + h * 0.82, -dp, -0.5, rc, 0.95, 6, Math.max(1, old), null, null, false); f.at(a - 0.2, -0.15, P, 0, top + h * 0.8); f.at(b + 0.2, -0.15, P, 3, top + h * 0.8); f.at(b + 0.2, -dp, P, 6, top + h); f.at(a - 0.2, -dp, P, 9, top + h); near.add(P, [f.nx * 0.2, 0.97, f.nz * 0.2], A.plain, shade(rc, 1.08), 1, 1, 6, 0, old, 1); } }
+      else if (rk === 'setback' && s.rh && V > (s.ru ? 2 : 5)) { const e = s.ru ? 0 : Math.min(1.6, V * 0.12), a = v0 + e, b = v1 - e, h = Math.min(s.rh, 14), m = Math.max(1, Math.round(h / 3.2)); for (let i = 0; i < m; i++) { const y0 = top + i * h / m, y1 = y0 + h / m, k = Math.max(1, Math.round((b - a) / 3.4)); for (let j = 0; j < k; j++) { const c = pick('slide', (b - a) / k / (h / m), seed(), r0); rect(base, f, a + (b - a) * j / k, a + (b - a) * (j + 1) / k, y0, y1, -2.6, c.uv, col, 0.95, 0.95, kind, seed() < 0.4 ? 255 : 0, old); } } side(base, f, a, top, top + h, -dp, -2.6, -1, A.plain, col, 0.9, kind, old); side(base, f, b, top, top + h, -dp, -2.6, 1, A.plain, col, 0.9, kind, old); level(base, f, a, b, top + h, -dp, -2.6, true, A.plain, [150, 148, 142], 1, 0, 1); }
       else if (rk === 'parapet') { box(near, f, u0, u1, top, top + 0.75, -0.25, 0.04, col, 1, kind, old); }
-      else if (rk === 'tower') { inst.tank.push(f, u0 + W * (0.25 + 0.5 * seed()), top, -2.2); box(near, f, u0 + W * 0.5 - 1.6, u0 + W * 0.5 + 1.6, top, top + 2.7, -6, -3, col, 0.95, kind, old); }
+      else if (rk === 'tower') { inst.tank.push(f, v0 + V * (0.25 + 0.5 * seed()), top, -2.2); box(near, f, v0 + V * 0.5 - 1.6, v0 + V * 0.5 + 1.6, top, top + 2.7, -6, -3, col, 0.95, kind, old); }
     }
     ground(w, f, out, seed, yb, yg);
   }
 
   // the ground floor: shops at the wall, or set back behind the arcade's columns
   function ground(w, f, out, seed, yb, yg) {
-    const { base, near, shop, inst } = out, L = f.L, segAt = u => w.s.find(s => u >= s.u[0] - 0.01 && u <= s.u[1] + 0.01) || w.s[0]; if (!w.s.length) return;
+    const { base, near, shop, inst } = out, L = f.L, cOf = s => hex(s.b ? s.b[1] : s.c), kOf = s => MAT[s.b ? s.b[2] : s.m] ?? 0, segAt = u => w.s.find(s => u >= s.u[0] - 0.01 && u <= s.u[1] + 0.01) || w.s[0]; if (!w.s.length) return;
     const sh = w.h && w.h.length ? w.h : [['unknown', 0, L]], fi = w.i ? new Frame(...w.i) : null;
     if (fi) {
       for (const s of w.s) { // the beam over the walkway and its ceiling
-        const g0 = yg + s.g, col = hex(s.c), kind = MAT[s.m] ?? 0, yc = g0 - 0.55, tc = s.tc ? hex(s.tc) : col; rect(base, f, s.u[0], s.u[1], yc, g0, 0, A.plain, s.tr === 'none' || !s.tc ? col : tc, 0.95, 1, kind, 0, s.o || 0);
+        const g0 = yg + s.g, col = cOf(s), kind = kOf(s), yc = g0 - 0.55, tc = s.tc ? hex(s.tc) : col; rect(base, f, s.u[0], s.u[1], yc, g0, 0, A.plain, s.tr === 'none' || !s.tc ? col : tc, 0.95, 1, kind, 0, s.o || 0);
         const k0 = s.u[0] / L, k1 = s.u[1] / L; f.at(s.u[0], 0, P, 0, yc); f.at(s.u[1], 0, P, 9, yc); fi.at(k0 * fi.L, 0, P, 3, yc); fi.at(k1 * fi.L, 0, P, 6, yc); base.add(P, [0, -1, 0], A.plain, [168, 164, 154], 0.5, 0.5, 0, 0, 1, 1);
       }
-      for (const u of columns(sh, L)) { const s = segAt(u); box(base, f, u - 0.28, u + 0.28, yb, yg + s.g - 0.55, -0.58, -0.02, shade(hex(s.c), 0.96), 0.82, MAT[s.m] ?? 0, s.o || 0, null, null, false); }
+      for (const u of columns(sh, L)) { const s = segAt(u); box(base, f, u - 0.28, u + 0.28, yb, yg + s.g - 0.55, -0.58, -0.02, shade(cOf(s), 0.96), 0.82, kOf(s), s.o || 0, null, null, false); }
     }
     const fr = fi || f, k = fr.L / L;
     for (const [kind, a, b] of sh) {
-      const um = (a + b) / 2, s = segAt(um), yc = yg + s.g - 0.55, col = hex(s.c), mk = MAT[s.m] ?? 0, ao = fi ? 0.55 : 0.85, old = s.o || 0, u0 = a * k, u1 = b * k; if (u1 - u0 < 0.05) continue;
+      const um = (a + b) / 2, s = segAt(um), yc = yg + s.g - 0.55, col = cOf(s), mk = kOf(s), ao = fi ? 0.55 : 0.85, old = s.o || 0, u0 = a * k, u1 = b * k; if (u1 - u0 < 0.05) continue;
       if (kind === 'wall' || kind === 'none') rect(base, fr, u0, u1, yb, yc, 0, A.plain, col, ao * 0.9, ao, mk, 0, old);
       else if (kind === 'fence' || kind === 'hoarding') { const h = kind === 'fence' ? 2.0 : 3.0; rect(base, fr, u0, u1, yb, yc, -0.4, A.plain, shade(col, 0.55), ao, ao, mk, 0, old); rect(base, fr, u0, u1, yb, yg + h, 0, A.plain, kind === 'fence' ? [150, 148, 140] : [92, 132, 112], ao, 1, 6, 0, old); }
       else {
