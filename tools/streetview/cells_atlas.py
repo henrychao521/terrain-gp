@@ -8,6 +8,7 @@ reflects by day, may be lit at night) and the soft shade a window casts on the w
 atlas.json lists where each kind sits, the bay proportions it was drawn for and the window's place inside the bay.
 The pictures are AI-generated (Google Gemini image model through Antigravity, prompts in cells/jobs_cells.json); a kind whose picture
 is missing gets a plainly drawn stand-in, reported on the console.
+shop_convenience_n is shop_convenience with its coloured stripes painted over in plain grey, so it recalls no real chain.
 """
 import argparse, glob, json, os
 import numpy as np
@@ -17,11 +18,11 @@ FLOOR = 3.2  # metres of wall one cell is high
 # kind: [(picture, height of the window in metres, sill above the floor line, share of the bay's width it takes)]; height None: fills the bay
 CELLS = {
     'cage': [('win_cage_a', 1.95, .72, .82), ('win_cage_b', 1.65, .85, .74), ('win_cage_c', 1.95, .70, .82), ('win_cage_d', 1.9, .72, .76), ('win_cage_e', 1.95, .70, .88)],
-    'slide': [('win_slide_a', 1.40, .95, .74), ('win_slide_b', 1.45, .92, .82), ('win_slide_c', 1.40, .95, .70), ('win_slide_d', 1.75, .85, .72), ('win_slide_e', 1.55, .90, .62)],
+    'slide': [('win_slide_a', 1.90, .50, .74), ('win_slide_b', 1.45, .92, .82), ('win_slide_c', 1.40, .95, .70), ('win_slide_d', 1.75, .85, .72), ('win_slide_e', 1.55, .90, .62)],
     'balc': [('bal_closed_a', 2.35, .42, .97), ('bal_closed_b', 1.75, 1.05, .96)],
     'open': [('bal_recess_a', 2.95, .05, .98)],
     'rail': [('bal_rail_b', 2.80, .06, .97), ('bal_glass_c', 2.80, .06, .97)],
-    'punch': [('win_punch_a', 1.75, .85, .66), ('win_punch_c', 1.85, .80, .72), ('win_punch_d', 2.55, .35, .62)],
+    'punch': [('win_punch_a', 1.75, .85, .66), ('win_punch_c', 1.85, .80, .72)],
     'pair': [('win_punch_b', 1.85, .80, .72)],
     'strip': [('win_strip_a', 1.60, .95, 1.0), ('win_strip_b', 1.60, .95, 1.0)],
     'glass': [('full_curtain_a', None, 0, 1), ('full_curtain_b', None, 0, 1), ('full_curtain_c', None, 0, 1), ('full_curtain_d', None, 0, 1)],
@@ -29,10 +30,11 @@ CELLS = {
     'shade': [('win_sunshade', 1.95, .70, .86)], 'corr': [('school_corridor', 2.95, .05, 1.0)], 'school': [('win_school', 1.75, .90, .92)],
     'small': [('win_small_bath', .85, 1.35, .42)], 'vent': [('win_stair_block', 3.0, .10, .42)], 'arch': [('win_old_arch', 2.70, .35, .58)], 'steel': [('win_old_steel', 1.55, .90, .72)],
 }
-SHOPS = {'shutter': ['shop_shutter_a', 'shop_shutter_b'], 'convenience': ['shop_convenience'], 'eatery': ['shop_eatery'], 'breakfast': ['shop_breakfast'], 'drinks': ['shop_drinks'], 'cafe': ['shop_cafe'], 'scooter': ['shop_scooter'],
+SHOPS = {'shutter': ['shop_shutter_a', 'shop_shutter_b'], 'convenience': ['shop_convenience_n'], 'eatery': ['shop_eatery'], 'breakfast': ['shop_breakfast'], 'drinks': ['shop_drinks'], 'cafe': ['shop_cafe'], 'scooter': ['shop_scooter'],
          'pharmacy': ['shop_pharmacy'], 'clinic': ['shop_clinic'], 'bank': ['shop_bank'], 'lobby': ['shop_lobby'], 'hardware': ['shop_hardware'], 'salon': ['shop_salon'], 'clothes': ['shop_clothes'], 'optical': ['shop_optical'],
          'books': ['shop_books'], 'office': ['shop_office'], 'garage': ['shop_garage']}
 SHOP_ALIAS = {'entrance': ['shutter'], 'gate': ['garage'], 'unknown': ['shutter', 'office', 'hardware', 'shutter']}
+CUT = {'win_small_bath': (0, 0, .72, 1)}  # share of the picture used: without the drain pipe beside the window
 N = 6; S = 340; SIZE = 2048; SC, SR = 4, 5; SW, SH = 512, 409  # cell grid, shop grid
 
 def find(d, n):
@@ -59,6 +61,7 @@ def main():
         for name, hm, sill, fill in items:
             p = find(a.raw, name); full = hm is None; im = Image.open(p).convert('RGBA') if p else stand_in(kind, full)
             if not p: missing.append(name)
+            if name in CUT and p: im = im.crop([round(v * im.size[i % 2]) for i, v in enumerate(CUT[name])])
             if not full:
                 al = np.asarray(im)[..., 3]; ys, xs = np.nonzero(al > 100); im = im.crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
             w, h = im.size
@@ -81,7 +84,7 @@ def main():
             p = find(a.raw, n); im = Image.open(p).convert('RGB') if p else None
             if im is None: missing.append(n); im = stand_in(kind, False).convert('RGB')
             w, h = im.size; want = SW / SH
-            if w / h < want: c = h - w / want; im = im.crop((0, int(c * .62), w, int(h - c * .38)))  # keep the pavement line, lose the lintel
+            if w / h < want: c = h - w / want; im = im.crop((0, int(c * .45), w, int(h - c * .55)))  # lose the pavement in front and most of the lintel
             cx, cy = k % SC, k // SC; k += 1; x0, y0 = cx * SW, cy * SH; shop.paste(im.resize((SW, SH), Image.LANCZOS), (x0, y0)); e = 1.5
             shops.setdefault(kind, []).append([round((x0 + e) / SIZE, 5), round(1 - (y0 + SH - e) / SIZE, 5), round((x0 + SW - e) / SIZE, 5), round(1 - (y0 + e) / SIZE, 5)])
     for t, src in SHOP_ALIAS.items(): shops[t] = [u for s in src for u in shops[s]]

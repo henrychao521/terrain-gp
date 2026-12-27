@@ -1,0 +1,312 @@
+{
+ "out_dir": "raw",
+ "urgent": false,
+ "jobs": [
+  {
+   "name": "win_cage_b",
+   "kind": "photo_object",
+   "importance": 1,
+   "prompt": "One old white-painted iron window grille with a simple geometric pattern, slightly rusty, in front of a two-pane aluminium sliding window with frosted glass, 1970s Taipei apartment, width to height 4:3. Strictly frontal orthographic elevation, no perspective, flat overcast daylight, photorealistic, sharp. Isolated object on a fully transparent background (alpha channel, PNG), no wall, no shadow, no text."
+  },
+  {
+   "name": "win_cage_c",
+   "kind": "photo_object",
+   "importance": 1,
+   "prompt": "One protruding stainless steel security window cage of a Taipei apartment, vertical bars, with laundry on hangers and a small window air conditioner inside, dark window behind, width to height 5:4. Strictly frontal orthographic elevation, no perspective, flat overcast daylight, photorealistic, sharp. Isolated object on a fully transparent background (alpha channel, PNG), no wall, no shadow, no text."
+  },
+  {
+   "name": "win_cage_d",
+   "kind": "photo_object",
+   "importance": 1,
+   "prompt": "One narrow protruding iron window cage with horizontal and vertical bars, faded pale green paint, under a small corrugated plastic awning, frosted sliding window behind, old Taipei walk-up, width to height 1:1. Strictly frontal orthographic elevation, no perspective, flat overcast daylight, photorealistic, sharp. Isolated object on a fully transparent background (alpha channel, PNG), no wall, no shadow, no text."
+  },
+  {
+   "name": "win_slide_b",
+   "kind": "photo_object",
+   "importance": 1,
+   "prompt": "One wide four-pane aluminium sliding window with blue-green tinted glass, thin dark frame, blinds half closed behind it, 1990s Taipei apartment building, width to height 5:3. Strictly frontal orthographic elevation, no perspective, flat overcast daylight, photorealistic, sharp. Isolated object on a fully transparent background (alpha channel, PNG), no wall, no shadow, no text."
+  },
+  {
+   "name": "win_slide_c",
+   "kind": "photo_object",
+   "importance": 1,
+   "prompt": "One plain two-pane white aluminium sliding window with dark glass and a closed beige curtain on one side, thin concrete sill, Taipei apartment building, width to height 4:3. Strictly frontal orthographic elevation, no perspective, flat overcast daylight, photorealistic, sharp. Isolated object on a fully transparent background (alpha channel, PNG), no wall, no shadow, no text."
+  },
+  {
+   "name": "win_slide_d",
+   "kind": "photo_object",
+   "importance": 1,
+   "prompt": "One old two-pane aluminium sliding window with a boxy window air conditioner built into its upper right corner and a small faded green awning above, Taipei apartment, width to height 4:3. Strictly frontal orthographic elevation, no perspective, flat overcast daylight, photorealistic, sharp. Isolated object on a fully transparent background (alpha channel, PNG), no wall, no shadow, no text."
+  },
+  {
+   "name": "bal_closed_a",
+   "kind": "photo_object",
+   "importance": 1,
+   "prompt": "One full-width enclosed balcony front of a Taipei apartment: a row of four aluminium sliding windows above a low band of ribbed aluminium panels, curtains and stored things behind the glass, width to height 2:1. Strictly frontal orthographic elevation, no perspective, flat overcast daylight, photorealistic, sharp. Isolated object on a fully transparent background (alpha channel, PNG), no wall, no shadow, no text."
+  },
+  {
+   "name": "bal_recess_a",
+   "kind": "photo_object",
+   "importance": 1,
+   "prompt": "Looking straight into the shaded recess of an open apartment balcony in Taipei: dim back wall with a sliding glass door, laundry on a pole, an air conditioner outdoor unit, soft shade from the slab above. Strictly frontal orthographic elevation, no perspective, fills the whole square image edge to edge, flat overcast daylight, photorealistic, sharp, no text, no letters, no people."
+  },
+  {
+   "name": "bal_rail_b",
+   "kind": "photo_object",
+   "importance": 1,
+   "prompt": "One open apartment balcony with a black vertical-bar metal railing in front of a shaded recess with a large sliding glass door and pale curtains, modern Taipei condominium, width to height 3:2. Strictly frontal orthographic elevation, no perspective, flat overcast daylight, photorealistic, sharp. Isolated object on a fully transparent background (alpha channel, PNG), no wall, no shadow, no text."
+  },
+  {
+   "name": "win_punch_a",
+   "kind": "photo_object",
+   "importance": 1,
+   "prompt": "One single fixed office window, one large pane of dark reflective glass in a thin dark bronze frame, faint reflection of a cloudy sky, width to height 1:1. Strictly frontal orthographic elevation, no perspective, flat overcast daylight, photorealistic, sharp. Isolated object on a fully transparent background (alpha channel, PNG), no wall, no shadow, no text."
+  },
+  {
+   "name": "win_punch_b",
+   "kind": "photo_object",
+   "importance": 1,
+   "prompt": "One pair of tall narrow office windows side by side, dark glass, slim aluminium frames, blinds partly lowered behind the glass, width to height 4:3. Strictly frontal orthographic elevation, no perspective, flat overcast daylight, photorealistic, sharp. Isolated object on a fully transparent background (alpha channel, PNG), no wall, no shadow, no text."
+  },
+  {
+   "name": "win_punch_c",
+   "kind": "photo_object",
+   "importance": 1,
+   "prompt": "One square office window of three panes with light blue-green reflective glass in silver aluminium frames, narrow stone surround, 1990s Taipei office building, width to height 1:1. Strictly frontal orthographic elevation, no perspective, flat overcast daylight, photorealistic, sharp. Isolated object on a fully transparent background (alpha channel, PNG), no wall, no shadow, no text."
+  },
+  {
+   "name": "win_strip_a",
+   "kind": "photo_object",
+   "importance": 1,
+   "prompt": "One long horizontal ribbon window of an office building, eight panes of dark glass with thin aluminium mullions, blinds at different heights behind the glass, width to height 4:1. Strictly frontal orthographic elevation, no perspective, flat overcast daylight, photorealistic, sharp. Isolated object on a fully transparent background (alpha channel, PNG), no wall, no shadow, no text."
+  },
+  {
+   "name": "full_curtain_a",
+   "kind": "photo_object",
+   "importance": 1,
+   "prompt": "Seamless texture of a modern office curtain wall, two glass panels wide and one storey high: blue-grey reflective glass with thin dark mullions and one opaque grey spandrel band along the bottom fifth, repeats horizontally and vertically. Strictly frontal orthographic elevation, no perspective, fills the whole square image edge to edge, flat overcast daylight, photorealistic, sharp, no text, no letters, no people."
+  },
+  {
+   "name": "full_curtain_b",
+   "kind": "photo_object",
+   "importance": 1,
+   "prompt": "Seamless texture of a 1990s office curtain wall, three glass panels wide and one storey high: green tinted reflective glass, silver aluminium mullions, dark green spandrel band along the bottom fifth, repeats horizontally and vertically. Strictly frontal orthographic elevation, no perspective, fills the whole square image edge to edge, flat overcast daylight, photorealistic, sharp, no text, no letters, no people."
+  },
+  {
+   "name": "full_fins_a",
+   "kind": "photo_object",
+   "importance": 1,
+   "prompt": "Seamless texture of a 1970s office facade: closely spaced slender vertical concrete fins, six across, dark glass between them, one storey high with a thin floor slab line at the bottom, repeats horizontally and vertically. Strictly frontal orthographic elevation, no perspective, fills the whole square image edge to edge, flat overcast daylight, photorealistic, sharp, no text, no letters, no people."
+  },
+  {
+   "name": "school_corridor",
+   "kind": "photo_object",
+   "importance": 1,
+   "prompt": "Looking straight at one bay of an open school corridor in Taiwan: shaded corridor behind, classroom wall with a door and a row of sliding windows with pale green frames, ceiling slab above. Strictly frontal orthographic elevation, no perspective, fills the whole square image edge to edge, flat overcast daylight, photorealistic, sharp, no text, no letters, no people."
+  },
+  {
+   "name": "win_small_bath",
+   "kind": "photo_object",
+   "importance": 1,
+   "prompt": "One small frosted bathroom window with a round exhaust fan in its upper pane, grey PVC water pipes running vertically beside it, Taipei apartment, width to height 1:1. Strictly frontal orthographic elevation, no perspective, flat overcast daylight, photorealistic, sharp. Isolated object on a fully transparent background (alpha channel, PNG), no wall, no shadow, no text."
+  },
+  {
+   "name": "shop_shutter_a",
+   "kind": "photo_object",
+   "importance": 1,
+   "prompt": "Closed grey galvanised roller shutter with horizontal slats, slightly dirty, a narrow steel door on the right with a mailbox beside it. Ground-floor shopfront in Taipei, one bay wide, from pavement line to lintel. Strictly frontal orthographic elevation, no perspective, fills the whole square image edge to edge, flat daylight, photorealistic, sharp, no text, no letters, no logos, no signboard, no people."
+  },
+  {
+   "name": "shop_shutter_b",
+   "kind": "photo_object",
+   "importance": 1,
+   "prompt": "Closed white electric roller shutter, half shaded, old mosaic-tile pilasters on both sides, a parked bicycle leaning in front. Ground-floor shopfront in Taipei, one bay wide, from pavement line to lintel. Strictly frontal orthographic elevation, no perspective, fills the whole square image edge to edge, flat daylight, photorealistic, sharp, no text, no letters, no logos, no signboard, no people."
+  },
+  {
+   "name": "shop_convenience",
+   "kind": "photo_object",
+   "importance": 1,
+   "prompt": "Bright convenience store: full-width glass front with automatic sliding doors, white cold light, shelves, drink fridges and magazine rack inside, plain green and orange stripe band without any lettering. Ground-floor shopfront in Taipei, one bay wide, from pavement line to lintel. Strictly frontal orthographic elevation, no perspective, fills the whole square image edge to edge, flat daylight, photorealistic, sharp, no text, no letters, no logos, no signboard, no people."
+  },
+  {
+   "name": "shop_eatery",
+   "kind": "photo_object",
+   "importance": 1,
+   "prompt": "Small open-fronted noodle eatery: stainless steel cooking counter with steaming pots at the front, folding tables and stools inside, fluorescent light, tiled walls. Ground-floor shopfront in Taipei, one bay wide, from pavement line to lintel. Strictly frontal orthographic elevation, no perspective, fills the whole square image edge to edge, flat daylight, photorealistic, sharp, no text, no letters, no logos, no signboard, no people."
+  },
+  {
+   "name": "shop_drinks",
+   "kind": "photo_object",
+   "importance": 1,
+   "prompt": "Bubble-tea takeaway shop: white counter across the full front, stainless steel machines and stacked cups behind it, warm wood panels, bright lighting. Ground-floor shopfront in Taipei, one bay wide, from pavement line to lintel. Strictly frontal orthographic elevation, no perspective, fills the whole square image edge to edge, flat daylight, photorealistic, sharp, no text, no letters, no logos, no signboard, no people."
+  },
+  {
+   "name": "shop_pharmacy",
+   "kind": "photo_object",
+   "importance": 1,
+   "prompt": "Pharmacy with a clean glass front and automatic door, white shelves full of boxes, bright white light, pale green trim. Ground-floor shopfront in Taipei, one bay wide, from pavement line to lintel. Strictly frontal orthographic elevation, no perspective, fills the whole square image edge to edge, flat daylight, photorealistic, sharp, no text, no letters, no logos, no signboard, no people."
+  },
+  {
+   "name": "shop_bank",
+   "kind": "photo_object",
+   "importance": 1,
+   "prompt": "Bank branch front in polished dark grey granite with large dark-tinted glass panes and a glass double door, recessed ceiling lights inside. Ground-floor shopfront in Taipei, one bay wide, from pavement line to lintel. Strictly frontal orthographic elevation, no perspective, fills the whole square image edge to edge, flat daylight, photorealistic, sharp, no text, no letters, no logos, no signboard, no people."
+  },
+  {
+   "name": "shop_lobby",
+   "kind": "photo_object",
+   "importance": 1,
+   "prompt": "Apartment building entrance lobby: polished brown stone surround, glass double doors, marble floor and a reception desk inside, two potted plants. Ground-floor shopfront in Taipei, one bay wide, from pavement line to lintel. Strictly frontal orthographic elevation, no perspective, fills the whole square image edge to edge, flat daylight, photorealistic, sharp, no text, no letters, no logos, no signboard, no people."
+  },
+  {
+   "name": "shop_hardware",
+   "kind": "photo_object",
+   "importance": 1,
+   "prompt": "Old hardware and grocery shop with open front, goods stacked to the ceiling on metal shelves, buckets, brooms and cardboard boxes at the front, bare fluorescent tubes. Ground-floor shopfront in Taipei, one bay wide, from pavement line to lintel. Strictly frontal orthographic elevation, no perspective, fills the whole square image edge to edge, flat daylight, photorealistic, sharp, no text, no letters, no logos, no signboard, no people."
+  },
+  {
+   "name": "win_cage_e",
+   "kind": "photo_object",
+   "importance": 2,
+   "prompt": "One very wide protruding stainless steel window cage covering a four-pane sliding window, plants and storage boxes inside, sloping metal sheet roof on top of the cage, Taipei apartment, width to height 2:1. Strictly frontal orthographic elevation, no perspective, flat overcast daylight, photorealistic, sharp. Isolated object on a fully transparent background (alpha channel, PNG), no wall, no shadow, no text."
+  },
+  {
+   "name": "win_slide_e",
+   "kind": "photo_object",
+   "importance": 2,
+   "prompt": "One old weathered aluminium window, two sliding panes of patterned frosted glass, small transom panes above, light water stains, 1970s Taipei apartment, width to height 1:1. Strictly frontal orthographic elevation, no perspective, flat overcast daylight, photorealistic, sharp. Isolated object on a fully transparent background (alpha channel, PNG), no wall, no shadow, no text."
+  },
+  {
+   "name": "bal_closed_b",
+   "kind": "photo_object",
+   "importance": 2,
+   "prompt": "One full-width enclosed balcony front of an old Taipei apartment: aluminium sliding windows behind a flat iron grille of vertical bars, laundry behind the glass, width to height 2:1. Strictly frontal orthographic elevation, no perspective, flat overcast daylight, photorealistic, sharp. Isolated object on a fully transparent background (alpha channel, PNG), no wall, no shadow, no text."
+  },
+  {
+   "name": "bal_glass_c",
+   "kind": "photo_object",
+   "importance": 2,
+   "prompt": "One open balcony with a clear greenish glass railing and thin steel handrail in front of a shaded recess with floor-to-ceiling glass doors, contemporary Taipei condominium, width to height 3:2. Strictly frontal orthographic elevation, no perspective, flat overcast daylight, photorealistic, sharp. Isolated object on a fully transparent background (alpha channel, PNG), no wall, no shadow, no text."
+  },
+  {
+   "name": "win_punch_d",
+   "kind": "photo_object",
+   "importance": 2,
+   "prompt": "One tall bay window of a 1990s Taipei condominium, three-sided projecting aluminium bay with tinted glass and a stone base, seen exactly from the front, width to height 3:4. Strictly frontal orthographic elevation, no perspective, flat overcast daylight, photorealistic, sharp. Isolated object on a fully transparent background (alpha channel, PNG), no wall, no shadow, no text."
+  },
+  {
+   "name": "win_strip_b",
+   "kind": "photo_object",
+   "importance": 2,
+   "prompt": "One long horizontal ribbon window of an office building, six panes of blue reflective glass with silver mullions, reflections of clouds, width to height 4:1. Strictly frontal orthographic elevation, no perspective, flat overcast daylight, photorealistic, sharp. Isolated object on a fully transparent background (alpha channel, PNG), no wall, no shadow, no text."
+  },
+  {
+   "name": "full_curtain_c",
+   "kind": "photo_object",
+   "importance": 2,
+   "prompt": "Seamless texture of a dark curtain wall, three panels wide and one storey high: nearly black reflective glass, black mullions, a few blinds visible behind the glass, repeats horizontally and vertically. Strictly frontal orthographic elevation, no perspective, fills the whole square image edge to edge, flat overcast daylight, photorealistic, sharp, no text, no letters, no people."
+  },
+  {
+   "name": "full_curtain_d",
+   "kind": "photo_object",
+   "importance": 2,
+   "prompt": "Seamless texture of a contemporary glass office facade, two panels wide and one storey high: clear low-iron glass showing ceiling lights and blinds inside, white aluminium floor band along the bottom, repeats horizontally and vertically. Strictly frontal orthographic elevation, no perspective, fills the whole square image edge to edge, flat overcast daylight, photorealistic, sharp, no text, no letters, no people."
+  },
+  {
+   "name": "full_fins_b",
+   "kind": "photo_object",
+   "importance": 2,
+   "prompt": "Seamless texture of a facade screen of vertical anodised aluminium louvres, ten across, narrow dark gaps between them, one storey high, repeats horizontally and vertically. Strictly frontal orthographic elevation, no perspective, fills the whole square image edge to edge, flat overcast daylight, photorealistic, sharp, no text, no letters, no people."
+  },
+  {
+   "name": "win_old_arch",
+   "kind": "photo_object",
+   "importance": 2,
+   "prompt": "One tall arched window of a 1920s red-brick public building in Taiwan, white-painted wooden frame with many small panes, white stone surround and keystone, width to height 1:2. Strictly frontal orthographic elevation, no perspective, flat overcast daylight, photorealistic, sharp. Isolated object on a fully transparent background (alpha channel, PNG), no wall, no shadow, no text."
+  },
+  {
+   "name": "win_old_steel",
+   "kind": "photo_object",
+   "importance": 2,
+   "prompt": "One 1950s steel-framed window with twelve small panes, one pane open, under a thin projecting concrete sunshade, old Taipei public building, width to height 4:3. Strictly frontal orthographic elevation, no perspective, flat overcast daylight, photorealistic, sharp. Isolated object on a fully transparent background (alpha channel, PNG), no wall, no shadow, no text."
+  },
+  {
+   "name": "win_sunshade",
+   "kind": "photo_object",
+   "importance": 2,
+   "prompt": "One 1960s office window, three sliding aluminium panes set inside a deep box frame of white-painted concrete sunshade fins, width to height 5:4. Strictly frontal orthographic elevation, no perspective, flat overcast daylight, photorealistic, sharp. Isolated object on a fully transparent background (alpha channel, PNG), no wall, no shadow, no text."
+  },
+  {
+   "name": "win_school",
+   "kind": "photo_object",
+   "importance": 2,
+   "prompt": "One wide school classroom window in Taiwan, two rows of sliding panes with pale green painted frames, fluorescent-lit classroom ceiling faintly visible, width to height 5:3. Strictly frontal orthographic elevation, no perspective, flat overcast daylight, photorealistic, sharp. Isolated object on a fully transparent background (alpha channel, PNG), no wall, no shadow, no text."
+  },
+  {
+   "name": "win_stair_block",
+   "kind": "photo_object",
+   "importance": 2,
+   "prompt": "One tall narrow stairwell opening filled with decorative ventilation breeze blocks, beige concrete, old Taipei apartment, width to height 1:3. Strictly frontal orthographic elevation, no perspective, flat overcast daylight, photorealistic, sharp. Isolated object on a fully transparent background (alpha channel, PNG), no wall, no shadow, no text."
+  },
+  {
+   "name": "shop_breakfast",
+   "kind": "photo_object",
+   "importance": 2,
+   "prompt": "Small breakfast shop: griddle counter at the front under a striped awning, glass display case, sandwiches, fridge and menu boards without lettering behind. Ground-floor shopfront in Taipei, one bay wide, from pavement line to lintel. Strictly frontal orthographic elevation, no perspective, fills the whole square image edge to edge, flat daylight, photorealistic, sharp, no text, no letters, no logos, no signboard, no people."
+  },
+  {
+   "name": "shop_scooter",
+   "kind": "photo_object",
+   "importance": 2,
+   "prompt": "Scooter repair shop with fully open front: scooters on lifts, tyres hanging on the wall, tool cabinets, oily concrete floor, fluorescent light. Ground-floor shopfront in Taipei, one bay wide, from pavement line to lintel. Strictly frontal orthographic elevation, no perspective, fills the whole square image edge to edge, flat daylight, photorealistic, sharp, no text, no letters, no logos, no signboard, no people."
+  },
+  {
+   "name": "shop_clinic",
+   "kind": "photo_object",
+   "importance": 2,
+   "prompt": "Medical clinic front with frosted glass panels, one automatic glass door, waiting chairs faintly visible, white aluminium frames. Ground-floor shopfront in Taipei, one bay wide, from pavement line to lintel. Strictly frontal orthographic elevation, no perspective, fills the whole square image edge to edge, flat daylight, photorealistic, sharp, no text, no letters, no logos, no signboard, no people."
+  },
+  {
+   "name": "shop_salon",
+   "kind": "photo_object",
+   "importance": 2,
+   "prompt": "Hair salon with a full glass front in a thin black frame, mirrors and styling chairs inside, warm pendant lamps. Ground-floor shopfront in Taipei, one bay wide, from pavement line to lintel. Strictly frontal orthographic elevation, no perspective, fills the whole square image edge to edge, flat daylight, photorealistic, sharp, no text, no letters, no logos, no signboard, no people."
+  },
+  {
+   "name": "shop_clothes",
+   "kind": "photo_object",
+   "importance": 2,
+   "prompt": "Clothing shop with a large display window, three headless mannequins, racks of clothes behind, white interior, spotlights. Ground-floor shopfront in Taipei, one bay wide, from pavement line to lintel. Strictly frontal orthographic elevation, no perspective, fills the whole square image edge to edge, flat daylight, photorealistic, sharp, no text, no letters, no logos, no signboard, no people."
+  },
+  {
+   "name": "shop_optical",
+   "kind": "photo_object",
+   "importance": 2,
+   "prompt": "Optician shop with illuminated white glass display cabinets full of spectacles behind a full glass front, bright cool light. Ground-floor shopfront in Taipei, one bay wide, from pavement line to lintel. Strictly frontal orthographic elevation, no perspective, fills the whole square image edge to edge, flat daylight, photorealistic, sharp, no text, no letters, no logos, no signboard, no people."
+  },
+  {
+   "name": "shop_office",
+   "kind": "photo_object",
+   "importance": 2,
+   "prompt": "Vacant office ground floor: large panes of slightly dusty glass, vertical blinds closed behind them, aluminium frame, glass door in the middle. Ground-floor shopfront in Taipei, one bay wide, from pavement line to lintel. Strictly frontal orthographic elevation, no perspective, fills the whole square image edge to edge, flat daylight, photorealistic, sharp, no text, no letters, no logos, no signboard, no people."
+  },
+  {
+   "name": "full_panel_a",
+   "kind": "photo_object",
+   "importance": 3,
+   "prompt": "Seamless texture of a facade of large smooth light grey aluminium composite panels with thin dark joints, two panels wide and two high, repeats horizontally and vertically. Strictly frontal orthographic elevation, no perspective, fills the whole square image edge to edge, flat overcast daylight, photorealistic, sharp, no text, no letters, no people."
+  },
+  {
+   "name": "shop_garage",
+   "kind": "photo_object",
+   "importance": 3,
+   "prompt": "Underground car park entrance: dark ramp opening with yellow and black striped edges, a barrier arm, convex mirror, concrete walls. Ground-floor shopfront in Taipei, one bay wide, from pavement line to lintel. Strictly frontal orthographic elevation, no perspective, fills the whole square image edge to edge, flat daylight, photorealistic, sharp, no text, no letters, no logos, no signboard, no people."
+  },
+  {
+   "name": "shop_books",
+   "kind": "photo_object",
+   "importance": 3,
+   "prompt": "Stationery and book shop with glass front, shelves of colourful notebooks and pens, posters without lettering, a rotating postcard rack at the door. Ground-floor shopfront in Taipei, one bay wide, from pavement line to lintel. Strictly frontal orthographic elevation, no perspective, fills the whole square image edge to edge, flat daylight, photorealistic, sharp, no text, no letters, no logos, no signboard, no people."
+  }
+ ]
+}
