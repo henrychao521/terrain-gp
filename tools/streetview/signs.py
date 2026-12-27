@@ -127,7 +127,7 @@ def main():
     todo = set(a.tiles.split(',')) if a.tiles else None; per = collections.defaultdict(list); n = collections.Counter()
     for i, r in sorted(R.items()):
         t = tile_of.get(fronts[i]['key']) or tile_of.get(fronts[i]['key'] + '#0')
-        if not t or r.get('fit') in ('gone', 'site') or r.get('view') == 'wrong' or (todo and t not in todo): continue
+        if not t or r.get('fit') == 'gone' or (r.get('fit') == 'site' and not r.get('segs')) or r.get('view') == 'wrong' or (todo and t not in todo): continue
         wall = max(r['segs'], key=lambda s: s['u'][1] - s['u'][0])['wall'] if r.get('segs') else None
         for k, s in enumerate(r.get('signs') or []):
             if s.get('sure', 0) < .35: n['too unsure to draw'] += 1; continue

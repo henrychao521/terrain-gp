@@ -29,6 +29,8 @@ F1 風格的瀏覽器賽車，可用高度圖、臺北實測地形或 OpenStreet
   只用 Mapillary 已模糊人臉與車牌的版本，再以 macOS Vision 模糊人與文字；語意分割（Mask2Former，Mapillary Vistas）只保留建物與招牌像素。
   照片覆蓋率 ≥ 30%、兩張照片一致率 ≥ 0.5 的牆面才會收錄。產生程式在 terrain-gp-jianzhong 的 `streetview/realism_poc/tools/`（`mly_fetch.py` → `mly_download2.py` → `facade_extract.py` → `facade_texture3.py`）。
 
+- 沿街立面（2026-12）：三條臺北賽道沿路看得到的牆面，由 `street.js` 依 `models/taipei/<區塊>.walls.json` 畫出。934 個街面以 Mapillary 照片逐一判讀（樓層、窗型、牆色、店面、招牌），看不清楚的牆沿用鄰近同類建物的樣式，屬推測而非實況，逐面來源見 `data/street_facts/walls_report.json`。
+  判讀資料與招牌以 **CC BY-SA 4.0** 釋出，攝影者名單在 `data/street_facts/CREDITS.md`；窗戶與店面圖是 AI 生成（Google Gemini 圖像模型，經 Antigravity），提示詞在 `tools/streetview/cells/`。
 - 寫實化（2026-12）：陰天打光（AgX 色調、軟陰影、霧），以 Mapillary 實景照語意分割後比對校色（game.js 的 `CAL`）；
   路口街道雜物（停放機車、直立招牌、箱子、盆栽、電線），`tools/test/clutter_check.py` 逐點確認沒有雜物落在車道、側街或建物內；
   OSM 雙向分隔道路的分隔島改成綠帶加樹籬；撞車示範 `tools/test/crash_demo.py`。

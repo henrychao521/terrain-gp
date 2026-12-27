@@ -43,7 +43,7 @@ def load(a):
     fronts = {i: {k: q[k] for k in ('key', 'front', 'n', 'u', 'o', 'L', 'H', 'zg')} for i, q in json.load(open(os.path.join(a.work, 'jobs.json')))['fronts'].items()}
     return B, seen, fronts, readings.load(a.readings, fronts)
 
-def usable(r): return r and r.get('segs') and r.get('view') in ('clear', 'partial') and r.get('fit') not in ('gone', 'site')
+def usable(r): return r and r.get('segs') and r.get('view') in ('clear', 'partial') and r.get('fit') != 'gone'  # a building site counts where the reader could describe the building
 def family(s):  # which windows the building's other walls get: build_tile.py's APT, OFFICE, CURTAIN, PARTY, PUBLIC
     c = collections.Counter()
     for q in s['rows']:
@@ -72,6 +72,11 @@ def main():
     atlas = json.load(open(a.signs)) if os.path.exists(a.signs) else {'signs': {}}
     by_key = collections.defaultdict(list)
     for i, f in fronts.items(): by_key[f['key']].append((i, f))
+    for k in list(B):  # a footprint cut into several buildings (buildings.json): each part looks for its walls on the fronts of the whole
+        w = k.split('#')[0]
+        if w != k: by_key[k] = by_key[w]; seen[k] = seen.get(w, set())
+    whole = {k.split('#')[0] for k in B if '#' in k}
+    for k in whole: seen.pop(k, None)
     # ---- the pool of read parts, for walls nobody could read
     pool = []
     for i, r in R.items():
@@ -141,21 +146,23 @@ def main():
             pr = [((p[0] - ax) * nx + (p[1] - ay) * ny) for p in ring]; w = {'a': [r2(ax), r2(ay)], 'b': [r2(bx), r2(by)], 'z': [r2(b['base']), r2(yg), r2(top)], 'd': r2(min(30, -min(pr))), 'q': sd, 's': parts, 'h': shops}
             if inner and b['arcade'] and b['street'][i] and L >= 3: w['i'] = [r2(v) for q in (inner[i], inner[(i + 1) % n]) for v in q]
             tiles[b['tile']]['walls'].append(w); edges_out[key].append(i); stat[src] += 1; report.setdefault(key, []).append([i, src] + ([best[1]] if src == 'read' else []))
-        # ---- the signs of the read fronts
+    # ---- the signs of the read fronts
+    for key in sorted(k for k in {q.split('#')[0] for q in edges_out}):
+        fl = by_key.get(key, []); keys = [k for k in edges_out if k.split('#')[0] == key]
         for fi, f in fl:
             r = R.get(fi)
-            if not r or r.get('fit') in ('gone', 'site') or r.get('view') == 'wrong': continue
+            if not r or r.get('fit') == 'gone' or (r.get('fit') == 'site' and not r['segs']) or r.get('view') == 'wrong': continue
             for k, s in enumerate(r.get('signs') or []):
                 cell = atlas['signs'].get(f'{fi}#{k}')
                 if not cell: continue
                 u = (s['u'][0] + s['u'][1]) / 2; z0, z1 = s['z']; w = s['u'][1] - s['u'][0]; h = z1 - z0; bw = f['L']; best = None
-                for i in edges_out.get(key, []):
-                    (ax, ay), (bx, by) = ring[i], ring[(i + 1) % n]; L = math.hypot(bx - ax, by - ay); nx, ny = (by - ay) / L, -(bx - ax) / L
+                for pk, i in ((k, i) for k in keys for i in edges_out[k]):
+                    ring = B[pk]['ring']; (ax, ay), (bx, by) = ring[i], ring[(i + 1) % len(ring)]; L = math.hypot(bx - ax, by - ay); nx, ny = (by - ay) / L, -(bx - ax) / L
                     if nx * f['n'][0] + ny * f['n'][1] < .82 or L < 0.8: continue
                     ua = (ax - f['o'][0]) * f['u'][0] + (ay - f['o'][1]) * f['u'][1]; t = min(1, max(0, (u - ua) / L)); d = abs(ua + t * L - u)
-                    if best is None or d < best[0]: best = (d, i, t, L, nx, ny, ax + (bx - ax) * t, ay + (by - ay) * t)
+                    if best is None or d < best[0]: best = (d, (pk, i), t, L, nx, ny, ax + (bx - ax) * t, ay + (by - ay) * t)
                 if not best or best[0] > 2.5: stat['sign off the wall'] += 1; continue
-                _, i, t, L, nx, ny, x, y = best; H = b['top'] - float(dem(x, y)); kind = s['k']
+                _, (pk, i), t, L, nx, ny, x, y = best; b = B[pk]; ring = b['ring']; n = len(ring); H = b['top'] - float(dem(x, y)); kind = s['k']
                 if kind == 'blade': w = min(1.5, max(.55, h * cell['asp'])); u_ = min(max(t * L, .3), L - .3)
                 else: w = min(w, L); u_ = min(max(t * L, w / 2), L - w / 2) if w < L else L / 2
                 if kind != 'roof' and z1 > H + 1: z0 -= z1 - H - 0.2; z1 = H + 0.2

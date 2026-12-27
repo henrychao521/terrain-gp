@@ -45,7 +45,7 @@ float joints(vec2 p, vec2 sz, float s, float j){ vec2 q = p / sz; q.x += s * flo
     };
     return m;
   }
-  // ---- back walls. uv: (bays, storeys) from the wall's left end and the top of the ground floor; uv2: (kind + seed, ambient occlusion); color: the wall
+  // ---- back walls (the glTF export stores 1 - v: turned back in the vertex shader). uv: (bays, storeys) from the wall's left end and the top of the ground floor; uv2: (kind + seed, ambient occlusion); color: the wall
   const BACK = { // per kind four groups of four pictures ('' = plain wall): by column and household for flats, by building for offices
     0: [['win_cage_a', 'win_slide_a', 'win_cage_b', 'win_slide_b'], ['win_cage_c', 'win_cage_d', 'win_slide_c', 'win_cage_e'], ['win_small_bath', 'win_small_bath', 'win_small_bath', ''], ['bal_closed_b', 'bal_closed_a', 'win_slide_b', 'bal_closed_b']],
     1: [['win_punch_a'], ['win_punch_c'], ['win_strip_a'], ['win_punch_b']], 2: [['full_curtain_a'], ['full_curtain_b'], ['full_curtain_c'], ['full_curtain_d']],
@@ -68,7 +68,7 @@ vec4 pickT(sampler2D t, vec4 r, vec2 q, vec2 gx, vec2 gy){ vec2 s = r.zw - r.xy;
     const sets = []; for (let k = 0; k < 5; k++) for (const g of BACK[k]) sets.push(new T.Vector4(...[0, 1, 2, 3].map(i => names[g[i % g.length]] || 0)));
     m.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, { tMask: U.tMask, uNight: U.night, uCal: U.cal, uWet: U.wet, tShops: { value: A.tex.shops }, uCells: { value: rects }, uShop: { value: shops }, uSet: { value: sets } });
-      sh.vertexShader = 'attribute vec3 color; attribute vec2 uv2; varying vec2 vB; flat varying vec2 vS; varying vec3 vBack; varying float vAo; varying vec3 vWp; varying vec2 vTn;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vB = uv; vS = uv2; vAo = uv2.y; vBack = color; vWp = (modelMatrix * vec4(transformed, 1.0)).xyz; vTn = vec2(normal.z, -normal.x);');
+      sh.vertexShader = 'attribute vec3 color; attribute vec2 uv2; varying vec2 vB; flat varying vec2 vS; varying vec3 vBack; varying float vAo; varying vec3 vWp; varying vec2 vTn;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vB = vec2(uv.x, 1.0 - uv.y); vS = uv2; vAo = 1.0 - uv2.y; vBack = color; vWp = (modelMatrix * vec4(transformed, 1.0)).xyz; vTn = vec2(normal.z, -normal.x);');
       sh.fragmentShader = FRAG_HEAD.replace('varying vec4 vWall; varying vec4 vKind; ', '') + BACK_FRAG.replace(/NCELL/g, rects.length).replace(/NSHOP/g, shops.length) + sh.fragmentShader.replace('#include <map_fragment>', BACK_MAP.replace(/NSHOP/g, shops.length))
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(roughness, 0.14, sGlass);').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += uNight * sLit * sGlass * vec3(1.0, 0.78, 0.5) * (0.25 + 1.4 * dot(cellT.rgb, vec3(0.3333)));');
     };

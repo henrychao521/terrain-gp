@@ -623,7 +623,7 @@ const TONE = { wb: [0.97, 1, 1.03], sat: 0.88, con: 1.06, mid: 0.18 };
 // colour calibration against Mapillary street photos of the 中正紀念堂 loop (Mask2Former classes, work/calib): the overcast
 // sky was 23 L* darker than the photos, sidewalks 28 brighter, façades 13 brighter and warmer, foliage far too yellow (b* +28).
 // Multipliers on the materials (linear colour); TONE above is the light global part. Re-measured with calib_fit.py --eval.
-const CAL = { exp: 0.82, skyGain: 2.3, sky: [1.0, 1.01, 1.04], walk: [0.34, 0.34, 0.35], bld: [0.59, 0.61, 0.68], veg: [0.8, 0.74, 1.4], vegModel: [0.8, 0.77, 0.76] }; // vegModel: the tree models share one material with the trunk: no blue lift there (it went violet)
+const CAL = { exp: 0.82, skyGain: 2.3, sky: [1.0, 1.01, 1.04], walk: [0.34, 0.34, 0.35], bld: [0.59, 0.61, 0.68], street: [0.95, 0.93, 0.9], veg: [0.8, 0.74, 1.4], vegModel: [0.8, 0.77, 0.76] }; // vegModel: the tree models share one material with the trunk: no blue lift there (it went violet)
 const calTint = (c, k) => c.setRGB(c.r * CAL[k][0], c.g * CAL[k][1], c.b * CAL[k][2]);
 function toneChunk() {
   const f = v => (+v).toFixed(5);
@@ -741,7 +741,7 @@ function applyAtmo() {
   if (W.lampPools) W.lampPools.visible = P.night > 0.3; if (W.lampPools) W.lampPools.material.opacity = 0.55 * P.night;
   if (W.asphalt) { W.asphalt.roughness = r ? 0.42 : 0.8; W.asphalt.envMapIntensity = r ? 0.75 : 0.5; W.asphalt.color.setScalar(r ? 0.5 : 1); W.asphalt.normalScale.setScalar(r ? 0.22 : 0.55); } // wet: darker, smoother, softer grain
   if (W.lineMesh) W.lineMesh.material.opacity = 0.72 * (1 - 0.5 * P.night); // the unlit guide would glare at night
-  RAIN.mesh.visible = r; facadeLight(); if (window.TGPStreet) TGPStreet.setLight({ night: P.night, cal: CAL.bld });
+  RAIN.mesh.visible = r; facadeLight(); if (window.TGPStreet) TGPStreet.setLight({ night: P.night, cal: CAL.street });
   const grip = r ? 0.72 : 1; if (grip !== ATMO.grip) { ATMO.grip = grip; if (W.n) { buildProfile(); analyzeCorners(); } }
   envRefresh();
 }
@@ -1121,7 +1121,7 @@ function buildWorld() {
   applyAtmo(); // wet asphalt, lamp pools and fog for the new world
   drawMinimapBase();
   $('#trkLen').textContent = (len / 1000).toFixed(3) + ' km';
-  $('#hudCredit').textContent = W.city ? '© OpenStreetMap contributors' + (M.id === 'taipei' ? ' · 內政部 DEM · 臺北市 3D 建物' + (W.activeTiles && W.activeTiles.length ? ' · 建物貼圖 AI 生成（Colab SDXL）' : '') + (/公園路燈/.test(M.credits || '') ? ' · 行道樹：臺北市公園處' : '') + (TREE_ATLAS ? ' · 樹木模型 AI 生成（SDXL＋TRELLIS.2）' : '') : '') : '';
+  $('#hudCredit').textContent = W.city ? '© OpenStreetMap contributors' + (M.id === 'taipei' ? ' · 內政部 DEM · 臺北市 3D 建物' + (W.activeTiles && W.activeTiles.length ? ' · 建物貼圖 AI 生成 · 沿街立面與招牌依 Mapillary 貢獻者照片判讀（CC BY-SA 4.0）' : '') + (/公園路燈/.test(M.credits || '') ? ' · 行道樹：臺北市公園處' : '') + (TREE_ATLAS ? ' · 樹木模型 AI 生成（SDXL＋TRELLIS.2）' : '') : '') : '';
 }
 
 // 「初階：較寬的轉彎區域」 (setup.wideCorners): at every sharp corner (radius under 45 m) the barrier on the outside moves out
@@ -1763,7 +1763,7 @@ function tileParts() {
   const geo = (g, y) => { g.translate(0, y, 0); return g; };
   TILE_PARTS = {
     cage: { g: geo(new THREE.BoxGeometry(2.0, 1.7, 0.4), 0.85), m: new THREE.MeshStandardMaterial({ map: grille, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.45, metalness: 0.6 }) },
-    ac: { g: geo(new THREE.BoxGeometry(0.8, 0.5, 0.35), 0.25), m: new THREE.MeshStandardMaterial({ color: lin(0xdcdcd4), roughness: 0.6 }) },
+    ac: { g: geo(new THREE.BoxGeometry(0.72, 0.48, 0.28), 0.24), m: new THREE.MeshStandardMaterial({ color: lin(0xa9a79d), roughness: 0.6 }) },
     column: { g: geo(new THREE.BoxGeometry(0.55, 6.0, 0.55), 3.0), m: new THREE.MeshStandardMaterial({ color: lin(0xb4ae9f), roughness: 0.85 }) },
     tank: { g: geo(new THREE.CylinderGeometry(0.75, 0.75, 1.4, 10), 0.7), m: new THREE.MeshStandardMaterial({ color: lin(0xd2d6da), roughness: 0.3, metalness: 0.8 }) },
   };

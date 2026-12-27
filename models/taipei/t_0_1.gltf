@@ -118,92 +118,92 @@
 	"accessors":[
 		{
 			"componentType":5126,
-			"count":52,
+			"count":464,
 			"max":[
-				-2478.050537109375,
-				32.40359878540039,
-				1364.144287109375
+				-2502.375732421875,
+				32.89115905761719,
+				1319.6943359375
 			],
 			"min":[
-				-2691.76025390625,
-				7.087279796600342,
-				662.6593017578125
+				-2686.032958984375,
+				8.82437515258789,
+				700.5748291015625
 			],
 			"type":"VEC3"
 		},
 		{
 			"componentType":5126,
-			"count":52,
+			"count":464,
 			"type":"VEC3"
 		},
 		{
 			"componentType":5126,
-			"count":52,
+			"count":464,
 			"type":"VEC2"
 		},
 		{
 			"componentType":5123,
-			"count":52,
+			"count":464,
 			"normalized":true,
 			"type":"VEC4"
 		},
 		{
 			"componentType":5123,
-			"count":78,
+			"count":696,
 			"type":"SCALAR"
 		},
 		{
 			"componentType":5126,
-			"count":1708,
+			"count":4544,
 			"max":[
-				-2477.831298828125,
-				33.3036003112793,
-				1364.2642822265625
+				-2502.15625,
+				33.791160583496094,
+				1319.8143310546875
 			],
 			"min":[
-				-2692.007568359375,
+				-2686.2802734375,
 				4.908384799957275,
-				662.622802734375
+				700.535888671875
 			],
 			"type":"VEC3"
 		},
 		{
 			"componentType":5126,
-			"count":1708,
+			"count":4544,
 			"type":"VEC3"
 		},
 		{
 			"componentType":5126,
-			"count":1708,
+			"count":4544,
 			"type":"VEC2"
 		},
 		{
 			"componentType":5123,
-			"count":1708,
+			"count":4544,
 			"normalized":true,
 			"type":"VEC4"
 		},
 		{
 			"componentType":5123,
-			"count":2562,
+			"count":6816,
 			"type":"SCALAR"
 		}
 	],
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":788,
+			"byteLength":4059,
 			"byteOffset":0
 		},
 		{
 			"buffer":0,
-			"byteLength":14629,
-			"byteOffset":788
+			"byteLength":31576,
+			"byteOffset":4060
 		}
 	],
 	"buffers":[
 		{
-			"byteLength":15420,
+			"byteLength":35636,
 			"uri":"t_0_1.bin"
 		}
 	]

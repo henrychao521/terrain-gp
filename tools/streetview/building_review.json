@@ -1,0 +1,15 @@
+{
+ "jz:0406": "keep", "why:jz:0406": "historic market hall: the panel's ground is 4 m off, the model's height stands",
+ "sv1:0347": "keep", "why:sv1:0347": "low front with a 20 m tower right behind it",
+ "sv0:1296": "keep", "why:sv0:1296": "only a low annex at one end was seen",
+ "sv0:1322": "keep", "why:sv0:1322": "base of two towers that are buildings of their own",
+ "sv0:0541": "keep", "why:sv0:0541": "the two fronts disagree",
+ "sv0:0670": "keep", "why:sv0:0670": "only the side wall is stepped, the front is one height",
+ "sv0:0825": "keep", "why:sv0:0825": "one row of flats of one height",
+ "sv0:0844": "keep", "why:sv0:0844": "three fronts of four storeys, heights within the reading error",
+ "sv0:0751": "keep", "why:sv0:0751": "set back behind a guard house, heights uncertain",
+ "sv0:0851": "keep", "why:sv0:0851": "difference within the reading error",
+ "sv0:1402": "keep", "why:sv0:1402": "half of the wall belongs to the neighbour",
+ "sv0:0823": {"h": 10}, "why:sv0:0823": "two old storeys with a roof shed, about 10 m",
+ "sv1:0052": "gone", "why:sv1:0052": "planter beside a school gate, same in 2016 and 2021"
+}
