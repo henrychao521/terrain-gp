@@ -40,6 +40,7 @@ def main():
             if a.aces: g.pg.add_init_script("window.TGP_TONE = 'aces'")
             if a.clean: g.pg.add_init_script('window.TGP_CLEAN = 1')
             g.open(a.quality)
+            g.pg.evaluate("v => { const s = document.querySelector('#tod'); s.value = v; s.dispatchEvent(new Event('change')); }", a.tod)
             g.pg.evaluate("v => { const s = document.querySelector('#weather'); s.value = v; s.dispatchEvent(new Event('change')); }", a.weather)
             g.taipei(a.preset); g.start()
             g.pg.add_style_tag(content='body > *:not(canvas){visibility:hidden !important}')
