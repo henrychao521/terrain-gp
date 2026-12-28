@@ -103,6 +103,14 @@ button{font:inherit;color:inherit}
 #turnHint{top:calc(var(--st) + 54px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:6px 14px 6px 8px;z-index:4}
 #turnHint svg{width:54px;height:54px}#turnHint path{fill:none;stroke:#ffd23f;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
 #turnHint.fast path{stroke:#ff4a4a}#turnHint div{display:grid;line-height:1.15}#turnHint b{font-size:22px;letter-spacing:.04em}#turnHint span{font:700 18px 'IBM Plex Mono',monospace;color:#cfe8ff}#turnHint small{font-size:13px;color:#aab4c0}#turnHint.fast small{color:#ff8080}
+#czPanel{display:none;left:calc(var(--sl) + 8px);top:calc(var(--st) + 8px);padding:6px;pointer-events:auto;z-index:4;gap:6px}
+body.cruise #czPanel{display:grid}
+.cz-r{display:flex;gap:6px;align-items:center}.cz-t{width:118px;display:grid;line-height:1.2;text-align:center}.cz-t b{font-size:16px}.cz-t span{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#czAuto{flex:1;min-height:44px;white-space:nowrap}#czAuto.on,#czPow.on{border-color:var(--green);color:var(--green)}.cz-v{width:44px;text-align:center;display:grid;line-height:1}.cz-v b{font-size:20px}.cz-v small{font-size:10px;color:var(--muted)}
+#raceMode{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:480px){#raceMode{grid-template-columns:repeat(2,minmax(0,1fr))}}
+body.cruise #tower,body.cruise #standings,body.cruise #tele,body.cruise #bTele,body.cruise #leds,body.cruise .chips,body.cruise #tDrs,body.cruise #shiftBtns,body.cruise #mapBox .cap,body.cruise #profile{display:none}
+@media (orientation:portrait) and (max-width:700px){#czPanel{top:calc(var(--st) + 62px)}body.cruise #wheel{top:calc(var(--st) + 176px)}body.cruise #mapBox{margin-top:114px}}
 body.previewing #tower,body.previewing #rightCol,body.previewing #tele,body.previewing #wheel,body.previewing #standings,body.previewing #touch{visibility:hidden}
 #locPill{bottom:calc(var(--sb) + 150px);left:50%;transform:translateX(-50%);font-size:13px;padding:3px 12px;border-radius:12px;background:rgba(10,14,20,.6);color:#dfe6ee;white-space:nowrap;z-index:3}
 #locCard{top:calc(var(--st) + 22%);left:50%;transform:translateX(-50%);display:grid;justify-items:center;padding:8px 22px;border-radius:6px;background:rgba(10,14,20,.72);opacity:0;transition:opacity .4s;z-index:4;pointer-events:none}
@@ -349,6 +357,15 @@ body.tut-on .zhint{display:none} /* the card says the same, and needs the room o
   </dl>
 </div>
 
+<div id="czPanel" class="hud panel" role="group" aria-label="電台與巡航">
+  <div class="cz-r"><button class="ibtn" id="czPrev" type="button" aria-label="上一個電台"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="cz-t"><b id="czSt"></b><span id="czTr"></span></div>
+    <button class="ibtn" id="czNext" type="button" aria-label="下一個電台"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button class="ibtn" id="czSkip" type="button" aria-label="下一首"><svg viewBox="0 0 24 24"><path d="M5 5l9 7-9 7zM18 5v14"/></svg></button>
+    <button class="ibtn" id="czPow" type="button" aria-label="電台開關"><svg viewBox="0 0 24 24"><path d="M12 3v9M6.5 7a8 8 0 1 0 11 0"/></svg></button></div>
+  <div class="cz-r"><button class="btn" id="czAuto" type="button"></button><button class="ibtn" id="czDn" type="button" aria-label="巡航速度降低"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><div class="cz-v"><b id="czLim"></b><small>km/h</small></div><button class="ibtn" id="czUp" type="button" aria-label="巡航速度提高"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button></div>
+</div>
+
 <div id="rightCol" class="hud">
   <div id="hudBtns">
     <button class="ibtn" id="bTele" type="button" aria-label="車輛數據"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></button>
@@ -477,7 +494,7 @@ body.tut-on .zhint{display:none} /* the card says the same, and needs the room o
           <button class="step sel" data-pane="map" type="button" role="tab">地圖</button>
           <button class="step" data-pane="track" type="button" role="tab">賽道</button>
           <button class="step" data-pane="car" type="button" role="tab">賽車</button>
-          <button class="step" data-pane="race" type="button" role="tab">對手</button>
+          <button class="step" data-pane="race" type="button" role="tab">模式</button>
           <button class="step" data-pane="play" type="button" role="tab">操作</button>
         </div>
 
@@ -598,7 +615,15 @@ body.tut-on .zhint{display:none} /* the card says the same, and needs the room o
               <button class="sel" data-r="solo" type="button">單人計時</button>
               <button data-r="ai" type="button">電腦對手</button>
               <button data-r="online" type="button">線上對戰</button>
+              <button data-r="cruise" type="button">休閒逛街</button>
             </div>
+          </div>
+          <div class="group" id="cruiseGroup" hidden>
+            <p class="hint">開一般道路用車慢慢逛：不計時、沒有對手，可以聽電台。自動巡航會沿路線靠右開，一轉方向或踩煞車就交還給你。</p>
+            <h3>車款</h3><div class="btnrow" id="czCars"></div>
+            <h3>電台</h3><div class="btnrow" id="czStations"></div>
+            <h3>駕駛</h3><div class="btnrow" id="czDrive"><button class="btn" data-v="1" type="button">自動巡航</button><button class="btn" data-v="0" type="button">自己開</button></div>
+            <p class="hint">鍵盤：G 切換自動／手動，N 換電台，B 下一首，－／＋ 調整巡航速度。電台音樂為 AI 生成。</p>
           </div>
           <div class="group" id="lapsGroup" hidden>
             <div class="field"><label for="laps">比賽圈數</label><input type="range" id="laps" min="1" max="20" step="1" value="3"><output id="oLaps"></output></div>
@@ -682,6 +707,7 @@ body.tut-on .zhint{display:none} /* the card says the same, and needs the room o
     <footer class="sh-foot">
       <span class="status" id="footStatus"></span>
       <button class="btn" id="btnResume" type="button" hidden>繼續</button>
+      <button class="btn" id="btnCruise" type="button">休閒逛街</button>
       <button class="primary" id="btnStart" type="button">開始比賽</button>
     </footer>
   </div>
@@ -711,6 +737,8 @@ body.tut-on .zhint{display:none} /* the card says the same, and needs the room o
 <script src="street.js" charset="utf-8"></script>
 <script src="trees.js" charset="utf-8"></script>
 <script src="life.js" charset="utf-8"></script>
+<script src="roadcar.js" charset="utf-8"></script>
+<script src="cruise.js" charset="utf-8"></script>
 <script src="game.js" charset="utf-8"></script>
 </body>
 </html>

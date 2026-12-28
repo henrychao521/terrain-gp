@@ -774,7 +774,7 @@ function applyAtmo() {
   if (window.TGPLamps) TGPLamps.setNight(P.night); if (PROPS && PROPS.street_lamp) for (const { m } of PROPS.street_lamp) if (m.emissive && m.emissive.r > 0.5) m.emissiveIntensity = 1 + 5 * P.night; // the lamp heads themselves
   if (W.asphalt) { W.asphalt.roughness = r ? 0.42 : 0.8; W.asphalt.envMapIntensity = r ? 0.75 : 0.2; W.asphalt.color.setScalar(r ? 0.5 : 1); W.asphalt.normalScale.setScalar(r ? 0.1 : 0.16); } // wet: darker, smoother, softer grain
   if (W.lineMesh) W.lineMesh.material.opacity = 0.45 * (1 - 0.4 * P.night); // the unlit guide would glare at night
-  RAIN.mesh.visible = r; facadeLight(); if (window.TGPLife) TGPLife.NIGHT.value = Math.max(P.night || 0, r ? 0.35 : 0); if (window.TGPStreet) TGPStreet.setLight({ night: P.night, cal: CAL.street });
+  RAIN.mesh.visible = r; facadeLight(); if (window.TGPLife) TGPRoadCar.NIGHT.value = TGPLife.NIGHT.value = Math.max(P.night || 0, r ? 0.35 : 0); if (window.TGPStreet) TGPStreet.setLight({ night: P.night, cal: CAL.street });
   const grip = r ? 0.72 : 1; if (grip !== ATMO.grip) { ATMO.grip = grip; if (W.n) { buildProfile(); analyzeCorners(); } }
   envRefresh();
 }
@@ -928,7 +928,7 @@ function arrowPath(left, deg) { // a stem that bends through the turn angle, wit
 function drivingNotes(k, spd, dt) {
   const n = W.n, th = $('#turnHint'), active = state.mode === 'race' || state.mode === 'lights' || state.mode === 'preview';
   let show = false;
-  if (active && (setup.turnHints !== false || TUT.on) && W.corners && W.corners.length) {
+  if (active && !(CZ.on && CZ.auto) && (setup.turnHints !== false || TUT.on) && W.corners && W.corners.length) {
     let best = null, bd = Infinity;
     for (const c of W.corners) { const d = ((c.entry - k + n) % n) * W.ds, inside = ((k - c.entry + n) % n) < ((c.exit - c.entry + n) % n); const dd = inside ? 0 : d; if (dd < bd) { bd = dd; best = c; } }
     const reach = Math.max(140, spd * 5);
@@ -1157,7 +1157,7 @@ function buildWorld() {
   applyAtmo(); // wet asphalt, lamp pools and fog for the new world
   drawMinimapBase();
   $('#trkLen').textContent = (len / 1000).toFixed(3) + ' km';
-  $('#hudCredit').textContent = W.city ? '© OpenStreetMap contributors' + (M.id === 'taipei' ? ' · 內政部 DEM · 臺北市 3D 建物' + (W.activeTiles && W.activeTiles.length ? ' · 建物貼圖 AI 生成 · 沿街立面、招牌與部分外牆貼圖取自 Mapillary 貢獻者照片（CC BY-SA 4.0，名單見 models/taipei/street/photo/CREDITS.md）' : '') + (/公園路燈/.test(M.credits || '') ? ' · 行道樹：臺北市公園處' : '') + (TREE_ATLAS ? ' · 樹葉與柏油貼圖 AI 生成' : '') : '') : '';
+  W.credit = W.city ? '© OpenStreetMap contributors' + (M.id === 'taipei' ? ' · 內政部 DEM · 臺北市 3D 建物' + (W.activeTiles && W.activeTiles.length ? ' · 建物貼圖 AI 生成 · 沿街立面、招牌與部分外牆貼圖取自 Mapillary 貢獻者照片（CC BY-SA 4.0，名單見 models/taipei/street/photo/CREDITS.md）' : '') + (/公園路燈/.test(M.credits || '') ? ' · 行道樹：臺北市公園處' : '') + (TREE_ATLAS ? ' · 樹葉與柏油貼圖 AI 生成' : '') : '') : ''; hudCredit();
 }
 
 // 「初階：較寬的轉彎區域」 (setup.wideCorners): at every sharp corner (radius under 45 m) the barrier on the outside moves out
@@ -1874,6 +1874,7 @@ function gltfLoader() {
   }
   return L;
 }
+if (window.THREE.GLTFLoader) TGPRoadCar.loader = gltfLoader;
 // the street fronts a driver sees (street.js), from <tile>.walls.json; only listed tiles have one. The tile's glTF leaves those walls out,
 // so a front that fails to load fails the tile, which is then tried again.
 function streetWalls(file) {
@@ -2155,7 +2156,7 @@ function buildMeshes() {
       smoothCirc(bend, 3, 1);
       const e = ribbon(k => at(k) - sd * (0.26 + 0.24 * bend[k]), at, 1, k => cS.clone().lerp(cB, bend[k]), 0.085, r => isFinite(wl[r]) && isFinite(wl[(r + 1) % n]), false,
         new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.95, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -10 }), 6);
-      e.receiveShadow = false; e.userData.race = true;
+      e.receiveShadow = false; e.userData.race = true; (W.edgeLines = sd > 0 ? [] : W.edgeLines).push(e);
     }
   }
   else if (W.city) {
@@ -2499,8 +2500,9 @@ function mergeParts(group, keep) {
 /* ================= Car state & physics ================= */
 const setup = { level: 'easy', mode: 'solo', laps: 3, aiCount: 5, aiSkill: 0.45, map: 'terrain', width: 14, banking: true, walls: false, steerSens: 0.8, assist: true, steerMode: 'drag', autogas: false, quality: 'auto', aero: 0.5, bias: 57, tc: true, abs: true, auto: true, esc: true, brakeAssist: true, color: '#d7263d', reverse: false };
 // calibrated against 2024 F1 qualifying laps (OpenF1 telemetry, tools/f1/): ~310 km/h flat out, 0.7 g at 270 km/h, ~5.5 g fast corners
-const aeroOf = a => ({ CdA: 1.25 + a * 0.7, ClA: 3.6 + a * 2.4, front: 0.42 });
+const aeroOf = a => SPEC.cruise ? { CdA: SPEC.cda, ClA: 0.05, front: 0.45 } : ({ CdA: 1.25 + a * 0.7, ClA: 3.6 + a * 2.4, front: 0.42 });
 const car = {};
+const CZ = { on: false, auto: false, wantAuto: true, car: 'sport', col: null, lim: 50, key: '' }; // leisure mode, see czApply
 let carModel = buildCar(setup.color, false); scene.add(carModel.root); scene.add(RAIN.mesh);
 let ghostModel = buildCar(0xffffff, true); scene.add(ghostModel.root); ghostModel.root.visible = false;
 const nrm = new THREE.Vector3(), fp = new THREE.Vector3(), lp = new THREE.Vector3();
@@ -2542,7 +2544,7 @@ function physicsStep(dt, inp) {
   const gs = W.grav[loc.k];
   const surf = al < hw ? 0 : (al < hw + 1.5 && W.kerb[loc.k]) ? 1 : (gs && Math.sign(loc.lat) === gs && al < hw + 17) ? 3 : 2; c.surf = surf;
   const off = surf === 2 && W.city; // city run-off is pavement, not grass
-  const mu0 = [1.9 * ATMO.grip, 1.55 * ATMO.grip, off ? 1.05 : 0.85, 0.6][surf], crr = [0.012, 0.02, off ? 0.02 : 0.06, 0.18][surf];
+  const mu0 = [1.9 * ATMO.grip, 1.55 * ATMO.grip, off ? 1.05 : 0.85, 0.6][surf] * (sp.grip || 1), crr = [0.012, 0.02, off ? 0.02 : 0.06, 0.18][surf];
   const h = Sq(c.x, c.z, loc.k); c.y = h + surfLift(loc.k, loc.lat); normalS(c.x, c.z, loc.k, nrm);
   const cp = Math.cos(c.psi), sn = Math.sin(c.psi);
   fp.set(cp, 0, -sn); fp.addScaledVector(nrm, -fp.dot(nrm)).normalize();
@@ -2572,17 +2574,17 @@ function physicsStep(dt, inp) {
   c.thr = thr; c.brk = brk;
   const ratio = rev ? sp.rev : sp.ratios[c.gear - 1];
   let rpm = Math.abs(c.vx) / sp.rw * 60 / (2 * Math.PI) * Math.abs(ratio);
-  const launch = (c.gear === 1 || rev) ? SPEC.idle + 5200 * thr : SPEC.idle;
+  const revK = sp.limiter / 15000, launch = (c.gear === 1 || rev) ? SPEC.idle + 5200 * revK * thr * (sp.cruise ? 0.6 : 1) : SPEC.idle;
   if (rpm < launch) rpm = launch;
   c.rpm += (rpm - c.rpm) * Math.min(1, dt * 25);
   if (c.shiftT > 0) c.shiftT -= dt;
   let Fdrive = 0;
   if (c.rpm < sp.limiter && c.shiftT <= 0 && thr > 0) {
-    const P = sp.Pmax * powerCurve(c.rpm) * Math.pow(rho / 1.225, 0.25) * (rev ? 0.25 : 1), w = c.rpm * 2 * Math.PI / 60;
+    const P = sp.Pmax * powerCurve(c.rpm / revK) * Math.pow(rho / 1.225, 0.25) * (rev ? 0.25 : 1), w = c.rpm * 2 * Math.PI / 60;
     Fdrive = thr * (P / w) * ratio * sp.eta / sp.rw;
   }
   const sv = Math.abs(c.vx) > 0.25 ? Math.sign(c.vx) : 0;
-  const engBrake = -sv * (1 - thr) * 1800 * (c.rpm / 15000);
+  const engBrake = -sv * (1 - thr) * 1800 * (c.rpm / sp.limiter) * (sp.cruise ? 0.6 : 1);
   let bF = brk * sp.maxBrake * setup.bias / 100, bR = brk * sp.maxBrake * (1 - setup.bias / 100);
   const capF = muF * Fzf, capR = muR * Fzr;
   // lateral force the tyres are currently asked for; ABS and TC leave room for it on the friction circle
@@ -2624,7 +2626,7 @@ function physicsStep(dt, inp) {
   const pF = Math.abs(FyF) * spd * Math.abs(Math.sin(aF)) + Math.abs(FxF) * (lockF ? spd : 0.03 * spd);
   const pR = Math.abs(FyR) * spd * Math.abs(Math.sin(aR)) + Math.abs(FxR) * (spin ? 5 + 0.2 * spd : c.tcAct ? 2.5 : 0.025 * spd);
   const cool = 0.0075 * (1 + spd / 25);
-  c.tf += (pF / 30000 - cool * (c.tf - AMBIENT)) * dt; c.tr += (pR / 30000 - cool * (c.tr - AMBIENT)) * dt;
+  if (sp.cruise) c.tf = c.tr = 95; else c.tf += (pF / 30000 - cool * (c.tf - AMBIENT)) * dt; if (!sp.cruise) c.tr += (pR / 30000 - cool * (c.tr - AMBIENT)) * dt;
   // resistances
   const Froll = sv * crr * (Fzf + Fzr);
   const Fdx = spd > 0.01 ? -drag * c.vx / spd : 0, Fdy = spd > 0.01 ? -drag * c.vy / spd : 0;
@@ -2961,7 +2963,7 @@ function oppKnock() {
 const DMG = { FW: 1, RW: 2, W0: 4 }, DMG_NAME = { 1: '前翼', 2: '尾翼', 4: '左前輪', 8: '右前輪', 16: '左後輪', 32: '右後輪' };
 let CHIP = null;
 function crashDamage(mdl, c, lx, lz, dv, other, opp) {
-  if (!mdl || dv < 5) return;
+  if (!mdl || dv < 5 || mdl.road) return; // road cars keep their parts
   const host = c || opp, now = state.t; if (host.dmgT && now >= host.dmgT && now - host.dmgT < 0.25) return; host.dmgT = now; /* a new race restarts state.t: an old stamp must not block it */
   const root = mdl.root; root.updateMatrixWorld(true);
   const vel = new THREE.Vector3();
@@ -3024,13 +3026,20 @@ function gearLogic(dt, inp) {
   if (c.gear >= 1 && spd < 0.6 && inp.brk > 0.5 && inp.thr < 0.05) { c.revT += dt; if (c.revT > 0.6) { c.gear = -1; c.revT = 0; } } else if (c.gear >= 1) c.revT = 0;
   if (c.gear === -1 && inp.thr > 0.3 && c.vx > -0.6) c.gear = 1;
   if (c.gear < 1) return;
+  if (sp.cruise) { // an easy automatic: early upshifts with a light foot, kicks down with a heavy one
+    if (c.shiftT > 0 || state.t - (c.shiftAt || -9) < 0.7 && state.t >= (c.shiftAt || 0)) return;
+    const top = sp.ratios.length, up = sp.limiter * (0.29 + 0.6 * Math.max(0, inp.thr - 0.25) / 0.75), dn = sp.limiter * (0.13 + 0.17 * inp.thr);
+    if (c.gear < top && c.rpm > up && c.rpm * sp.ratios[c.gear] / sp.ratios[c.gear - 1] > sp.idle * 1.15) { c.gear++; c.shiftT = 0.16; c.shiftAt = state.t; }
+    else if (c.gear > 1 && c.rpm < dn && c.rpm * sp.ratios[c.gear - 2] / sp.ratios[c.gear - 1] < up * 0.92) { c.gear--; c.shiftT = 0.12; c.shiftAt = state.t; }
+    return;
+  }
   if (setup.auto && c.shiftT <= 0) {
     if (c.gear < 8 && c.rpm > sp.upAt) { c.gear++; c.shiftT = 0.05; }
     else if (c.gear > 1 && c.rpm * sp.ratios[c.gear - 2] / sp.ratios[c.gear - 1] < 11000 && c.rpm < 10500) { c.gear--; c.shiftT = 0.04; }
   }
 }
 function shift(d) {
-  const c = car; if (c.gear === -1) { if (d > 0) c.gear = 1; return; }
+  const c = car; if (SPEC.cruise) return; if (c.gear === -1) { if (d > 0) c.gear = 1; return; }
   const g = clamp(c.gear + d, 1, 8);
   if (d < 0 && c.rpm * SPEC.ratios[g - 1] / SPEC.ratios[c.gear - 1] > SPEC.limiter) return;
   if (g !== c.gear) { c.gear = g; c.shiftT = 0.05; }
@@ -3048,6 +3057,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyQ') shift(-1);
   if (e.code === 'KeyC') nextCam();
   if (e.code === 'KeyR') resetToTrack();
+  if (CZ.on) { if (e.code === 'KeyG') czAuto(!CZ.auto); if (e.code === 'KeyN') TGPCruise.station(1); if (e.code === 'KeyB') TGPCruise.track(1); if (e.code === 'Minus') czLimit(-10); if (e.code === 'Equal') czLimit(10); }
   if (e.code === 'KeyM') { muted = !muted; banner(muted ? '音效關閉' : '音效開啟', 'info'); }
   if (e.code === 'Escape') openMenu();
   if (e.code.startsWith('Arrow')) e.preventDefault();
@@ -3057,7 +3067,7 @@ addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 function readInput(dt) {
   let tK = (keys.ArrowUp || keys.KeyW || touch.gas) ? 1 : 0, bK = (keys.ArrowDown || keys.KeyS || touch.brake) ? 1 : 0;
   let sK = ((keys.ArrowLeft || keys.KeyA || touch.l) ? 1 : 0) - ((keys.ArrowRight || keys.KeyD || touch.r) ? 1 : 0);
-  let analog = false;
+  let analog = false; const thr0 = inp.thr, brk0 = inp.brk;
   const pads = navigator.getGamepads ? navigator.getGamepads() : [];
   for (const p of pads) {
     if (!p) continue;
@@ -3067,15 +3077,16 @@ function readInput(dt) {
     for (const i of [0, 1, 2, 3, 4, 5, 9]) { const now = pr(i); if (now && !was(i)) { if (i === 5 || i === 1) shift(1); if (i === 4 || i === 2) shift(-1); if (i === 0) drsReq = true; if (i === 3) camMode = (camMode + 1) % 3; if (i === 9) openMenu(); } padPrev[p.index + ':' + i] = now; }
   }
   if (touch.sActive) { const a = Math.abs(touch.steer); sK = Math.sign(touch.steer) * Math.pow(Math.max(0, a - 0.04) / 0.96, 1.25); }
+  if (CZ.on && state.mode === 'race') { if (CZ.auto && (Math.abs(sK) > 0.12 || bK > 0.12)) czAuto(false); if (!CZ.auto && setup.autogas && car.gear !== -1) tK = bK > 0 ? 0 : clamp((CZ.lim / 3.6 - car.vx) * 0.5 + 0.12, 0, 0.7); }
   inp.uB = bK; // what the player pressed, before auto throttle and the brake assist
-  if (setup.autogas && car.gear !== -1 && state.mode === 'race') tK = bK > 0 ? 0 : 1;
+  if (setup.autogas && !CZ.on && car.gear !== -1 && state.mode === 'race') tK = bK > 0 ? 0 : 1;
   if (RACE.done) { tK = 0; bK = 0.35; sK = 0; }
   if (analog) { inp.thr = tK; inp.brk = bK; }
   else { inp.thr += clamp(tK - inp.thr, -8 * dt, 5 * dt); inp.brk += clamp(bK - inp.brk, -10 * dt, 8 * dt); }
   inp.steer = sK;
   autoRecover(dt, inp); // automatic throttle: back off a barrier the car is stuck against
   // full lock is limited to what the tyres can use at this speed: Ackermann angle for the available lateral grip plus a small slip margin
-  const spd = Math.hypot(car.vx, car.vy), aAvail = 1.7 * G * (1 + (car.down || 0) / (SPEC.m * G));
+  const spd = Math.hypot(car.vx, car.vy), aAvail = 1.7 * (SPEC.grip || 1) * G * (1 + (car.down || 0) / (SPEC.m * G));
   const easy = setup.level === 'easy';
   const vmax = Math.min(0.3, SPEC.L * aAvail * (easy ? 0.85 : 1) / Math.max(spd * spd, 1) + (easy ? 0.01 : 0.02)) * setup.steerSens;
   const target = inp.steer * vmax, away = Math.abs(target) < Math.abs(car.steerUser) || target * car.steerUser < 0;
@@ -3087,6 +3098,7 @@ function readInput(dt) {
   car.delta = clamp(car.steerUser + assist, -0.34, 0.34);
   // braking assist: slow to the speed the corner ahead allows (the computer drivers' profile, with a margin)
   car.baAct = false;
+  if (CZ.on && CZ.auto && state.mode === 'race') { inp.thr = thr0; inp.brk = brk0; czDrive(dt, tK); return; }
   if (setup.brakeAssist && state.mode === 'race' && RACE.prof && car.gear !== -1) {
     const vT = RACE.prof[car.k] * 0.94;
     if (spd > vT + 0.5) { inp.brk = Math.max(inp.brk, clamp((spd - vT) / 6, 0.25, 1)); inp.thr = 0; car.baAct = true; }
@@ -3099,7 +3111,7 @@ function readInput(dt) {
 const REC_STEER = 0.8; // hands off the wheel while reversing near the left barrier (lat > 0): steer left, which swings the nose to the right, back along the road (改: the spec had the opposite sign, which turned the car further into the barrier); mirrored on the right
 const REC = { phase: 'drive', t: 0, x0: 0, z0: 0, activeRev: false };
 function autoRecover(dt, inp) {
-  if (!setup.autogas || state.mode !== 'race') { REC.phase = 'drive'; REC.t = 0; REC.activeRev = false; return; }
+  if (!setup.autogas || state.mode !== 'race' || CZ.auto && CZ.on) { REC.phase = 'drive'; REC.t = 0; REC.activeRev = false; return; }
   // 改: raceUpdate() clears car.hit at the end of every frame, before the next frame reads the input, so car.hit is always 0
   // here; physicsStep() keeps the time of the last barrier contact in car.wallT
   const touching = car.hit > 0 || state.t - (car.wallT === undefined ? -9 : car.wallT) < 0.25;
@@ -3199,6 +3211,7 @@ function resetToTrack() {
   const loc = trackLocate(car.x, car.z, car.k); placeCar(loc.k, 0, true); repairCar(carModel, car); banner('回到賽道', 'info');
 }
 function raceUpdate() {
+  if (CZ.on) { car.hit = 0; state.lastK = car.k; return; } // no laps, no records
   const n = W.n, k = car.k, lk = state.lastK, t = state.t - state.lapStart, fwd = (k - lk + n) % n;
   if (fwd > 0 && fwd < n / 2) {
     if (k < lk) finishLap();
@@ -3330,10 +3343,10 @@ function updateCarVisual() {
   const cp = Math.cos(c.psi), sn = Math.sin(c.psi);
   fp.set(cp, 0, -sn); fp.addScaledVector(nrm, -fp.dot(nrm)).normalize(); rt.crossVectors(fp, nrm);
   m4.makeBasis(fp, nrm, rt); mdl.root.quaternion.setFromRotationMatrix(m4); mdl.root.position.set(c.x, c.y, c.z);
-  mdl.body.rotation.set(clamp(c.ays * 0.0005, -0.03, 0.03), 0, clamp(c.axs * 0.0006, -0.035, 0.02));
+  const roll = CZ.on ? 6 : 1; mdl.body.rotation.set(clamp(c.ays * 0.0005 * roll, -0.03, 0.03), 0, clamp(c.axs * 0.0006 * roll, -0.03, 0.02)); // road cars lean on soft springs
   for (const w of mdl.wheels) { w.spin.rotation.z = -c.wheelRot; if (w.front) w.pivot.rotation.y = c.delta; if (w.mark) w.mark.visible = Math.abs(c.vx) < 14; }
   mdl.flap.rotation.z = c.drs ? 0.55 : 0;
-  mdl.light.visible = c.brk > 0.1;
+  mdl.light.visible = c.brk > (CZ.on ? 0.02 : 0.1);
   // keep the shadow camera centred on the car
   const sx = c.x + fp.x * 28, sz = c.z + fp.z * 28; sun.target.position.set(sx, c.y, sz); sun.position.set(sx + SUN_DIR.x * 300, c.y + SUN_DIR.y * 300, sz + SUN_DIR.z * 300);
   farShadow(c.x + fp.x * 130, c.y, c.z + fp.z * 130);
@@ -3347,14 +3360,14 @@ function updateCamera(dt) {
     if (slot !== tvCam.k) { tvCam.k = slot; const sd = (slot / gap) & 1 ? 1 : -1, off = ((sd > 0 ? W.hwL : W.hwR)[slot] || 6) + 6, x = W.x[slot] + W.lx[slot] * off * sd, z = W.z[slot] + W.lz[slot] * off * sd; tvCam.pos.set(x, Sq(x, z, slot) + 5.5, z); }
     camPos.copy(tvCam.pos); camLook.copy(root.position); camLook.y += 0.6;
   } else if (camMode === 0 || camMode === 1) {
-    const back = camMode === 0 ? 7.2 : 13, up = camMode === 0 ? 2.5 : 5.2;
+    const back = (camMode === 0 ? 7.2 : 13) - (CZ.on ? 0.9 : 0), up = camMode === 0 ? (CZ.on ? 2.15 : 2.5) : 5.2;
     if (!camInit) camFwd.copy(fwd); else camFwd.lerp(fwd, 1 - Math.exp(-dt * 6)).normalize();
     const want = new THREE.Vector3().copy(root.position).addScaledVector(camFwd, -back); want.y += up;
     const gh = Sq(want.x, want.z, c.k) + 1.2; if (want.y < gh) want.y = gh;
     if (!camInit) camPos.copy(want); else camPos.lerp(want, 1 - Math.exp(-dt * 12));
     camLook.copy(root.position).addScaledVector(camFwd, 4); camLook.y += 0.9;
   } else {
-    const local = camMode === 2 ? [-0.05, 1.12, 0] : camMode === 3 ? [0.12, 0.9, 0] : [3.1, 0.32, 0], ahead = camMode === 2 ? [10, 0.85, 0] : camMode === 3 ? [10, 0.75, 0] : [12, 0.3, 0];
+    const local = CZ.on ? [[0.62, 1.42, 0], [1.05, 1.22, 0], [2.42, 0.6, 0]][camMode - 2] : camMode === 2 ? [-0.05, 1.12, 0] : camMode === 3 ? [0.12, 0.9, 0] : [3.1, 0.32, 0], ahead = camMode === 2 ? [10, 0.85, 0] : camMode === 3 ? [10, 0.75, 0] : [12, 0.3, 0];
     camPos.set(...local).applyQuaternion(root.quaternion).add(root.position);
     camLook.set(...ahead).applyQuaternion(root.quaternion).add(root.position);
   }
@@ -3489,20 +3502,22 @@ function setVolume(v, save = true) {
 }
 ['#vol', '#pVol'].forEach(id => $(id).addEventListener('input', e => { setVolume(+e.target.value / 100); if (volume > 0 && muted) { muted = false; $('#sound').checked = true; } }));
 function updateAudio() {
-  if (!eng) return; const t = AC.currentTime, c = car, f = c.rpm / 60 * 3, spd = Math.hypot(c.vx, c.vy);
+  if (!eng) return; const road = CZ.on, play = road && !muted && (state.mode === 'race' || state.mode === 'lights');
+  if (road) TGPCruise.engineStart(AC, eng.master, CZ.car); TGPCruise.engine(car.rpm, car.thr, play); TGPCruise.live(road && (state.mode === 'race' || state.mode === 'lights'));
+  const t = AC.currentTime, c = car, f = c.rpm / 60 * 3, spd = Math.hypot(c.vx, c.vy);
   eng.o1.frequency.setTargetAtTime(f, t, 0.015); eng.o2.frequency.setTargetAtTime(f / 2, t, 0.015); eng.o3.frequency.setTargetAtTime(f * 1.005, t, 0.015);
   eng.filt.frequency.setTargetAtTime(700 + c.thr * 2600 + c.rpm * 0.08, t, 0.03);
   const on = !muted && state.mode !== 'menu' && state.mode !== 'menu0';
-  eng.g.gain.setTargetAtTime(on ? 0.05 + 0.11 * c.thr : 0, t, 0.05);
-  eng.ng.gain.setTargetAtTime(on ? Math.min(0.12, spd * spd / 80000) + (c.surf >= 2 && spd > 3 ? 0.05 : 0) + ((c.spin || c.lockF) && spd > 5 ? 0.06 : 0) : 0, t, 0.08);
+  eng.g.gain.setTargetAtTime(on && !road ? 0.05 + 0.11 * c.thr : 0, t, 0.05);
+  eng.ng.gain.setTargetAtTime(on ? (road ? Math.min(0.03, spd * 0.0009) : Math.min(0.12, spd * spd / 80000)) + (c.surf >= 2 && spd > 3 ? 0.05 : 0) + ((c.spin || c.lockF) && spd > 5 ? 0.06 : 0) : 0, t, 0.08);
 }
 
 /* ================= Setup UI ================= */
 let mapDirty = true;
 const COLORS = ['#d7263d', '#1f5bff', '#ff8a00', '#12a596', '#e3e7ec', '#1b1d22'];
 const sw = $('#swatches');
-COLORS.forEach(cl => { const b = document.createElement('button'); b.type = 'button'; b.className = 'sw' + (cl === setup.color ? ' sel' : ''); b.style.background = cl; b.setAttribute('aria-label', '車色 ' + cl); b.onclick = () => { setup.color = cl; sw.querySelectorAll('.sw').forEach(x => x.classList.toggle('sel', x === b)); recolor(); }; sw.appendChild(b); });
-function recolor() { scene.remove(carModel.root); carModel = buildCar(setup.color, false); scene.add(carModel.root); }
+COLORS.forEach(cl => { const b = document.createElement('button'); b.type = 'button'; b.className = 'sw' + (cl === setup.color ? ' sel' : ''); b.style.background = cl; b.setAttribute('aria-label', '車色 ' + cl); b.onclick = () => { setup.color = cl; CZ.col = cl; sw.querySelectorAll('.sw').forEach(x => x.classList.toggle('sel', x === b)); recolor(); }; sw.appendChild(b); });
+function recolor() { scene.remove(carModel.root); carModel = CZ.on ? TGPRoadCar.build(CZ.car, CZ.col, TEX.contact) : buildCar(setup.color, false); scene.add(carModel.root); }
 function syncLabels() {
   $('#oSize').textContent = (+$('#size').value / 1000).toFixed(1) + ' km';
   $('#oRange').textContent = TER.meters ? TER.range + ' m' : $('#range').value + ' m';
@@ -3705,6 +3720,7 @@ function updateStartBtn() {
     $('#btnStart').disabled = !ok || !inRoom || !NET.isHost || !netCanHost();
     $('#btnStart').textContent = !inRoom ? '先加入房間' : NET.isHost ? `開始比賽（${n} 人）` : '等待房主開始';
   }
+  if (setup.mode === 'cruise') $('#btnStart').textContent = '開始逛街';
   $('#btnResume').hidden = !(state.mode === 'menu' && !mapDirty);
   $('#tutReplay').disabled = !ok; // the lesson runs solo, so only the track matters
 }
@@ -3725,14 +3741,15 @@ function resume() { if (mapDirty && !$('#setup').hidden) return; $('#setup').hid
 function keepAwake() { try { if (navigator.wakeLock && !wakeLock) navigator.wakeLock.request('screen').then(l => { wakeLock = l; l.addEventListener('release', () => { wakeLock = null; }); }).catch(() => {}); } catch (e) { /* not offered here */ } }
 function startRace(fromNet) {
   if (setup.mode === 'online' && !fromNet) { if (!NET.room2 || !NET.isHost) return; if (!netCanHost()) return; netHostGo(); return; }
-  readSetup(); startAudio(); keepAwake();
+  readSetup(); startAudio(); keepAwake(); if (setup.mode === 'cruise' && AC) { TGPCruise.radioInit(AC, eng.master); TGPCruise.live(true); } // inside the tap, or phones refuse to play
   const go = () => {
-    if (mapDirty) { buildWorld(); mapDirty = false; }
-    resetRace(); camInit = false; autoHold(4);
-    setupGrid(); if (!RACE.on) loadBest();
+    if (mapDirty) { czApply(false); buildWorld(); mapDirty = false; } // the guide line is always worked out for the racing car
+    czApply(setup.mode === 'cruise'); resetRace(); camInit = false; autoHold(4);
+    setupGrid(); if (!RACE.on && !CZ.on) loadBest();
     $('#setup').hidden = true; $('#pause').hidden = true; $('#busy').hidden = true;
     state.mode = 'lights'; state.lightsT = 0; state.lightsOut = 4.2 + Math.random() * 1.2; $('#lights').hidden = false;
     NOTE.road = ''; NOTE.pending = '';
+    if (CZ.on) { state.mode = 'race'; state.t = 0; $('#lights').hidden = true; state.lastK = car.k; czAuto(CZ.wantAuto, true); return; } // no start lights: just drive off
     if (setup.preview !== false && setup.mode !== 'online' && W.corners && !TUT.on) startPreview();
     if (COARSE && innerHeight > innerWidth && state.mode !== 'preview') banner('橫向握持手機，視野更寬', 'info');
   };
@@ -3757,10 +3774,11 @@ document.querySelectorAll('#steerMode button').forEach(b => b.onclick = () => { 
 document.querySelectorAll('#quality button').forEach(b => b.onclick = () => { setup.quality = b.dataset.q; document.querySelectorAll('#quality button').forEach(x => x.classList.toggle('sel', x === b)); setQuality(); savePrefs(); });
 if (document.fullscreenEnabled) { $('#btnFull').hidden = false; $('#btnFull').onclick = () => { document.documentElement.requestFullscreen().then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {}); }; }
 // per-viewer preferences
-function savePrefs() { try { localStorage.setItem('tgp-prefs', JSON.stringify({ nick: $('#nick').value, steerSens: setup.steerSens, steerMode: setup.steerMode, autogas: setup.autogas, quality: setup.quality, assist: setup.assist, sound: !muted, level: setup.level, volume, turnHints: setup.turnHints, preview: setup.preview, lineGuide: setup.lineGuide, photoFacades: !!setup.photoFacades, tod: ATMO.tod, rain: ATMO.rain, cloud: ATMO.cloud, sky2: 1, tut: TUT.done, wideCorners: setup.wideCorners })); } catch (e) { /* storage unavailable */ } }
+function savePrefs() { try { localStorage.setItem('tgp-prefs', JSON.stringify({ nick: $('#nick').value, steerSens: setup.steerSens, steerMode: setup.steerMode, autogas: setup.autogas, quality: setup.quality, assist: setup.assist, sound: !muted, level: setup.level, volume, turnHints: setup.turnHints, preview: setup.preview, lineGuide: setup.lineGuide, photoFacades: !!setup.photoFacades, tod: ATMO.tod, rain: ATMO.rain, cloud: ATMO.cloud, sky2: 1, tut: TUT.done, wideCorners: setup.wideCorners, cz: { car: CZ.car, col: CZ.col, lim: CZ.lim, auto: CZ.wantAuto, st: TGPCruise.RD.st } })); } catch (e) { /* storage unavailable */ } }
 function loadPrefs() {
   try {
     const p = JSON.parse(localStorage.getItem('tgp-prefs') || 'null'); if (!p) return;
+    if (p.cz) { if (TGPRoadCar.CARS[p.cz.car]) CZ.car = p.cz.car; CZ.col = p.cz.col || null; CZ.lim = clamp(+p.cz.lim || 50, 20, 90); CZ.wantAuto = p.cz.auto !== false; TGPCruise.RD.st = clamp(p.cz.st | 0, 0, TGPCruise.STATIONS.length - 1); }
     if (p.nick) $('#nick').value = p.nick; if (p.steerSens) $('#steer').value = p.steerSens; if (p.steerMode) setup.steerMode = p.steerMode; if (p.quality) setup.quality = p.quality; if (p.level === 'pro' || p.level === 'easy') setup.level = p.level;
     $('#autogas').checked = !!p.autogas; if (typeof p.wideCorners === 'boolean') $('#wideCorners').checked = p.wideCorners; $('#assist').checked = p.assist !== false; $('#sound').checked = p.sound !== false; if (typeof p.volume === 'number') $('#vol').value = Math.round(p.volume * 100); if (p.turnHints === false) $('#turnHints').checked = false; if (p.preview === false) $('#previewOn').checked = false; if (p.lineGuide === false) $('#lineGuide').checked = false; if (ATMO_P[p.tod]) { ATMO.tod = p.tod; $('#tod').value = p.tod; } if (p.rain) { ATMO.rain = true; ATMO.cloud = false; $('#weather').value = 'rain'; } else if (p.cloud && p.sky2) { ATMO.cloud = true; $('#weather').value = 'overcast'; } TUT.done = !!p.tut; if (p.photoFacades) { $('#photoFacades').checked = true; setup.photoFacades = true; }
     document.querySelectorAll('#quality button').forEach(x => x.classList.toggle('sel', x.dataset.q === setup.quality));
@@ -3858,7 +3876,7 @@ function gridSlot(i) { const n = W.n; return { k: ((n - 8 - i * 5) % n + n) % n,
 // Speed a path allows at each sample: cornering limit with downforce, then braking (backward) and traction (forward) passes.
 // K = |curvature| along the path, step[k] = path length from sample k to k + 1
 function speedProfile(K, step) {
-  const n = W.n, ae = aeroOf(0.5), kA = 0.5 * 1.2 * ae.ClA / SPEC.m, mu = 1.72 * ATMO.grip, v = new Float32Array(n); // below the tyres' tarmac peak (1.9): this pace also sets the beginner brake assist
+  const n = W.n, ae = aeroOf(0.5), kA = 0.5 * 1.2 * ae.ClA / SPEC.m, mu = 1.72 * ATMO.grip * (SPEC.grip || 1), v = new Float32Array(n); // below the tyres' tarmac peak (1.9): this pace also sets the beginner brake assist
   for (let k = 0; k < n; k++) v[k] = Math.min(94, K[k] > mu * kA + 1e-5 ? Math.sqrt(mu * G / (K[k] - mu * kA)) : 94);
   for (let pass = 0; pass < 3; pass++) {
     for (let i = 2 * n - 1; i >= 0; i--) { const k = i % n, nk = (k + 1) % n, ab = mu * (G + kA * v[nk] * v[nk]) * 0.82; v[k] = Math.min(v[k], Math.sqrt(v[nk] * v[nk] + 2 * ab * step[k])); }
@@ -3937,8 +3955,8 @@ const accelAt = v => clamp(SPEC.Pmax * 0.82 / (SPEC.m * Math.max(v, 4)), 0, 12.5
 function clearOpponents() { RACE.cars.forEach(c => disposeModel(c.model)); RACE.cars = []; }
 function setupGrid() {
   clearOpponents(); $('#results').hidden = true;
-  RACE.on = setup.mode !== 'solo'; RACE.done = false; RACE.finT = NaN;
-  if (!RACE.on) { placeCar(3, 0); return; }
+  RACE.on = setup.mode === 'ai' || setup.mode === 'online'; RACE.done = false; RACE.finT = NaN;
+  if (!RACE.on) { placeCar(3, 0); if (CZ.on) { TGPCruise.reset(); car.psi = Math.atan2(-W.lx[3], -W.lz[3]); } return; }
   buildProfile();
   let mySlot = 0;
   if (setup.mode === 'ai') {
@@ -4365,9 +4383,51 @@ $('#netLeave').onclick = () => netLeave();
 $('#netCopy').onclick = () => { const t = NET.code; if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => { $('#netCopy').textContent = '已複製'; setTimeout(() => { $('#netCopy').textContent = '複製代碼'; }, 1500); }).catch(() => {}); };
 $('#nick').addEventListener('change', () => { savePrefs(); netPresence(); });
 document.querySelectorAll('#raceMode button').forEach(b => b.onclick = () => { setup.mode = b.dataset.r; applyRaceMode(); });
+/* ================= Leisure mode ================= */
+// a road car on the same streets: no laps, no start lights, the car's own radio, and a cruise driver that hands over as soon as
+// the player steers or brakes. The road car's figures replace SPEC while it is out (TGPCruise.spec); the racing car's come back after.
+const F1_SPEC = Object.assign({}, SPEC), setSpec = s => { for (const k in SPEC) delete SPEC[k]; Object.assign(SPEC, s); };
+function hudCredit() { $('#hudCredit').textContent = (CZ.on ? '車輛模型：' + TGPRoadCar.CARS[CZ.car].by + ' · 電台音樂 AI 生成 · ' : '') + (W.credit || ''); }
+function czApply(on) {
+  const key = on ? CZ.car + (CZ.col || '') : ''; if (key === CZ.key) return; const was = CZ.key; CZ.key = key; CZ.on = on;
+  setSpec(on ? TGPCruise.spec(CZ.car) : F1_SPEC); recolor(); CZ.model = carModel; hudCredit(); document.body.classList.toggle('cruise', on);
+  if (!on) { CZ.auto = false; document.body.classList.remove('cz-auto'); }
+  if (W.n) { buildProfile(); analyzeCorners(); if (W.lineMesh) W.lineMesh.visible = !on && setup.lineGuide !== false; for (const e of W.edgeLines || []) e.material.opacity = on ? 0.3 : 0.95; if (PHYS.R && was !== key) physWorld(); }
+}
+function czAuto(b, quiet) {
+  CZ.auto = b; CZ.wantAuto = b; TGPCruise.reset(); if (!quiet) { banner(b ? '自動巡航' : '手動駕駛', 'info'); savePrefs(); }
+  document.body.classList.toggle('cz-auto', b); czUi();
+}
+function czLimit(d) { CZ.lim = clamp(CZ.lim + d, 20, 90); czUi(); savePrefs(); }
+function czDrive(dt, gas) {
+  const c = car, sp = SPEC; if (c.gear < 1) c.gear = 1;
+  const Fmax = sp.Pmax * powerCurve(c.rpm / (sp.limiter / 15000)) / (c.rpm * 2 * Math.PI / 60) * sp.ratios[c.gear - 1] * sp.eta / sp.rw;
+  const o = TGPCruise.drive(c, W, sp, dt, CZ.lim / 3.6 + (gas ? 4 : 0), Fmax); inp.thr += clamp(o.thr - inp.thr, -4 * dt, 1.6 * dt); inp.brk += clamp(o.brk - inp.brk, -5 * dt, 3 * dt); inp.steer = 0; c.steerUser = c.delta = o.delta;
+  if (o.lost) resetToTrack();
+}
+function czUi() {
+  if (setup.mode === 'cruise' || CZ.on) TGPRoadCar.load(CZ.car).catch(() => {}); // the model is there by the time the street is
+  const R = TGPCruise.RD, S = TGPCruise.STATIONS[R.st]; $('#czSt').textContent = S.name; $('#czTr').textContent = R.err ? '收不到訊號，請換一台' : !R.on ? '電台關閉' : S.list[R.tr][1]; $('#czPow').classList.toggle('on', R.on); $('#czPow').setAttribute('aria-pressed', R.on);
+  $('#czAuto').classList.toggle('on', CZ.auto); $('#czAuto').setAttribute('aria-pressed', CZ.auto); $('#czAuto').textContent = CZ.auto ? '自動巡航中' : '手動駕駛中'; $('#czLim').textContent = CZ.lim;
+  document.querySelectorAll('#czCars button').forEach(b => b.classList.toggle('sel', b.dataset.v === CZ.car)); document.querySelectorAll('#czStations button').forEach((b, i) => b.classList.toggle('sel', i === R.st)); document.querySelectorAll('#czDrive button').forEach(b => b.classList.toggle('sel', (b.dataset.v === '1') === CZ.wantAuto));
+}
+for (const k in TGPRoadCar.CARS) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.dataset.v = k; b.textContent = TGPRoadCar.CARS[k].name; b.onclick = () => { CZ.car = k; CZ.col = null; czUi(); savePrefs(); }; $('#czCars').appendChild(b); }
+TGPCruise.STATIONS.forEach((s, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = `${s.name}（${s.kind}）`; b.onclick = () => { TGPCruise.station(i - TGPCruise.RD.st); savePrefs(); }; $('#czStations').appendChild(b); });
+document.querySelectorAll('#czDrive button').forEach(b => b.onclick = () => { CZ.wantAuto = b.dataset.v === '1'; czUi(); savePrefs(); });
+TGPCruise.RD.onchange = czUi;
+$('#czPrev').onclick = () => { TGPCruise.station(-1); savePrefs(); }; $('#czNext').onclick = () => { TGPCruise.station(1); savePrefs(); }; $('#czSkip').onclick = () => TGPCruise.track(1); $('#czPow').onclick = () => TGPCruise.power(!TGPCruise.RD.on);
+$('#czAuto').onclick = () => czAuto(!CZ.auto); $('#czDn').onclick = () => czLimit(-10); $('#czUp').onclick = () => czLimit(10);
+// from the menu's foot in one tap: a hill circuit has no streets, so it goes to Taipei first
+$('#btnCruise').onclick = () => {
+  setup.mode = 'cruise'; applyRaceMode(); if (AC === null) startAudio(); if (AC) { TGPCruise.radioInit(AC, eng.master); TGPCruise.live(true); }
+  if (setup.map !== 'terrain') { startRace(); return; }
+  trackPts = []; selectMap('taipei'); const t0 = performance.now(), wait = () => { if (setup.map === 'taipei' && CITY.taipei && trackPts.length) startRace(); else if (performance.now() - t0 < 60000) setTimeout(wait, 100); else TGPCruise.live(false); }; wait();
+};
+
 function applyRaceMode() {
   document.querySelectorAll('#raceMode button').forEach(x => x.classList.toggle('sel', x.dataset.r === setup.mode));
-  $('#lapsGroup').hidden = setup.mode === 'solo'; $('#aiGroup').hidden = setup.mode !== 'ai'; $('#netGroup').hidden = setup.mode !== 'online';
+  $('#cruiseGroup').hidden = setup.mode !== 'cruise'; $('#btnCruise').hidden = setup.mode === 'cruise'; updateStartBtn();
+  $('#lapsGroup').hidden = setup.mode === 'solo' || setup.mode === 'cruise'; $('#aiGroup').hidden = setup.mode !== 'ai'; $('#netGroup').hidden = setup.mode !== 'online';
   if (setup.mode !== 'online' && NET.room2) netLeave();
   netUi();
 }
@@ -4493,7 +4553,7 @@ function frame(now) {
     opponentsStep(dt);
   }
   updateCarVisual();
-  if (state.mode === 'race' && !RACE.on) { recordGhost(); showGhost(); } else ghostModel.root.visible = false;
+  if (state.mode === 'race' && !RACE.on && !CZ.on) { recordGhost(); showGhost(); } else ghostModel.root.visible = false;
   const spd = Math.hypot(car.vx, car.vy);
   shake = car.surf === 3 ? Math.min(0.16, spd * 0.006) : car.surf === 2 && !W.city ? Math.min(0.1, spd * 0.003) : car.surf === 1 ? Math.min(0.05, spd * 0.0015) : 0;
   if (state.mode === 'preview') previewStep(dt);
@@ -4516,7 +4576,7 @@ function frame(now) {
 genPreset('hills', TER.seed);
 HILL_DEF = hillSig(); // the page's default terrain and road settings, before saved preferences
 newHillTrack(HILL_STD);
-loadPrefs(); applyLevel(); readSetup(); syncLabels(); applyControls(); applyRaceMode();
+loadPrefs(); czUi(); applyLevel(); readSetup(); syncLabels(); applyControls(); applyRaceMode();
 setQuality();
 loadRapier(); // crash physics: fetched while the menus are up
 if (!COARSE && innerWidth >= 900) { $('#tele').hidden = false; $('#bTele').classList.add('on'); }
