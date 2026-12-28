@@ -43,14 +43,15 @@
     { name: '深夜公路', kind: '電子', list: [['chill_garage', 'Future Garage'], ['deep_house', 'Deep House'], ['menu_ambient', 'Ambient']] },
     { name: '午後散步', kind: '輕音樂', list: [['acoustic_guitar', 'Acoustic Guitar'], ['night_piano', 'Night Piano'], ['electro_swing', 'Electro Swing']] },
   ];
-  const RD = { st: 0, tr: 0, on: true, live: false, el: null, node: null, err: false, onchange: null }, tick = () => RD.onchange && RD.onchange();
+  const RD = { vol: .6, st: 0, tr: 0, on: true, live: false, el: null, node: null, err: false, onchange: null }, tick = () => RD.onchange && RD.onchange();
   function radioInit(AC, out) { if (RD.node) return; const el = RD.el = new Audio(); el.preload = 'none'; el.addEventListener('ended', () => track(1)); el.addEventListener('error', () => { RD.err = true; tick(); }); el.addEventListener('playing', () => { RD.err = false; tick(); });
-    const n = AC.createMediaElementSource(el), g = AC.createGain(); g.gain.value = .62; n.connect(g); g.connect(out); RD.node = g; load(); }
+    const n = AC.createMediaElementSource(el), g = AC.createGain(); g.gain.value = RD.vol * 1.03; n.connect(g); g.connect(out); RD.node = g; load(); }
   function load() { if (RD.el) { RD.el.src = 'audio/radio/' + STATIONS[RD.st].list[RD.tr][0] + '.m4a'; if (RD.live && RD.on) go(); } tick(); }
   function go() { const p = RD.el && RD.el.play(); if (p) p.catch(() => { /* interrupted by the next choice, or no gesture yet: the button starts it */ }); }
   function track(d) { const l = STATIONS[RD.st].list.length; RD.tr = (RD.tr + d + l) % l; load(); }
   function station(d) { const n = STATIONS.length; RD.st = (RD.st + d + n) % n; RD.tr = Math.floor(Math.random() * STATIONS[RD.st].list.length); RD.on = true; load(); }
   function power(b) { RD.on = b; if (RD.el) { if (b && RD.live) go(); else RD.el.pause(); } tick(); }
+  function vol(d) { RD.vol = Math.round(clamp(RD.vol + d, 0, 1) * 10) / 10; if (RD.node) RD.node.gain.value = RD.vol * 1.03; tick(); }
   function live(b) { if (b === RD.live) return; RD.live = b; if (RD.el) { if (b && RD.on) go(); else RD.el.pause(); } }
 
   /* ---- automatic cruise: keeps to the right of the road at an easy pace. c: car, W: track, s: spec. Returns thr, brk, delta */
@@ -69,5 +70,5 @@
     D.stuck = v < .6 ? D.stuck + dt : 0; const lost = lon < 0 || D.stuck > 5; if (lost) reset();
     return { thr: F > 0 ? clamp(F / Fmax, 0, .85) : 0, brk: F < -200 ? clamp(-F / s.maxBrake, 0, .6) : 0, delta, lost, vt };
   }
-  window.TGPCruise = { spec, engineStart, engine, loop, STATIONS, RD, radioInit, track, station, power, live, drive, reset, pace };
+  window.TGPCruise = { spec, engineStart, engine, loop, STATIONS, RD, radioInit, track, station, power, vol, live, drive, reset, pace };
 })();

@@ -928,7 +928,7 @@ function arrowPath(left, deg) { // a stem that bends through the turn angle, wit
 function drivingNotes(k, spd, dt) {
   const n = W.n, th = $('#turnHint'), active = state.mode === 'race' || state.mode === 'lights' || state.mode === 'preview';
   let show = false;
-  if (active && !(CZ.on && CZ.auto) && (setup.turnHints !== false || TUT.on) && W.corners && W.corners.length) {
+  if (active && !W.roam && !(CZ.on && CZ.auto) && (setup.turnHints !== false || TUT.on) && W.corners && W.corners.length) {
     let best = null, bd = Infinity;
     for (const c of W.corners) { const d = ((c.entry - k + n) % n) * W.ds, inside = ((k - c.entry + n) % n) < ((c.exit - c.entry + n) % n); const dd = inside ? 0 : d; if (dd < bd) { bd = dd; best = c; } }
     const reach = Math.max(140, spd * 5);
@@ -945,13 +945,13 @@ function drivingNotes(k, spd, dt) {
   // current road, and a card when the circuit turns onto another major road
   const pill = $('#locPill');
   if (!W.real || !active) { pill.hidden = true; return; }
-  const road = W.rname[k] || ''; pill.hidden = !road; pill.textContent = '目前位置　' + road;
+  let road = W.rname[k] || ''; if (W.roam) { const st = TGPRoam.street(car.x, car.z, Math.cos(car.psi), -Math.sin(car.psi)); road = ROAM.road = st && st.r.n || ''; } pill.hidden = !road; pill.textContent = '目前位置　' + road;
   if (road && road !== NOTE.road) {
     if (road === NOTE.pending) NOTE.run += spd * dt; else { NOTE.pending = road; NOTE.run = 0; }
     if (NOTE.run > 25) {
       const first = !NOTE.road; NOTE.road = road;
       if (!first || state.mode === 'preview') {
-        let near = '', nd = 350; for (const p of W.lmPts) { const d = Math.hypot(p.x - W.x[k], p.z - W.z[k]); if (d < nd) { nd = d; near = p.n; } }
+        let near = '', nd = 350; for (const p of W.lmPts) { const d = Math.hypot(p.x - (W.roam ? car.x : W.x[k]), p.z - (W.roam ? car.z : W.z[k])); if (d < nd) { nd = d; near = p.n; } }
         $('#lcRoad').textContent = road; $('#lcNear').textContent = near ? '附近：' + near : ''; $('#locCard').classList.add('show'); NOTE.cardT = 2.6;
       }
     }
@@ -997,7 +997,7 @@ $('#lineGuide').addEventListener('change', () => { setup.lineGuide = $('#lineGui
 $('#elevated').addEventListener('change', () => { setup.elevated = $('#elevated').checked; mapDirty = true; refreshRoute(); drawEditor(); updateStartBtn(); });
 // deck height above the ground for each sample on an elevated road (0 elsewhere); W.deck is the surface height there
 function trackElevation(M) {
-  const n = W.n, E = W.elev = new Float32Array(n), D = W.deck = new Float32Array(n), br = W.real && M.env && setup.elevated ? M.env.bridges : null;
+  const n = W.n, E = W.elev = new Float32Array(n), D = W.deck = new Float32Array(n), br = W.real && M.env && setup.elevated && !W.roam ? M.env.bridges : null;
   if (br && br.length) {
     for (let k = 0; k < n; k++) {
       const tx = -W.lz[k], tz = W.lx[k]; let best = 3.5, h = 0, hit = null, abs = 0;
@@ -1032,10 +1032,11 @@ const Sq = (x, z, k) => onDeck(k) ? W.deck[k % W.n] : Hq(x, z);
 // the tyres no longer sink 5 cm into the asphalt. In the city it stays 0.05 m: the car hardly leaves the carriageway there, and
 // stepping down 2 cm onto the street mesh at every side-street opening only shook the car. Smoothstep over the 1 m past the
 // asphalt edge, so crossing it is a slope, not a step
+const ROAM = { lift: 0.05, yaw: 0, pitch: 0, drag: null, road: '', wait: false };
 function surfLift(k, lat) {
   if (!(k >= 0) || !W.n) return 0;
   k %= W.n; const al = Math.abs(lat), sd = lat > 0 ? 1 : -1, hw = sd > 0 ? W.hwL[k] : W.hwR[k];
-  if (W.city) return 0.05;
+  if (W.roam) return ROAM.lift; if (W.city) return 0.05;
   const out = al < hw + 1.5 && W.kerb[k] ? 0.09 : al >= hw + 1.5 && al < hw + 17 && W.grav[k] === sd ? 0.035 : 0;
   const w = smooth(0, 1, al - hw); // 0 on the asphalt, 1 from 1 m past its edge
   return 0.05 + (out - 0.05) * w;
@@ -1048,6 +1049,7 @@ function normalS(x, z, k, out) {
 function buildWorld() {
   const M = activeMap();
   Object.assign(W, { M, sx: M.sx, sz: M.sz, nx: M.nx, nz: M.nz, base: M.base, city: M.kind === 'city' });
+  W.roam = !!setup.roam && M.id === 'taipei'; if (W.roam) TGPRoam.open(M); // free driving: the whole map's streets, the circuit only marks where it starts
   const raw = M.raw, hw = setup.width / 2, NX = W.nx, NZ = W.nz, cx = W.sx / (NX - 1), cz = W.sz / (NZ - 1);
   W.wall = setup.walls && W.city ? hw + 3.2 : Infinity; // refined once the real widths are known
   // --- centreline
@@ -1382,7 +1384,8 @@ function buildTaipeiStreet(grp, ribbon, S) {
   // lane lines: edge lines, double yellow centre on two-way streets, dashed lane dividers, slow-lane line for scooters
   for (let r = 0; r < n; r++) {
     const hl = W.hwL[r], hr = W.hwR[r], two = W.two[r], ln = Math.max(1, W.lanes[r] || Math.round((hl + hr) / 3.4)), main = hl + hr >= 11;
-    quad(r, hl - 0.35, hl - 0.2, P.white); quad(r, -hr + 0.2, -hr + 0.35, P.white);
+    if (!W.roam || !sideStreetAt(X[r] + W.lx[r] * (hl + 0.8), Z[r] + W.lz[r] * (hl + 0.8), -W.lz[r], W.lx[r])) quad(r, hl - 0.35, hl - 0.2, P.white);
+    if (!W.roam || !sideStreetAt(X[r] - W.lx[r] * (hr + 0.8), Z[r] - W.lz[r] * (hr + 0.8), -W.lz[r], W.lx[r])) quad(r, -hr + 0.2, -hr + 0.35, P.white);
     if (near[r]) continue;
     if (two) { quad(r, -0.2, -0.08, P.yellow); quad(r, 0.08, 0.2, P.yellow); }
     const curb = main ? 1.6 : 0;
@@ -1521,6 +1524,15 @@ function inBuilding(x, z, pad) { // exact footprint test (the 4 m occupancy grid
       const dx = xj - xi, dz = zj - zi, f = clamp(((x - xi) * dx + (z - zi) * dz) / (dx * dx + dz * dz || 1), 0, 1); if (Math.hypot(x - xi - dx * f, z - zi - dz * f) < pad) near = true; }
     if (c || near) return true; }
   return false;
+}
+function buildingPush(x, z, r) { // out of the nearest wall within r metres: [normal x, normal z, depth], or null
+  inBuilding(x, z, 0); const { G, cs } = W.bldGrid; let best = null;
+  for (let a = -1; a <= 1; a += 2) for (let b = -1; b <= 1; b += 2) { const lst = G.get(Math.floor((x + a * r) / cs) + ',' + Math.floor((z + b * r) / cs)); if (!lst) continue;
+    for (const bi of lst) { const p = W.M.blds[bi].p, m = p.length / 2; let c = false, bd = 1e9, bx = 0, bz = 0;
+      for (let i = 0, j = m - 1; i < m; j = i++) { const xi = p[i * 2], zi = p[i * 2 + 1], xj = p[j * 2], zj = p[j * 2 + 1]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c;
+        const dx = xj - xi, dz = zj - zi, f = clamp(((x - xi) * dx + (z - zi) * dz) / (dx * dx + dz * dz || 1), 0, 1), ex = x - xi - dx * f, ez = z - zi - dz * f, d = Math.hypot(ex, ez); if (d < bd) { bd = d; bx = ex; bz = ez; } }
+      if (!c && bd >= r || bd < 1e-4) continue; const s = c ? -1 : 1, dep = c ? Math.min(bd + r, 1.5) : r - bd; if (!best || dep > best[2]) best = [bx / bd * s, bz / bd * s, dep]; } }
+  return best;
 }
 function clutterFree(x, z, margin = 0.6) {
   if (inBuilding(x, z, 0.4)) return false;
@@ -1674,7 +1686,7 @@ function taipeiScenery(grp) {
     const gm = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: TEX.grass, vertexColors: true, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 })); gm.receiveShadow = true; grp.add(gm);
   }
   // --- traffic lights at the circuit's signalised junctions: pole on the right-hand kerb, mast arm over the road, green name sign
-  { const sig = [];
+  if (!W.roam) { const sig = []; // free driving has working lights at every junction (roam.js)
     for (const sg of env.signals) {
       const k = nearestSample(sg.x, sg.z, 22); if (k < 0 || onDeck(k)) continue;
       if (sig.some(o => Math.min(Math.abs(o.k - k), n - Math.abs(o.k - k)) * W.ds < 25)) continue;
@@ -1960,7 +1972,15 @@ function updateLods() {
 let tileT = 0;
 // Blender tiles of the circuit: the ones within 800 m of the start line load at once, the rest one after another in a few lanes,
 // so the countdown is not held up by tiles at the far end of the lap (phones: 2 lanes)
+function roamTiles(x, z) { // free driving: the tiles around the car, as it goes
+  const R = COARSE ? 520 : 850, grp = W.group, far = t => Math.hypot(Math.max(t.x0 - x, 0, x - t.x1), Math.max(t.z0 - z, 0, z - t.z1)), L = W.tileLoad || (W.tileLoad = new Set());
+  for (const T of W.tiles.slice()) if (far(T.t) > R + 350) { W.tiles.splice(W.tiles.indexOf(T), 1); grp.remove(T.sc); L.delete(T.t.file); if (COARSE) { TILE_CACHE.delete(T.t.file); T.sc.traverse(o => { if (o.isInstancedMesh) o.dispose(); else if (o.geometry) o.geometry.dispose(); }); } }
+  if ((W.tileBusy | 0) >= (COARSE ? 2 : 4)) return;
+  const next = W.activeTiles.filter(t => !L.has(t.file) && far(t) < R).sort((a, b) => far(a) - far(b)).slice(0, (COARSE ? 2 : 4) - (W.tileBusy | 0));
+  for (const t of next) { L.add(t.file); W.tileBusy = (W.tileBusy | 0) + 1; loadTile(t.file, W.M).then(sc => { if (W.group !== grp) return; grp.add(sc); autoHold(1); W.tiles.push({ t, sc, cx: (t.x0 + t.x1) / 2, cz: (t.z0 + t.z1) / 2, r: Math.hypot(t.x1 - t.x0, t.z1 - t.z0) / 2, near: null }); }).catch(e => { L.delete(t.file); console.warn('tile', t.file, e); }).then(() => { if (W.group === grp) W.tileBusy--; }); }
+}
 function queueTiles(grp, M, x0, z0) {
+  if (W.roam) { W.tileLoad = null; W.tileBusy = 0; roamTiles(x0, z0); return; }
   const order = W.activeTiles.map(t => ({ t, d: Math.hypot((t.x0 + t.x1) / 2 - x0, (t.z0 + t.z1) / 2 - z0) })).sort((a, b) => a.d - b.d);
   let next = 0;
   const lane = () => {
@@ -1979,7 +1999,7 @@ function runLater(budgetMs) {
 }
 function updateTiles(dt) {
   if ((tileT -= dt) > 0) return; tileT = 0.3;
-  updateLods();
+  updateLods(); if (W.roam && W.tiles) roamTiles(car.x, car.z);
   if (!W.tiles || !W.tiles.length) return;
   for (const T of W.tiles) {
     const near = Math.hypot(camera.position.x - T.cx, camera.position.z - T.cz) - T.r < detailR;
@@ -1991,7 +2011,7 @@ function buildMeshes() {
   if (W.group) { scene.remove(W.group); W.group.traverse(o => { if (o.userData.tile || o.userData.keep) return; if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach(m => m.dispose()); }); }
   const grp = W.group = new THREE.Group(); scene.add(grp);
   const later = W.later = [], defer = f => later.push(() => { if (W.group === grp) f(); }); // built a few frames later, during the countdown (runLater)
-  W.activeTiles = W.real ? pickTiles(W.M) : [];
+  W.activeTiles = W.roam ? W.M.tiles : W.real ? pickTiles(W.M) : [];
   const M = W.M, NX = W.nx, NZ = W.nz, cx = W.sx / (NX - 1), cz = W.sz / (NZ - 1), H = W.H, D = W.dist, hw = setup.width / 2, n = W.n, X = W.x, Z = W.z;
   const nrm = new THREE.Vector3();
   // --- ground
@@ -2047,7 +2067,7 @@ function buildMeshes() {
   // 0.16 m above the circuit asphalt (Hq + 0.05) where a street runs along or across the lap. Streets near the circuit get a row
   // every 2 m and a column every ~2 m across (same columns along the whole street, so no T-junction cracks): they then follow
   // the ground as closely as the asphalt does and stay 0.02 m under it
-  if (W.city) defer(() => {
+  if (W.city && !W.roam) defer(() => {
     const g = ribbonGeo((push, I) => {
       const grey = lin(0x6f6f6f), nearC = (x, z) => gridSample(D, x, z) < W.hwMax + 25;
       for (const r of M.roads) {
@@ -2103,7 +2123,7 @@ function buildMeshes() {
   smoothCirc(line, 6, 2); smoothCirc(brake, 4, 2);
   const AC = 20, tmpC = new THREE.Color();
   ribbon(hR, hL, AC, (k, q) => {
-    const t = -W.hwR[k] + (W.hwL[k] + W.hwR[k]) * q / AC, dl = (t - line[k]) / 1.7, rub = Math.exp(-dl * dl) * (W.real ? 0.45 : 1), streak = brake[k] * (W.real ? 0.4 : 1) * (0.5 + 0.5 * Math.sin(t * 5.3 + k * 0.05)) * Math.exp(-dl * dl * 0.6);
+    const t = -W.hwR[k] + (W.hwL[k] + W.hwR[k]) * q / AC, dl = (t - line[k]) / 1.7, rub = Math.exp(-dl * dl) * (W.roam ? 0 : W.real ? 0.45 : 1), streak = brake[k] * (W.roam ? 0 : W.real ? 0.4 : 1) * (0.5 + 0.5 * Math.sin(t * 5.3 + k * 0.05)) * Math.exp(-dl * dl * 0.6);
     const edge = smooth((t > 0 ? W.hwL[k] : W.hwR[k]) - 1.2, t > 0 ? W.hwL[k] : W.hwR[k], Math.abs(t)) * 0.12;
     return tmpC.copy(asph).lerp(asph2, shade[k] * 0.4).multiplyScalar(1 - rub * 0.22 - streak * 0.32 + edge).clone();
   }, 0.05, null, false,
@@ -2119,7 +2139,7 @@ function buildMeshes() {
     smoothCirc(ph, 2, 1); W.linePh = ph; // the tutorial watches for the red stretches
     W.lineMesh = ribbon(k => RACE.line[k] - 0.55, k => RACE.line[k] + 0.55, 1, k => ph[k] < 0 ? cY.clone().lerp(cR, -ph[k]) : cY.clone().lerp(cG, ph[k]), 0.07, null, false,
       new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.72, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }), 6);
-    W.lineMesh.receiveShadow = false; W.lineMesh.visible = setup.lineGuide !== false;
+    W.lineMesh.receiveShadow = false; W.lineMesh.visible = setup.lineGuide !== false && !W.roam;
   }
   const gravM = new THREE.MeshStandardMaterial({ map: TEX.gravel, roughness: 1, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
   for (const sd of [1, -1]) { const keepG = r => W.grav[r] === sd && W.grav[(r + 1) % n] === sd; ribbon(sd > 0 ? hw + 1.5 : -hw - 17, sd > 0 ? hw + 17 : -hw - 1.5, 4, () => white, 0.035, keepG, false, gravM, 5); }
@@ -2131,9 +2151,9 @@ function buildMeshes() {
     ribbon(hL, k => W.hwL[k] + 1.5, 1, kerbCol, 0.09, kerbKeep, true);
     ribbon(k => -W.hwR[k] - 1.5, hR, 1, kerbCol, 0.09, kerbKeep, true);
   }
-  ribbon(hR, hL, 10, (k, q) => ((q + k) & 1) ? white : black, 0.1, r => r === 0 || r === 1, true);
+  ribbon(hR, hL, 10, (k, q) => ((q + k) & 1) ? white : black, 0.1, r => !W.roam && (r === 0 || r === 1), true);
   if (!W.real) ribbon(hR, hL, 1, () => green, 0.1, r => W.drs[r] && !W.drs[(r - 1 + n) % n], true);
-  for (let gs = 1; gs <= 6; gs++) { // starting grid slots, staggered like a real grid
+  for (let gs = 1; gs <= 6 && !W.roam; gs++) { // starting grid slots, staggered like a real grid
     const r0 = n - gs * 4, side = gs & 1 ? 1 : -1, wk = Math.min(W.hwL[r0], W.hwR[r0]);
     ribbon(side * Math.min(1.0, wk - 3), side * Math.min(4.6, wk - 0.4), 1, () => white, 0.1, r => r === r0, true);
   }
@@ -2147,8 +2167,8 @@ function buildMeshes() {
     });
     const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; grp.add(m);
   };
-  cornerMarkers(grp);
-  if (W.real) { // no barriers in the view: a line on the road along each edge shows where the circuit goes, red round the outside of a bend, unbroken across side streets
+  if (!W.roam) cornerMarkers(grp);
+  W.edgeLines = []; if (W.roam) { /* open streets: nothing marks a circuit */ } else if (W.real) { // no barriers in the view: a line on the road along each edge shows where the circuit goes, red round the outside of a bend, unbroken across side streets
     const cS = lin(0x2fc4ff), cB = lin(0xff1e0a);
     for (const sd of [1, -1]) {
       const H = sd > 0 ? W.hwL : W.hwR, A = sd > 0 ? W.apronL : W.apronR, wl = sd > 0 ? W.wallL : W.wallR, bend = new Float32Array(n), at = k => sd * (H[k] + (A ? A[k] : 0) - 0.22); // on the asphalt, just inside the kerb
@@ -2280,7 +2300,7 @@ function buildMeshes() {
     for (let [x, z, pk, kind, h, r] of M.env.trees) {
       if (Math.abs(x) > W.sx / 2 - 4 || Math.abs(z) > W.sz / 2 - 4 || !free(x, z)) continue;
       if (gridSample(D, x, z) < gridSample(HWg, x, z) + 1.4) { const q = kerb(x, z); if (!q || !free(q[0], q[1]) || gridSample(D, q[0], q[1]) < gridSample(HWg, q[0], q[1]) + 1.3) continue; [x, z] = q; } // keep the carriageway and barrier line clear
-      (pk ? park : street).push([x, z, h / 9, kind, r]); // surveyed height; the stand-in card is 8.5 m at scale 1
+      if (W.roam && TGPRoam.near(x, z, 0.35)) continue; (pk ? park : street).push([x, z, h / 9, kind, r]); // surveyed height; the stand-in card is 8.5 m at scale 1
     }
     // street-tree volume from the photos (work/calib masks): real kerb trees are pruned high and narrow, the canopy starting
     // above the traffic; the models' crowns are low and wide. Street trees only, parks keep their natural shape.
@@ -2311,7 +2331,7 @@ function buildMeshes() {
     }
     taipeiScenery(grp);
     if (W.M.occ && W.M.env) buildClutter(grp); // C: clutter at the crossings
-    if (W.M.occ && W.M.env && window.TGPLife) TGPLife.build({ W, grp, spots: CLUTTER.spots, free: clutterFree, onDeck, edge: (x, z) => Math.abs(x) > W.sx / 2 - 5 || Math.abs(z) > W.sz / 2 - 5 ? -99 : gridSample(W.dist, x, z) - gridSample(W.hwGrid, x, z), H: Hq, coarse: COARSE || qLevel === 'low' }); // people and side-street cars
+    if (W.M.occ && W.M.env && window.TGPLife) TGPLife.build({ noCars: W.roam, W, grp, spots: CLUTTER.spots, free: clutterFree, onDeck, edge: (x, z) => Math.abs(x) > W.sx / 2 - 5 || Math.abs(z) > W.sz / 2 - 5 ? -99 : gridSample(W.dist, x, z) - gridSample(W.hwGrid, x, z), H: Hq, coarse: COARSE || qLevel === 'low' }); // people and side-street cars
     if (W.M.skyline) skylineImpostors(grp, W.M.skyline);
     FACADE.promise = loadFacadePhotos(grp);
   }
@@ -2363,10 +2383,13 @@ function buildMeshes() {
   }
   applyAtmo(); // the lamps exist now
   });
+  if (W.roam) TGPRoam.init({ W, H: Hq, edge: (x, z) => gridSample(W.dist, x, z) - gridSample(W.hwGrid, x, z), free: clutterFree, inBld: (x, z) => inBuilding(x, z, 0), wall: buildingPush, tex: TEX, tint: calTint, worn: wornPaint, props: PROPS, coarse: COARSE || qLevel === 'low', grp, asphalt: W.asphalt, bound: im => window.TGPStreet ? TGPStreet.bound(im) : im }, defer);
   // --- start gantry
+  if (!W.roam) {
   const gm = new THREE.MeshStandardMaterial({ color: lin(0x2b3038), roughness: 0.5, metalness: 0.6 }), fx = -W.lz[0], fz = W.lx[0], gw = (isFinite(W.wall) ? W.wall : hw + 3);
   for (const s of [-1, 1]) { const post = new THREE.Mesh(new THREE.BoxGeometry(0.5, 7, 0.5), gm), x = X[0] + W.lx[0] * gw * s, z = Z[0] + W.lz[0] * gw * s; post.position.set(x, Hq(x, z) + 3.5, z); post.castShadow = true; post.userData.race = true; grp.add(post); }
   const beam = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.9, gw * 2 + 0.5), gm); beam.userData.race = true; beam.position.set(X[0], W.h[0] + 7, Z[0]); beam.rotation.y = Math.atan2(-fz, fx); beam.castShadow = true; grp.add(beam);
+  }
 }
 
 /* ================= Car model ================= */
@@ -2502,7 +2525,7 @@ const setup = { level: 'easy', mode: 'solo', laps: 3, aiCount: 5, aiSkill: 0.45,
 // calibrated against 2024 F1 qualifying laps (OpenF1 telemetry, tools/f1/): ~310 km/h flat out, 0.7 g at 270 km/h, ~5.5 g fast corners
 const aeroOf = a => SPEC.cruise ? { CdA: SPEC.cda, ClA: 0.05, front: 0.45 } : ({ CdA: 1.25 + a * 0.7, ClA: 3.6 + a * 2.4, front: 0.42 });
 const car = {};
-const CZ = { on: false, auto: false, wantAuto: true, car: 'sport', col: null, lim: 50, key: '' }; // leisure mode, see czApply
+const CZ = { cam: 0, from: 0, built: -1, pit: null, on: false, auto: false, wantAuto: true, car: 'sport', col: null, lim: 50, key: '' }; // leisure mode, see czApply
 let carModel = buildCar(setup.color, false); scene.add(carModel.root); scene.add(RAIN.mesh);
 let ghostModel = buildCar(0xffffff, true); scene.add(ghostModel.root); ghostModel.root.visible = false;
 const nrm = new THREE.Vector3(), fp = new THREE.Vector3(), lp = new THREE.Vector3();
@@ -2539,10 +2562,11 @@ function placeCar(k, lat = 0, keepTyres = false) {
 
 function physicsStep(dt, inp) {
   const c = car, sp = SPEC, ae = dmgAero(aeroOf(setup.aero), c.dmg);
-  const loc = trackLocate(c.x, c.z, c.k); c.k = loc.k; c.lat = loc.lat;
+  const loc = W.roam ? { k: 0, lat: 0 } : trackLocate(c.x, c.z, c.k); c.k = loc.k; c.lat = loc.lat;
   const hw = (loc.lat > 0 ? W.hwL[loc.k] : W.hwR[loc.k]) + (W.apronL ? (loc.lat > 0 ? W.apronL : W.apronR)[loc.k] : 0), al = Math.abs(loc.lat); // + the beginners' corner apron
   const gs = W.grav[loc.k];
-  const surf = al < hw ? 0 : (al < hw + 1.5 && W.kerb[loc.k]) ? 1 : (gs && Math.sign(loc.lat) === gs && al < hw + 17) ? 3 : 2; c.surf = surf;
+  if (W.roam) ROAM.on = TGPRoam.onRoad(c.x, c.z); if (W.roam) ROAM.lift += ((ROAM.on ? 0.05 : 0.17) - ROAM.lift) * Math.min(1, dt * 14);
+  const surf = W.roam ? (ROAM.on ? 0 : 2) : al < hw ? 0 : (al < hw + 1.5 && W.kerb[loc.k]) ? 1 : (gs && Math.sign(loc.lat) === gs && al < hw + 17) ? 3 : 2; c.surf = surf;
   const off = surf === 2 && W.city; // city run-off is pavement, not grass
   const mu0 = [1.9 * ATMO.grip, 1.55 * ATMO.grip, off ? 1.05 : 0.85, 0.6][surf] * (sp.grip || 1), crr = [0.012, 0.02, off ? 0.02 : 0.06, 0.18][surf];
   const h = Sq(c.x, c.z, loc.k); c.y = h + surfLift(loc.k, loc.lat); normalS(c.x, c.z, loc.k, nrm);
@@ -2642,7 +2666,7 @@ function physicsStep(dt, inp) {
   if (brk > 0.05 && Math.abs(c.vx) < 0.3 && Fdrive === 0) { c.vx *= 0.8; c.vy *= 0.8; c.r *= 0.8; }
   c.axs += ((Fx - sp.m * gLong) / sp.m - c.axs) * Math.min(1, dt * 20);
   c.ays += ((Fy - sp.m * gLat) / sp.m - c.ays) * Math.min(1, dt * 20);
-  if (PHYS.on) physStep(c, dt); else { // Rapier moves the car and resolves its contacts; otherwise as before
+  if (PHYS.on && !W.roam) physStep(c, dt); else { // Rapier moves the car and resolves its contacts; otherwise as before
   c.psi += c.r * dt;
   const dx = (c.vx * fp.x + c.vy * lp.x) * dt, dz = (c.vx * fp.z + c.vy * lp.z) * dt;
   c.x += dx; c.z += dz;
@@ -2650,7 +2674,7 @@ function physicsStep(dt, inp) {
   // the barrier points of consecutive samples (wallContact), measured where the car is now: at a sharp junction corner the
   // nearest sample's own sideways offset used to jump between the two legs and shove the car 2-4 m in one step
   // On the inside of a bend that line folds back on itself, so there the nearest sample's sideways offset is used as before.
-  if (W.col) colResolve(c, sp); else {
+  if (W.roam) { c.now = state.t; TGPRoam.hit(c, sp); } else if (W.col) colResolve(c, sp); else {
   const wc = wallContact(c.x, c.z, loc.k, loc.lat + dx * W.lx[loc.k] + dz * W.lz[loc.k]);
   if (wc && wc.d < 1.0) {
     const Lx = -wc.nx, Lz = -wc.nz, s = 1, e = 1.0 - wc.d; // L: outward normal of the barrier line at the contact
@@ -3057,7 +3081,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyQ') shift(-1);
   if (e.code === 'KeyC') nextCam();
   if (e.code === 'KeyR') resetToTrack();
-  if (CZ.on) { if (e.code === 'KeyG') czAuto(!CZ.auto); if (e.code === 'KeyN') TGPCruise.station(1); if (e.code === 'KeyB') TGPCruise.track(1); if (e.code === 'Minus') czLimit(-10); if (e.code === 'Equal') czLimit(10); }
+  if (CZ.on) { if (e.code === 'KeyG') czAuto(!CZ.auto); if (e.code === 'KeyN') TGPCruise.station(1); if (e.code === 'KeyB') TGPCruise.track(1); if (/^Digit[1-4]$/.test(e.code)) { TGPCruise.station(+e.code[5] - 1 - TGPCruise.RD.st); savePrefs(); } if (e.code === 'Comma') { TGPCruise.vol(-0.1); savePrefs(); } if (e.code === 'Period') { TGPCruise.vol(0.1); savePrefs(); } if (e.code === 'Minus') czLimit(-10); if (e.code === 'Equal') czLimit(10); }
   if (e.code === 'KeyM') { muted = !muted; banner(muted ? '音效關閉' : '音效開啟', 'info'); }
   if (e.code === 'Escape') openMenu();
   if (e.code.startsWith('Arrow')) e.preventDefault();
@@ -3074,7 +3098,7 @@ function readInput(dt) {
     const ax = p.axes[0] || 0, rt = p.buttons[7] ? p.buttons[7].value : 0, lt = p.buttons[6] ? p.buttons[6].value : 0;
     if (Math.abs(ax) > 0.08 || rt > 0.05 || lt > 0.05) { analog = true; sK = -Math.sign(ax) * Math.pow(Math.max(0, Math.abs(ax) - 0.08) / 0.92, 1.4); tK = Math.max(tK, rt); bK = Math.max(bK, lt); }
     const pr = i => p.buttons[i] && p.buttons[i].pressed, was = i => padPrev[p.index + ':' + i];
-    for (const i of [0, 1, 2, 3, 4, 5, 9]) { const now = pr(i); if (now && !was(i)) { if (i === 5 || i === 1) shift(1); if (i === 4 || i === 2) shift(-1); if (i === 0) drsReq = true; if (i === 3) camMode = (camMode + 1) % 3; if (i === 9) openMenu(); } padPrev[p.index + ':' + i] = now; }
+    for (const i of [0, 1, 2, 3, 4, 5, 9]) { const now = pr(i); if (now && !was(i)) { if (i === 5 || i === 1) shift(1); if (i === 4 || i === 2) shift(-1); if (i === 0) drsReq = true; if (i === 3) { if (CZ.on) nextCam(); else camMode = (camMode + 1) % 3; } if (i === 9) openMenu(); } padPrev[p.index + ':' + i] = now; }
   }
   if (touch.sActive) { const a = Math.abs(touch.steer); sK = Math.sign(touch.steer) * Math.pow(Math.max(0, a - 0.04) / 0.96, 1.25); }
   if (CZ.on && state.mode === 'race') { if (CZ.auto && (Math.abs(sK) > 0.12 || bK > 0.12)) czAuto(false); if (!CZ.auto && setup.autogas && car.gear !== -1) tK = bK > 0 ? 0 : clamp((CZ.lim / 3.6 - car.vx) * 0.5 + 0.12, 0, 0.7); }
@@ -3088,18 +3112,18 @@ function readInput(dt) {
   // full lock is limited to what the tyres can use at this speed: Ackermann angle for the available lateral grip plus a small slip margin
   const spd = Math.hypot(car.vx, car.vy), aAvail = 1.7 * (SPEC.grip || 1) * G * (1 + (car.down || 0) / (SPEC.m * G));
   const easy = setup.level === 'easy';
-  const vmax = Math.min(0.3, SPEC.L * aAvail * (easy ? 0.85 : 1) / Math.max(spd * spd, 1) + (easy ? 0.01 : 0.02)) * setup.steerSens;
+  const vmax = Math.min(CZ.on ? 0.55 : 0.3, SPEC.L * aAvail * (easy ? 0.85 : 1) / Math.max(spd * spd, 1) + (easy ? 0.01 : 0.02)) * setup.steerSens;
   const target = inp.steer * vmax, away = Math.abs(target) < Math.abs(car.steerUser) || target * car.steerUser < 0;
   // keys build lock over 0.4 s (0.25 s for beginners), release in 0.15 s; analog and touch follow in 0.08 s (0.15 s for beginners)
   const rate = vmax / (analog || touch.sActive ? (easy ? 0.15 : 0.08) : away ? 0.15 : easy ? 0.25 : 0.4);
   car.steerUser += clamp(target - car.steerUser, -rate * dt, rate * dt);
   // steering assist: counter-steer into a rear slide, the way a driver catches oversteer
   const assist = setup.assist && spd > 8 ? clamp(0.9 * car.aR, -0.12, 0.12) : 0;
-  car.delta = clamp(car.steerUser + assist, -0.34, 0.34);
+  car.delta = clamp(car.steerUser + assist, CZ.on ? -0.58 : -0.34, CZ.on ? 0.58 : 0.34);
   // braking assist: slow to the speed the corner ahead allows (the computer drivers' profile, with a margin)
   car.baAct = false;
   if (CZ.on && CZ.auto && state.mode === 'race') { inp.thr = thr0; inp.brk = brk0; czDrive(dt, tK); return; }
-  if (setup.brakeAssist && state.mode === 'race' && RACE.prof && car.gear !== -1) {
+  if (setup.brakeAssist && !W.roam && state.mode === 'race' && RACE.prof && car.gear !== -1) {
     const vT = RACE.prof[car.k] * 0.94;
     if (spd > vT + 0.5) { inp.brk = Math.max(inp.brk, clamp((spd - vT) / 6, 0.25, 1)); inp.thr = 0; car.baAct = true; }
   }
@@ -3111,7 +3135,7 @@ function readInput(dt) {
 const REC_STEER = 0.8; // hands off the wheel while reversing near the left barrier (lat > 0): steer left, which swings the nose to the right, back along the road (改: the spec had the opposite sign, which turned the car further into the barrier); mirrored on the right
 const REC = { phase: 'drive', t: 0, x0: 0, z0: 0, activeRev: false };
 function autoRecover(dt, inp) {
-  if (!setup.autogas || state.mode !== 'race' || CZ.auto && CZ.on) { REC.phase = 'drive'; REC.t = 0; REC.activeRev = false; return; }
+  if (!setup.autogas || state.mode !== 'race' || W.roam || CZ.auto && CZ.on) { REC.phase = 'drive'; REC.t = 0; REC.activeRev = false; return; }
   // 改: raceUpdate() clears car.hit at the end of every frame, before the next frame reads the input, so car.hit is always 0
   // here; physicsStep() keeps the time of the last barrier contact in car.wallT
   const touching = car.hit > 0 || state.t - (car.wallT === undefined ? -9 : car.wallT) < 0.25;
@@ -3206,8 +3230,10 @@ function startLap() {
   state.lap++; state.lapStart = state.t; state.valid = true; state.secIdx = 0; state.secStart = state.t; state.secCur = [NaN, NaN, NaN];
   state.ghostRec = []; state.curTimes = new Float32Array(W.n).fill(-1);
 }
+function roamPlace(x, z, hx, hz) { placeCar(0, 0, true); const p = TGPRoam.spot(x, z, hx, hz); Object.assign(car, p); car.y = Hq(car.x, car.z) + 0.05; camInit = false; } // onto the nearest lane, facing along it
 function resetToTrack() {
   if (state.mode !== 'race') return;
+  if (W.roam) { roamPlace(car.x, car.z, Math.cos(car.psi), -Math.sin(car.psi)); banner('回到路上', 'info'); return; }
   const loc = trackLocate(car.x, car.z, car.k); placeCar(loc.k, 0, true); repairCar(carModel, car); banner('回到賽道', 'info');
 }
 function raceUpdate() {
@@ -3332,7 +3358,9 @@ function banner(txt, kind) { const b = $('#banner'); b.textContent = txt; b.clas
 /* ================= Visuals ================= */
 let camMode = 0;
 const CAMS = ['追車視角', '遠景追車', '車手視角', '鼻錐視角', '前翼低視角', '轉播視角'];
-function nextCam() { camMode = (camMode + 1) % CAMS.length; camInit = false; tvCam.k = -1; banner(CAMS[camMode], 'info'); }
+const CZ_CAMS = [['車內視角', 2], ['車外視角', 0], ['遠景視角', 1]];
+function czCam(i) { CZ.cam = i; camMode = CZ_CAMS[i][1]; camInit = false; ROAM.yaw = ROAM.pitch = 0; document.body.classList.toggle('cz-in', CZ.on && i === 0); }
+function nextCam() { if (CZ.on) { czCam((CZ.cam + 1) % 3); banner(CZ_CAMS[CZ.cam][0], 'info'); savePrefs(); return; } camMode = (camMode + 1) % CAMS.length; camInit = false; tvCam.k = -1; banner(CAMS[camMode], 'info'); }
 const tvCam = { k: -1, pos: new THREE.Vector3() };
 const m4 = new THREE.Matrix4(), rt = new THREE.Vector3(), camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), camFwd = new THREE.Vector3(1, 0, 0), tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
 let camInit = false, shake = 0;
@@ -3345,6 +3373,7 @@ function updateCarVisual() {
   m4.makeBasis(fp, nrm, rt); mdl.root.quaternion.setFromRotationMatrix(m4); mdl.root.position.set(c.x, c.y, c.z);
   const roll = CZ.on ? 6 : 1; mdl.body.rotation.set(clamp(c.ays * 0.0005 * roll, -0.03, 0.03), 0, clamp(c.axs * 0.0006 * roll, -0.03, 0.02)); // road cars lean on soft springs
   for (const w of mdl.wheels) { w.spin.rotation.z = -c.wheelRot; if (w.front) w.pivot.rotation.y = c.delta; if (w.mark) w.mark.visible = Math.abs(c.vx) < 14; }
+  if (CZ.on && CZ.pit) { const inside = camMode === 2 && state.mode !== 'menu0' && !window.TGP_CAM; mdl.body.visible = !inside; for (const w of mdl.wheels) w.pivot.visible = !inside; CZ.pit.root.visible = inside; }
   mdl.flap.rotation.z = c.drs ? 0.55 : 0;
   mdl.light.visible = c.brk > (CZ.on ? 0.02 : 0.1);
   // keep the shadow camera centred on the car
@@ -3366,6 +3395,10 @@ function updateCamera(dt) {
     const gh = Sq(want.x, want.z, c.k) + 1.2; if (want.y < gh) want.y = gh;
     if (!camInit) camPos.copy(want); else camPos.lerp(want, 1 - Math.exp(-dt * 12));
     camLook.copy(root.position).addScaledVector(camFwd, 4); camLook.y += 0.9;
+  } else if (CZ.on && CZ.pit && camMode === 2) { // the driver's seat; dragging the view looks around
+    if (!ROAM.drag) { const k = Math.exp(-dt * 5); ROAM.yaw *= k; ROAM.pitch *= k; }
+    const e = CZ.pit.eye, tall = camera.aspect < 0.9, y = ROAM.yaw - (tall ? 0.10 : 0.05), p = ROAM.pitch - (tall ? 0.16 : 0.10) + clamp(c.axs * 0.002, -0.012, 0.012);
+    camPos.set(e[0], e[1], e[2]).applyQuaternion(root.quaternion).add(root.position); camLook.set(e[0] + Math.cos(y) * Math.cos(p), e[1] + Math.sin(p), e[2] - Math.sin(y) * Math.cos(p)).applyQuaternion(root.quaternion).add(root.position);
   } else {
     const local = CZ.on ? [[0.62, 1.42, 0], [1.05, 1.22, 0], [2.42, 0.6, 0]][camMode - 2] : camMode === 2 ? [-0.05, 1.12, 0] : camMode === 3 ? [0.12, 0.9, 0] : [3.1, 0.32, 0], ahead = camMode === 2 ? [10, 0.85, 0] : camMode === 3 ? [10, 0.75, 0] : [12, 0.3, 0];
     camPos.set(...local).applyQuaternion(root.quaternion).add(root.position);
@@ -3376,7 +3409,7 @@ function updateCamera(dt) {
   if (shake > 0) camera.position.add(new THREE.Vector3((Math.random() - .5) * shake, (Math.random() - .5) * shake, (Math.random() - .5) * shake));
   camera.up.copy(camMode <= 1 || camMode === 5 ? UP : up);
   camera.lookAt(camLook);
-  const fov = camMode === 5 ? clamp(40 - Math.hypot(camPos.x - root.position.x, camPos.z - root.position.z) * 0.15, 18, 40) : (camMode === 3 || camMode === 4 ? 74 : 62) + clamp(spd / 90, 0, 1) * 10;
+  const fov = CZ.on && camMode === 2 ? (camera.aspect < 0.9 ? 84 : camera.aspect < 1.5 ? 68 : 60) : camMode === 5 ? clamp(40 - Math.hypot(camPos.x - root.position.x, camPos.z - root.position.z) * 0.15, 18, 40) : (camMode === 3 || camMode === 4 ? 74 : 62) + clamp(spd / 90, 0, 1) * 10;
   if (Math.abs(camera.fov - fov) > 0.05) { camera.fov = fov; camera.updateProjectionMatrix(); }
 }
 
@@ -3404,6 +3437,7 @@ function drawMinimapBase() {
   $('#elevRange').textContent = `${Math.round(W.base + lo)}–${Math.round(W.base + hi)} m`;
 }
 function drawMinimap() {
+  if (W.roam) { TGPRoam.drawMap(mm.getContext('2d'), mm.width, mm.height, car, dpr); return; }
   if (!mmBase) return; const g = mm.getContext('2d'); g.clearRect(0, 0, mm.width, mm.height); g.drawImage(mmBase, 0, 0);
   if (ghostModel.root.visible) { const [gx, gz] = mmT(ghostModel.root.position.x, ghostModel.root.position.z); g.fillStyle = '#9fe0ff'; g.beginPath(); g.arc(gx, gz, 3.5 * dpr, 0, 7); g.fill(); }
   const [cx, cz] = mmT(car.x, car.z); g.fillStyle = '#57c4ff'; g.strokeStyle = '#04131d'; g.lineWidth = 2 * dpr; g.beginPath(); g.arc(cx, cz, 5 * dpr, 0, 7); g.fill(); g.stroke();
@@ -3720,7 +3754,7 @@ function updateStartBtn() {
     $('#btnStart').disabled = !ok || !inRoom || !NET.isHost || !netCanHost();
     $('#btnStart').textContent = !inRoom ? '先加入房間' : NET.isHost ? `開始比賽（${n} 人）` : '等待房主開始';
   }
-  if (setup.mode === 'cruise') $('#btnStart').textContent = '開始逛街';
+  if (setup.mode === 'cruise') { $('#btnStart').textContent = '開始逛街'; $('#btnStart').disabled = false; }
   $('#btnResume').hidden = !(state.mode === 'menu' && !mapDirty);
   $('#tutReplay').disabled = !ok; // the lesson runs solo, so only the track matters
 }
@@ -3742,6 +3776,8 @@ function keepAwake() { try { if (navigator.wakeLock && !wakeLock) navigator.wake
 function startRace(fromNet) {
   if (setup.mode === 'online' && !fromNet) { if (!NET.room2 || !NET.isHost) return; if (!netCanHost()) return; netHostGo(); return; }
   readSetup(); startAudio(); keepAwake(); if (setup.mode === 'cruise' && AC) { TGPCruise.radioInit(AC, eng.master); TGPCruise.live(true); } // inside the tap, or phones refuse to play
+  setup.roam = setup.mode === 'cruise'; if (!!W.roam !== setup.roam) mapDirty = true;
+  if (setup.roam && !(setup.map === 'taipei' && CZ.ready)) { czStreets(() => { CZ.ready = true; startRace(fromNet); CZ.ready = false; }); return; }
   const go = () => {
     if (mapDirty) { czApply(false); buildWorld(); mapDirty = false; } // the guide line is always worked out for the racing car
     czApply(setup.mode === 'cruise'); resetRace(); camInit = false; autoHold(4);
@@ -3774,11 +3810,11 @@ document.querySelectorAll('#steerMode button').forEach(b => b.onclick = () => { 
 document.querySelectorAll('#quality button').forEach(b => b.onclick = () => { setup.quality = b.dataset.q; document.querySelectorAll('#quality button').forEach(x => x.classList.toggle('sel', x === b)); setQuality(); savePrefs(); });
 if (document.fullscreenEnabled) { $('#btnFull').hidden = false; $('#btnFull').onclick = () => { document.documentElement.requestFullscreen().then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {}); }; }
 // per-viewer preferences
-function savePrefs() { try { localStorage.setItem('tgp-prefs', JSON.stringify({ nick: $('#nick').value, steerSens: setup.steerSens, steerMode: setup.steerMode, autogas: setup.autogas, quality: setup.quality, assist: setup.assist, sound: !muted, level: setup.level, volume, turnHints: setup.turnHints, preview: setup.preview, lineGuide: setup.lineGuide, photoFacades: !!setup.photoFacades, tod: ATMO.tod, rain: ATMO.rain, cloud: ATMO.cloud, sky2: 1, tut: TUT.done, wideCorners: setup.wideCorners, cz: { car: CZ.car, col: CZ.col, lim: CZ.lim, auto: CZ.wantAuto, st: TGPCruise.RD.st } })); } catch (e) { /* storage unavailable */ } }
+function savePrefs() { try { localStorage.setItem('tgp-prefs', JSON.stringify({ nick: $('#nick').value, steerSens: setup.steerSens, steerMode: setup.steerMode, autogas: setup.autogas, quality: setup.quality, assist: setup.assist, sound: !muted, level: setup.level, volume, turnHints: setup.turnHints, preview: setup.preview, lineGuide: setup.lineGuide, photoFacades: !!setup.photoFacades, tod: ATMO.tod, rain: ATMO.rain, cloud: ATMO.cloud, sky2: 1, tut: TUT.done, wideCorners: setup.wideCorners, cz: { car: CZ.car, col: CZ.col, lim: CZ.lim, auto: CZ.wantAuto, st: TGPCruise.RD.st, cam: CZ.cam, from: CZ.from, vol: TGPCruise.RD.vol } })); } catch (e) { /* storage unavailable */ } }
 function loadPrefs() {
   try {
     const p = JSON.parse(localStorage.getItem('tgp-prefs') || 'null'); if (!p) return;
-    if (p.cz) { if (TGPRoadCar.CARS[p.cz.car]) CZ.car = p.cz.car; CZ.col = p.cz.col || null; CZ.lim = clamp(+p.cz.lim || 50, 20, 90); CZ.wantAuto = p.cz.auto !== false; TGPCruise.RD.st = clamp(p.cz.st | 0, 0, TGPCruise.STATIONS.length - 1); }
+    if (p.cz) { if (TGPRoadCar.CARS[p.cz.car]) CZ.car = p.cz.car; CZ.col = p.cz.col || null; CZ.lim = clamp(+p.cz.lim || 50, 20, 90); CZ.wantAuto = p.cz.auto !== false; CZ.cam = clamp(p.cz.cam | 0, 0, 2); CZ.from = clamp(p.cz.from | 0, 0, 2); if (typeof p.cz.vol === 'number') TGPCruise.RD.vol = clamp(p.cz.vol, 0, 1); TGPCruise.RD.st = clamp(p.cz.st | 0, 0, TGPCruise.STATIONS.length - 1); }
     if (p.nick) $('#nick').value = p.nick; if (p.steerSens) $('#steer').value = p.steerSens; if (p.steerMode) setup.steerMode = p.steerMode; if (p.quality) setup.quality = p.quality; if (p.level === 'pro' || p.level === 'easy') setup.level = p.level;
     $('#autogas').checked = !!p.autogas; if (typeof p.wideCorners === 'boolean') $('#wideCorners').checked = p.wideCorners; $('#assist').checked = p.assist !== false; $('#sound').checked = p.sound !== false; if (typeof p.volume === 'number') $('#vol').value = Math.round(p.volume * 100); if (p.turnHints === false) $('#turnHints').checked = false; if (p.preview === false) $('#previewOn').checked = false; if (p.lineGuide === false) $('#lineGuide').checked = false; if (ATMO_P[p.tod]) { ATMO.tod = p.tod; $('#tod').value = p.tod; } if (p.rain) { ATMO.rain = true; ATMO.cloud = false; $('#weather').value = 'rain'; } else if (p.cloud && p.sky2) { ATMO.cloud = true; $('#weather').value = 'overcast'; } TUT.done = !!p.tut; if (p.photoFacades) { $('#photoFacades').checked = true; setup.photoFacades = true; }
     document.querySelectorAll('#quality button').forEach(x => x.classList.toggle('sel', x.dataset.q === setup.quality));
@@ -3956,7 +3992,7 @@ function clearOpponents() { RACE.cars.forEach(c => disposeModel(c.model)); RACE.
 function setupGrid() {
   clearOpponents(); $('#results').hidden = true;
   RACE.on = setup.mode === 'ai' || setup.mode === 'online'; RACE.done = false; RACE.finT = NaN;
-  if (!RACE.on) { placeCar(3, 0); if (CZ.on) { TGPCruise.reset(); car.psi = Math.atan2(-W.lx[3], -W.lz[3]); } return; }
+  if (!RACE.on) { placeCar(3, 0); if (W.roam) { roamPlace(W.x[3], W.z[3], -W.lz[3], W.lx[3]); TGPRoam.reset(); } else if (CZ.on) { TGPCruise.reset(); car.psi = Math.atan2(-W.lx[3], -W.lz[3]); } return; }
   buildProfile();
   let mySlot = 0;
   if (setup.mode === 'ai') {
@@ -4389,40 +4425,62 @@ document.querySelectorAll('#raceMode button').forEach(b => b.onclick = () => { s
 const F1_SPEC = Object.assign({}, SPEC), setSpec = s => { for (const k in SPEC) delete SPEC[k]; Object.assign(SPEC, s); };
 function hudCredit() { $('#hudCredit').textContent = (CZ.on ? '車輛模型：' + TGPRoadCar.CARS[CZ.car].by + ' · 電台音樂 AI 生成 · ' : '') + (W.credit || ''); }
 function czApply(on) {
-  const key = on ? CZ.car + (CZ.col || '') : ''; if (key === CZ.key) return; const was = CZ.key; CZ.key = key; CZ.on = on;
-  setSpec(on ? TGPCruise.spec(CZ.car) : F1_SPEC); recolor(); CZ.model = carModel; hudCredit(); document.body.classList.toggle('cruise', on);
+  const key = on ? CZ.car + (CZ.col || '') : ''; if (key === CZ.key) return; const was = CZ.key; CZ.key = key; CZ.on = on; if (CZ.pit) { CZ.pit.dispose(); CZ.pit = null; }
+  setSpec(on ? TGPCruise.spec(CZ.car) : F1_SPEC); recolor(); CZ.model = carModel; if (on) { CZ.pit = TGPCockpit.build(CZ.car, CZ.col || TGPRoadCar.CARS[CZ.car].colour); carModel.root.add(CZ.pit.root); czCam(CZ.cam); } else { camMode = 0; document.body.classList.remove('cz-in'); } hudCredit(); document.body.classList.toggle('cruise', on);
   if (!on) { CZ.auto = false; document.body.classList.remove('cz-auto'); }
-  if (W.n) { buildProfile(); analyzeCorners(); if (W.lineMesh) W.lineMesh.visible = !on && setup.lineGuide !== false; for (const e of W.edgeLines || []) e.material.opacity = on ? 0.3 : 0.95; if (PHYS.R && was !== key) physWorld(); }
+  if (W.n) { buildProfile(); analyzeCorners(); if (W.lineMesh) W.lineMesh.visible = !on && !W.roam && setup.lineGuide !== false; for (const e of W.edgeLines || []) e.material.opacity = on ? 0.3 : 0.95; if (PHYS.R && was !== key) physWorld(); }
 }
 function czAuto(b, quiet) {
-  CZ.auto = b; CZ.wantAuto = b; TGPCruise.reset(); if (!quiet) { banner(b ? '自動巡航' : '手動駕駛', 'info'); savePrefs(); }
+  CZ.auto = b; CZ.wantAuto = b; TGPCruise.reset(); if (W.roam) TGPRoam.reset(); ROAM.wait = false; if (!quiet) { banner(b ? '自動巡航' : '手動駕駛', 'info'); savePrefs(); }
   document.body.classList.toggle('cz-auto', b); czUi();
 }
 function czLimit(d) { CZ.lim = clamp(CZ.lim + d, 20, 90); czUi(); savePrefs(); }
 function czDrive(dt, gas) {
   const c = car, sp = SPEC; if (c.gear < 1) c.gear = 1;
   const Fmax = sp.Pmax * powerCurve(c.rpm / (sp.limiter / 15000)) / (c.rpm * 2 * Math.PI / 60) * sp.ratios[c.gear - 1] * sp.eta / sp.rw;
-  const o = TGPCruise.drive(c, W, sp, dt, CZ.lim / 3.6 + (gas ? 4 : 0), Fmax); inp.thr += clamp(o.thr - inp.thr, -4 * dt, 1.6 * dt); inp.brk += clamp(o.brk - inp.brk, -5 * dt, 3 * dt); inp.steer = 0; c.steerUser = c.delta = o.delta;
+  const o = W.roam ? TGPRoam.drive(c, sp, dt, CZ.lim / 3.6 + (gas ? 4 : 0), Fmax) : TGPCruise.drive(c, W, sp, dt, CZ.lim / 3.6 + (gas ? 4 : 0), Fmax); ROAM.wait = !!o.wait; inp.thr += clamp(o.thr - inp.thr, -4 * dt, 1.6 * dt); inp.brk += clamp(o.brk - inp.brk, -5 * dt, 3 * dt); inp.steer = 0; c.steerUser = c.delta = o.delta;
   if (o.lost) resetToTrack();
 }
 function czUi() {
   if (setup.mode === 'cruise' || CZ.on) TGPRoadCar.load(CZ.car).catch(() => {}); // the model is there by the time the street is
   const R = TGPCruise.RD, S = TGPCruise.STATIONS[R.st]; $('#czSt').textContent = S.name; $('#czTr').textContent = R.err ? '收不到訊號，請換一台' : !R.on ? '電台關閉' : S.list[R.tr][1]; $('#czPow').classList.toggle('on', R.on); $('#czPow').setAttribute('aria-pressed', R.on);
   $('#czAuto').classList.toggle('on', CZ.auto); $('#czAuto').setAttribute('aria-pressed', CZ.auto); $('#czAuto').textContent = CZ.auto ? '自動巡航中' : '手動駕駛中'; $('#czLim').textContent = CZ.lim;
-  document.querySelectorAll('#czCars button').forEach(b => b.classList.toggle('sel', b.dataset.v === CZ.car)); document.querySelectorAll('#czStations button').forEach((b, i) => b.classList.toggle('sel', i === R.st)); document.querySelectorAll('#czDrive button').forEach(b => b.classList.toggle('sel', (b.dataset.v === '1') === CZ.wantAuto));
+  document.querySelectorAll('#czCars button').forEach(b => b.classList.toggle('sel', b.dataset.v === CZ.car)); document.querySelectorAll('#czStations button').forEach((b, i) => b.classList.toggle('sel', i === R.st)); document.querySelectorAll('#czDrive button').forEach(b => b.classList.toggle('sel', (b.dataset.v === '1') === CZ.wantAuto)); document.querySelectorAll('#czFrom button').forEach(b => b.classList.toggle('sel', +b.dataset.v === CZ.from));
 }
 for (const k in TGPRoadCar.CARS) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.dataset.v = k; b.textContent = TGPRoadCar.CARS[k].name; b.onclick = () => { CZ.car = k; CZ.col = null; czUi(); savePrefs(); }; $('#czCars').appendChild(b); }
 TGPCruise.STATIONS.forEach((s, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = `${s.name}（${s.kind}）`; b.onclick = () => { TGPCruise.station(i - TGPCruise.RD.st); savePrefs(); }; $('#czStations').appendChild(b); });
 document.querySelectorAll('#czDrive button').forEach(b => b.onclick = () => { CZ.wantAuto = b.dataset.v === '1'; czUi(); savePrefs(); });
+document.querySelectorAll('#czFrom button').forEach(b => b.onclick = () => { CZ.from = +b.dataset.v; czUi(); savePrefs(); });
 TGPCruise.RD.onchange = czUi;
 $('#czPrev').onclick = () => { TGPCruise.station(-1); savePrefs(); }; $('#czNext').onclick = () => { TGPCruise.station(1); savePrefs(); }; $('#czSkip').onclick = () => TGPCruise.track(1); $('#czPow').onclick = () => TGPCruise.power(!TGPCruise.RD.on);
 $('#czAuto').onclick = () => czAuto(!CZ.auto); $('#czDn').onclick = () => czLimit(-10); $('#czUp').onclick = () => czLimit(10);
 // from the menu's foot in one tap: a hill circuit has no streets, so it goes to Taipei first
 $('#btnCruise').onclick = () => {
   setup.mode = 'cruise'; applyRaceMode(); if (AC === null) startAudio(); if (AC) { TGPCruise.radioInit(AC, eng.master); TGPCruise.live(true); }
-  if (setup.map !== 'terrain') { startRace(); return; }
-  trackPts = []; selectMap('taipei'); const t0 = performance.now(), wait = () => { if (setup.map === 'taipei' && CITY.taipei && trackPts.length) startRace(); else if (performance.now() - t0 < 60000) setTimeout(wait, 100); else TGPCruise.live(false); }; wait();
+  startRace();
 };
+// leisure driving is always in Taipei: load the city if need be, start at the chosen place
+function czStreets(go) {
+  const set = () => { if (!W.roam || CZ.built !== CZ.from) { setup.reverse = false; trackPts = cityPreset(CITY.taipei, CZ.from); CZ.built = CZ.from; mapDirty = true; refreshRoute(); drawEditor(); } go(); };
+  if (setup.map === 'taipei' && CITY.taipei) { set(); return; }
+  trackPts = []; selectMap('taipei'); const t0 = performance.now(), wait = () => { if (setup.map === 'taipei' && CITY.taipei && trackPts.length) set(); else if (performance.now() - t0 < 60000) setTimeout(wait, 100); else TGPCruise.live(false); }; wait();
+}
+// the car's own screen and instruments
+function czDash(dt) {
+  const R = TGPCruise.RD, L = TGPCruise.STATIONS, S = L[R.st], d = new Date();
+  if (camMode === 2) CZ.pit.update(dt, { t: performance.now() / 1000, station: S.name, track: R.err ? '收不到訊號，請換一台' : !R.on ? '電台關閉' : S.list[R.tr][1], stations: L.map(x => x.name), i: R.st, on: R.on, vol: R.vol, auto: CZ.auto, lim: CZ.lim, road: ROAM.road, clock: String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'), rpm: car.rpm, lim9: SPEC.limiter, v: Math.hypot(car.vx, car.vy) * 3.6, gear: car.gear === -1 ? 'R' : ROAM.wait ? 'D' : car.gear, wait: ROAM.wait, night: ATMO.tod === 'night', delta: car.delta });
+}
+function czPress(id) {
+  if (!id) return; CZ.pit.flash(id); const C2 = TGPCruise;
+  if (id === 'prev') C2.station(-1); else if (id === 'next') C2.station(1); else if (id === 'skip') C2.track(1); else if (id === 'power') C2.power(!C2.RD.on); else if (id === 'vdn') C2.vol(-0.1); else if (id === 'vup') C2.vol(0.1);
+  else if (id === 'auto') czAuto(!CZ.auto); else if (id === 'ldn') czLimit(-10); else if (id === 'lup') czLimit(10); else C2.station(+id[1] - C2.RD.st); czUi(); savePrefs();
+}
+{ // the pointer in the driver's seat: press the screen's buttons, or drag to look around
+  const ray = new THREE.Raycaster(), at = e => { const r = canvas.getBoundingClientRect(); ray.setFromCamera({ x: (e.clientX - r.left) / r.width * 2 - 1, y: 1 - (e.clientY - r.top) / r.height * 2 }, camera); return CZ.pit.pick(ray); }, seat = () => CZ.on && CZ.pit && camMode === 2 && state.mode === 'race';
+  canvas.addEventListener('pointerdown', e => { if (!seat()) return; const id = at(e); if (id) { czPress(id); return; } ROAM.drag = { x: e.clientX, y: e.clientY, yaw: ROAM.yaw, pitch: ROAM.pitch, id: e.pointerId }; });
+  addEventListener('pointermove', e => { const d = ROAM.drag; if (d && e.pointerId === d.id) { ROAM.yaw = clamp(d.yaw + (e.clientX - d.x) * 0.004, -1.9, 1.9); ROAM.pitch = clamp(d.pitch + (e.clientY - d.y) * 0.003, -0.5, 0.45); return; } if (e.pointerType === 'mouse' && e.target === canvas) { const id = seat() ? at(e) : ''; if (seat()) CZ.pit.hover(id); canvas.style.cursor = id ? 'pointer' : ''; } });
+  for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (ROAM.drag && e.pointerId === ROAM.drag.id) ROAM.drag = null; });
+}
 
 function applyRaceMode() {
   document.querySelectorAll('#raceMode button').forEach(x => x.classList.toggle('sel', x.dataset.r === setup.mode));
@@ -4546,9 +4604,9 @@ function frame(now) {
     drsReq = false;
     if (car.drs && (!W.drs[car.k] || inp.brk > 0.1)) car.drs = false;
     acc += dt;
-    if (PHYS.on) physSyncOpps();
+    if (PHYS.on && !W.roam) physSyncOpps();
     while (acc >= DT) { physicsStep(DT, inp); acc -= DT; state.t += DT; }
-    if (PHYS.on) { oppKnock(); if (PHYS.debris) PHYS.debris.update(dt); }
+    if (PHYS.on && !W.roam) { oppKnock(); if (PHYS.debris) PHYS.debris.update(dt); }
     raceUpdate();
     opponentsStep(dt);
   }
@@ -4560,7 +4618,7 @@ function frame(now) {
   else if (state.mode === 'menu0') { const t = now / 1000 * 0.08, R = 26; camera.position.set(car.x + Math.cos(t) * R, (car.y || 0) + 9, car.z + Math.sin(t) * R); camera.up.copy(UP); camera.lookAt(car.x, (car.y || 0) + 0.5, car.z); }
   else updateCamera(dt);
   if (window.TGP_CAM) { const c = window.TGP_CAM; camera.position.set(c.p[0], c.p[1], c.p[2]); camera.up.copy(UP); camera.lookAt(c.l[0], c.l[1], c.l[2]); if (c.fov && camera.fov !== c.fov) { camera.fov = c.fov; camera.updateProjectionMatrix(); } } // test hook: a fixed camera (street-photo comparison)
-  sky.position.copy(camera.position); SKY_U.time.value = now / 1000; updateTiles(dt); if (window.TGPLife) TGPLife.update(dt, camera);
+  sky.position.copy(camera.position); SKY_U.time.value = now / 1000; updateTiles(dt); if (W.roam) TGPRoam.update(dt, car, CZ.on && CZ.auto); if (CZ.on && CZ.pit) czDash(dt); if (window.TGPLife) TGPLife.update(dt, camera);
   if (RAIN.mesh.visible) { RAIN.u.time.value = now / 1000; RAIN.u.cam.value.copy(camera.position); }
   TEX.waterN.offset.set(now * 0.000011, now * 0.000006);
   shadowTick();
