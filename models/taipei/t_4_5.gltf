@@ -1623,23 +1623,23 @@
 		},
 		{
 			"buffer":0,
-			"byteLength":1460,
+			"byteLength":1449,
 			"byteOffset":119544
 		},
 		{
 			"buffer":0,
 			"byteLength":1137,
-			"byteOffset":121004
+			"byteOffset":120996
 		},
 		{
 			"buffer":0,
 			"byteLength":1590,
-			"byteOffset":122144
+			"byteOffset":122136
 		},
 		{
 			"buffer":0,
-			"byteLength":36530,
-			"byteOffset":123736
+			"byteLength":36513,
+			"byteOffset":123728
 		}
 	],
 	"samplers":[
@@ -1650,7 +1650,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":160268,
+			"byteLength":160244,
 			"uri":"t_4_5.bin"
 		}
 	]

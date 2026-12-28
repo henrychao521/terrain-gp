@@ -26,7 +26,7 @@ for f in sorted(glob.glob(os.path.join(a.dump, 't_*.json'))):
     d = json.load(open(f)); tile = os.path.basename(f)[:-5]
     for b in d['buildings']:
         if b.get('dropped'): continue
-        B.append({'key': b.get('id') or f"tp:{b['bid']}", 'tile': tile, 'ring': b['ring'], 'h': b['h'], 'top': b['top'], 'facade': b['facade'], 'arcade': b['arcade'], 'params': b.get('params'), 'src': b.get('src')})
+        B.append({'key': b.get('id') or f"tp:{b['bid']}", 'tile': tile, 'ring': b['ring'], 'h': b['h'], 'top': b['top'], 'facade': b.get('facade'), 'arcade': b['arcade'], 'params': b.get('params'), 'src': b.get('src')})
 E, own = [], []  # edges: ax, ay, bx, by, top; owner index
 for bi, b in enumerate(B):
     r = b['ring']
@@ -68,7 +68,7 @@ for spec in a.tracks:
     for bi in order:
         if score[bi] <= 0: break
         run += score[bi]; b = B[bi]; bi = int(bi)
-        rows.append({'key': b['key'], 'tile': b['tile'], 'score': round(float(score[bi] / tot * 1e4), 2), 'cum': round(float(run / tot), 4), 'h': b['h'], 'top': round(b['top'], 2), 'facade': b['facade'], 'arcade': b['arcade'],
+        rows.append({'key': b['key'], 'tile': b['tile'], 'score': round(float(score[bi] / tot * 1e4), 2), 'cum': round(float(run / tot), 4), 'h': b['h'], 'top': round(b['top'], 2), 'facade': b.get('facade'), 'arcade': b['arcade'],
                      'floors': (b['params'] or {}).get('floors'), 'use': (b['params'] or {}).get('use'), 'landmark': (b['params'] or {}).get('landmark'), 'src': b['src'],
                      'near': [round(v, 1) for v in near[bi]] if bi in near else None, 'side': ('L' if sides[bi][0] > sides[bi][1] else 'R') if bi in sides else None,
                      'edges': sorted(edges.get(bi, {}).items(), key=lambda e: -e[1])[:6], 'ring': [[round(v, 2) for v in p] for p in b['ring']]})

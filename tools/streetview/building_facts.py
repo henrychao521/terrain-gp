@@ -67,6 +67,8 @@ def main():
         if clash: log.append((key, 'CLASH', i, round(H, 1), round(t, 1), [q[0] for q in clash])); continue
         if abs(t - H) < max(1.5, .1 * H) or (not seen and t < H): log.append((key, 'as is', i, round(H, 1), round(t, 1), seen)); continue
         out[key] = {'h': round(b['h'] + t - H, 1), **({} if seen else {'least': True})}; log.append((key, 'h', i, round(H, 1), round(t, 1), seen))
+    for key, word in rev.items():  # decisions about buildings nobody read
+        if key in B and key not in by and (word == 'gone' or isinstance(word, dict)): out[key] = {'gone': True} if word == 'gone' else word; log.append((key, 'review', word))
     for q in log: print(*q)
     print(len(out), 'buildings:', collections.Counter('gone' if 'gone' in v else 'parts' if 'parts' in v else 'h' for v in out.values()))
     os.makedirs(os.path.dirname(a.out), exist_ok=True); json.dump({'note': 'from street photos by tools/streetview/building_facts.py; h in metres; least: the roof was out of the picture', 'buildings': out}, open(a.out, 'w'), indent=0)

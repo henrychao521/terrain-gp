@@ -411,6 +411,10 @@ def build_buildings():
             for k, q in enumerate(fix.get('parts') or [fix]):  # a footprint that is really several buildings comes in parts
                 r = [tuple(p) for p in q['ring']] if 'ring' in q else ring; part = 'ring' in q
                 one_building(bld, stats, 2000000 + ci * 20 + k if part else 1000000 + ci, q.get('h', P['h']), r, sum(p[0] for p in r) / len(r), sum(p[1] for p in r) / len(r), {**P, 'id': f"{P['id']}#{k}" if part else P['id'], 'arcade': q.get('arcade', P['arcade'])})
+    for ei, P in enumerate(sf('extra_buildings.json').get('buildings', [])):  # buildings the city model lacks
+        ring = clear_roads(ccw([tuple(p) for p in P['ring']])); gx = sum(p[0] for p in P['ring']) / len(P['ring']); gy = sum(p[1] for p in P['ring']) / len(P['ring'])
+        if ring is None or not simple_ring(ring) or not inside(gx, gy) or any(pip(gx, gy, r) for r in lm_rings): continue
+        one_building(bld, stats, 3000000 + ei, P['h'], ring, gx, gy, P); stats['extra'] = stats.get('extra', 0) + 1
     print('buildings', stats)
     return bld.to_object('buildings') + back_object()
 
