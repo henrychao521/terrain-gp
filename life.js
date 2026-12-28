@@ -36,8 +36,8 @@
   }
   function placePeople(c) {
     const { W, spots, free, behind, onDeck } = c, n = W.n, ds = W.ds, r = rng(c.seed || n * 3 + 5), list = [], kinds = DATA.people.length, used = new Map(), cell = (x, z) => (x >> 2) + ',' + (z >> 2);
-    for (const s of spots) if (!s.overhead) { const k = cell(s.x, s.z); used.set(k, 1); }
-    const clear = (x, z) => !used.has(cell(x, z)) && free(x, z, 0.35), last = [-1, -1];
+    const fine = (x, z) => Math.round(x) + '/' + Math.round(z); for (const s of spots) if (s.kind === 'scooter_row') for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) used.set(fine(s.x + a * 0.6, s.z + b * 0.6), 1); else if (!s.overhead) used.set(cell(s.x, s.z), 1);
+    const clear = (x, z) => !used.has(cell(x, z)) && !used.has(fine(x, z)) && free(x, z, 0.35), last = [-1, -1];
     const kind = () => { let k; do k = Math.floor(r() * kinds); while (last.includes(k)); last.shift(); last.push(k); return k; };
     const at = (k, l) => { k = (k % n + n) % n; return [W.x[k] + W.lx[k] * l, W.z[k] + W.lz[k] * l]; };
     for (const sd of [1, -1]) { const H = sd > 0 ? W.hwL : W.hwR, md = sd > 0 ? W.medL : W.medR, ok = new Float32Array(n);

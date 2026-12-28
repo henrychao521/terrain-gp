@@ -30,14 +30,18 @@ CELLS = {
     'shade': [('win_sunshade', 1.95, .70, .86)], 'corr': [('school_corridor', 2.95, .05, 1.0)], 'school': [('win_school', 1.75, .90, .92)],
     'small': [('win_small_bath', .85, 1.35, .42)], 'vent': [('win_stair_block', 3.0, .10, .42)], 'arch': [('win_old_arch', 2.70, .35, .58)], 'steel': [('win_old_steel', 1.55, .90, .72)],
 }
-SHOPS = {'shutter': ['shop_shutter_a', 'shop_shutter_b'], 'convenience': ['shop_convenience_n'], 'eatery': ['shop_eatery'], 'breakfast': ['shop_breakfast'], 'drinks': ['shop_drinks'], 'cafe': ['shop_cafe'], 'scooter': ['shop_scooter'],
+SHOPS = {'shutter': ['shop_shutter_a', 'shop_shutter_c', 'shop_shutter_d', 'shop_shutter_e', 'shop_shutter_b'], 'convenience': ['shop_convenience_n'], 'eatery': ['shop_eatery', 'shop_eatery_b', 'shop_eatery_c'], 'breakfast': ['shop_breakfast'], 'drinks': ['shop_drinks'], 'cafe': ['shop_cafe'], 'scooter': ['shop_scooter'],
          'pharmacy': ['shop_pharmacy'], 'clinic': ['shop_clinic'], 'bank': ['shop_bank'], 'lobby': ['shop_lobby'], 'hardware': ['shop_hardware'], 'salon': ['shop_salon'], 'clothes': ['shop_clothes'], 'optical': ['shop_optical'],
-         'books': ['shop_books'], 'office': ['shop_office'], 'garage': ['shop_garage']}
-SHOP_ALIAS = {'entrance': ['shutter'], 'gate': ['garage'], 'unknown': ['shutter', 'office', 'hardware', 'shutter']}
+         'books': ['shop_books'], 'office': ['shop_office_b', 'shop_office'], 'garage': ['shop_garage'], 'entrance': ['shop_entrance_b'],
+         'grocery': ['shop_grocery'], 'incense': ['shop_incense']}
+MORE = {'hardware': 'shop_hardware_b', 'cafe': 'shop_cafe_b', 'clothes': 'shop_clothes_b', 'scooter': 'shop_scooter_b'}  # packed once drawn (cells/jobs_shops2.json)
+DEEP = {'shop_' + n for n in ('shutter_c', 'shutter_d', 'shutter_e', 'eatery_b', 'eatery_c', 'office_b', 'entrance_b', 'grocery', 'incense', 'hardware_b', 'cafe_b', 'clothes_b', 'scooter_b')}  # seen from the arcade: pavement and lintel cut off
+SHOP_ALIAS = {'gate': ['garage'], 'unknown': ['shutter', 'office', 'hardware', 'shutter']}
 CUT = {'win_small_bath': (0, 0, .72, 1)}  # share of the picture used: without the drain pipe beside the window
-N = 6; S = 340; SIZE = 2048; SC, SR = 4, 5; SW, SH = 512, 409  # cell grid, shop grid
+N = 6; S = 340; SIZE = 2048; SC, SR = 4, 8; SW, SH = 512, 409  # cell grid, shop grid
 
 def find(d, n):
+    if ',' in d: return next((p for p in (find(x, n) for x in d.split(',')) if p), None)
     p = [q for q in glob.glob(os.path.join(d, n + '.*')) if q.endswith(('.png', '.jpg', '.webp'))]; return p[0] if p else None
 def stand_in(kind, full):
     im = Image.new('RGBA', (512, 512) if full else (512, 360), (70, 82, 92, 255)); d = ImageDraw.Draw(im); w, h = im.size
@@ -78,20 +82,23 @@ def main():
     y = N * S; rgb[y:] = 128; bars = np.full((SIZE - y, 64, 3), 70, np.float32); bars[:, ::8] = 185; bars[:, 1::8] = 150; rgb[y:, 64:128] = bars; mask[y:, 64:128, 0] = 255
     plain = [(8) / SIZE, (3) / SIZE, (12) / SIZE, (4) / SIZE]; grille = [66 / SIZE, 2 / SIZE, 126 / SIZE, 6 / SIZE]
     Image.fromarray(rgb.clip(0, 255).astype(np.uint8)).save(os.path.join(a.out, 'cells.webp'), quality=86, method=6); Image.fromarray(mask.clip(0, 255).astype(np.uint8)).resize((1024, 1024), Image.BOX).save(os.path.join(a.out, 'mask.webp'), quality=84, method=6)
-    shop = Image.new('RGB', (SIZE, SIZE), (90, 90, 90)); shops = {}; k = 0
+    shop = Image.new('RGB', (SIZE, SH * SR), (90, 90, 90)); shops = {}; k = 0; HT = SH * SR
     for kind, names in SHOPS.items():
+        names = names + ([MORE[kind]] if kind in MORE and find(a.raw, MORE[kind]) else [])
+        if kind in ('grocery', 'incense') and not find(a.raw, names[0]): shops[kind] = shops['hardware']; continue
         for n in names:
             p = find(a.raw, n); im = Image.open(p).convert('RGB') if p else None
             if im is None: missing.append(n); im = stand_in(kind, False).convert('RGB')
+            if n in DEEP and p: w, h = im.size; im = im.crop((int(w * .08), int(h * .2), int(w * .92), int(h * .872)))
             w, h = im.size; want = SW / SH
             if w / h < want: c = h - w / want; im = im.crop((0, int(c * .45), w, int(h - c * .55)))  # lose the pavement in front and most of the lintel
             cx, cy = k % SC, k // SC; k += 1; x0, y0 = cx * SW, cy * SH; shop.paste(im.resize((SW, SH), Image.LANCZOS), (x0, y0)); e = 1.5
-            shops.setdefault(kind, []).append([round((x0 + e) / SIZE, 5), round(1 - (y0 + SH - e) / SIZE, 5), round((x0 + SW - e) / SIZE, 5), round(1 - (y0 + e) / SIZE, 5)])
+            shops.setdefault(kind, []).append([round((x0 + e) / SIZE, 5), round(1 - (y0 + SH - e) / HT, 5), round((x0 + SW - e) / SIZE, 5), round(1 - (y0 + e) / HT, 5)])
     for t, src in SHOP_ALIAS.items(): shops[t] = [u for s in src for u in shops[s]]
     shop.save(os.path.join(a.out, 'shops.webp'), quality=84, method=6)
     p = os.path.join(a.out, 'atlas.json'); old = json.load(open(p)) if os.path.exists(p) else {}
     J = {'note': 'Window and shop pictures: AI-generated (Google Gemini image model through Antigravity), packed by tools/streetview/cells_atlas.py', 'files': {**old.get('files', {}), 'cells': 'cells.webp', 'mask': 'mask.webp', 'shops': 'shops.webp'}, 'plain': [round(v, 5) for v in plain], 'grille': [round(v, 5) for v in grille], 'cells': cells, 'shops': shops}
-    J['files'].setdefault('signs', []); json.dump(J, open(p, 'w'), ensure_ascii=False, indent=0)
+    J['files'].setdefault('signs', []); J.update({'common': old['common']} if 'common' in old else {}); json.dump(J, open(p, 'w'), ensure_ascii=False, indent=0)
     for f in ('cells.webp', 'mask.webp', 'shops.webp'): print(f, os.path.getsize(os.path.join(a.out, f)) // 1024, 'KB')
     print('cells', sum(map(len, cells.values())), 'shops', k, 'stand-ins', len(missing), missing if len(missing) < 12 else '')
     if a.sheet:

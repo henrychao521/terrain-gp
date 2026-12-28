@@ -1,0 +1,84 @@
+{
+ "out_dir": "raw",
+ "urgent": false,
+ "jobs": [
+  {
+   "name": "shop_eatery_b",
+   "kind": "photo_object",
+   "importance": 1,
+   "prompt": "Deep dark noodle shop, steel food cart with steaming pots at the front, red plastic stools, folding tables, cardboard boxes, one fluorescent tube. Ground-floor shopfront in an old Taipei street, one bay wide, seen from under a shaded arcade, from pavement line to lintel. Strictly frontal orthographic elevation, no perspective, fills the square edge to edge, dim soft light, dark interior, photorealistic, no text, no letters, no logos, no signboard, no people."
+  },
+  {
+   "name": "shop_eatery_c",
+   "kind": "photo_object",
+   "importance": 1,
+   "prompt": "Lunchbox shop: long steel counter with food trays under a glass guard, stacked paper boxes, rice cookers, grease-stained tiles, gas bottles at the side. Ground-floor shopfront in an old Taipei street, one bay wide, seen from under a shaded arcade, from pavement line to lintel. Strictly frontal orthographic elevation, no perspective, fills the square edge to edge, dim soft light, dark interior, photorealistic, no text, no letters, no logos, no signboard, no people."
+  },
+  {
+   "name": "shop_grocery",
+   "kind": "photo_object",
+   "importance": 1,
+   "prompt": "Fruit and vegetable shop: slanted crates full of fruit and greens spilling to the pavement, plastic baskets, hanging scale, stacked cartons. Ground-floor shopfront in an old Taipei street, one bay wide, seen from under a shaded arcade, from pavement line to lintel. Strictly frontal orthographic elevation, no perspective, fills the square edge to edge, dim soft light, dark interior, photorealistic, no text, no letters, no logos, no signboard, no people."
+  },
+  {
+   "name": "shop_hardware_b",
+   "kind": "photo_object",
+   "importance": 1,
+   "prompt": "Electrical and plumbing parts shop, coils of cable, pipes standing upright, shelves crammed to the ceiling, tools hanging, very dark at the back. Ground-floor shopfront in an old Taipei street, one bay wide, seen from under a shaded arcade, from pavement line to lintel. Strictly frontal orthographic elevation, no perspective, fills the square edge to edge, dim soft light, dark interior, photorealistic, no text, no letters, no logos, no signboard, no people."
+  },
+  {
+   "name": "shop_shutter_c",
+   "kind": "photo_object",
+   "importance": 1,
+   "prompt": "Closed old rusty roller shutter with dents and grime, stacked cartons, a potted plant and a broom in front, stained tiled pilasters. Ground-floor shopfront in an old Taipei street, one bay wide, seen from under a shaded arcade, from pavement line to lintel. Strictly frontal orthographic elevation, no perspective, fills the square edge to edge, dim soft light, dark interior, photorealistic, no text, no letters, no logos, no signboard, no people."
+  },
+  {
+   "name": "shop_shutter_d",
+   "kind": "photo_object",
+   "importance": 1,
+   "prompt": "Roller shutter pulled half way down, dark storeroom behind it with piled cartons and a hand trolley. Ground-floor shopfront in an old Taipei street, one bay wide, seen from under a shaded arcade, from pavement line to lintel. Strictly frontal orthographic elevation, no perspective, fills the square edge to edge, dim soft light, dark interior, photorealistic, no text, no letters, no logos, no signboard, no people."
+  },
+  {
+   "name": "shop_shutter_e",
+   "kind": "photo_object",
+   "importance": 1,
+   "prompt": "Old green painted folding steel gate, partly rusted, a small door in it, gas meter and mailboxes on the wall at the side. Ground-floor shopfront in an old Taipei street, one bay wide, seen from under a shaded arcade, from pavement line to lintel. Strictly frontal orthographic elevation, no perspective, fills the square edge to edge, dim soft light, dark interior, photorealistic, no text, no letters, no logos, no signboard, no people."
+  },
+  {
+   "name": "shop_office_b",
+   "kind": "photo_object",
+   "importance": 1,
+   "prompt": "Estate-agent style office with dark tinted glass front full of blank paper sheets, desks inside, aluminium door, umbrella stand. Ground-floor shopfront in an old Taipei street, one bay wide, seen from under a shaded arcade, from pavement line to lintel. Strictly frontal orthographic elevation, no perspective, fills the square edge to edge, dim soft light, dark interior, photorealistic, no text, no letters, no logos, no signboard, no people."
+  },
+  {
+   "name": "shop_cafe_b",
+   "kind": "photo_object",
+   "importance": 1,
+   "prompt": "Small restaurant with dark wooden front, sliding lattice doors, warm lamps inside, plants and a bench at the door. Ground-floor shopfront in an old Taipei street, one bay wide, seen from under a shaded arcade, from pavement line to lintel. Strictly frontal orthographic elevation, no perspective, fills the square edge to edge, dim soft light, dark interior, photorealistic, no text, no letters, no logos, no signboard, no people."
+  },
+  {
+   "name": "shop_clothes_b",
+   "kind": "photo_object",
+   "importance": 1,
+   "prompt": "Bargain clothing shop with open front, crowded racks of colourful clothes and bins of shoes pushed out to the pavement, bright bulbs inside. Ground-floor shopfront in an old Taipei street, one bay wide, seen from under a shaded arcade, from pavement line to lintel. Strictly frontal orthographic elevation, no perspective, fills the square edge to edge, dim soft light, dark interior, photorealistic, no text, no letters, no logos, no signboard, no people."
+  },
+  {
+   "name": "shop_scooter_b",
+   "kind": "photo_object",
+   "importance": 1,
+   "prompt": "Motor scooter repair shop, open dark front, three scooters parked close together, stacked tyres, oil drums, tool wall. Ground-floor shopfront in an old Taipei street, one bay wide, seen from under a shaded arcade, from pavement line to lintel. Strictly frontal orthographic elevation, no perspective, fills the square edge to edge, dim soft light, dark interior, photorealistic, no text, no letters, no logos, no signboard, no people."
+  },
+  {
+   "name": "shop_incense",
+   "kind": "photo_object",
+   "importance": 1,
+   "prompt": "Temple goods shop with open front, shelves of red and gold candles, incense bundles and stacked gold paper, red lamps. Ground-floor shopfront in an old Taipei street, one bay wide, seen from under a shaded arcade, from pavement line to lintel. Strictly frontal orthographic elevation, no perspective, fills the square edge to edge, dim soft light, dark interior, photorealistic, no text, no letters, no logos, no signboard, no people."
+  },
+  {
+   "name": "shop_entrance_b",
+   "kind": "photo_object",
+   "importance": 1,
+   "prompt": "Old apartment stairwell entrance: scratched stainless steel door, two rows of metal mailboxes, intercom, electric meters, stained mosaic tiles, pipes. Ground-floor shopfront in an old Taipei street, one bay wide, seen from under a shaded arcade, from pavement line to lintel. Strictly frontal orthographic elevation, no perspective, fills the square edge to edge, dim soft light, dark interior, photorealistic, no text, no letters, no logos, no signboard, no people."
+  }
+ ]
+}
