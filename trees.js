@@ -5,21 +5,22 @@
 (function () {
   'use strict';
   const T = THREE, DIR = 'models/props/leaves/';
-  // h: height of the model (game.js scales by the surveyed height); base: where the crown starts; r: crown radius; n: sprays; s: spray size (m)
+  // h, r: height and crown radius of the finished model (game.js scales by the surveyed ones: NATIVE_H, NATIVE_R); base: where the
+  // crown starts; tiers: flat layers up a straight stem, else limbs fanning from a fork; n: leaf sprays a clump; s: spray size (m); flat: clump height / width
   const KINDS = {
-    tree_camphor: { tex: 'leaf_camphor', h: 9.5, base: 2.9, r: 4.5, n: 160, s: 2.35, trunk: 0.19, bark: [0.50, 0.45, 0.39], limbs: 8, leaf: [0.60, 0.62, 0.58], seed: 11 },
-    tree_banyan: { tex: 'leaf_banyan', h: 8.5, base: 2.5, r: 4.9, n: 200, s: 2.5, trunk: 0.30, bark: [0.47, 0.44, 0.40], limbs: 9, leaf: [0.78, 0.78, 0.76], seed: 23 },
-    tree_luan: { tex: 'leaf_luan', h: 9.0, base: 2.8, r: 3.9, n: 130, s: 2.3, trunk: 0.16, bark: [0.45, 0.40, 0.34], limbs: 7, leaf: [0.66, 0.68, 0.64], seed: 37 },
+    tree_camphor: { tex: 'leaf_camphor', h: 9.5, base: 4.6, r: 4.9, w: 4.9, n: 6, s: 1.75, flat: 0.62, trunk: 0.17, bark: [0.42, 0.40, 0.38], limbs: 8, leaf: [0.60, 0.62, 0.58], seed: 11 },
+    tree_banyan: { tex: 'leaf_banyan', h: 8.5, base: 4.1, r: 5.3, w: 5.3, n: 7, s: 1.9, flat: 0.7, trunk: 0.27, bark: [0.42, 0.41, 0.39], limbs: 8, leaf: [0.78, 0.78, 0.76], seed: 23 },
+    tree_luan: { tex: 'leaf_luan', h: 9.0, base: 4.5, r: 4.3, w: 4.3, n: 6, s: 1.7, flat: 0.6, trunk: 0.14, bark: [0.40, 0.37, 0.34], limbs: 7, leaf: [0.66, 0.68, 0.64], seed: 37 },
     tree_palm: { tex: 'frond_palm', h: 9.8, palm: true, trunk: 0.135, bark: [0.47, 0.45, 0.41], leaf: [0.8, 0.82, 0.76], seed: 41 },
-    tree_tall: { tex: 'leaf_tall', h: 10.5, base: 3.4, r: 3.5, n: 150, s: 2.4, trunk: 0.18, bark: [0.48, 0.45, 0.40], limbs: 8, leaf: [0.66, 0.68, 0.64], seed: 53 },
+    tree_tall: { tex: 'leaf_tall', h: 10.5, base: 5.2, r: 3.9, w: 3.9, n: 5, s: 1.6, flat: 0.42, tiers: 5, trunk: 0.16, bark: [0.42, 0.41, 0.39], leaf: [0.66, 0.68, 0.64], seed: 53 },
   };
   const rng = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   class Geo {
-    constructor() { this.p = []; this.n = []; this.u = []; this.c = []; this.i = []; }
-    v(p, n, u, v, c) { this.p.push(p.x, p.y, p.z); this.n.push(n.x, n.y, n.z); this.u.push(u, v); this.c.push(c[0], c[1], c[2]); return this.p.length / 3 - 1; }
+    constructor() { this.p = []; this.n = []; this.u = []; this.c = []; this.o = []; this.i = []; }
+    v(p, n, u, v, c, ox = 0, oy = 0) { this.p.push(p.x, p.y, p.z); this.o.push(ox, oy); this.n.push(n.x, n.y, n.z); this.u.push(u, v); this.c.push(c[0], c[1], c[2]); return this.p.length / 3 - 1; }
     done() {
       const g = new T.BufferGeometry(), f = (a, k) => new T.Float32BufferAttribute(a, k);
-      g.setAttribute('position', f(this.p, 3)); g.setAttribute('normal', f(this.n, 3)); g.setAttribute('uv', f(this.u, 2)); g.setAttribute('color', f(this.c, 3)); g.setIndex(this.i); g.computeBoundingSphere(); return g;
+      g.setAttribute('position', f(this.p, 3)); g.setAttribute('normal', f(this.n, 3)); g.setAttribute('uv', f(this.u, 2)); g.setAttribute('color', f(this.c, 3)); g.setAttribute('aOff', f(this.o, 2)); g.setIndex(this.i); g.computeBoundingSphere(); return g;
     }
   }
   function tube(G, pts, rad, seg, col) { // pts: centre line, rad: radius at each point
@@ -32,29 +33,40 @@
     });
   }
   function broadleaf(K) {
-    const V = T.Vector3, r = rng(K.seed), wood = new Geo(), leaf = new Geo(), cy = (K.base + K.h) / 2 + 0.2, ry = (K.h - K.base) / 2, C = new V(0, cy, 0);
-    const lean = new V((r() - 0.5) * 0.5, 0, (r() - 0.5) * 0.5), fork = K.base * 0.86, top = new V(lean.x, fork, lean.z);
-    tube(wood, [new V(0, -0.3, 0), new V(0, 0.25, 0), new V(lean.x * 0.3, fork * 0.45, lean.z * 0.3), top], [K.trunk * 1.75, K.trunk * 1.15, K.trunk, K.trunk * 0.92], 8, (k) => k < 1 ? [0.7, 0.7, 0.7] : [1, 1, 1]);
-    const tips = [];
-    for (let i = 0; i < K.limbs; i++) { // limbs fan out from the fork, the last one goes straight up
-      const up = i === K.limbs - 1, t = i / (K.limbs - 1) * Math.PI * 2 + r() * 0.7, reach = up ? 0.12 : 0.62 + r() * 0.16, e = new V(Math.cos(t) * K.r * reach, up ? K.h * 0.88 : cy + (r() - 0.35) * ry * 0.9, Math.sin(t) * K.r * reach);
-      const m = top.clone().lerp(e, 0.5); m.y += up ? 0 : ry * 0.12; m.x *= 0.85; m.z *= 0.85;
-      tube(wood, [top.clone().add(new V(0, -0.2, 0)), m, e], [K.trunk * 0.62, K.trunk * 0.4, K.trunk * 0.12], 5, [0.8, 0.8, 0.8]); tips.push(e);
-      for (let j = 0; j < 2; j++) { const q = m.clone().lerp(e, 0.2 + 0.4 * j), w = new V(q.x + (r() - 0.5) * K.r, q.y + r() * ry * 0.6, q.z + (r() - 0.5) * K.r); tube(wood, [q, w], [K.trunk * 0.26, K.trunk * 0.07], 4, [0.7, 0.7, 0.7]); tips.push(w); }
+    const V = T.Vector3, r = rng(K.seed), wood = new Geo(), leaf = new Geo(), top = K.h - 0.7, R = K.r * 0.8, clumps = [], dark = [0.62, 0.62, 0.62];
+    const wob = a => (r() - 0.5) * a;
+    const bough = (a, b, r0, r1, sag, seg) => { // a limb that bends: out first, then up to the light
+      const pts = [], rad = []; for (let i = 0; i <= 4; i++) { const t = i / 4, p = a.clone().lerp(b, t); p.y -= Math.sin(t * Math.PI) * sag; if (i && i < 4) { p.x += wob(0.28); p.y += wob(0.2); p.z += wob(0.28); } pts.push(p); rad.push(r0 + (r1 - r0) * Math.pow(t, 0.8)); }
+      tube(wood, pts, rad, seg, dark); return pts;
+    };
+    const fy = K.tiers ? top : K.base * 0.85, lean = K.tiers ? 0.25 : 0.55, stem = [new V(0, -0.3, 0), new V(0, 0.2, 0)], sr = [K.trunk * 1.7, K.trunk * 1.15], dx = wob(lean * 2), dz = wob(lean * 2);
+    for (let i = 1; i <= 5; i++) { const t = i / 5; stem.push(new V(dx * t + wob(0.12), 0.2 + (fy - 0.2) * t, dz * t + wob(0.12))); sr.push(K.trunk * (K.tiers ? 1 - 0.85 * t : 1 - 0.18 * t)); }
+    tube(wood, stem, sr, 8, k => k < 1 ? [0.6, 0.6, 0.6] : [0.9, 0.9, 0.9]);
+    const at = y => { for (let i = 1; i < stem.length; i++) if (stem[i].y >= y) return stem[i - 1].clone().lerp(stem[i], (y - stem[i - 1].y) / (stem[i].y - stem[i - 1].y)); return stem[stem.length - 1].clone(); };
+    if (K.tiers) for (let l = 0; l < K.tiers; l++) { // whorls of level branches with sky between the layers
+      const f = l / (K.tiers - 1), y = K.base + (top - K.base) * f, w = R * (1 - 0.62 * f * f), k = l === K.tiers - 1 ? 2 : 5 - (l >> 1), t0 = r() * 6.28;
+      for (let i = 0; i < k; i++) { const t = t0 + i / k * Math.PI * 2 + wob(0.6), q = w * (0.72 + r() * 0.3), e = new V(Math.cos(t) * q, y + 0.35 + wob(0.5), Math.sin(t) * q), pts = bough(at(y - 0.25), e, K.trunk * 0.34 * (1 - 0.5 * f), 0.02, 0.15, 4); clumps.push({ p: e, s: 1.25 - 0.3 * f }, { p: pts[2].clone().add(new V(wob(0.5), 0.3, wob(0.5))), s: 1.1 - 0.25 * f }); }
+    } else {
+      const fork = stem[stem.length - 1], ry = top - K.base, dome = (t, u, k) => new V(Math.cos(t) * R * Math.sqrt(1 - u * u) * k, K.base + 0.5 + ry * 0.92 * (1 - Math.pow(1 - u, 1.6)) * k, Math.sin(t) * R * Math.sqrt(1 - u * u) * k); // points on a half ellipsoid
+      for (let i = 0; i < K.limbs; i++) {
+        const t = i * 2.39996 + wob(0.5), u = 0.12 + 0.8 * ((i + 0.5) / K.limbs), e = dome(t, u, 0.62 + r() * 0.12), pts = bough(at(fy * (0.8 + 0.2 * r())), e, K.trunk * (0.42 + 0.14 * r()), K.trunk * 0.14, 0.15, 5); clumps.push({ p: e, s: K.r * 0.36 });
+        for (let j = 0; j < 4; j++) { const w = dome(t + (j - 1.5) * 0.42 + wob(0.3), T.MathUtils.clamp(u + wob(0.7), 0.02, 0.97), 0.86 + r() * 0.2); bough(pts[2 + j % 3], w, K.trunk * 0.17, 0.012, 0.1, 3); clumps.push({ p: w, s: K.r * (0.24 + r() * 0.1) }); }
+      }
     }
-    // the crown is a handful of overlapping lobes around the limb tips, not one ball: gaps of sky stay between them
-    const lobes = tips.map(p => ({ p: p.clone().lerp(C, 0.12), s: K.r * (0.34 + r() * 0.16) })), N = new V(), X = new V(), Y = new V(), P = new V();
-    for (let i = 0; i < K.n; i++) {
-      const L = lobes[i % lobes.length], u = r() * 2 - 1, t = r() * Math.PI * 2, q = Math.sqrt(1 - u * u); N.set(q * Math.cos(t), u * 0.9 + 0.1, q * Math.sin(t)).normalize();
-      P.copy(L.p).addScaledVector(N, L.s * (0.45 + 0.55 * r())); P.y = Math.max(P.y, K.base + 0.35 * r()); P.y = Math.min(P.y, K.h - 0.3);
-      const face = N.clone().add(new V((r() - 0.5) * 1.1, (r() - 0.3) * 0.9, (r() - 0.5) * 1.1)).normalize(); X.set(-face.z, 0, face.x); if (X.lengthSq() < 0.01) X.set(1, 0, 0); X.normalize(); Y.crossVectors(face, X).normalize();
-      const roll = (r() - 0.5) * 1.6, x = X.clone().multiplyScalar(Math.cos(roll)).addScaledVector(Y, Math.sin(roll)), y = Y.clone().multiplyScalar(Math.cos(roll)).addScaledVector(X, -Math.sin(roll)), s = K.s * (0.38 + r() * 0.24), flip = r() < 0.5 ? 1 : 0, id = [];
-      const out = P.clone().sub(C); out.set(out.x / K.r, out.y / ry, out.z / K.r); const depth = Math.min(1, out.length()), under = T.MathUtils.clamp((P.y - K.base) / (K.h - K.base), 0, 1);
-      const sh = (0.42 + 0.58 * depth * depth) * (0.62 + 0.38 * under), v = 0.88 + r() * 0.24, col = [K.leaf[0] * sh * v * (0.95 + r() * 0.12), K.leaf[1] * sh * v, K.leaf[2] * sh * v]; // darker inside and underneath
-      for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const p = P.clone().addScaledVector(x, a * s).addScaledVector(y, b * s), n = p.clone().sub(C); n.set(n.x / K.r, n.y / ry * 1.1 + 0.35, n.z / K.r).normalize().lerp(N, 0.35).normalize(); id.push(leaf.v(p, n, (a + 1) / 2 * (1 - 2 * flip) + flip, (b + 1) / 2, col)); }
+    // each clump: small sprays over a flattened shell. A spray is a point plus a corner offset (aOff) that the shader lays out facing the eye
+    const N = new V(), P = new V(), S = new V();
+    for (const c of clumps) for (let i = 0; i < K.n; i++) {
+      const u = r() * 1.75 - 0.75, t = r() * Math.PI * 2, q = Math.sqrt(1 - u * u), d = 0.35 + 0.65 * Math.sqrt(r()); N.set(q * Math.cos(t), u, q * Math.sin(t));
+      P.set(c.p.x + N.x * c.s * d, Math.max(K.base - 0.1, c.p.y + N.y * c.s * K.flat * d), c.p.z + N.z * c.s * d);
+      const h = T.MathUtils.clamp((P.y - K.base) / (top - K.base), 0, 1), rim = Math.min(1, Math.hypot(P.x, P.z) / R), lit = 0.5 + 0.5 * u * d; // light falls on the top of a clump and the rim of the crown
+      const sh = (0.55 + 0.45 * lit) * (0.5 + 0.5 * h) * (0.6 + 0.4 * rim), v = 0.86 + r() * 0.28, warm = 0.95 + r() * 0.12, s = K.s * (0.36 + r() * 0.26), a = wob(1.7), ca = Math.cos(a) * s, sa = Math.sin(a) * s, flip = r() < 0.5 ? 1 : 0, id = [];
+      S.set(P.x / K.r * 0.7 + N.x, 0.45 + N.y * 0.8 + h * 0.3, P.z / K.r * 0.7 + N.z).normalize();
+      for (const [x, y] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const ox = x * ca - y * sa, oy = x * sa + y * ca, g = sh * v * (1 + 0.22 * oy / s); id.push(leaf.v(P, S, (x + 1) / 2 * (1 - 2 * flip) + flip, (y + 1) / 2, [K.leaf[0] * g * warm, K.leaf[1] * g, K.leaf[2] * g], ox, oy)); }
       leaf.i.push(id[0], id[1], id[2], id[1], id[3], id[2]);
     }
-    return { wood: wood.done(), leaf: leaf.done() };
+    let mx = 0, my = 0; for (let i = 0; i < leaf.p.length; i += 3) { mx = Math.max(mx, Math.hypot(leaf.p[i], leaf.p[i + 2])); my = Math.max(my, leaf.p[i + 1]); } // to the size game.js counts on
+    const kx = ((K.w || K.r) - K.s * 0.4) / mx, ky = (K.h - K.s * 0.4) / my; for (const G of [wood, leaf]) for (let i = 0; i < G.p.length; i += 3) { G.p[i] *= kx; G.p[i + 1] *= ky; G.p[i + 2] *= kx; }
+    return { wood: wood.done(), leaf: leaf.done(), pad: K.s * 0.6 };
   }
   function palm(K) { // royal palm: smooth pale ringed trunk, a green crownshaft, arching fronds
     const V = T.Vector3, r = rng(K.seed), wood = new Geo(), leaf = new Geo(), hT = 7.0, green = [0.42, 0.62, 0.26];
@@ -73,21 +85,37 @@
     }
     return { wood: wood.done(), leaf: leaf.done() };
   }
+  // leaf sprays always face the eye (or the sun, in the shadow pass), so none is ever seen edge-on as a streak or a loose sliver
+  function facing(sh) {
+    sh.vertexShader = 'attribute vec2 aOff;\n' + sh.vertexShader.replace('#include <defaultnormal_vertex>', '#include <defaultnormal_vertex>\n transformedNormal = normalize(normalize(transformedNormal) + vec3(aOff * 0.5, 0.0));')
+      .replace('#include <project_vertex>', `#include <project_vertex>
+        { vec2 k = vec2(1.0);
+        #ifdef USE_INSTANCING
+          k = vec2(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz));
+        #endif
+        mvPosition.xy += aOff * k; gl_Position = projectionMatrix * mvPosition; }`)
+      .replace('#include <worldpos_vertex>', `#include <worldpos_vertex>
+        #if defined( USE_SHADOWMAP ) && ! defined( DEPTH_PACKING )
+          worldPosition.xyz += transpose(mat3(viewMatrix)) * vec3(aOff, 0.0); // each corner looks up its own shade
+        #endif`);
+  }
   // leaves: lit the same from both sides, with some light coming through against the sun
   function leafMaterial(map) {
     const m = new T.MeshLambertMaterial({ map, vertexColors: true, alphaTest: 0.4, side: T.DoubleSide });
     m.onBeforeCompile = sh => {
-      sh.fragmentShader = sh.fragmentShader.replace(/\( gl_FrontFacing \) \? vLightFront : vLightBack/g, '(vLightFront + 0.45 * vLightBack)').replace(/\( gl_FrontFacing \) \? vIndirectFront : vIndirectBack/g, 'vIndirectFront');
+      facing(sh);
+      sh.fragmentShader = sh.fragmentShader.replace(/\( gl_FrontFacing \) \? vLightFront : vLightBack/g, '(vLightFront + 0.45 * vLightBack)').replace(/\( gl_FrontFacing \) \? vIndirectFront : vIndirectBack/g, 'vIndirectFront')
+        .replace(/getShadowMask\(\)/g, '(0.3 + 0.7 * getShadowMask())'); // leaves let light through
     };
-    m.userData.depth = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map, alphaTest: 0.4, side: T.DoubleSide }); m.userData.prop = true; return m;
+    m.userData.depth = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map, alphaTest: 0.4, side: T.DoubleSide }); m.userData.depth.onBeforeCompile = facing; m.userData.leaf = m.userData.prop = true; return m;
   }
   function photograph(renderer, parts, names) { // side views for the far cards: colour only, the cards are lit in the world
     const S = 256, rt = new T.WebGLRenderTarget(S * names.length, S, { format: T.RGBAFormat, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter, generateMipmaps: true }); rt.texture.encoding = T.sRGBEncoding; rt.texture.anisotropy = 4;
     const sc = new T.Scene(), size = {}, old = { rt: renderer.getRenderTarget(), c: renderer.getClearColor(new T.Color()), a: renderer.getClearAlpha(), ac: renderer.autoClear, sh: renderer.shadowMap.autoUpdate };
     renderer.shadowMap.autoUpdate = false; renderer.setRenderTarget(rt); renderer.setClearColor(new T.Color(0.05, 0.08, 0.03), 0); renderer.clear(); renderer.autoClear = false;
     names.forEach((k, i) => {
-      const box = new T.Box3(); for (const { g } of parts[k]) { g.computeBoundingBox(); box.union(g.boundingBox); } const w = 2 * Math.max(box.max.x, -box.min.x, box.max.z, -box.min.z), s = size[k] = Math.max(w, box.max.y) * 1.02;
-      const cam = new T.OrthographicCamera(-s / 2, s / 2, s, 0, 0.1, 100); cam.position.set(0, 0, 40); const ms = parts[k].map(({ g, m }) => { const o = new T.Mesh(g, new T.MeshBasicMaterial({ map: m.map, color: m.color, vertexColors: true, alphaTest: m.alphaTest, side: T.DoubleSide, toneMapped: false, fog: false })); sc.add(o); return o; });
+      const box = new T.Box3(); for (const { g } of parts[k]) { g.computeBoundingBox(); box.union(g.boundingBox); } box.expandByScalar(parts[k].pad); const w = 2 * Math.max(box.max.x, -box.min.x, box.max.z, -box.min.z), s = size[k] = Math.max(w, box.max.y) * 1.02;
+      const cam = new T.OrthographicCamera(-s / 2, s / 2, s, 0, 0.1, 100); cam.position.set(0, 0, 40); const ms = parts[k].map(({ g, m }) => { const b = new T.MeshBasicMaterial({ map: m.map, color: m.color, vertexColors: true, alphaTest: m.alphaTest, side: T.DoubleSide, toneMapped: false, fog: false }), o = new T.Mesh(g, b); if (m.userData.leaf) b.onBeforeCompile = facing; sc.add(o); return o; });
       rt.viewport.set(i * S, 0, S, S); rt.scissor.set(i * S, 0, S, S); rt.scissorTest = true; renderer.setRenderTarget(rt); renderer.render(sc, cam); ms.forEach(o => { sc.remove(o); o.material.dispose(); });
     });
     renderer.setRenderTarget(old.rt); renderer.setClearColor(old.c, old.a); renderer.autoClear = old.ac; renderer.shadowMap.autoUpdate = old.sh; rt.viewport.set(0, 0, S * names.length, S); rt.scissorTest = false;
@@ -102,8 +130,8 @@
     return Promise.all([get('bark_tree', true), ...names.map(k => get(KINDS[k].tex))]).then(([bark, ...tx]) => {
       const parts = {};
       names.forEach((k, i) => {
-        const K = KINDS[k], G = K.palm ? palm(K) : broadleaf(K), wm = new T.MeshLambertMaterial({ map: K.palm ? null : bark, color: (K.palm ? new T.Color(...K.bark).convertSRGBToLinear() : new T.Color(1.25, 1.4, 1.5)), vertexColors: true }); wm.userData.prop = true;
-        parts[k] = [{ g: G.leaf, m: leafMaterial(tx[i]) }, { g: G.wood, m: wm }];
+        const K = KINDS[k], G = K.palm ? palm(K) : broadleaf(K), wm = new T.MeshLambertMaterial({ map: K.palm ? null : bark, color: K.palm ? new T.Color(...K.bark).convertSRGBToLinear() : new T.Color(K.bark[0] * 1.5, K.bark[1] * 1.7, K.bark[2] * 1.9), vertexColors: true }); wm.userData.prop = true;
+        parts[k] = [{ g: G.leaf, m: leafMaterial(tx[i]) }, { g: G.wood, m: wm }]; parts[k].pad = G.pad || 0;
       });
       return { parts, atlas: photograph(renderer, parts, names) };
     });

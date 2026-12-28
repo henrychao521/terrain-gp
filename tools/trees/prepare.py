@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Leaf, bark and asphalt pictures (tools/trees/raw, AI generated from jobs.json) → models/props/leaves/*.webp.
 
-Leaves: several copies of one spray overlap into a cluster (smaller leaves), the colour is spread under the transparent
+Leaves: small copies of one spray set along forking twigs with gaps between them, the colour is spread under the transparent
 pixels (no dark or white rims in the mip levels). Asphalt and bark: large-scale light evened out, then made seamless.
 """
 import os, random
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 D = os.path.dirname(os.path.abspath(__file__)); RAW = D + '/raw/'; OUT = os.path.join(D, '../../models/props/leaves/'); os.makedirs(OUT, exist_ok=True)
 
 def trim(n):
@@ -24,15 +24,20 @@ def bleed(im):
         c, k = box(col, r), box(al, r); m = ~seen & (k > 1e-5); rgb = np.where(m, c / np.maximum(k, 1e-5), rgb); seen |= m
     return Image.fromarray(np.dstack([rgb, a[..., 3]]).clip(0, 255).astype(np.uint8), 'RGBA')
 
-def cluster(n, k, scale, S=512):
-    src = trim(n); rnd = random.Random(n); im = Image.new('RGBA', (S, S)); q = int(S * scale)
-    spots = [(0.5 + 0.27 * np.cos(i * 2 * np.pi / (k - 1) + 0.4), 0.5 + 0.27 * np.sin(i * 2 * np.pi / (k - 1) + 0.4)) for i in range(k - 1)] + [(0.5, 0.5)]
-    for i, (x, y) in enumerate(spots):
-        s = src.copy(); s.thumbnail((q, q), Image.LANCZOS)
+def branch(n, k, scale, S=512): # a loose bough end: small sprays along forking twigs, sky between them
+    src = trim(n); rnd = random.Random(n); im = Image.new('RGBA', (S, S)); d = ImageDraw.Draw(im); spots = []
+    for i in range(5): # twigs fan out from the middle, each ends in a few sprays
+        t = i / 5 * 2 * np.pi + rnd.uniform(-0.35, 0.35); L = rnd.uniform(0.3, 0.4) * S; p = [(S / 2, S / 2)]
+        for q in (0.35, 0.7, 1.0): p.append((S / 2 + np.cos(t + rnd.uniform(-0.25, 0.25)) * L * q, S / 2 + np.sin(t + rnd.uniform(-0.25, 0.25)) * L * q))
+        d.line(p, fill=(74, 66, 54, 255), width=4, joint='curve')
+        spots += [(x, y, t) for x, y in p[1:]] + [(p[2][0] + rnd.uniform(-1, 1) * 0.15 * S, p[2][1] + rnd.uniform(-1, 1) * 0.15 * S, t + rnd.uniform(-1, 1))]
+    rnd.shuffle(spots)
+    for i, (x, y, t) in enumerate(spots[:k]):
+        q = int(S * scale * rnd.uniform(0.8, 1.2)); s = src.copy(); s.thumbnail((q, q), Image.LANCZOS)
         if rnd.random() < 0.5: s = s.transpose(Image.FLIP_LEFT_RIGHT)
-        s = s.rotate(-90 - np.degrees(np.arctan2(y - 0.5, x - 0.5)) + rnd.uniform(-25, 25) if i < k - 1 else rnd.uniform(-20, 20), Image.BICUBIC, expand=True)
-        v = 0.78 + 0.07 * i; r, g, b, a = s.split(); s = Image.merge('RGBA', [c.point(lambda p: int(min(255, p * v))) for c in (r, g, b)] + [a])
-        im.alpha_composite(s, (max(0, min(S - s.width, int(x * S - s.width / 2))), max(0, min(S - s.height, int(y * S - s.height / 2)))))
+        s = s.rotate(-90 - np.degrees(t) + rnd.uniform(-40, 40), Image.BICUBIC, expand=True)
+        v = 0.7 + 0.42 * i / k; r, g, b, a = s.split(); s = Image.merge('RGBA', [c.point(lambda p: int(min(255, p * v))) for c in (r, g, b)] + [a])
+        im.alpha_composite(s, (max(0, min(S - s.width, int(x - s.width / 2))), max(0, min(S - s.height, int(y - s.height / 2)))))
     return im
 
 def seamless(n, S, flat=60, grey=None, con=1.0):
@@ -44,7 +49,7 @@ def seamless(n, S, flat=60, grey=None, con=1.0):
         b = np.roll(a, S // 2, ax); t = np.abs(np.linspace(-1, 1, S)); w = np.clip((t - 0.55) / 0.35, 0, 1); w = w * w * (3 - 2 * w); w = w[:, None, None] if ax == 0 else w[None, :, None]; a = a * (1 - w) + b * w
     return Image.fromarray(a.clip(0, 255).astype(np.uint8))
 
-for n, k, s in (('leaf_camphor', 6, 0.6), ('leaf_banyan', 6, 0.6), ('leaf_luan', 7, 0.56), ('leaf_tall', 6, 0.58)): bleed(cluster(n, k, s)).save(OUT + n + '.webp', quality=82, exact=True)
+for n, k, s in (('leaf_camphor', 15, 0.26), ('leaf_banyan', 18, 0.27), ('leaf_luan', 15, 0.29), ('leaf_tall', 14, 0.29)): bleed(branch(n, k, s)).save(OUT + n + '.webp', quality=82, exact=True)
 bleed(trim('frond_palm').resize((256, 512), Image.LANCZOS)).save(OUT + 'frond_palm.webp', quality=84, exact=True)
 seamless('bark_tree', 256).save(OUT + 'bark_tree.webp', quality=78)
 seamless('asphalt_city', 512, 40, 128, 1.0).save(OUT + 'asphalt_city.webp', quality=82)

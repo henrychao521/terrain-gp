@@ -10,7 +10,7 @@ out,p,qw,ks=sys.argv[1],int(sys.argv[2]),[v.split(':') for v in sys.argv[3].spli
 src=os.path.realpath(sys.argv[5] if len(sys.argv)>5 else os.path.join(os.path.dirname(os.path.abspath(__file__)),'../..'));root=instrument.DEFAULT_OUT_ROOT;dst=os.path.join(root,f'play-{os.getpid()}')
 instrument.instrument(src,dst,root)
 try:
-    with H.serve(dst) as url,H.chrome() as br:
+    with H.serve(dst) as url,H.chrome(headless='TGP_HEADLESS' in os.environ) as br:
         g=H.Game(br,url,[],viewport=(1024,576),dpr=1.5);g.open(qw[0][0])
         g.taipei(p);g.start();os.makedirs(out,exist_ok=True)
         time.sleep(4);g.pg.add_style_tag(content='body > *:not(canvas){visibility:hidden !important}')
