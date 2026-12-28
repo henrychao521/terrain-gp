@@ -31,8 +31,8 @@ try:
         if part == 'ui' and big:
             def press(i): x, y = pg.evaluate(AT, i); need(0 < x < vp[0] and 0 < y < vp[1], f'{i} on screen'); pg.mouse.click(x, y); time.sleep(.35); return pg.evaluate(ST)
             need(not pg.locator('#czPanel').is_visible() and not pg.locator('#wheel').is_visible(), 'only the car\'s own instruments inside'); a = pg.evaluate(ST)
-            for i in range(4): b = press(f's{i}'); need(b['st'] == i, f'station {i}')
-            b = press('prev'); need(b['st'] == 2, 'previous station'); b = press('next'); need(b['st'] == 3, 'next station'); t = b['tr']; b = press('skip'); need(b['tr'] != t, 'next song')
+            for i in range(8): b = press(f's{i}'); need(b['st'] == i, f'station {i}')
+            b = press('prev'); need(b['st'] == 6, 'previous station'); b = press('next'); need(b['st'] == 7, 'next station'); t = b['tr']; b = press('skip'); need(b['tr'] != t, 'next song')
             b = press('power'); need(b['paused'] and not b['on'], 'radio off'); b = press('power'); need(b['on'] and not b['paused'], 'radio on'); v = b['vol']; b = press('vdn'); need(b['vol'] < v, 'quieter'); b = press('vup'); need(abs(b['vol'] - v) < .01, 'louder')
             l = b['lim']; b = press('ldn'); need(b['lim'] == l - 10, 'slower'); b = press('lup'); need(b['lim'] == l, 'faster'); b = press('auto'); need(not b['auto'], 'manual from the screen')
             pg.keyboard.down('ArrowUp'); time.sleep(3); pg.keyboard.up('ArrowUp'); s = pg.evaluate(ST); need(s['v'] > 15 and not s['auto'], f'manual throttle {s["v"]}'); p0 = pg.evaluate("TGP.car.psi"); pg.keyboard.down('ArrowLeft'); time.sleep(1); pg.keyboard.up('ArrowLeft'); p1 = pg.evaluate("TGP.car.psi"); need(p1 > p0 + .1, f'steers left {p1-p0:.2f}'); shot('manual')
