@@ -622,11 +622,11 @@ renderer.outputEncoding = THREE.sRGBEncoding;
 // AgX tone mapping (three r128 has none: it is put in as the custom operator; the same code three r160 ships), then a
 // small grade calibrated against Mapillary photos of the street (TONE: white balance, saturation, contrast around mid grey).
 // window.TGP_TONE = 'aces' keeps the old ACES curve for comparison.
-const TONE = { wb: [0.97, 1, 1.03], sat: 1.08, con: 1.08, mid: 0.18 };
+const TONE = { wb: [0.97, 1, 1.03], sat: 1.04, con: 1.48, mid: 0.38 }; // con, mid: house fronts in the photos run from L* 12 to 82, ours ran from 30 to 76
 // colour calibration against Mapillary street photos of the 中正紀念堂 loop (Mask2Former classes, work/calib): the overcast
 // sky was 23 L* darker than the photos, sidewalks 28 brighter, façades 13 brighter and warmer, foliage far too yellow (b* +28).
 // Multipliers on the materials (linear colour); TONE above is the light global part. Re-measured with calib_fit.py --eval.
-const CAL = { exp: 0.82, skyGain: 2.3, sky: [1.0, 1.01, 1.04], walk: [0.34, 0.34, 0.35], bld: [0.47, 0.49, 0.55], street: [0.76, 0.75, 0.74], veg: [0.8, 0.74, 1.4], vegModel: [0.8, 0.77, 0.76] }; // vegModel: the tree models share one material with the trunk: no blue lift there (it went violet)
+const CAL = { exp: 0.82, skyGain: 2.3, sky: [1.0, 1.01, 1.04], walk: [0.34, 0.34, 0.35], bld: [0.37, 0.385, 0.43], street: [0.58, 0.575, 0.57], veg: [0.8, 0.74, 1.4], vegModel: [0.8, 0.77, 0.76] }; // vegModel: the tree models share one material with the trunk: no blue lift there (it went violet)
 const calTint = (c, k) => c.setRGB(c.r * CAL[k][0], c.g * CAL[k][1], c.b * CAL[k][2]);
 function toneChunk() {
   const f = v => (+v).toFixed(5);
@@ -749,8 +749,8 @@ function farShadow(x, y, z) {
 const ATMO = { tod: 'day', rain: false, cloud: false, grip: 1 }; // cloud: overcast
 const ATMO_P = {
   day: { dir: [-0.45, 0.62, 0.38], sun: 0xffeccf, si: 3.0, hs: 0xdadfe4, hg: 0x968e80, hi: 1.12, hor: [0.78, 0.84, 0.9], zen: [0.13, 0.29, 0.62], fog: 0.00042, exp: 0.95, cl: 1, glow: 1, bloom: 0.2, lum: 1, night: 0 },
-  dusk: { dir: [-0.8, 0.11, 0.45], sun: 0xffa463, si: 1.8, hs: 0xa3a5c0, hg: 0x7a6250, hi: 1.15, hor: [0.98, 0.6, 0.4], zen: [0.12, 0.15, 0.36], fog: 0.00022, exp: 1.0, cl: 0.8, glow: 1, bloom: 0.32, lum: 0.75, night: 0.4 },
-  night: { dir: [0.3, 0.72, -0.25], sun: 0x9fb4e6, si: 0.3, hs: 0x34435f, hg: 0x4a3d30, hi: 0.75, hor: [0.05, 0.07, 0.12], zen: [0.008, 0.012, 0.035], fog: 0.0002, exp: 1.15, cl: 0.1, glow: 0.12, bloom: 0.75, lum: 0.12, night: 1 },
+  dusk: { dir: [-0.8, 0.11, 0.45], sun: 0xffa463, si: 1.8, hs: 0xa3a5c0, hg: 0x7a6250, hi: 1.6, hor: [0.98, 0.6, 0.4], zen: [0.12, 0.15, 0.36], fog: 0.00022, exp: 1.0, cl: 0.8, glow: 1, bloom: 0.32, lum: 0.75, night: 0.4 },
+  night: { dir: [0.3, 0.72, -0.25], sun: 0x9fb4e6, si: 0.3, hs: 0x34435f, hg: 0x5a4a3a, hi: 1.5, hor: [0.05, 0.07, 0.12], zen: [0.008, 0.012, 0.035], fog: 0.0002, exp: 1.15, cl: 0.1, glow: 0.12, bloom: 0.45, lum: 0.12, night: 1 },
 };
 const headlight = new THREE.SpotLight(0xfff4e0, 0, 90, 0.45, 0.6, 1.2); headlight.position.set(1.6, 0.7, 0); headlight.target.position.set(40, -2, 0);
 const SKY_R = 8500, SKYLINE_U = { lum: { value: 1 } }; // far skyline impostors (skylineImpostors)

@@ -104,7 +104,7 @@
     const m = new T.MeshLambertMaterial({ map, vertexColors: true, alphaTest: 0.4, side: T.DoubleSide });
     m.onBeforeCompile = sh => {
       facing(sh);
-      sh.fragmentShader = sh.fragmentShader.replace(/\( gl_FrontFacing \) \? vLightFront : vLightBack/g, '(vLightFront + 0.45 * vLightBack)').replace(/\( gl_FrontFacing \) \? vIndirectFront : vIndirectBack/g, 'vIndirectFront')
+      sh.fragmentShader = sh.fragmentShader.replace(/\( gl_FrontFacing \) \? vLightFront : vLightBack/g, '(1.35 * vLightFront + 0.7 * vLightBack)').replace(/\( gl_FrontFacing \) \? vIndirectFront : vIndirectBack/g, '1.7 * vIndirectFront')
         .replace(/getShadowMask\(\)/g, '(0.3 + 0.7 * getShadowMask())'); // leaves let light through
     };
     m.userData.depth = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map, alphaTest: 0.4, side: T.DoubleSide }); m.userData.depth.onBeforeCompile = facing; m.userData.leaf = m.userData.prop = true; return m;
