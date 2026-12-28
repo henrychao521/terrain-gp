@@ -1127,7 +1127,7 @@ function buildWorld() {
   applyAtmo(); // wet asphalt, lamp pools and fog for the new world
   drawMinimapBase();
   $('#trkLen').textContent = (len / 1000).toFixed(3) + ' km';
-  $('#hudCredit').textContent = W.city ? '© OpenStreetMap contributors' + (M.id === 'taipei' ? ' · 內政部 DEM · 臺北市 3D 建物' + (W.activeTiles && W.activeTiles.length ? ' · 建物貼圖 AI 生成 · 沿街立面與招牌依 Mapillary 貢獻者照片判讀（CC BY-SA 4.0）' : '') + (/公園路燈/.test(M.credits || '') ? ' · 行道樹：臺北市公園處' : '') + (TREE_ATLAS ? ' · 樹葉與柏油貼圖 AI 生成' : '') : '') : '';
+  $('#hudCredit').textContent = W.city ? '© OpenStreetMap contributors' + (M.id === 'taipei' ? ' · 內政部 DEM · 臺北市 3D 建物' + (W.activeTiles && W.activeTiles.length ? ' · 建物貼圖 AI 生成 · 沿街立面、招牌與部分外牆貼圖取自 Mapillary 貢獻者照片（CC BY-SA 4.0，名單見 models/taipei/street/photo/CREDITS.md）' : '') + (/公園路燈/.test(M.credits || '') ? ' · 行道樹：臺北市公園處' : '') + (TREE_ATLAS ? ' · 樹葉與柏油貼圖 AI 生成' : '') : '') : '';
 }
 
 // 「初階：較寬的轉彎區域」 (setup.wideCorners): at every sharp corner (radius under 45 m) the barrier on the outside moves out
@@ -1868,7 +1868,8 @@ function gltfLoader() {
 // so a front that fails to load fails the tile, which is then tried again.
 function streetWalls(file) {
   if (!window.TGPStreet || !STREET_TILES) return Promise.resolve(null);
-  return STREET_TILES.then(set => !set.has(file.replace(/^.*\/|\.gltf$/g, '')) ? null : Promise.all([TGPStreet.load(), fetch(file.replace(/\.gltf$/, '.walls.json')).then(r => { if (!r.ok) throw new Error('walls ' + r.status); return r.json(); })]).then(a => a[1]));
+  return STREET_TILES.then(set => !set.has(file.replace(/^.*\/|\.gltf$/g, '')) ? null : Promise.all([TGPStreet.load(), fetch(file.replace(/\.gltf$/, '.walls.json')).then(r => { if (!r.ok) throw new Error('walls ' + r.status); return r.json(); }),
+    fetch(file.replace(/^(.*)\/([^/]+)\.gltf$/, '$1/street/photo/$2.photo.json')).then(r => r.ok ? r.json() : null).catch(() => null)]).then(a => { if (a[2]) a[1].photo = Object.assign(a[2], { dir: 'photo/' + file.replace(/^.*\/|\.gltf$/g, ''), small: COARSE }); return a[1]; }));
 }
 let STREET_TILES = null; // which tiles have a walls file, asked for with the first one
 function loadTile(file, M, retry = 4) {
@@ -1885,7 +1886,7 @@ function loadTile(file, M, retry = 4) {
     if (!walls && !back.length) return sc;
     return TGPStreet.load().then(() => {
       back.forEach(TGPStreet.adopt);
-      if (walls) { const st = TGPStreet.build(walls, M, tileParts()); sc.add(st.group); sc.userData.detail.push(...st.detail); sc.userData.street = st.stats; }
+      if (walls) { const st = TGPStreet.build(walls, M, tileParts(), walls.photo); sc.add(st.group); sc.userData.detail.push(...st.detail); sc.userData.street = st.stats; }
       return sc;
     });
   }).catch(e => { // more tries, each a little later (0.8, 1.6, 3.2, 6.4 s), rather than a missing block of the city

@@ -31,6 +31,8 @@ F1 風格的瀏覽器賽車，可用高度圖、臺北實測地形或 OpenStreet
 
 - 沿街立面（2026-12）：三條臺北賽道沿路看得到的牆面，由 `street.js` 依 `models/taipei/<區塊>.walls.json` 畫出。934 個街面以 Mapillary 照片逐一判讀（樓層、窗型、牆色、店面、招牌），看不清楚的牆沿用鄰近同類建物的樣式，屬推測而非實況，逐面來源見 `data/street_facts/walls_report.json`。
   判讀資料與招牌以 **CC BY-SA 4.0** 釋出，攝影者名單在 `data/street_facts/CREDITS.md`；窗戶與店面圖是 AI 生成（Google Gemini 圖像模型，經 Antigravity），提示詞在 `tools/streetview/cells/`。
+- 補缺樓（2026-12-28）：`data/street_facts/extra_buildings.json` 補上 148 棟臺北市 3D 近似模型沒有的樓（建出 146 棟）。輪廓取自 OpenStreetMap（ODbL，經 Overture Maps），高度依 OSM 樓層、OSM 高度或街景照片量測，逐棟註明來源；沒有可靠高度的不補。
+- 實景外牆（2026-12-28）：`models/taipei/street/photo/` 是二樓以上外牆的照片拼貼，取自 Mapillary 貢獻者的照片，拉正、調光、拼接而成，以 **CC BY-SA 4.0** 釋出，攝影者名單在該目錄的 `CREDITS.md`。只用照片裡判定為樓房的部分，招牌與看板以影像分割排除、殘留的文字再以 macOS Vision 模糊（仍有少數商家招牌留在牆上），被擋住的地方以同一面牆的其他樓層補上，所以細節不完全等於實況。製作程式 `tools/streetview/photo_walls.py`、`photo_pages.py`、`photo_credits.py`。
 - 行道樹與路面（2026-12-28）：`trees.js` 在載入時產生樹幹枝條與透明葉片，並現場拍成遠處用的樹卡；葉片、樹皮、柏油貼圖在 `models/props/leaves/`，AI 生成（Google Gemini 圖像模型，經 Antigravity），提示詞 `tools/trees/jobs.json`、後製 `tools/trees/prepare.py`。預設天氣改為晴時多雲，手機「中」畫質也有影子（隔格更新）。
 - 寫實化（2026-12）：陰天打光（AgX 色調、軟陰影、霧），以 Mapillary 實景照語意分割後比對校色（game.js 的 `CAL`）；
   路口街道雜物（停放機車、直立招牌、箱子、盆栽、電線），`tools/test/clutter_check.py` 逐點確認沒有雜物落在車道、側街或建物內；
@@ -40,4 +42,4 @@ F1 風格的瀏覽器賽車，可用高度圖、臺北實測地形或 OpenStreet
 
 線上對戰使用 claude.ai Artifact 的即時房間功能，只在 claude.ai 上開啟時可用；GitHub Pages 版本支援單人計時與電腦對手。
 
-資料來源：內政部國土測繪中心 2025 年 20 m DEM（政府資料開放授權條款第 1 版）；臺北市 3D 近似建物模型（sheethub/tpe3d）；道路 © OpenStreetMap contributors（ODbL）。外牆照片貼圖（`data/facades/`）：Mapillary 貢獻者，CC BY-SA 4.0（名單見 `data/facades/CREDITS.md`）。物理引擎 Rapier：Dimforge，Apache-2.0。
+資料來源：內政部國土測繪中心 2025 年 20 m DEM（政府資料開放授權條款第 1 版）；臺北市 3D 近似建物模型（sheethub/tpe3d）；道路 © OpenStreetMap contributors（ODbL）。外牆照片貼圖（`data/facades/`）：Mapillary 貢獻者，CC BY-SA 4.0（名單見 `data/facades/CREDITS.md`）；實景外牆（`models/taipei/street/photo/`）：Mapillary 貢獻者，CC BY-SA 4.0（名單見該目錄 `CREDITS.md`）。物理引擎 Rapier：Dimforge，Apache-2.0。

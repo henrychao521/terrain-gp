@@ -74,6 +74,17 @@ vec4 pickT(sampler2D t, vec4 r, vec2 q, vec2 gx, vec2 gy){ vec2 s = r.zw - r.xy;
     };
     return m;
   }
+  // ---- photo walls: real fronts from street photos (tools/streetview/photo_walls.py), one quad per wall above the ground floor
+  const BLANK = new T.DataTexture(new Uint8Array([154, 148, 138, 255]), 1, 1, T.RGBAFormat); BLANK.encoding = T.sRGBEncoding; BLANK.needsUpdate = true;
+  function photoMaterial(url) {
+    const m = new T.MeshStandardMaterial({ map: BLANK, roughness: 0.82, metalness: 0, envMapIntensity: 0.8 }); m.name = 'street_photo'; // plain wall until the picture is there (or if it never comes)
+    m.onBeforeCompile = sh => {
+      Object.assign(sh.uniforms, { uNight: U.night, uCal: U.cal });
+      sh.fragmentShader = 'uniform float uNight; uniform vec3 uCal;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n vec3 pT = diffuseColor.rgb; diffuseColor.rgb *= uCal;')
+        .replace('#include <emissivemap_fragment>', '{ vec2 c = floor(vUv * 150.0); float h = fract(sin(dot(c, vec2(127.1, 311.7))) * 43758.5453); totalEmissiveRadiance += uNight * step(0.62, h) * (1.0 - smoothstep(0.03, 0.10, dot(pT, vec3(0.3333)))) * vec3(1.0, 0.78, 0.5) * 0.5; }'); // at night some of the dark panes are lit
+    };
+    A.load(url, true).then(t => { m.map = t; }).catch(e => console.warn('photo wall', url, e)); return m;
+  }
   // a mesh of the tile's glTF with the material "back_wall": give it the shader above (atlas loaded)
   function adopt(o) { if (!mats.back) mats.back = backMaterial(); o.material = mats.back; return o; }
   function litMaterial(name, tex, day) { // shops and signs carry their own light
@@ -155,12 +166,14 @@ vec4 pickT(sampler2D t, vec4 r, vec2 q, vec2 gx, vec2 gy){ vec2 s = r.zw - r.xy;
   const AWN = ['3f6b52', '6d7f8c', 'a9b0ae', '7f8d84', '9a5a4a'].map(hex), CAGE = [[188, 190, 188], [150, 152, 150], [214, 214, 208], [120, 128, 120]];
 
   function buildWall(w, S, f, out) {
-    const { base, near, inst } = out, [yb, yg, yt] = w.z, seed = rng(w.q || 1), r0 = seed(); let gMax = 0; const L = f.L;
+    const { base, near, inst } = out, ph = w.x, [yb, yg, yt] = w.z, seed = rng(w.q || 1), r0 = seed(); let gMax = 0; const L = f.L;
     for (const s of w.s) {
       const [u0, u1] = s.u, W = u1 - u0; if (W < 0.05) continue;
       const wcol = hex(s.c), wkind = MAT[s.m] ?? 0, old = s.o || 0, top = s.t, g0 = yg + s.g, n = Math.max(1, s.n), fh = n > 1 ? (top - g0) / (n - 1) : 0, tc = s.tc ? hex(s.tc) : shade(wcol, 0.9), bands = s.tr === 'bands' || s.tr === 'both', piers = s.tr === 'piers' || s.tr === 'both', bcol = s.b ? hex(s.b[1]) : null, bkind = s.b ? MAT[s.b[2]] ?? 0 : 0; gMax = Math.max(gMax, s.g);
       const edges = new Set();
-      for (let fl = 2; fl <= n; fl++) {
+      if (ph && g0 < ph[5] - 0.02) rect(base, f, u0, u1, g0, ph[5], 0, A.plain, wcol, 0.9, 0.9, wkind, 0, old);
+      if (ph && g0 > ph[5] + 0.02) rect(base, f, u0, u1, ph[5], g0, 0.03, A.plain, wcol, 0.9, 0.9, wkind, 0, old);
+      for (let fl = 2; fl <= n && !ph; fl++) {
         const onBase = s.b && fl <= s.b[0], col = onBase ? bcol : wcol, kind = onBase ? bkind : wkind, y0 = g0 + (fl - 2) * fh, y1 = y0 + fh, row = s.r.find(q => fl >= q[0] && fl <= q[1]) || s.r[s.r.length - 1], ao = 0.86 + 0.14 * Math.min(1, (y0 - yg) / 12), low = y0 - yg < 13, mid = y0 - yg < 27;
         if (!row) { rect(base, f, u0, u1, y0, y1, 0, A.plain, col, ao, ao, kind, 0, old); continue; }
         const sum = row[2].reduce((a, b) => a + b[1], 0) || 1; let b0 = u0 - (s.cut ? s.cut[0] : 0); const full = W + (s.cut ? s.cut[0] + s.cut[1] : 0);
@@ -191,8 +204,8 @@ vec4 pickT(sampler2D t, vec4 r, vec2 q, vec2 gx, vec2 gy){ vec2 s = r.zw - r.xy;
         if (bands) box(near, f, u0, u1, y0 - 0.2, y0 + 0.16, 0, 0.1, tc, ao, 0, old);
       }
       const col = wcol, kind = wkind;
-      if (n > 1 && bands) box(near, f, u0, u1, top - 0.35, top, 0, 0.14, tc, 1, 0, old);
-      if (piers && n > 1) for (const e of [u0 + 0.25, ...edges, u1 - 0.25]) if (e > u0 + 0.2 && e < u1 - 0.2) box(near, f, e - 0.24, e + 0.24, g0, top, 0, 0.2, s.tr === 'piers' ? tc : col, 1, kind, old, null, null, false);
+      if (n > 1 && bands && !ph) box(near, f, u0, u1, top - 0.35, top, 0, 0.14, tc, 1, 0, old);
+      if (piers && n > 1 && !ph) for (const e of [u0 + 0.25, ...edges, u1 - 0.25]) if (e > u0 + 0.2 && e < u1 - 0.2) box(near, f, e - 0.24, e + 0.24, g0, top, 0, 0.2, s.tr === 'piers' ? tc : col, 1, kind, old, null, null, false);
       // ---- what stands on the roof edge
       const dp = Math.min(w.d || 8, 9), v0 = s.ru ? Math.max(u0, s.ru[0]) : u0, v1 = s.ru ? Math.min(u1, s.ru[1]) : u1, V = v1 - v0, rk = V > 0.5 ? s.rf : 'flat'; // a roof piece may cover part of the front (ru)
       if (rk === 'sheet' && s.rh) { const rc = s.rc ? hex(s.rc) : [130, 142, 136], a = v0 + (s.ru ? 0 : 0.35), b = v1 - (s.ru ? 0 : 0.35), h = Math.min(s.rh, 6); if (b - a > 1.5) { box(near, f, a, b, top, top + h * 0.82, -dp, -0.5, rc, 0.95, 6, Math.max(1, old), null, null, false); f.at(a - 0.2, -0.15, P, 0, top + h * 0.8); f.at(b + 0.2, -0.15, P, 3, top + h * 0.8); f.at(b + 0.2, -dp, P, 6, top + h); f.at(a - 0.2, -dp, P, 9, top + h); near.add(P, [f.nx * 0.2, 0.97, f.nz * 0.2], A.plain, shade(rc, 1.08), 1, 1, 6, 0, old, 1); } }
@@ -200,6 +213,7 @@ vec4 pickT(sampler2D t, vec4 r, vec2 q, vec2 gx, vec2 gy){ vec2 s = r.zw - r.xy;
       else if (rk === 'parapet') { box(near, f, u0, u1, top, top + 0.75, -0.25, 0.04, col, 1, kind, old); }
       else if (rk === 'tower') { inst.tank.push(f, v0 + V * (0.25 + 0.5 * seed()), top, -2.2); box(near, f, v0 + V * 0.5 - 1.6, v0 + V * 0.5 + 1.6, top, top + 2.7, -6, -3, col, 0.95, kind, old); }
     }
+    if (ph) { const Q = out.photo[ph[0]] || (out.photo[ph[0]] = new Quads(false)); rect(Q, f, 0, L, ph[5], ph[6], 0, ph.slice(1, 5), null, 0, 0, 0, 0, 0); }
     ground(w, f, out, seed, yb, yg);
   }
 
@@ -249,12 +263,12 @@ vec4 pickT(sampler2D t, vec4 r, vec2 q, vec2 gx, vec2 gy){ vec2 s = r.zw - r.xy;
   }
 
   // one tile: { group, detail } ; js: <tile>.walls.json, M: the map (sx, sz), parts: the game's instanced street parts
-  function build(js, M, parts) {
+  function build(js, M, parts, photo) { // photo: { dir, small, ...<tile>.photo.json } or null
     const X = x => x - M.sx / 2, Z = y => M.sz / 2 - y, grp = new T.Group(), detail = [], put = (m, d) => { grp.add(m); if (d) { m.userData.detail = true; detail.push(m); } return m; };
-    const out = { base: new Quads(true), near: new Quads(true), shop: new Quads(false), signs: {}, inst: { ac: [], tank: [] } }, st = { walls: js.walls.length, signs: (js.signs || []).length };
-    for (const w of js.walls) buildWall(Object.assign({}, w, w.i && { i: [X(w.i[0]), Z(w.i[1]), X(w.i[2]), Z(w.i[3])] }), null, new Frame(X(w.a[0]), Z(w.a[1]), X(w.b[0]), Z(w.b[1])), out);
+    const out = { base: new Quads(true), near: new Quads(true), shop: new Quads(false), signs: {}, photo: {}, inst: { ac: [], tank: [] } }, st = { walls: js.walls.length, signs: (js.signs || []).length };
+    js.walls.forEach((w, wi) => buildWall(Object.assign({}, w, photo && photo.walls[wi] && { x: photo.walls[wi] }, w.i && { i: [X(w.i[0]), Z(w.i[1]), X(w.i[2]), Z(w.i[3])] }), null, new Frame(X(w.a[0]), Z(w.a[1]), X(w.b[0]), Z(w.b[1])), out));
     buildSigns(js.signs || [], X, Z, out);
-    if (out.base.n) put(out.base.mesh(mats.cells)); if (out.near.n) put(out.near.mesh(mats.cells), true); if (out.shop.n) put(out.shop.mesh(mats.shops)); for (const k in out.signs) put(out.signs[k].mesh(signMaterial(k)), true);
+    if (out.base.n) put(out.base.mesh(mats.cells)); if (out.near.n) put(out.near.mesh(mats.cells), true); if (out.shop.n) put(out.shop.mesh(mats.shops)); for (const k in out.photo) put(out.photo[k].mesh(photoMaterial(`${photo.dir}.p${k}${photo.small ? 's' : ''}.webp`))); for (const k in out.signs) put(out.signs[k].mesh(signMaterial(k)), true);
     for (const k of ['ac', 'tank']) if (parts && parts[k] && out.inst[k].length) {
       const a = out.inst[k], n = a.length / 4, im = new T.InstancedMesh(parts[k].g, parts[k].m, n), m = new T.Matrix4(), v = [0, 0, 0]; for (let i = 0; i < n; i++) { const f = a[i * 4]; f.at(a[i * 4 + 1], a[i * 4 + 3], v, 0, a[i * 4 + 2]); m.makeRotationY(Math.atan2(-f.dz, f.dx)); m.setPosition(...v); im.setMatrixAt(i, m); }
       im.castShadow = false; im.receiveShadow = true; im.userData.tile = true; bound(im); put(im, true);
