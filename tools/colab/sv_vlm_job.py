@@ -5,6 +5,7 @@
 Input  /content/in/items.json: [{"id", "kind": "self" | "pair", "images": [relative paths under /content/in/]}]
 Output /content/out/<model short name>.jsonl (one line per item: id, raw text, parsed JSON) and /content/out.zip.
 kind "self": one game render, glitch checklist. kind "pair": [real photo, game render], scenery checklist.
+kind "xsec": one real photo along the road, cross-section facts. kind "facade": one real photo of a roadside, frontage and sign facts.
 Greedy decoding. Licences: Qwen3-VL (Apache-2.0), Mistral-Small-3.1 (Apache-2.0). No tokens or keys are used here.
 """
 import argparse, gc, json, os, re, time, traceback, zipfile
@@ -49,7 +50,41 @@ PAIR = ('Image 1 is a real street photo in Taipei. Image 2 is a racing video gam
         ' "extra_in_game": "objects in the game that are not in the photo, or none",\n'
         ' "same_place": "yes|no|unclear",  // do the two views plausibly show the same street and direction?\n'
         ' "confidence": 0.0-1.0}')
-PROMPTS = {'self': SELF, 'pair': PAIR}
+XSEC = ('This is a real street photo in Taipei taken from a vehicle looking along the road. Describe the ROAD CROSS-SECTION at the camera position, '
+        'from the left edge to the right edge as seen in the photo. Report only what is visible; use "unclear" instead of guessing. '
+        'Answer with one JSON object, no other text:\n'
+        '{"lanes_this_carriageway": int,  // marked traffic lanes on the carriageway the camera is on (count all, both directions if there is no divider)\n'
+        ' "camera_lane_from_left": int,  // 1 = leftmost lane of this carriageway\n'
+        ' "one_way": "yes|no|unclear",\n'
+        ' "left_divider": {"kind": "none|planted_trees|planted_low|concrete_kerb|fence|bollards|painted", "width": "none|narrow(<2m)|medium(2-5m)|wide(>5m)", "beyond": "more_lanes|bus_lane|bike_lane|sidewalk|none|unclear"},  // a physical divider on the left of this carriageway and what lies beyond it\n'
+        ' "right_divider": {...same...},\n'
+        ' "bus_lane": "none|left|right|centre|unclear", "bus_platform_visible": bool,\n'
+        ' "left_edge": {"kind": "arcade_buildings|buildings_with_sidewalk|sidewalk_and_wall|green_belt|park|fence|construction|open_plaza|unclear",\n'
+        '               "sidewalk": "none|narrow(<2m)|medium(2-4m)|wide(>4m)", "trees": "none|small|large_canopy", "tree_spacing": "none|sparse|regular|dense",\n'
+        '               "wall": "none|white_wall_blue_tile_cap|brick|concrete|metal_fence|hedge", "parked": "none|cars|scooters|both", "bike_lane": bool},  // outermost roadside on the left\n'
+        ' "right_edge": {...same...},\n'
+        ' "overhead": "none|footbridge|elevated_road|rail_viaduct",\n'
+        ' "road_markings": "short list, e.g. scooter box, bus lane text, crosswalk, yellow grid",\n'
+        ' "visible_landmark": "name or short description of any distinctive landmark visible, or none",\n'
+        ' "note": "one sentence", "confidence": 0.0-1.0}')
+FACADE = ('This is a real street photo in Taipei showing the buildings on one side of a road. List what stands along the street, from LEFT to RIGHT in the photo, '
+          'nearest row only (ignore buildings behind). Report only what is visible; never invent. Answer with one JSON object, no other text:\n'
+          '{"frontage": [  // up to 6 entries, left to right\n'
+          '   {"x": 0.0-1.0,  // horizontal centre of this building in the photo (0 = left edge)\n'
+          '    "kind": "shophouse|apartment|office|tower|institution|school|temple|hotel|wall|fence|park|construction|parking|gap",\n'
+          '    "floors": int, "material": "tile|concrete|paint|glass|brick|stone|metal_panel", "colour": "#rrggbb",  // dominant wall colour\n'
+          '    "windows": "punched|strip|curtain_wall|balcony|grille|none", "arcade": "yes|no|unclear",  // 騎樓: covered walkway under the first floor\n'
+          '    "ground_floor": "shop|restaurant|cafe|convenience_store|bank|clinic|pharmacy|office_lobby|garage|residential|shuttered|none|unclear",\n'
+          '    "roof": "flat|sloped|rooftop_addition|unclear", "name": "building name if written on it, else empty"}],\n'
+          ' "signs": [  // every shop sign or building sign whose text you can actually read, up to 15\n'
+          '   {"text": "the characters exactly as written (Chinese and/or Latin)", "x": 0.0-1.0, "floor": int,  // floor level where the sign hangs (1 = ground)\n'
+          '    "type": "projecting_vertical|projecting_box|fascia_horizontal|rooftop|standing|banner|window", "bg": "#rrggbb", "fg": "#rrggbb",\n'
+          '    "size": "small|medium|large", "lit": bool, "legible": "full|partial"}],\n'
+          ' "unreadable_signs": int,  // signs present but not legible\n'
+          ' "sign_density": "none|few|medium|dense",\n'
+          ' "street_trees": "none|small|large_canopy", "blocked": "none|vehicle|trees|other",  // what blocks the view of the frontage\n'
+          ' "confidence": 0.0-1.0}')
+PROMPTS = {'self': SELF, 'pair': PAIR, 'xsec': XSEC, 'facade': FACADE}
 
 ap = argparse.ArgumentParser(); ap.add_argument('--models', default='Qwen/Qwen3-VL-32B-Instruct'); ap.add_argument('--batch', type=int, default=8)
 ap.add_argument('--only', default=''); ap.add_argument('--max-new', type=int, default=700)
@@ -94,6 +129,9 @@ def run_model(name):
             f.write(json.dumps({'id': it['id'], 'raw': t, 'parsed': d}, ensure_ascii=False) + '\n')
         f.flush()
         if (s // a.batch) % 10 == 0: log(name, s + len(bb), '/', len(todo))
+        if (s // a.batch) % 5 == 0:  # the runner kills the job at its time limit: keep a zip of what is done so the fetch still gets it
+            with zipfile.ZipFile('/content/out.zip.tmp', 'w', zipfile.ZIP_DEFLATED) as z: z.write(fn, os.path.basename(fn))
+            os.replace('/content/out.zip.tmp', '/content/out.zip')
     f.close()
     RUN['models'][name] = {'n': len(todo), 'unparsed': bad, 'load_sec': round(tl), 'sec': round(time.time() - t0), 'peak_gb': round(torch.cuda.max_memory_allocated() / 2**30, 1)}
     del model; gc.collect(); torch.cuda.empty_cache(); torch.cuda.reset_peak_memory_stats()

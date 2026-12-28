@@ -3,3 +3,5 @@ ref/*
 !ref/SOURCES.md
 __pycache__/
 models/taipei/*.foot.json
+tools/trees/raw/
+tools/trees/run.log

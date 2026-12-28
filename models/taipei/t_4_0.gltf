@@ -218,13 +218,13 @@
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":421,
+			"byteLength":429,
 			"byteOffset":0
 		},
 		{
 			"buffer":0,
 			"byteLength":210,
-			"byteOffset":424
+			"byteOffset":432
 		}
 	],
 	"samplers":[
@@ -235,7 +235,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":636,
+			"byteLength":644,
 			"uri":"t_4_0.bin"
 		}
 	]

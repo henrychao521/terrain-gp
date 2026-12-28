@@ -3,9 +3,12 @@
   blender -b --factory-startup --python tools/blender/build_tile.py -- <data dir> <texture dir> X0 X1 Y0 Y1 <out.gltf>
 
 Exports glTF with external textures in tex/ next to the file, so every tile shares one copy of each texture.
-Repeated small parts (window cages, AC units, arcade columns, rooftop tanks) are not modelled per copy: their
-positions go to <out>.inst.json (int16 decimetres from the tile corner, yaw in 1e-4 rad, base64) and the game draws
-them as instanced meshes. Signboards stay in the glTF and carry the node extra "detail" so distant tiles hide them.
+The walls a driver sees from one of the circuits are NOT in the tile: street.js draws them from <tile>.walls.json, made from street
+photos by tools/streetview/walls.py, which also says which footprint edges those are (data/street_facts/front_edges.json). Here they only
+cast ambient occlusion. All other walls of ordinary buildings are one quad each with the material "back_wall": uv = (bays, storeys),
+uv2 = (kind + seed, ambient occlusion), vertex colour = the wall's colour; the game's shader fills in the windows.
+Repeated small parts (rooftop tanks, scooters under the arcades) are not modelled per copy: their positions go to <out>.inst.json (int16
+decimetres from the tile corner, yaw in 1e-4 rad, base64) and the game draws them as instanced meshes.
 
 X/Y: metres east / north of TWD97 E 299000 / N 2766400 (the frame of data/taipei.json).
 Blender axes: x east, y north, z up, origin at the map centre; glTF export turns that into the game's world frame.
@@ -50,22 +53,7 @@ MAT['facade_glass'] = img_mat('facade_glass', 'facade_glass', rough=0.15, metal=
 # AI-generated facades and roofs (tools/blender/ai_textures, SDXL on Colab) replace the drawn ones when present
 AI = {f[:-4]: os.path.join(AI_DIR, f) for f in sorted(os.listdir(AI_DIR)) if f.endswith('.jpg') and f.startswith(('facade_ai_', 'roof_ai_'))} if os.path.isdir(AI_DIR) else {}
 for k, v in AI.items(): MAT[k] = img_mat(k, k, path=v, rough=0.9 if k.startswith('roof') else 0.8)
-AI_FOR = {'facade_mosaic_cream': 'facade_ai_cream', 'facade_mosaic_pink': 'facade_ai_pink', 'facade_mosaic_grey': 'facade_ai_grey', 'facade_concrete': 'facade_ai_concrete'}
-AI_GROUPS = {  # walk-ups up to 24 m, mid-rise to 42 m, towers above; red brick only now and then on low old buildings
-    'res': ['cream', 'pink', 'grey', 'blue_green_tile', 'green_tile_apts', 'yellow_tile_apts', 'brown_brick_tile', 'white_tile_apts', 'grey_wash'],
-    'old': ['concrete', 'old_concrete_balcony'], 'mid': ['condo_1990s', 'hotel_tiles', 'shophouse_arcade', 'school_corridor', 'concrete'],
-    'high': ['glass_office_v2', 'stone_office'], 'brick': ['red_brick_old']}
-def ai_facade(h, hsh):
-    grp = 'high' if h > 42 else 'mid' if h > 24 else ('brick' if h < 15 and hsh % 23 == 0 else 'old' if hsh % 7 == 0 else 'res')
-    names = [n for n in AI_GROUPS[grp] if 'facade_ai_' + n in MAT]
-    if grp == 'high' and hsh % 3 == 0: return 'facade_glass'  # keep some of the drawn glass towers for variety
-    return 'facade_ai_' + names[(hsh // 7) % len(names)] if names else None
-FACADE_REPEAT = lambda mat: (12.0, 12.8) if mat.startswith('facade_ai') else (6.0, 6.4)  # metres covered by one texture tile
-MAT['storefront'] = img_mat('storefront', 'storefront', emit=0.35)
-MAT['signboards'] = img_mat('signboards', 'signboards', rough=0.4, emit=0.8)
-MAT['signs_h'] = img_mat('signs_h', 'signs_h', rough=0.4, emit=0.6)
-SHOP_AI = sorted(f[:-4] for f in os.listdir(TEX) if f.startswith('storefront_ai_') and f.endswith('.png') and not f.endswith('_n.png'))  # make_textures.py composites
-for k in SHOP_AI: MAT[k] = img_mat(k, k, emit=0.25)
+MAT['back_wall'] = col_mat('back_wall', (1, 1, 1), 0.9)
 for k in ('roof_concrete_a', 'roof_concrete_b', 'roof_concrete_c', 'roof_metal_red', 'roof_metal_blue', 'roof_metal_green', 'roof_metal_grey', 'roof_solar', 'tile_green', 'tile_slate'):
     if os.path.exists(f'{TEX}/{k}.png'): MAT[k] = img_mat(k, k, rough=0.35 if k.startswith('tile') else 0.6 if 'metal' in k or 'solar' in k else 0.9, metal=0.4 if 'metal' in k else 0.0)
 MAT['tile_blue'] = img_mat('tile_blue', 'tile_blue', rough=0.3); MAT['tile_gold'] = img_mat('tile_gold', 'tile_gold', rough=0.3); MAT['tile_orange'] = img_mat('tile_orange', 'tile_orange', rough=0.35)
@@ -76,8 +64,7 @@ for k, rgb, r, mt in [('cage', (0.55, 0.56, 0.55), 0.5, 0.6), ('ac', (0.86, 0.86
     MAT[k] = col_mat(k, rgb, r, mt)
 
 # ---------- mesh builder: one bmesh per material keeps the export to one primitive per material
-DETAIL = {'signboards', 'signs_h'}
-INST = {'cage': [], 'ac': [], 'column': [], 'tank': [], 'scooter': []}
+INST = {'tank': [], 'scooter': []}
 def inst(kind, bx, by, z, yaw):  # blender coords -> int16 decimetres from the tile's south-west corner
     ox, oy = B(X0, Y0); INST[kind].extend((round((bx - ox) * 10), round((by - oy) * 10), round(z * 10), round(((yaw + math.pi) % (2 * math.pi) - math.pi) * 10000)))
 WALL_FACES = (0, 1, 3, 5)  # box faces kept for things fixed to a wall: the two ends, the front and the underside
@@ -110,7 +97,6 @@ class Builder:
         for mat, b in self.bm.items():
             m = bpy.data.meshes.new(f'{name}_{mat}'); b.normal_update(); b.to_mesh(m); m.materials.append(MAT[mat])
             o = bpy.data.objects.new(f'{name}_{mat}', m); bpy.context.scene.collection.objects.link(o); objs.append(o)
-            if mat in DETAIL: o['detail'] = 1
         return objs
 
 def ccw(ring):
@@ -191,7 +177,7 @@ def obb(ring):
     if hw > hl: hl, hw, ang = hw, hl, ang + math.pi / 2
     return ctr, hl, hw, ang
 
-def chinese_roof(bld, mat, cx, cy, ang, hl, hw, z0, H, hip=True, lift=0.8, poly=None, steps=7, ridge_mat='gold'):
+def chinese_roof(bld, mat, cx, cy, ang, hl, hw, z0, H, hip=True, lift=0.8, poly=None, steps=7, ridge_mat='gold', under='lattice'):
     """Curved roof with upturned corners. Rectangle (hip roof with a ridge when hip) or, with poly, a pyramidal roof over a polygon."""
     c, s = math.cos(ang), math.sin(ang)
     rings = []
@@ -217,7 +203,7 @@ def chinese_roof(bld, mat, cx, cy, ang, hl, hw, z0, H, hip=True, lift=0.8, poly=
             a, b2 = rings[k][i], rings[k][(i + 1) % m]; cc, d = rings[k + 1][(i + 1) % m], rings[k + 1][i]
             bld.quad(mat, a, b2, cc, d, [(i / 4, k / steps * 3), ((i + 1) / 4, k / steps * 3), ((i + 1) / 4, (k + 1) / steps * 3), (i / 4, (k + 1) / steps * 3)])
     # underside of the eave so the roof reads from below
-    bld.face('lattice', [p for p in rings[0]][::-1])
+    bld.face(under, [p for p in rings[0]][::-1])
     if not poly and hip:  # ridge beam
         a = hl - hw; bld.box(ridge_mat, cx, cy, z0 + H - 0.1, 2 * a + 0.6, 0.5, 0.6, ang)
 
@@ -298,14 +284,35 @@ def build_landmarks():
             chinese_roof(bld, 'tile_blue', pcx, pcy, 0, 0, 0, z0 + 50, 17.0, poly=[(pcx + (x - pcx) * 1.05, pcy + (y - pcy) * 1.05) for x, y in poly], lift=1.6)
             bld.cyl('gold', pcx, pcy, z0 + 66.5, 0.9, 4.0, 12, r2=0.15)
             done.add(name); continue
-        if name in ('國家戲劇院', '國家音樂廳'):
+        if name in ('國家戲劇院', '國家音樂廳'):  # 46 m to the ridge (兩廳院: 長106×寬86×高46 公尺); yellow glazed roofs, red columns
             ring = items[0][1]; (cx, cy), hl, hw, ang = obb(ring); cb = B(cx, cy)
             platform(bld, ring, z0, 6.0)
-            colonnade(bld, cb, hl, hw, ang, z0 + 6, 13.0, 3.5, spacing=5.0, r=0.6)
-            bld.box('lattice', cb[0], cb[1], z0 + 6, 2 * (hl - 7), 2 * (hw - 7), 13.0, ang)
-            chinese_roof(bld, 'tile_gold', cb[0], cb[1], ang, hl - 1.0, hw - 1.0, z0 + 19.0, 3.0, hip=True, lift=1.3, steps=3)
-            bld.box('lattice', cb[0], cb[1], z0 + 21.5, 2 * (hl - 10), 2 * (hw - 10), 3.5, ang)
-            chinese_roof(bld, 'tile_gold', cb[0], cb[1], ang, hl - 4.0, hw - 4.0, z0 + 25.0, 12.0, hip=True, lift=1.6)
+            colonnade(bld, cb, hl, hw, ang, z0 + 6, 17.0, 3.5, spacing=5.0, r=0.6)
+            bld.box('lattice', cb[0], cb[1], z0 + 6, 2 * (hl - 7), 2 * (hw - 7), 17.0, ang)
+            chinese_roof(bld, 'tile_gold', cb[0], cb[1], ang, hl - 1.0, hw - 1.0, z0 + 23.0, 3.5, hip=True, lift=1.3, steps=3)
+            bld.box('lattice', cb[0], cb[1], z0 + 26.0, 2 * (hl - 10), 2 * (hw - 10), 4.5, ang)
+            chinese_roof(bld, 'tile_gold', cb[0], cb[1], ang, hl - 4.0, hw - 4.0, z0 + 30.5, 15.5, hip=True, lift=1.6)
+            done.add(name); continue
+        if name in ('自由廣場門', '大忠門', '大孝門'):
+            # 牌樓, sizes from 中正紀念堂管理處 (cksmh.gov.tw/cp.aspx?n=6022): 自由廣場 30 m high, 80 m wide, 五間六柱十一樓;
+            # 大忠門 / 大孝門 13.8 m high, 19.7 m wide, 三間四柱三樓. White stone, blue glazed roofs.
+            big = name == '自由廣場門'
+            outline = max(items, key=lambda it: len(it[1]))[1]; (cx, cy), hl, hw, ang = obb(outline); cb = B(cx, cy); c, s_ = math.cos(ang), math.sin(ang)
+            if big:  # six piers: the small OSM parts are their feet, two per pier
+                feet = sorted(((sum(x for x, _ in r) / len(r) - cx) * c + (sum(y for _, y in r) / len(r) - cy) * s_ for _, r in items if len(r) <= 6))
+                ts = [(feet[2 * i] + feet[2 * i + 1]) / 2 for i in range(len(feet) // 2)] if len(feet) >= 12 else [-39 + 78 * i / 5 for i in range(6)]
+                tops, depth, pier, roof_h, col_roofs = [21.0, 25.5, 30.0, 25.5, 21.0], 7.0, 3.2, 4.2, True
+            else:
+                ts, tops, depth, pier, roof_h, col_roofs = [-9.0, -3.6, 3.6, 9.0], [10.8, 13.8, 10.8], 3.0, 1.3, 2.4, False
+            at = lambda t: (cb[0] + t * c, cb[1] + t * s_)
+            for i, top in enumerate(tops):  # one bay: lintel wall between two piers, bracket band, roof
+                t0, t1 = ts[i], ts[i + 1]; mid = at((t0 + t1) / 2); span = t1 - t0; band = roof_h * 0.9
+                bld.box('marble', *mid, z0 + top - roof_h - band * 2.0, span, depth * 0.8, band * 2.0, ang)  # lintel wall and bracket band, white
+                chinese_roof(bld, 'tile_blue', *mid, ang, span / 2 + (1.6 if big else 0.8), depth * 0.62, z0 + top - roof_h, roof_h, hip=True, lift=1.0 if big else 0.6, steps=3, under='marble')
+            for i, t in enumerate(ts):  # piers up to the lower neighbouring lintel; the big gate carries a small roof on each
+                low = min(tops[max(0, i - 1)], tops[min(len(tops) - 1, i)]); ph = low - roof_h - (roof_h * 0.9 * 0.5 if col_roofs else 0)
+                bld.box('marble', *at(t), z0, pier, depth, ph, ang)
+                if col_roofs: chinese_roof(bld, 'tile_blue', *at(t), ang, pier / 2 + 1.5, depth * 0.55, z0 + ph, roof_h * 0.55, hip=True, lift=0.6, steps=3, under='marble')
             done.add(name); continue
         # 自由廣場 gate, 大忠門, 大孝門 and other historic buildings: OSM parts as walls, curved blue roofs on the top parts
         ov = {k: v for c in CORR for k, v in (c.get('landmarks') or {}).get(name, {}).items() if k in ('h', 'rs', 'rh', 'rc', 'facade')}  # corridor parameters
@@ -337,6 +344,11 @@ for f in sorted(os.listdir(os.path.join(DATA, 'corridors'))) if os.path.isdir(os
     if f.endswith('.json'): CORR.append(json.load(open(os.path.join(DATA, 'corridors', f))))
 CORR_AREAS = [[tuple(p) for p in c['area']] for c in CORR]
 CORR_REPLACES = {bi for c in CORR for bi in c.get('replaces', [])}  # data/taipei.json buildings the corridors rebuild
+# ---------- what street photos show (data/street_facts, made by tools/streetview): corrections per building, wall colours, and the edges
+# street.js draws
+SF = os.path.join(DATA, 'street_facts')
+def sf(name): p = os.path.join(SF, name); return json.load(open(p)) if os.path.exists(p) else {}
+FIXES, LOOKS, FRONT_EDGES = sf('buildings.json').get('buildings', {}), sf('looks.json'), sf('front_edges.json')
 def simple_ring(r):
     """no two non-adjacent edges cross (offset_ring can fold concave footprints)"""
     n = len(r)
@@ -354,145 +366,123 @@ def near_ring(x, y, r, tol=0.05):
         f = min(1, max(0, ((x - ax) * dx + (y - ay) * dy) / l2))
         if math.hypot(x - ax - dx * f, y - ay - dy * f) < tol: return True
     return False
-INST_FACADES = ['school_corridor', 'concrete', 'grey_wash', 'white_tile_apts']
 LANDMARK_FACADE = {'redhouse': 'red_brick_old', 'palace': 'cream', 'temple': 'red_brick_old', 'dome': 'white_tile_apts'}
 
+# ---------- walls no circuit looks at: one quad, windows by the game's shader (street.js backMaterial)
+BACK = []  # corners, uv, kind + seed, colour
+APT, OFFICE, CURTAIN, PARTY, PUBLIC, SHOPS = range(6)
+BAY = {APT: 3.1, OFFICE: 3.4, CURTAIN: 4.6, PARTY: 3.4, PUBLIC: 4.2, SHOPS: 4.2}
+CEMENT = (0.66, 0.64, 0.60)
+WALL_RGB = ['b9b2a4', 'c9c0ae', 'a8a49b', 'c4b49c', 'b3aca2', 'cfc8ba', 'ab9f90', 'bfae9f', '9f9d97', 'c7bda9']  # until a photo says otherwise
+def hexrgb(c): return tuple(int(c[k:k + 2], 16) / 255 for k in (0, 2, 4))
+def back_wall(a, b, z0, z1, zg, kind, seed, rgb, shops):
+    L = math.dist(a, b); A, Bp = B(*a), B(*b); fl = max(1, round((z1 - zg) / 3.2)); fh = (z1 - zg) / fl; lo = zg if shops else z0; m = max(1, round(L / BAY[kind]))
+    BACK.append((((*A, lo), (*Bp, lo), (*Bp, z1), (*A, z1)), ((0, (lo - zg) / fh), (m, (lo - zg) / fh), (m, fl), (0, fl)), kind + seed, rgb))
+    if shops: m = max(1, round(L / BAY[SHOPS])); BACK.append((((*A, z0), (*Bp, z0), (*Bp, zg), (*A, zg)), ((0, (z0 - zg) / 4.5), (m, (z0 - zg) / 4.5), (m, 0), (0, 0)), SHOPS + seed, rgb))
+def back_object():
+    if not BACK: return []
+    me = bpy.data.meshes.new('buildings_back_wall'); me.from_pydata([p for q in BACK for p in q[0]], [], [[4 * k, 4 * k + 1, 4 * k + 2, 4 * k + 3] for k in range(len(BACK))]); me.materials.append(MAT['back_wall'])
+    u0, u1 = me.uv_layers.new(name='UVMap'), me.uv_layers.new(name='UVMap2')
+    for k, (_, uv, ks, _) in enumerate(BACK):
+        for j in range(4): u0.data[4 * k + j].uv = uv[j]; u1.data[4 * k + j].uv = (ks, 1.0)
+    o = bpy.data.objects.new('buildings_back_wall', me); bpy.context.scene.collection.objects.link(o); return [o]
+def finish_back(o):  # after the bake: the occlusion moves to uv2, the vertex colour becomes the wall's own
+    me = o.data; col, u1 = me.color_attributes['Col'].data, me.uv_layers['UVMap2'].data
+    for k, (_, _, ks, rgb) in enumerate(BACK):
+        for j in range(4): u1[4 * k + j].uv = (ks, col[4 * k + j].color[0]); col[4 * k + j].color_srgb = (*rgb, 1.0)
+
 # ---------- ordinary buildings
-DUMP = []  # final footprint and choices per building, written to $TGP_DUMP (debugging and the corridor audit)
+DUMP = []  # final footprint and choices per building, written to $TGP_DUMP (for tools/streetview/walls.py, debugging and the corridor audit)
+OCC = Builder()  # the walls street.js draws: here only to shade the rest
 def build_buildings():
-    bld = Builder(); stats = dict(n=0, cages=0, signs=0, arcades=0)
-    pal = ['facade_mosaic_cream', 'facade_mosaic_pink', 'facade_mosaic_grey']
+    bld = Builder(); stats = dict(n=0, front=0, back=0, arcades=0)
     for bi, b in enumerate(T['buildings']):
         h = b[0] / 10; pts = b[1:]; ring = [(pts[2 * i], pts[2 * i + 1]) for i in range(len(pts) // 2)]
         if len(ring) < 3: continue
         gx = sum(p[0] for p in ring) / len(ring); gy = sum(p[1] for p in ring) / len(ring)
         if not inside(gx, gy) or any(pip(gx, gy, r) for r in lm_rings) or bi in CORR_REPLACES or any(pip(gx, gy, r) for r in CORR_AREAS): continue
-        one_building(bld, stats, pal, bi, h, ring, gx, gy)
+        one_building(bld, stats, bi, h, ring, gx, gy)
     for c in CORR:
         for ci, P in enumerate(c['buildings']):
             ring = [tuple(p) for p in P['ring']]; gx = sum(p[0] for p in ring) / len(ring); gy = sum(p[1] for p in ring) / len(ring)
-            if inside(gx, gy) and not any(pip(gx, gy, r) for r in lm_rings): one_building(bld, stats, pal, 1000000 + ci, P['h'], ring, gx, gy, P)
+            if not inside(gx, gy) or any(pip(gx, gy, r) for r in lm_rings): continue
+            fix = FIXES.get(P['id'], {})
+            if fix.get('gone'): stats['gone'] = stats.get('gone', 0) + 1; DUMP.append({'bid': 1000000 + ci, 'id': P['id'], 'dropped': True, 'ring0': ring, 'h': P['h']}); continue
+            for k, q in enumerate(fix.get('parts') or [fix]):  # a footprint that is really several buildings comes in parts
+                r = [tuple(p) for p in q['ring']] if 'ring' in q else ring; part = 'ring' in q
+                one_building(bld, stats, 2000000 + ci * 20 + k if part else 1000000 + ci, q.get('h', P['h']), r, sum(p[0] for p in r) / len(r), sum(p[1] for p in r) / len(r), {**P, 'id': f"{P['id']}#{k}" if part else P['id'], 'arcade': q.get('arcade', P['arcade'])})
+    for ei, P in enumerate(sf('extra_buildings.json').get('buildings', [])):  # buildings the city model lacks
+        ring = clear_roads(ccw([tuple(p) for p in P['ring']])); gx = sum(p[0] for p in P['ring']) / len(P['ring']); gy = sum(p[1] for p in P['ring']) / len(P['ring'])
+        if ring is None or not simple_ring(ring) or not inside(gx, gy) or any(pip(gx, gy, r) for r in lm_rings): continue
+        one_building(bld, stats, 3000000 + ei, P['h'], ring, gx, gy, P); stats['extra'] = stats.get('extra', 0) + 1
     print('buildings', stats)
-    return bld.to_object('buildings')
+    return bld.to_object('buildings') + back_object()
 
-def one_building(bld, stats, pal, bi, h, ring, gx, gy, P=None):
+def one_building(bld, stats, bi, h, ring, gx, gy, P=None):
     """One ordinary building. P: corridor parameters (footprint already clear of the roads), or None for data/taipei.json."""
-    if True:
-        ring0 = ccw(ring); ring = clear_roads(ring0) if P is None else ring0
-        if ring is None or len(ring) < 3: stats['dropped'] = stats.get('dropped', 0) + 1; DUMP.append({'bid': bi, 'dropped': True, 'ring0': ring0, 'h': h}); return
-        ring = ccw(ring); hsh = (bi * 2654435761) & 0xffffffff
-        fam = ('facade_concrete' if hsh % 3 == 0 else 'facade_glass') if h > 42 else [pal[hsh % 3], 'facade_concrete', 'facade_glass'][hsh % 3] if h > 24 else ('facade_concrete' if hsh % 5 == 0 else pal[hsh % 3])
-        if AI:  # AI facades by building height; the drawn ones remain the fallback
-            fam = ai_facade(h, hsh) or (AI_FOR[fam] if AI_FOR.get(fam) in AI else fam)
-        use = P['use'] if P else None; lmk = P.get('landmark') if P else None
-        if P and AI:  # schools, offices and museums get institutional facades; landmarks their own
-            pick = LANDMARK_FACADE.get(lmk) or (INST_FACADES[(hsh // 7) % len(INST_FACADES)] if use in ('institutional', 'religious') else None)
-            if pick and 'facade_ai_' + pick in MAT: fam = 'facade_ai_' + pick
-        rx, ry = FACADE_REPEAT(fam)
-        base = min(dem(x, y) for x, y in ring) - 1.5; top = dem(gx, gy) + h
-        n = len(ring)
-        street = []
-        for i in range(n):
-            (ax, ay), (bx, by) = ring[i], ring[(i + 1) % n]; L = math.hypot(bx - ax, by - ay)
-            if L < 3: street.append(False); continue
-            nx_, ny_ = (by - ay) / L, -(bx - ax) / L  # outward normal of a CCW ring
-            street.append(street_dist((ax + bx) / 2 + nx_ * 4, (ay + by) / 2 + ny_ * 4) < 6)
-        lowrise = h <= 40 and fam != 'facade_glass'
-        painted_grilles = fam.startswith('facade_ai')  # the AI facades already show window grilles; 3D cages would not line up with them
-        arcade = (lowrise and h >= 7) if P is None else bool(P['arcade']) and h >= 7
-        shops = (P is None or use == 'storefront')
-        details = P is None or use in ('storefront', 'residential')  # no cages, AC units or signboards on schools, offices, landmarks
-        g0 = base + 1.5 + 4.5  # top of the ground floor
-        inner = offset_ring(ring, [3.0 if (arcade and street[i]) else 0 for i in range(n)]) if arcade and any(street) else ring
-        if inner is not ring and (not simple_ring(inner) or not all(pip(x, y, ring) or near_ring(x, y, ring) for x, y in inner)):
-            arcade, inner = False, ring; stats['arcade_dropped'] = stats.get('arcade_dropped', 0) + 1  # folded inner ring: shop walls would stick out of the building
-        DUMP.append({'bid': bi, 'id': P and P['id'], 'src': P and P['src'], 'params': P and {k: P.get(k) for k in ('roof', 'use', 'landmark', 'floors', 'arcade')}, 'ring0': ring0, 'ring': ring, 'inner': inner if inner is not ring else None, 'h': h, 'base': base, 'top': top, 'facade': fam, 'arcade': arcade and any(street), 'street': street, 'shops': bool(arcade and shops and SHOP_AI and hsh % 5)})
-        per = 0.0
-        for i in range(n):
-            (ax, ay), (bx, by) = ring[i], ring[(i + 1) % n]; L = math.hypot(bx - ax, by - ay)
-            A, Bp = B(ax, ay), B(bx, by)
-            low = g0 if arcade else base
-            # upper facade
-            bld.quad(fam, (*A, low), (*Bp, low), (*Bp, top), (*A, top), [(per / rx, (low - base) / ry), ((per + L) / rx, (low - base) / ry), ((per + L) / rx, (top - base) / ry), (per / rx, (top - base) / ry)])
-            if arcade:
-                (ix, iy), (jx, jy) = inner[i], inner[(i + 1) % n]; Ai, Bi = B(ix, iy), B(jx, jy); Li = math.hypot(jx - ix, jy - iy)
-                shop = (SHOP_AI[(hsh // 3 + i) % len(SHOP_AI)] if SHOP_AI and hsh % 5 else 'storefront') if shops else fam
-                bld.quad(shop if street[i] else fam, (*Ai, base), (*Bi, base), (*Bi, g0), (*Ai, g0), [(0, 0), (Li / 12, 0), (Li / 12, 1), (0, 1)] if street[i] else None)
-                if street[i]:  # arcade ceiling and columns along the kerb side
-                    bld.quad('ceiling', (*A, g0), (*Ai, g0), (*Bi, g0), (*Bp, g0)); stats['arcades'] += 1
-                    ux, uy = (bx - ax) / L, (by - ay) / L; nx_, ny_ = uy, -ux  # along the street, and out of the building
-                    for k in range(int(L // 4.2) + 1):
-                        f = min(1, (k * 4.2 + 0.3) / max(L, 0.1)); px, py = ax + (bx - ax) * f, ay + (by - ay) * f
-                        px -= uy * 0.35; py += ux * 0.35
-                        inst('column', *B(px, py), base, math.atan2(uy, ux))
-                    # 橫式招牌: one lit sign per bay on the fascia above the arcade
-                    for k in range(int(L // 4.2)) if shops else ():
-                        if R.random() < 0.25: continue
-                        s0, s1 = k * 4.2 + 0.45, k * 4.2 + 4.05; zs = g0 + 0.15 + R.choice((0, 0, 0.3))
-                        p0 = B(ax + ux * s0 + nx_ * 0.12, ay + uy * s0 + ny_ * 0.12); p1 = B(ax + ux * s1 + nx_ * 0.12, ay + uy * s1 + ny_ * 0.12)
-                        si = R.randrange(32); u0, v0 = (si % 4) / 4, 1 - (si // 4 + 1) / 8
-                        bld.quad('signs_h', (*p0, zs), (*p1, zs), (*p1, zs + 1.0), (*p0, zs + 1.0), [(u0, v0), (u0 + 0.25, v0), (u0 + 0.25, v0 + 0.125), (u0, v0 + 0.125)]); stats['hsigns'] = stats.get('hsigns', 0) + 1
-                    # 機車 parked side by side across the arcade, nose to the shops or to the street, gaps here and there
-                    s = 0.9 if shops else L
-                    while s < L - 0.9:
-                        if R.random() < 0.5: s += R.uniform(1.5, 4.0); continue
-                        px, py = ax + ux * s - nx_ * 1.55, ay + uy * s - ny_ * 1.55
-                        yaw = math.atan2(-ny_, -nx_) + (math.pi if R.random() < 0.5 else 0) + R.uniform(-0.15, 0.15)
-                        inst('scooter', *B(px, py), dem(px, py), yaw); stats['scooters'] = stats.get('scooters', 0) + 1
-                        s += R.uniform(0.68, 0.8)
-            # street-face details on walk-ups: window cages, AC units, vertical signboards
-            if lowrise and details and street[i] and L > 4:
-                ux, uy = (bx - ax) / L, (by - ay) / L; nx_, ny_ = uy, -ux; yaw = math.atan2(uy, ux)
-                floors = int((top - g0) // 3.2)
-                for fl in range(floors):
-                    zf = g0 + fl * 3.2
-                    for k in range(int(L // 3)):
-                        if R.random() > 0.55: continue
-                        f = (k + 0.5) * 3 / L; px, py = ax + (bx - ax) * f + nx_ * 0.2, ay + (by - ay) * f + ny_ * 0.2
-                        if not painted_grilles: inst('cage', *B(px, py), zf + 0.6, yaw); stats['cages'] += 1
-                        if R.random() < 0.35: inst('ac', *B(px + ux * 0.9 + nx_ * 0.25, py + uy * 0.9 + ny_ * 0.25), zf + 0.15, yaw)
-                if h < 30 and shops:
-                    for k in range(int(L // 7)):
-                        if R.random() > 0.6: continue
-                        f = (k + 0.5) * 7 / L; px, py = ax + (bx - ax) * f + nx_ * 0.9, ay + (by - ay) * f + ny_ * 0.9
-                        si = R.randrange(16); u0, v0 = (si % 8) / 8, 1 - (si // 8 + 1) / 2; u1, v1 = u0 + 1 / 8, v0 + 1 / 2
-                        hs = min(6.5, top - g0 - 0.5)
-                        if hs < 2.5: continue
-                        cx, cy = B(px, py); dx, dy = nx_ * 0.6, ny_ * 0.6; tx, ty = ux * 0.13, uy * 0.13
-                        for side in (-1, 1):  # both faces of the light box read along the street
-                            ox, oy = tx * side, ty * side
-                            pts = [(cx - dx + ox, cy - dy + oy, g0 + 0.3), (cx + dx + ox, cy + dy + oy, g0 + 0.3), (cx + dx + ox, cy + dy + oy, g0 + 0.3 + hs), (cx - dx + ox, cy - dy + oy, g0 + 0.3 + hs)]
-                            uvs = [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]
-                            if side > 0: pts, uvs = pts[::-1], [uvs[1], uvs[0], uvs[3], uvs[2]]
-                            bld.face('signboards', pts, uvs)
-                        stats['signs'] += 1
-            per += L
-        # flat roof, rooftop water tank and stair hut
-        roofs = [k for k in ('roof_ai_0', 'roof_ai_1') if k in AI]
-        rm, rs = (roofs[hsh % len(roofs)], 16) if roofs else ('roof', 8)
-        kind = P['roof'] if P else 'flat_green'
-        pick = lambda names: [k for k in names if k in MAT]
-        if kind in ('flat_concrete', 'mixed', 'dome') and pick(('roof_concrete_a', 'roof_concrete_b', 'roof_concrete_c')): ks = pick(('roof_concrete_a', 'roof_concrete_b', 'roof_concrete_c')); rm, rs = ks[hsh % len(ks)], 16
-        elif kind == 'metal_sheet' and pick(('roof_metal_red', 'roof_metal_blue', 'roof_metal_green', 'roof_metal_grey')): ks = pick(('roof_metal_red', 'roof_metal_blue', 'roof_metal_green', 'roof_metal_grey')); rm, rs = ks[(hsh // 5) % len(ks)], 8
-        elif kind == 'solar' and 'roof_solar' in MAT: rm, rs = 'roof_solar', 16
-        if kind == 'pitched_tile':  # hip roof over the footprint's oriented box; glazed green for palace style, slate for 紅樓
-            (cx, cy), hl, hw, ang = obb(ring); cb = B(cx, cy)
-            mat = {'palace': 'tile_green', 'redhouse': 'tile_slate', 'temple': 'tile_orange'}.get(lmk, 'tile_slate' if 'tile_slate' in MAT else 'tile_orange')
-            mat = mat if mat in MAT else 'tile_orange'
-            bld.face('roof', [(*B(x, y), top) for x, y in ring], [((x - X0) / 8, (y - Y0) / 8) for x, y in ring])
-            chinese_roof(bld, mat, cb[0], cb[1], ang, hl + 0.8, hw + 0.8, top, min(6.0, max(2.5, hw * 0.55)), hip=True, lift=0.9 if lmk in ('palace', 'temple') else 0.15, steps=4, ridge_mat='gold' if lmk == 'temple' else mat)
-        else:
-            bld.face(rm, [(*B(x, y), top) for x, y in ring], [((x - X0) / rs, (y - Y0) / rs) for x, y in ring])
-            if kind == 'dome':
-                (cx, cy), hl, hw, ang = obb(ring); cb = B(cx, cy); rr = min(hl, hw) * 0.85
-                bld.cyl('tile_green' if 'tile_green' in MAT else 'tile_blue', cb[0], cb[1], top, rr, rr * 0.45, 16, r2=rr * 0.75); bld.cyl('tile_green' if 'tile_green' in MAT else 'tile_blue', cb[0], cb[1], top + rr * 0.45, rr * 0.75, rr * 0.4, 16, r2=0.4)
-            elif h < 60 and details and R.random() < 0.6:
-                inst('tank', *B(gx + R.uniform(-2, 2), gy + R.uniform(-2, 2)), top + 0.3, 0.0)
-            if kind == 'mixed' and 'roof_metal_grey' in MAT:  # 鐵皮加蓋 on part of the roof
-                (cx, cy), hl, hw, ang = obb(ring); bld.box('roof_metal_grey', *B(cx, cy), top, hl * 1.1, hw * 1.1, 2.6, ang)
-            elif h < 60 and kind != 'dome' and R.random() < 0.4:
-                bld.box('facade_concrete', *B(gx, gy), top, 3.0, 2.6, 2.8, R.uniform(0, math.pi))
-        stats['n'] += 1
+    ring0 = ccw(ring); ring = clear_roads(ring0) if P is None else ring0
+    if ring is None or len(ring) < 3: stats['dropped'] = stats.get('dropped', 0) + 1; DUMP.append({'bid': bi, 'id': P and P['id'], 'dropped': True, 'ring0': ring0, 'h': h}); return
+    ring = ccw(ring); hsh = (bi * 2654435761) & 0xffffffff; key = P['id'] if P else f'tp:{bi}'; front = set(FRONT_EDGES.get(key, ()))
+    use = P['use'] if P else None; lmk = P.get('landmark') if P else None
+    own = 'facade_ai_' + LANDMARK_FACADE[lmk] if lmk in LANDMARK_FACADE and 'facade_ai_' + LANDMARK_FACADE[lmk] in MAT else None  # landmarks keep a facade of their own
+    base = min(dem(x, y) for x, y in ring) - 1.5; top = dem(gx, gy) + h; n = len(ring); street = []; norm = []
+    for i in range(n):
+        (ax, ay), (bx, by) = ring[i], ring[(i + 1) % n]; L = math.hypot(bx - ax, by - ay) or 1e-6; norm.append(((by - ay) / L, -(bx - ax) / L, L))  # outward normal of a CCW ring
+        street.append(L >= 3 and street_dist((ax + bx) / 2 + norm[i][0] * 4, (ay + by) / 2 + norm[i][1] * 4) < 6)
+    shops = P is None or use == 'storefront'; details = P is None or use in ('storefront', 'residential')
+    arcade = 7 <= h <= 40 if P is None else bool(P['arcade']) and h >= 7
+    g0 = base + 1.5 + 4.5  # top of the ground floor
+    inner = offset_ring(ring, [3.0 if (arcade and street[i]) else 0 for i in range(n)]) if arcade and any(street) else ring
+    if inner is not ring and (not simple_ring(inner) or not all(pip(x, y, ring) or near_ring(x, y, ring) for x, y in inner)):
+        arcade, inner = False, ring; stats['arcade_dropped'] = stats.get('arcade_dropped', 0) + 1  # folded inner ring: shop walls would stick out of the building
+    DUMP.append({'bid': bi, 'id': P and P['id'], 'src': P and P['src'], 'params': P and {k: P.get(k) for k in ('roof', 'use', 'landmark', 'floors', 'arcade')}, 'ring0': ring0, 'ring': ring, 'inner': inner if inner is not ring else None, 'h': h, 'base': base, 'top': top, 'arcade': arcade and any(street), 'street': street, 'shops': bool(shops)})
+    look = LOOKS.get(key) or LOOKS.get(key.split('#')[0]); rgb = hexrgb(look[0] if look else WALL_RGB[(hsh // 11) % len(WALL_RGB)])
+    kind = look[1] if look else PUBLIC if use in ('institutional', 'religious') else (CURTAIN if hsh % 3 == 0 else OFFICE) if h > 45 else (OFFICE if hsh % 3 == 0 else APT) if h > 24 else APT
+    lead = max(front, key=lambda i: norm[i][2]) if front and all(i < n for i in front) else max((i for i in range(n) if street[i]), key=lambda i: norm[i][2], default=None); per = 0.0
+    for i in range(n):
+        a, b = ring[i], ring[(i + 1) % n]; nx_, ny_, L = norm[i]; A, Bp = B(*a), B(*b)
+        if i in front:  # street.js draws it; the arcade keeps its parked 機車, side by side, nose to the shops or to the street
+            low = g0 if inner is not ring and street[i] else base; OCC.quad('concrete', (*A, low), (*Bp, low), (*Bp, top), (*A, top)); stats['front'] += 1
+            if inner is not ring and street[i]:
+                Ai, Bi = B(*inner[i]), B(*inner[(i + 1) % n]); OCC.quad('concrete', (*Ai, base), (*Bi, base), (*Bi, g0), (*Ai, g0)); stats['arcades'] += 1
+                ux, uy = -ny_, nx_; s = 0.9 if shops else L
+                while s < L - 0.9:
+                    if R.random() < 0.5: s += R.uniform(1.5, 4.0); continue
+                    px, py = a[0] + ux * s - nx_ * 1.55, a[1] + uy * s - ny_ * 1.55
+                    inst('scooter', *B(px, py), dem(px, py), math.atan2(-ny_, -nx_) + (math.pi if R.random() < 0.5 else 0) + R.uniform(-0.15, 0.15)); stats['scooters'] = stats.get('scooters', 0) + 1
+                    s += R.uniform(0.68, 0.8)
+        elif own: bld.quad(own, (*A, base), (*Bp, base), (*Bp, top), (*A, top), [(per / 12.0, 0), ((per + L) / 12.0, 0), ((per + L) / 12.0, (top - base) / 12.8), (per / 12.0, (top - base) / 12.8)])
+        elif L > 0.05:
+            seed = 0.02 + 0.9 * (((hsh >> 3) + i * 7919) % 211) / 211; k, c = kind, rgb
+            flat = kind == APT and (abs(nx_ * norm[lead][0] + ny_ * norm[lead][1]) < 0.6 if lead is not None else (hsh >> 5) % 5 < 2)  # side walls between neighbours have few windows
+            if flat and not street[i]: k = PARTY; c = tuple(0.5 * p + 0.5 * q for p, q in zip(rgb, CEMENT))
+            if kind in (OFFICE, CURTAIN, PUBLIC): seed = 0.02 + 0.9 * ((hsh >> 3) % 211) / 211  # one window type all round
+            back_wall(a, b, base, top, g0, k, seed, c, street[i] and shops); stats['back'] += 1
+        per += L
+    # flat roof, rooftop water tank and stair hut
+    roofs = [k for k in ('roof_ai_0', 'roof_ai_1') if k in AI]
+    rm, rs = (roofs[hsh % len(roofs)], 16) if roofs else ('roof', 8)
+    rk = P['roof'] if P else 'flat_green'
+    pick = lambda names: [k for k in names if k in MAT]
+    if rk in ('flat_concrete', 'mixed', 'dome') and pick(('roof_concrete_a', 'roof_concrete_b', 'roof_concrete_c')): ks = pick(('roof_concrete_a', 'roof_concrete_b', 'roof_concrete_c')); rm, rs = ks[hsh % len(ks)], 16
+    elif rk == 'metal_sheet' and pick(('roof_metal_red', 'roof_metal_blue', 'roof_metal_green', 'roof_metal_grey')): ks = pick(('roof_metal_red', 'roof_metal_blue', 'roof_metal_green', 'roof_metal_grey')); rm, rs = ks[(hsh // 5) % len(ks)], 8
+    elif rk == 'solar' and 'roof_solar' in MAT: rm, rs = 'roof_solar', 16
+    if rk == 'pitched_tile':  # hip roof over the footprint's oriented box; glazed green for palace style, slate for 紅樓
+        (cx, cy), hl, hw, ang = obb(ring); cb = B(cx, cy)
+        mat = {'palace': 'tile_green', 'redhouse': 'tile_slate', 'temple': 'tile_orange'}.get(lmk, 'tile_slate' if 'tile_slate' in MAT else 'tile_orange')
+        mat = mat if mat in MAT else 'tile_orange'
+        bld.face('roof', [(*B(x, y), top) for x, y in ring], [((x - X0) / 8, (y - Y0) / 8) for x, y in ring])
+        chinese_roof(bld, mat, cb[0], cb[1], ang, hl + 0.8, hw + 0.8, top, min(6.0, max(2.5, hw * 0.55)), hip=True, lift=0.9 if lmk in ('palace', 'temple') else 0.15, steps=4, ridge_mat='gold' if lmk == 'temple' else mat)
+    else:
+        bld.face(rm, [(*B(x, y), top) for x, y in ring], [((x - X0) / rs, (y - Y0) / rs) for x, y in ring])
+        if rk == 'dome':
+            (cx, cy), hl, hw, ang = obb(ring); cb = B(cx, cy); rr = min(hl, hw) * 0.85
+            bld.cyl('tile_green' if 'tile_green' in MAT else 'tile_blue', cb[0], cb[1], top, rr, rr * 0.45, 16, r2=rr * 0.75); bld.cyl('tile_green' if 'tile_green' in MAT else 'tile_blue', cb[0], cb[1], top + rr * 0.45, rr * 0.75, rr * 0.4, 16, r2=0.4)
+        elif h < 60 and details and R.random() < 0.6: inst('tank', *B(gx + R.uniform(-2, 2), gy + R.uniform(-2, 2)), top + 0.3, 0.0)
+        if rk == 'mixed' and 'roof_metal_grey' in MAT:  # 鐵皮加蓋 on part of the roof
+            (cx, cy), hl, hw, ang = obb(ring); bld.box('roof_metal_grey', *B(cx, cy), top, hl * 1.1, hw * 1.1, 2.6, ang)
+        elif h < 60 and rk != 'dome' and R.random() < 0.4: bld.box('concrete', *B(gx, gy), top, 3.0, 2.6, 2.8, R.uniform(0, math.pi))
+    stats['n'] += 1
 
 def build_bridges():
     bld = Builder(); cnt = 0
@@ -558,18 +548,22 @@ if os.environ.get('TGP_BAKE_GPU') == '1':  # parallel Blender instances deadlock
     try:
         prefs = bpy.context.preferences.addons['cycles'].preferences; prefs.compute_device_type = 'METAL'; prefs.get_devices(); [setattr(d, 'use', True) for d in prefs.devices]; scn.cycles.device = 'GPU'
     except Exception as e: print('cpu bake', e)
+occ = OCC.to_object('street_js')  # shades the rest, is not baked or exported
 scn.world = bpy.data.worlds.new('w'); scn.world.light_settings.distance = 12.0
 for o in lm_objs + b_objs:
     o.data.color_attributes.new('Col', 'BYTE_COLOR', 'POINT'); o.data.color_attributes.active_color = o.data.color_attributes['Col']
     bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
     bpy.ops.object.bake(type='AO', target='VERTEX_COLORS')
 bpy.data.objects.remove(ground)
+for o in occ: bpy.data.objects.remove(o)
+for o in b_objs:
+    if o.name.startswith('buildings_back_wall'): finish_back(o)
 
 # ---------- export
 bpy.ops.object.select_all(action='SELECT')
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 bpy.ops.export_scene.gltf(filepath=OUT, export_format='GLTF_SEPARATE', export_texture_dir='tex', use_selection=True, export_yup=True, export_apply=True,
-                          export_extras=True, export_draco_mesh_compression_enable=True, export_draco_mesh_compression_level=8, export_draco_normal_quantization=8,
+                          export_extras=True, export_draco_mesh_compression_enable=True, export_draco_mesh_compression_level=8, export_draco_normal_quantization=8, export_draco_texcoord_quantization=14,
                           export_image_format='WEBP', export_vertex_color='ACTIVE', export_all_vertex_colors=False)
 import struct
 json.dump({'x0': X0, 'y0': Y0, **{k: base64.b64encode(struct.pack(f'<{len(v)}h', *v)).decode() for k, v in INST.items()}}, open(OUT[:-5] + '.inst.json', 'w'))

@@ -23,21 +23,7 @@
 				4,
 				5,
 				6,
-				7,
-				8,
-				9,
-				10,
-				11,
-				12,
-				13,
-				14,
-				15,
-				16,
-				17,
-				18,
-				19,
-				20,
-				21
+				7
 			]
 		}
 	],
@@ -52,88 +38,26 @@
 		},
 		{
 			"mesh":2,
-			"name":"buildings_facade_ai_concrete"
-		},
-		{
-			"mesh":3,
 			"name":"buildings_roof_ai_0"
 		},
 		{
-			"mesh":4,
-			"name":"buildings_facade_ai_condo_1990s"
-		},
-		{
-			"mesh":5,
-			"name":"buildings_storefront_ai_hardware"
-		},
-		{
-			"mesh":6,
-			"name":"buildings_ceiling"
-		},
-		{
-			"extras":{
-				"detail":1
-			},
-			"mesh":7,
-			"name":"buildings_signs_h"
-		},
-		{
-			"mesh":8,
-			"name":"buildings_storefront_ai_oldwood"
-		},
-		{
-			"extras":{
-				"detail":1
-			},
-			"mesh":9,
-			"name":"buildings_signboards"
-		},
-		{
-			"mesh":10,
-			"name":"buildings_facade_concrete"
-		},
-		{
-			"mesh":11,
-			"name":"buildings_facade_ai_grey_wash"
-		},
-		{
-			"mesh":12,
+			"mesh":3,
 			"name":"buildings_roof_ai_1"
 		},
 		{
-			"mesh":13,
-			"name":"buildings_facade_ai_white_tile_apts"
+			"mesh":4,
+			"name":"buildings_concrete"
 		},
 		{
-			"mesh":14,
-			"name":"buildings_facade_ai_blue_green_tile"
+			"mesh":5,
+			"name":"buildings_back_wall"
 		},
 		{
-			"mesh":15,
-			"name":"buildings_facade_ai_grey"
-		},
-		{
-			"mesh":16,
-			"name":"buildings_storefront_ai_bakery"
-		},
-		{
-			"mesh":17,
-			"name":"buildings_facade_ai_shophouse_arcade"
-		},
-		{
-			"mesh":18,
-			"name":"buildings_storefront_ai_shutters_a"
-		},
-		{
-			"mesh":19,
-			"name":"buildings_facade_ai_brown_brick_tile"
-		},
-		{
-			"mesh":20,
+			"mesh":6,
 			"name":"bridges_deck"
 		},
 		{
-			"mesh":21,
+			"mesh":7,
 			"name":"bridges_concrete"
 		}
 	],
@@ -162,7 +86,7 @@
 		},
 		{
 			"doubleSided":true,
-			"name":"facade_ai_concrete",
+			"name":"roof_ai_0",
 			"normalTexture":{
 				"index":2,
 				"scale":0.800000011920929
@@ -172,12 +96,12 @@
 					"index":3
 				},
 				"metallicFactor":0,
-				"roughnessFactor":0.800000011920929
+				"roughnessFactor":0.8999999761581421
 			}
 		},
 		{
 			"doubleSided":true,
-			"name":"roof_ai_0",
+			"name":"roof_ai_1",
 			"normalTexture":{
 				"index":4,
 				"scale":0.800000011920929
@@ -192,266 +116,24 @@
 		},
 		{
 			"doubleSided":true,
-			"name":"facade_ai_condo_1990s",
-			"normalTexture":{
-				"index":6,
-				"scale":0.800000011920929
-			},
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":7
-				},
-				"metallicFactor":0,
-				"roughnessFactor":0.800000011920929
-			}
-		},
-		{
-			"doubleSided":true,
-			"emissiveFactor":[
-				0.25,
-				0.25,
-				0.25
-			],
-			"emissiveTexture":{
-				"index":8
-			},
-			"name":"storefront_ai_hardware",
-			"normalTexture":{
-				"index":9,
-				"scale":0.800000011920929
-			},
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":10
-				},
-				"metallicFactor":0,
-				"roughnessFactor":0.800000011920929
-			}
-		},
-		{
-			"doubleSided":true,
-			"name":"ceiling",
+			"name":"concrete",
 			"pbrMetallicRoughness":{
 				"baseColorFactor":[
-					0.34935078024864197,
-					0.3250369727611542,
-					0.2792631685733795,
+					0.48543545603752136,
+					0.4707261919975281,
+					0.42807474732398987,
 					1
 				],
 				"metallicFactor":0,
-				"roughnessFactor":0.8999999761581421
-			}
-		},
-		{
-			"doubleSided":true,
-			"emissiveFactor":[
-				0.6000000238418579,
-				0.6000000238418579,
-				0.6000000238418579
-			],
-			"emissiveTexture":{
-				"index":11
-			},
-			"name":"signs_h",
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":12
-				},
-				"metallicFactor":0,
-				"roughnessFactor":0.4000000059604645
-			}
-		},
-		{
-			"doubleSided":true,
-			"emissiveFactor":[
-				0.25,
-				0.25,
-				0.25
-			],
-			"emissiveTexture":{
-				"index":13
-			},
-			"name":"storefront_ai_oldwood",
-			"normalTexture":{
-				"index":14,
-				"scale":0.800000011920929
-			},
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":15
-				},
-				"metallicFactor":0,
 				"roughnessFactor":0.800000011920929
 			}
 		},
 		{
 			"doubleSided":true,
-			"emissiveFactor":[
-				0.800000011920929,
-				0.800000011920929,
-				0.800000011920929
-			],
-			"emissiveTexture":{
-				"index":16
-			},
-			"name":"signboards",
+			"name":"back_wall",
 			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":17
-				},
-				"metallicFactor":0,
-				"roughnessFactor":0.4000000059604645
-			}
-		},
-		{
-			"doubleSided":true,
-			"name":"facade_ai_grey_wash",
-			"normalTexture":{
-				"index":18,
-				"scale":0.800000011920929
-			},
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":19
-				},
-				"metallicFactor":0,
-				"roughnessFactor":0.800000011920929
-			}
-		},
-		{
-			"doubleSided":true,
-			"name":"roof_ai_1",
-			"normalTexture":{
-				"index":20,
-				"scale":0.800000011920929
-			},
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":21
-				},
 				"metallicFactor":0,
 				"roughnessFactor":0.8999999761581421
-			}
-		},
-		{
-			"doubleSided":true,
-			"name":"facade_ai_white_tile_apts",
-			"normalTexture":{
-				"index":22,
-				"scale":0.800000011920929
-			},
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":23
-				},
-				"metallicFactor":0,
-				"roughnessFactor":0.800000011920929
-			}
-		},
-		{
-			"doubleSided":true,
-			"name":"facade_ai_blue_green_tile",
-			"normalTexture":{
-				"index":24,
-				"scale":0.800000011920929
-			},
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":25
-				},
-				"metallicFactor":0,
-				"roughnessFactor":0.800000011920929
-			}
-		},
-		{
-			"doubleSided":true,
-			"name":"facade_ai_grey",
-			"normalTexture":{
-				"index":26,
-				"scale":0.800000011920929
-			},
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":27
-				},
-				"metallicFactor":0,
-				"roughnessFactor":0.800000011920929
-			}
-		},
-		{
-			"doubleSided":true,
-			"emissiveFactor":[
-				0.25,
-				0.25,
-				0.25
-			],
-			"emissiveTexture":{
-				"index":28
-			},
-			"name":"storefront_ai_bakery",
-			"normalTexture":{
-				"index":29,
-				"scale":0.800000011920929
-			},
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":30
-				},
-				"metallicFactor":0,
-				"roughnessFactor":0.800000011920929
-			}
-		},
-		{
-			"doubleSided":true,
-			"name":"facade_ai_shophouse_arcade",
-			"normalTexture":{
-				"index":31,
-				"scale":0.800000011920929
-			},
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":32
-				},
-				"metallicFactor":0,
-				"roughnessFactor":0.800000011920929
-			}
-		},
-		{
-			"doubleSided":true,
-			"emissiveFactor":[
-				0.25,
-				0.25,
-				0.25
-			],
-			"emissiveTexture":{
-				"index":33
-			},
-			"name":"storefront_ai_shutters_a",
-			"normalTexture":{
-				"index":34,
-				"scale":0.800000011920929
-			},
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":35
-				},
-				"metallicFactor":0,
-				"roughnessFactor":0.800000011920929
-			}
-		},
-		{
-			"doubleSided":true,
-			"name":"facade_ai_brown_brick_tile",
-			"normalTexture":{
-				"index":36,
-				"scale":0.800000011920929
-			},
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":37
-				},
-				"metallicFactor":0,
-				"roughnessFactor":0.800000011920929
 			}
 		},
 		{
@@ -466,20 +148,6 @@
 				],
 				"metallicFactor":0,
 				"roughnessFactor":0.8500000238418579
-			}
-		},
-		{
-			"doubleSided":true,
-			"name":"concrete",
-			"pbrMetallicRoughness":{
-				"baseColorFactor":[
-					0.48543545603752136,
-					0.4707261919975281,
-					0.42807474732398987,
-					1
-				],
-				"metallicFactor":0,
-				"roughnessFactor":0.800000011920929
 			}
 		}
 	],
@@ -539,7 +207,7 @@
 			]
 		},
 		{
-			"name":"buildings_facade_ai_concrete",
+			"name":"buildings_roof_ai_0",
 			"primitives":[
 				{
 					"attributes":{
@@ -566,7 +234,7 @@
 			]
 		},
 		{
-			"name":"buildings_roof_ai_0",
+			"name":"buildings_roof_ai_1",
 			"primitives":[
 				{
 					"attributes":{
@@ -593,7 +261,7 @@
 			]
 		},
 		{
-			"name":"buildings_facade_ai_condo_1990s",
+			"name":"buildings_concrete",
 			"primitives":[
 				{
 					"attributes":{
@@ -620,14 +288,15 @@
 			]
 		},
 		{
-			"name":"buildings_storefront_ai_hardware",
+			"name":"buildings_back_wall",
 			"primitives":[
 				{
 					"attributes":{
 						"POSITION":25,
 						"NORMAL":26,
 						"TEXCOORD_0":27,
-						"COLOR_0":28
+						"TEXCOORD_1":28,
+						"COLOR_0":29
 					},
 					"extensions":{
 						"KHR_draco_mesh_compression":{
@@ -636,25 +305,26 @@
 								"POSITION":0,
 								"NORMAL":1,
 								"TEXCOORD_0":2,
-								"COLOR_0":3
+								"TEXCOORD_1":3,
+								"COLOR_0":4
 							}
 						}
 					},
-					"indices":29,
+					"indices":30,
 					"material":5,
 					"mode":4
 				}
 			]
 		},
 		{
-			"name":"buildings_ceiling",
+			"name":"bridges_deck",
 			"primitives":[
 				{
 					"attributes":{
-						"POSITION":30,
-						"NORMAL":31,
-						"TEXCOORD_0":32,
-						"COLOR_0":33
+						"POSITION":31,
+						"NORMAL":32,
+						"TEXCOORD_0":33,
+						"COLOR_0":34
 					},
 					"extensions":{
 						"KHR_draco_mesh_compression":{
@@ -667,21 +337,21 @@
 							}
 						}
 					},
-					"indices":34,
+					"indices":35,
 					"material":6,
 					"mode":4
 				}
 			]
 		},
 		{
-			"name":"buildings_signs_h",
+			"name":"bridges_concrete",
 			"primitives":[
 				{
 					"attributes":{
-						"POSITION":35,
-						"NORMAL":36,
-						"TEXCOORD_0":37,
-						"COLOR_0":38
+						"POSITION":36,
+						"NORMAL":37,
+						"TEXCOORD_0":38,
+						"COLOR_0":39
 					},
 					"extensions":{
 						"KHR_draco_mesh_compression":{
@@ -694,386 +364,8 @@
 							}
 						}
 					},
-					"indices":39,
-					"material":7,
-					"mode":4
-				}
-			]
-		},
-		{
-			"name":"buildings_storefront_ai_oldwood",
-			"primitives":[
-				{
-					"attributes":{
-						"POSITION":40,
-						"NORMAL":41,
-						"TEXCOORD_0":42,
-						"COLOR_0":43
-					},
-					"extensions":{
-						"KHR_draco_mesh_compression":{
-							"bufferView":8,
-							"attributes":{
-								"POSITION":0,
-								"NORMAL":1,
-								"TEXCOORD_0":2,
-								"COLOR_0":3
-							}
-						}
-					},
-					"indices":29,
-					"material":8,
-					"mode":4
-				}
-			]
-		},
-		{
-			"name":"buildings_signboards",
-			"primitives":[
-				{
-					"attributes":{
-						"POSITION":44,
-						"NORMAL":45,
-						"TEXCOORD_0":46,
-						"COLOR_0":47
-					},
-					"extensions":{
-						"KHR_draco_mesh_compression":{
-							"bufferView":9,
-							"attributes":{
-								"POSITION":0,
-								"NORMAL":1,
-								"TEXCOORD_0":2,
-								"COLOR_0":3
-							}
-						}
-					},
-					"indices":39,
-					"material":9,
-					"mode":4
-				}
-			]
-		},
-		{
-			"name":"buildings_facade_concrete",
-			"primitives":[
-				{
-					"attributes":{
-						"POSITION":48,
-						"NORMAL":49,
-						"TEXCOORD_0":50,
-						"COLOR_0":51
-					},
-					"extensions":{
-						"KHR_draco_mesh_compression":{
-							"bufferView":10,
-							"attributes":{
-								"POSITION":0,
-								"NORMAL":1,
-								"TEXCOORD_0":2,
-								"COLOR_0":3
-							}
-						}
-					},
-					"indices":52,
-					"material":0,
-					"mode":4
-				}
-			]
-		},
-		{
-			"name":"buildings_facade_ai_grey_wash",
-			"primitives":[
-				{
-					"attributes":{
-						"POSITION":53,
-						"NORMAL":54,
-						"TEXCOORD_0":55,
-						"COLOR_0":56
-					},
-					"extensions":{
-						"KHR_draco_mesh_compression":{
-							"bufferView":11,
-							"attributes":{
-								"POSITION":0,
-								"NORMAL":1,
-								"TEXCOORD_0":2,
-								"COLOR_0":3
-							}
-						}
-					},
-					"indices":57,
-					"material":10,
-					"mode":4
-				}
-			]
-		},
-		{
-			"name":"buildings_roof_ai_1",
-			"primitives":[
-				{
-					"attributes":{
-						"POSITION":58,
-						"NORMAL":59,
-						"TEXCOORD_0":60,
-						"COLOR_0":61
-					},
-					"extensions":{
-						"KHR_draco_mesh_compression":{
-							"bufferView":12,
-							"attributes":{
-								"POSITION":0,
-								"NORMAL":1,
-								"TEXCOORD_0":2,
-								"COLOR_0":3
-							}
-						}
-					},
-					"indices":62,
-					"material":11,
-					"mode":4
-				}
-			]
-		},
-		{
-			"name":"buildings_facade_ai_white_tile_apts",
-			"primitives":[
-				{
-					"attributes":{
-						"POSITION":63,
-						"NORMAL":64,
-						"TEXCOORD_0":65,
-						"COLOR_0":66
-					},
-					"extensions":{
-						"KHR_draco_mesh_compression":{
-							"bufferView":13,
-							"attributes":{
-								"POSITION":0,
-								"NORMAL":1,
-								"TEXCOORD_0":2,
-								"COLOR_0":3
-							}
-						}
-					},
-					"indices":67,
-					"material":12,
-					"mode":4
-				}
-			]
-		},
-		{
-			"name":"buildings_facade_ai_blue_green_tile",
-			"primitives":[
-				{
-					"attributes":{
-						"POSITION":68,
-						"NORMAL":69,
-						"TEXCOORD_0":70,
-						"COLOR_0":71
-					},
-					"extensions":{
-						"KHR_draco_mesh_compression":{
-							"bufferView":14,
-							"attributes":{
-								"POSITION":0,
-								"NORMAL":1,
-								"TEXCOORD_0":2,
-								"COLOR_0":3
-							}
-						}
-					},
-					"indices":72,
-					"material":13,
-					"mode":4
-				}
-			]
-		},
-		{
-			"name":"buildings_facade_ai_grey",
-			"primitives":[
-				{
-					"attributes":{
-						"POSITION":73,
-						"NORMAL":74,
-						"TEXCOORD_0":75,
-						"COLOR_0":76
-					},
-					"extensions":{
-						"KHR_draco_mesh_compression":{
-							"bufferView":15,
-							"attributes":{
-								"POSITION":0,
-								"NORMAL":1,
-								"TEXCOORD_0":2,
-								"COLOR_0":3
-							}
-						}
-					},
-					"indices":77,
-					"material":14,
-					"mode":4
-				}
-			]
-		},
-		{
-			"name":"buildings_storefront_ai_bakery",
-			"primitives":[
-				{
-					"attributes":{
-						"POSITION":78,
-						"NORMAL":79,
-						"TEXCOORD_0":80,
-						"COLOR_0":81
-					},
-					"extensions":{
-						"KHR_draco_mesh_compression":{
-							"bufferView":16,
-							"attributes":{
-								"POSITION":0,
-								"NORMAL":1,
-								"TEXCOORD_0":2,
-								"COLOR_0":3
-							}
-						}
-					},
-					"indices":29,
-					"material":15,
-					"mode":4
-				}
-			]
-		},
-		{
-			"name":"buildings_facade_ai_shophouse_arcade",
-			"primitives":[
-				{
-					"attributes":{
-						"POSITION":82,
-						"NORMAL":83,
-						"TEXCOORD_0":84,
-						"COLOR_0":85
-					},
-					"extensions":{
-						"KHR_draco_mesh_compression":{
-							"bufferView":17,
-							"attributes":{
-								"POSITION":0,
-								"NORMAL":1,
-								"TEXCOORD_0":2,
-								"COLOR_0":3
-							}
-						}
-					},
-					"indices":86,
-					"material":16,
-					"mode":4
-				}
-			]
-		},
-		{
-			"name":"buildings_storefront_ai_shutters_a",
-			"primitives":[
-				{
-					"attributes":{
-						"POSITION":87,
-						"NORMAL":88,
-						"TEXCOORD_0":89,
-						"COLOR_0":90
-					},
-					"extensions":{
-						"KHR_draco_mesh_compression":{
-							"bufferView":18,
-							"attributes":{
-								"POSITION":0,
-								"NORMAL":1,
-								"TEXCOORD_0":2,
-								"COLOR_0":3
-							}
-						}
-					},
-					"indices":29,
-					"material":17,
-					"mode":4
-				}
-			]
-		},
-		{
-			"name":"buildings_facade_ai_brown_brick_tile",
-			"primitives":[
-				{
-					"attributes":{
-						"POSITION":91,
-						"NORMAL":92,
-						"TEXCOORD_0":93,
-						"COLOR_0":94
-					},
-					"extensions":{
-						"KHR_draco_mesh_compression":{
-							"bufferView":19,
-							"attributes":{
-								"POSITION":0,
-								"NORMAL":1,
-								"TEXCOORD_0":2,
-								"COLOR_0":3
-							}
-						}
-					},
-					"indices":95,
-					"material":18,
-					"mode":4
-				}
-			]
-		},
-		{
-			"name":"bridges_deck",
-			"primitives":[
-				{
-					"attributes":{
-						"POSITION":96,
-						"NORMAL":97,
-						"TEXCOORD_0":98,
-						"COLOR_0":99
-					},
-					"extensions":{
-						"KHR_draco_mesh_compression":{
-							"bufferView":20,
-							"attributes":{
-								"POSITION":0,
-								"NORMAL":1,
-								"TEXCOORD_0":2,
-								"COLOR_0":3
-							}
-						}
-					},
-					"indices":100,
-					"material":19,
-					"mode":4
-				}
-			]
-		},
-		{
-			"name":"bridges_concrete",
-			"primitives":[
-				{
-					"attributes":{
-						"POSITION":101,
-						"NORMAL":102,
-						"TEXCOORD_0":103,
-						"COLOR_0":104
-					},
-					"extensions":{
-						"KHR_draco_mesh_compression":{
-							"bufferView":21,
-							"attributes":{
-								"POSITION":0,
-								"NORMAL":1,
-								"TEXCOORD_0":2,
-								"COLOR_0":3
-							}
-						}
-					},
-					"indices":105,
-					"material":20,
+					"indices":40,
+					"material":4,
 					"mode":4
 				}
 			]
@@ -1127,262 +419,6 @@
 				}
 			},
 			"sampler":0
-		},
-		{
-			"extensions":{
-				"EXT_texture_webp":{
-					"source":6
-				}
-			},
-			"sampler":0
-		},
-		{
-			"extensions":{
-				"EXT_texture_webp":{
-					"source":7
-				}
-			},
-			"sampler":0
-		},
-		{
-			"extensions":{
-				"EXT_texture_webp":{
-					"source":8
-				}
-			},
-			"sampler":0
-		},
-		{
-			"extensions":{
-				"EXT_texture_webp":{
-					"source":9
-				}
-			},
-			"sampler":0
-		},
-		{
-			"extensions":{
-				"EXT_texture_webp":{
-					"source":8
-				}
-			},
-			"sampler":0
-		},
-		{
-			"extensions":{
-				"EXT_texture_webp":{
-					"source":10
-				}
-			},
-			"sampler":0
-		},
-		{
-			"extensions":{
-				"EXT_texture_webp":{
-					"source":10
-				}
-			},
-			"sampler":0
-		},
-		{
-			"extensions":{
-				"EXT_texture_webp":{
-					"source":11
-				}
-			},
-			"sampler":0
-		},
-		{
-			"extensions":{
-				"EXT_texture_webp":{
-					"source":12
-				}
-			},
-			"sampler":0
-		},
-		{
-			"extensions":{
-				"EXT_texture_webp":{
-					"source":11
-				}
-			},
-			"sampler":0
-		},
-		{
-			"extensions":{
-				"EXT_texture_webp":{
-					"source":13
-				}
-			},
-			"sampler":0
-		},
-		{
-			"extensions":{
-				"EXT_texture_webp":{
-					"source":13
-				}
-			},
-			"sampler":0
-		},
-		{
-			"extensions":{
-				"EXT_texture_webp":{
-					"source":14
-				}
-			},
-			"sampler":0
-		},
-		{
-			"extensions":{
-				"EXT_texture_webp":{
-					"source":15
-				}
-			},
-			"sampler":0
-		},
-		{
-			"extensions":{
-				"EXT_texture_webp":{
-					"source":16
-				}
-			},
-			"sampler":0
-		},
-		{
-			"extensions":{
-				"EXT_texture_webp":{
-					"source":17
-				}
-			},
-			"sampler":0
-		},
-		{
-			"extensions":{
-				"EXT_texture_webp":{
-					"source":18
-				}
-			},
-			"sampler":0
-		},
-		{
-			"extensions":{
-				"EXT_texture_webp":{
-					"source":19
-				}
-			},
-			"sampler":0
-		},
-		{
-			"extensions":{
-				"EXT_texture_webp":{
-					"source":20
-				}
-			},
-			"sampler":0
-		},
-		{
-			"extensions":{
-				"EXT_texture_webp":{
-					"source":21
-				}
-			},
-			"sampler":0
-		},
-		{
-			"extensions":{
-				"EXT_texture_webp":{
-					"source":22
-				}
-			},
-			"sampler":0
-		},
-		{
-			"extensions":{
-				"EXT_texture_webp":{
-					"source":23
-				}
-			},
-			"sampler":0
-		},
-		{
-			"extensions":{
-				"EXT_texture_webp":{
-					"source":24
-				}
-			},
-			"sampler":0
-		},
-		{
-			"extensions":{
-				"EXT_texture_webp":{
-					"source":25
-				}
-			},
-			"sampler":0
-		},
-		{
-			"extensions":{
-				"EXT_texture_webp":{
-					"source":24
-				}
-			},
-			"sampler":0
-		},
-		{
-			"extensions":{
-				"EXT_texture_webp":{
-					"source":26
-				}
-			},
-			"sampler":0
-		},
-		{
-			"extensions":{
-				"EXT_texture_webp":{
-					"source":27
-				}
-			},
-			"sampler":0
-		},
-		{
-			"extensions":{
-				"EXT_texture_webp":{
-					"source":28
-				}
-			},
-			"sampler":0
-		},
-		{
-			"extensions":{
-				"EXT_texture_webp":{
-					"source":29
-				}
-			},
-			"sampler":0
-		},
-		{
-			"extensions":{
-				"EXT_texture_webp":{
-					"source":28
-				}
-			},
-			"sampler":0
-		},
-		{
-			"extensions":{
-				"EXT_texture_webp":{
-					"source":30
-				}
-			},
-			"sampler":0
-		},
-		{
-			"extensions":{
-				"EXT_texture_webp":{
-					"source":31
-				}
-			},
-			"sampler":0
 		}
 	],
 	"images":[
@@ -1398,16 +434,6 @@
 		},
 		{
 			"mimeType":"image/webp",
-			"name":"facade_ai_concrete_n",
-			"uri":"tex/facade_ai_concrete_n.webp"
-		},
-		{
-			"mimeType":"image/webp",
-			"name":"facade_ai_concrete",
-			"uri":"tex/facade_ai_concrete.webp"
-		},
-		{
-			"mimeType":"image/webp",
 			"name":"roof_ai_0_n",
 			"uri":"tex/roof_ai_0_n.webp"
 		},
@@ -1418,56 +444,6 @@
 		},
 		{
 			"mimeType":"image/webp",
-			"name":"facade_ai_condo_1990s_n",
-			"uri":"tex/facade_ai_condo_1990s_n.webp"
-		},
-		{
-			"mimeType":"image/webp",
-			"name":"facade_ai_condo_1990s",
-			"uri":"tex/facade_ai_condo_1990s.webp"
-		},
-		{
-			"mimeType":"image/webp",
-			"name":"storefront_ai_hardware",
-			"uri":"tex/storefront_ai_hardware.webp"
-		},
-		{
-			"mimeType":"image/webp",
-			"name":"storefront_ai_hardware_n",
-			"uri":"tex/storefront_ai_hardware_n.webp"
-		},
-		{
-			"mimeType":"image/webp",
-			"name":"signs_h",
-			"uri":"tex/signs_h.webp"
-		},
-		{
-			"mimeType":"image/webp",
-			"name":"storefront_ai_oldwood",
-			"uri":"tex/storefront_ai_oldwood.webp"
-		},
-		{
-			"mimeType":"image/webp",
-			"name":"storefront_ai_oldwood_n",
-			"uri":"tex/storefront_ai_oldwood_n.webp"
-		},
-		{
-			"mimeType":"image/webp",
-			"name":"signboards",
-			"uri":"tex/signboards.webp"
-		},
-		{
-			"mimeType":"image/webp",
-			"name":"facade_ai_grey_wash_n",
-			"uri":"tex/facade_ai_grey_wash_n.webp"
-		},
-		{
-			"mimeType":"image/webp",
-			"name":"facade_ai_grey_wash",
-			"uri":"tex/facade_ai_grey_wash.webp"
-		},
-		{
-			"mimeType":"image/webp",
 			"name":"roof_ai_1_n",
 			"uri":"tex/roof_ai_1_n.webp"
 		},
@@ -1475,76 +451,6 @@
 			"mimeType":"image/webp",
 			"name":"roof_ai_1",
 			"uri":"tex/roof_ai_1.webp"
-		},
-		{
-			"mimeType":"image/webp",
-			"name":"facade_ai_white_tile_apts_n",
-			"uri":"tex/facade_ai_white_tile_apts_n.webp"
-		},
-		{
-			"mimeType":"image/webp",
-			"name":"facade_ai_white_tile_apts",
-			"uri":"tex/facade_ai_white_tile_apts.webp"
-		},
-		{
-			"mimeType":"image/webp",
-			"name":"facade_ai_blue_green_tile_n",
-			"uri":"tex/facade_ai_blue_green_tile_n.webp"
-		},
-		{
-			"mimeType":"image/webp",
-			"name":"facade_ai_blue_green_tile",
-			"uri":"tex/facade_ai_blue_green_tile.webp"
-		},
-		{
-			"mimeType":"image/webp",
-			"name":"facade_ai_grey_n",
-			"uri":"tex/facade_ai_grey_n.webp"
-		},
-		{
-			"mimeType":"image/webp",
-			"name":"facade_ai_grey",
-			"uri":"tex/facade_ai_grey.webp"
-		},
-		{
-			"mimeType":"image/webp",
-			"name":"storefront_ai_bakery",
-			"uri":"tex/storefront_ai_bakery.webp"
-		},
-		{
-			"mimeType":"image/webp",
-			"name":"storefront_ai_bakery_n",
-			"uri":"tex/storefront_ai_bakery_n.webp"
-		},
-		{
-			"mimeType":"image/webp",
-			"name":"facade_ai_shophouse_arcade_n",
-			"uri":"tex/facade_ai_shophouse_arcade_n.webp"
-		},
-		{
-			"mimeType":"image/webp",
-			"name":"facade_ai_shophouse_arcade",
-			"uri":"tex/facade_ai_shophouse_arcade.webp"
-		},
-		{
-			"mimeType":"image/webp",
-			"name":"storefront_ai_shutters_a",
-			"uri":"tex/storefront_ai_shutters_a.webp"
-		},
-		{
-			"mimeType":"image/webp",
-			"name":"storefront_ai_shutters_a_n",
-			"uri":"tex/storefront_ai_shutters_a_n.webp"
-		},
-		{
-			"mimeType":"image/webp",
-			"name":"facade_ai_brown_brick_tile_n",
-			"uri":"tex/facade_ai_brown_brick_tile_n.webp"
-		},
-		{
-			"mimeType":"image/webp",
-			"name":"facade_ai_brown_brick_tile",
-			"uri":"tex/facade_ai_brown_brick_tile.webp"
 		}
 	],
 	"accessors":[
@@ -1622,42 +528,6 @@
 		},
 		{
 			"componentType":5126,
-			"count":88,
-			"max":[
-				1222,
-				35.76883316040039,
-				749
-			],
-			"min":[
-				1202,
-				6.031799793243408,
-				720
-			],
-			"type":"VEC3"
-		},
-		{
-			"componentType":5126,
-			"count":88,
-			"type":"VEC3"
-		},
-		{
-			"componentType":5126,
-			"count":88,
-			"type":"VEC2"
-		},
-		{
-			"componentType":5123,
-			"count":88,
-			"normalized":true,
-			"type":"VEC4"
-		},
-		{
-			"componentType":5123,
-			"count":132,
-			"type":"SCALAR"
-		},
-		{
-			"componentType":5126,
 			"count":46,
 			"max":[
 				1373,
@@ -1690,284 +560,6 @@
 		{
 			"componentType":5123,
 			"count":102,
-			"type":"SCALAR"
-		},
-		{
-			"componentType":5126,
-			"count":64,
-			"max":[
-				1228,
-				36.13734436035156,
-				760
-			],
-			"min":[
-				1189,
-				5.885000228881836,
-				728
-			],
-			"type":"VEC3"
-		},
-		{
-			"componentType":5126,
-			"count":64,
-			"type":"VEC3"
-		},
-		{
-			"componentType":5126,
-			"count":64,
-			"type":"VEC2"
-		},
-		{
-			"componentType":5123,
-			"count":64,
-			"normalized":true,
-			"type":"VEC4"
-		},
-		{
-			"componentType":5123,
-			"count":96,
-			"type":"SCALAR"
-		},
-		{
-			"componentType":5126,
-			"count":4,
-			"max":[
-				1192.865478515625,
-				11.885000228881836,
-				738.945068359375
-			],
-			"min":[
-				1191.6611328125,
-				5.885000228881836,
-				731.718994140625
-			],
-			"type":"VEC3"
-		},
-		{
-			"componentType":5126,
-			"count":4,
-			"type":"VEC3"
-		},
-		{
-			"componentType":5126,
-			"count":4,
-			"type":"VEC2"
-		},
-		{
-			"componentType":5123,
-			"count":4,
-			"normalized":true,
-			"type":"VEC4"
-		},
-		{
-			"componentType":5123,
-			"count":6,
-			"type":"SCALAR"
-		},
-		{
-			"componentType":5126,
-			"count":16,
-			"max":[
-				1234.926513671875,
-				12.088549613952637,
-				820.7680053710938
-			],
-			"min":[
-				1178,
-				11.718000411987305,
-				720.2926025390625
-			],
-			"type":"VEC3"
-		},
-		{
-			"componentType":5126,
-			"count":16,
-			"type":"VEC3"
-		},
-		{
-			"componentType":5126,
-			"count":16,
-			"type":"VEC2"
-		},
-		{
-			"componentType":5123,
-			"count":16,
-			"normalized":true,
-			"type":"VEC4"
-		},
-		{
-			"componentType":5123,
-			"count":24,
-			"type":"SCALAR"
-		},
-		{
-			"componentType":5126,
-			"count":72,
-			"max":[
-				1227.221435546875,
-				13.53855037689209,
-				810.8529663085938
-			],
-			"min":[
-				1178.1136474609375,
-				11.868000030517578,
-				722.45166015625
-			],
-			"type":"VEC3"
-		},
-		{
-			"componentType":5126,
-			"count":72,
-			"type":"VEC3"
-		},
-		{
-			"componentType":5126,
-			"count":72,
-			"type":"VEC2"
-		},
-		{
-			"componentType":5123,
-			"count":72,
-			"normalized":true,
-			"type":"VEC4"
-		},
-		{
-			"componentType":5123,
-			"count":108,
-			"type":"SCALAR"
-		},
-		{
-			"componentType":5126,
-			"count":4,
-			"max":[
-				1198.54443359375,
-				11.885000228881836,
-				748.4097900390625
-			],
-			"min":[
-				1192.865478515625,
-				5.885000228881836,
-				738.945068359375
-			],
-			"type":"VEC3"
-		},
-		{
-			"componentType":5126,
-			"count":4,
-			"type":"VEC3"
-		},
-		{
-			"componentType":5126,
-			"count":4,
-			"type":"VEC2"
-		},
-		{
-			"componentType":5123,
-			"count":4,
-			"normalized":true,
-			"type":"VEC4"
-		},
-		{
-			"componentType":5126,
-			"count":72,
-			"max":[
-				1226.8709716796875,
-				18.8885498046875,
-				811.1026000976562
-			],
-			"min":[
-				1190.4476318359375,
-				12.1850004196167,
-				743.0441284179688
-			],
-			"type":"VEC3"
-		},
-		{
-			"componentType":5126,
-			"count":72,
-			"type":"VEC3"
-		},
-		{
-			"componentType":5126,
-			"count":72,
-			"type":"VEC2"
-		},
-		{
-			"componentType":5123,
-			"count":72,
-			"normalized":true,
-			"type":"VEC4"
-		},
-		{
-			"componentType":5126,
-			"count":144,
-			"max":[
-				1400.5831298828125,
-				38.15297317504883,
-				921.8596801757812
-			],
-			"min":[
-				1193.158447265625,
-				16.009489059448242,
-				709.9828491210938
-			],
-			"type":"VEC3"
-		},
-		{
-			"componentType":5126,
-			"count":144,
-			"type":"VEC3"
-		},
-		{
-			"componentType":5126,
-			"count":144,
-			"type":"VEC2"
-		},
-		{
-			"componentType":5123,
-			"count":144,
-			"normalized":true,
-			"type":"VEC4"
-		},
-		{
-			"componentType":5123,
-			"count":216,
-			"type":"SCALAR"
-		},
-		{
-			"componentType":5126,
-			"count":104,
-			"max":[
-				1317,
-				35.132930755615234,
-				761
-			],
-			"min":[
-				1234,
-				6.2546000480651855,
-				685
-			],
-			"type":"VEC3"
-		},
-		{
-			"componentType":5126,
-			"count":104,
-			"type":"VEC3"
-		},
-		{
-			"componentType":5126,
-			"count":104,
-			"type":"VEC2"
-		},
-		{
-			"componentType":5123,
-			"count":104,
-			"normalized":true,
-			"type":"VEC4"
-		},
-		{
-			"componentType":5123,
-			"count":156,
 			"type":"SCALAR"
 		},
 		{
@@ -2008,429 +600,194 @@
 		},
 		{
 			"componentType":5126,
-			"count":256,
+			"count":168,
 			"max":[
-				1287,
-				21.78961753845215,
-				797
+				1401.160888671875,
+				38.93734359741211,
+				922.2100830078125
 			],
 			"min":[
-				1223,
-				5.8792500495910645,
-				701
+				1200.6722412109375,
+				16.009489059448242,
+				710.1525268554688
 			],
 			"type":"VEC3"
 		},
 		{
 			"componentType":5126,
-			"count":256,
+			"count":168,
 			"type":"VEC3"
 		},
 		{
 			"componentType":5126,
-			"count":256,
+			"count":168,
 			"type":"VEC2"
 		},
 		{
 			"componentType":5123,
-			"count":256,
+			"count":168,
 			"normalized":true,
 			"type":"VEC4"
 		},
 		{
 			"componentType":5123,
-			"count":384,
+			"count":252,
 			"type":"SCALAR"
 		},
 		{
 			"componentType":5126,
-			"count":220,
+			"count":512,
 			"max":[
-				1326,
-				25.6860294342041,
-				875
+				1404,
+				36.89556121826172,
+				929
 			],
 			"min":[
 				1178,
 				5.7179999351501465,
-				690
+				685
 			],
 			"type":"VEC3"
 		},
 		{
 			"componentType":5126,
-			"count":220,
+			"count":512,
 			"type":"VEC3"
 		},
 		{
 			"componentType":5126,
-			"count":220,
+			"count":512,
+			"type":"VEC2"
+		},
+		{
+			"componentType":5126,
+			"count":512,
 			"type":"VEC2"
 		},
 		{
 			"componentType":5123,
-			"count":220,
+			"count":512,
 			"normalized":true,
 			"type":"VEC4"
 		},
 		{
 			"componentType":5123,
-			"count":330,
+			"count":768,
 			"type":"SCALAR"
 		},
 		{
 			"componentType":5126,
-			"count":44,
+			"count":204,
 			"max":[
-				1404,
-				16.009489059448242,
-				929
+				1405.1365966796875,
+				24.35504913330078,
+				1146.309326171875
 			],
 			"min":[
-				1390,
-				7.791999816894531,
-				910
+				1298.9881591796875,
+				10.030106544494629,
+				953.7864990234375
 			],
 			"type":"VEC3"
 		},
 		{
 			"componentType":5126,
-			"count":44,
+			"count":204,
 			"type":"VEC3"
 		},
 		{
 			"componentType":5126,
-			"count":44,
+			"count":204,
 			"type":"VEC2"
 		},
 		{
 			"componentType":5123,
-			"count":44,
+			"count":204,
 			"normalized":true,
 			"type":"VEC4"
 		},
 		{
 			"componentType":5123,
-			"count":66,
+			"count":306,
 			"type":"SCALAR"
 		},
 		{
 			"componentType":5126,
-			"count":4,
+			"count":1812,
 			"max":[
-				1185.3759765625,
-				11.718000411987305,
-				729.0992431640625
+				1405.347412109375,
+				25.255048751831055,
+				1146.443115234375
 			],
 			"min":[
-				1180.4833984375,
-				5.7179999351501465,
-				720.2926025390625
+				1298.7772216796875,
+				8.674050331115723,
+				953.6521606445312
 			],
 			"type":"VEC3"
 		},
 		{
 			"componentType":5126,
-			"count":4,
+			"count":1812,
 			"type":"VEC3"
 		},
 		{
 			"componentType":5126,
-			"count":4,
+			"count":1812,
 			"type":"VEC2"
 		},
 		{
 			"componentType":5123,
-			"count":4,
-			"normalized":true,
-			"type":"VEC4"
-		},
-		{
-			"componentType":5126,
-			"count":28,
-			"max":[
-				1243,
-				36.89556121826172,
-				820.7680053710938
-			],
-			"min":[
-				1197,
-				6.088550090789795,
-				743
-			],
-			"type":"VEC3"
-		},
-		{
-			"componentType":5126,
-			"count":28,
-			"type":"VEC3"
-		},
-		{
-			"componentType":5126,
-			"count":28,
-			"type":"VEC2"
-		},
-		{
-			"componentType":5123,
-			"count":28,
+			"count":1812,
 			"normalized":true,
 			"type":"VEC4"
 		},
 		{
 			"componentType":5123,
-			"count":42,
-			"type":"SCALAR"
-		},
-		{
-			"componentType":5126,
-			"count":4,
-			"max":[
-				1234.926513671875,
-				12.088549613952637,
-				819.1474609375
-			],
-			"min":[
-				1199.457275390625,
-				6.088550090789795,
-				749.212890625
-			],
-			"type":"VEC3"
-		},
-		{
-			"componentType":5126,
-			"count":4,
-			"type":"VEC3"
-		},
-		{
-			"componentType":5126,
-			"count":4,
-			"type":"VEC2"
-		},
-		{
-			"componentType":5123,
-			"count":4,
-			"normalized":true,
-			"type":"VEC4"
-		},
-		{
-			"componentType":5126,
-			"count":128,
-			"max":[
-				1373,
-				23.37763786315918,
-				833
-			],
-			"min":[
-				1325,
-				7.510000228881836,
-				748
-			],
-			"type":"VEC3"
-		},
-		{
-			"componentType":5126,
-			"count":128,
-			"type":"VEC3"
-		},
-		{
-			"componentType":5126,
-			"count":128,
-			"type":"VEC2"
-		},
-		{
-			"componentType":5123,
-			"count":128,
-			"normalized":true,
-			"type":"VEC4"
-		},
-		{
-			"componentType":5123,
-			"count":192,
-			"type":"SCALAR"
-		},
-		{
-			"componentType":5126,
-			"count":24,
-			"max":[
-				1413.5198974609375,
-				25.643367767333984,
-				1128.0889892578125
-			],
-			"min":[
-				1269.8797607421875,
-				9.331299781799316,
-				908.1115112304688
-			],
-			"type":"VEC3"
-		},
-		{
-			"componentType":5126,
-			"count":24,
-			"type":"VEC3"
-		},
-		{
-			"componentType":5126,
-			"count":24,
-			"type":"VEC2"
-		},
-		{
-			"componentType":5123,
-			"count":24,
-			"normalized":true,
-			"type":"VEC4"
-		},
-		{
-			"componentType":5123,
-			"count":36,
-			"type":"SCALAR"
-		},
-		{
-			"componentType":5126,
-			"count":600,
-			"max":[
-				1413.730712890625,
-				26.543367385864258,
-				1128.223388671875
-			],
-			"min":[
-				1269.6689453125,
-				8.05786418914795,
-				907.9771118164062
-			],
-			"type":"VEC3"
-		},
-		{
-			"componentType":5126,
-			"count":600,
-			"type":"VEC3"
-		},
-		{
-			"componentType":5126,
-			"count":600,
-			"type":"VEC2"
-		},
-		{
-			"componentType":5123,
-			"count":600,
-			"normalized":true,
-			"type":"VEC4"
-		},
-		{
-			"componentType":5123,
-			"count":900,
+			"count":2718,
 			"type":"SCALAR"
 		}
 	],
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":680,
+			"byteLength":696,
 			"byteOffset":0
 		},
 		{
 			"buffer":0,
 			"byteLength":234,
-			"byteOffset":680
+			"byteOffset":696
 		},
 		{
 			"buffer":0,
-			"byteLength":1442,
-			"byteOffset":916
+			"byteLength":666,
+			"byteOffset":932
 		},
 		{
 			"buffer":0,
-			"byteLength":642,
-			"byteOffset":2360
+			"byteLength":1086,
+			"byteOffset":1600
 		},
 		{
 			"buffer":0,
-			"byteLength":1099,
-			"byteOffset":3004
+			"byteLength":1920,
+			"byteOffset":2688
 		},
 		{
 			"buffer":0,
-			"byteLength":250,
-			"byteOffset":4104
+			"byteLength":5566,
+			"byteOffset":4608
 		},
 		{
 			"buffer":0,
-			"byteLength":357,
-			"byteOffset":4356
+			"byteLength":2275,
+			"byteOffset":10176
 		},
 		{
 			"buffer":0,
-			"byteLength":1183,
-			"byteOffset":4716
-		},
-		{
-			"buffer":0,
-			"byteLength":258,
-			"byteOffset":5900
-		},
-		{
-			"buffer":0,
-			"byteLength":1200,
-			"byteOffset":6160
-		},
-		{
-			"buffer":0,
-			"byteLength":1590,
-			"byteOffset":7360
-		},
-		{
-			"buffer":0,
-			"byteLength":1607,
-			"byteOffset":8952
-		},
-		{
-			"buffer":0,
-			"byteLength":1063,
-			"byteOffset":10560
-		},
-		{
-			"buffer":0,
-			"byteLength":3326,
-			"byteOffset":11624
-		},
-		{
-			"buffer":0,
-			"byteLength":2988,
-			"byteOffset":14952
-		},
-		{
-			"buffer":0,
-			"byteLength":845,
-			"byteOffset":17940
-		},
-		{
-			"buffer":0,
-			"byteLength":255,
-			"byteOffset":18788
-		},
-		{
-			"buffer":0,
-			"byteLength":600,
-			"byteOffset":19044
-		},
-		{
-			"buffer":0,
-			"byteLength":252,
-			"byteOffset":19644
-		},
-		{
-			"buffer":0,
-			"byteLength":1909,
-			"byteOffset":19896
-		},
-		{
-			"buffer":0,
-			"byteLength":445,
-			"byteOffset":21808
-		},
-		{
-			"buffer":0,
-			"byteLength":6452,
-			"byteOffset":22256
+			"byteLength":14732,
+			"byteOffset":12452
 		}
 	],
 	"samplers":[
@@ -2441,7 +798,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":28708,
+			"byteLength":27184,
 			"uri":"t_5_1.bin"
 		}
 	]

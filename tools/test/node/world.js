@@ -124,6 +124,7 @@ if (spec.dump) {
   if (src.split(TREE_ANCHOR).length !== 2) { console.error('world.js: tree anchor not found in game.js'); process.exit(2); }
   src = src.replace(TREE_ANCHOR, TREE_ANCHOR + ' (window.__TREES || (window.__TREES = [])).push([x, z, h / 9, kind, pk ? 1 : 0]);');
 }
+if (spec.collision) G.TGP_COLLISION = spec.collision; // 'v1': the old barrier contact, for comparison
 const errors = [];
 const origErr = console.error; console.error = (...a) => { errors.push(a.map(String).join(' ').slice(0, 300)); };
 const origWarn = console.warn; console.warn = noop; console.log = noop;
@@ -202,6 +203,7 @@ function dumpScene(W, file, R) {
     surf: Array.from(surf, r1), elev: Array.from(W.elev, r1), rname: Array.from(W.rname || []), two: Array.from(W.two || []), lanes: Array.from(W.lanes || []),
     activeTiles: (W.activeTiles || []).map(t => ({ file: t.file, x0: t.x0, x1: t.x1, z0: t.z0, z1: t.z1 })),
     viaductM: Math.round(Array.from(W.elev).filter(v => v > 0).length * W.ds),
+    col: W.col ? { pieces: W.col.n, blds: W.col.blds } : null,
     hairpins: (W.corners || []).filter(c => c.deg >= 150).map(c => c.deg + '@' + (W.rname ? W.rname[c.entry] : c.entry)),
     route: seq.filter(s => s[1] > 120).map(s => s[0] + ' ' + Math.round(s[1])).join(' → '),
     errors,

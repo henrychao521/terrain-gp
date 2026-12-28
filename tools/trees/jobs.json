@@ -1,0 +1,53 @@
+{
+ "out_dir": "raw",
+ "jobs": [
+  {
+   "name": "leaf_camphor",
+   "kind": "photo_object",
+   "importance": 1,
+   "prompt": "One leafy spray of a camphor tree, many small glossy oval mid-green leaves with a few yellow-green young ones on thin twigs, dense in the middle and ragged at the edge, roughly round outline filling the frame, twig base at the bottom centre. Flat soft overcast light, no cast shadow, photorealistic, sharp botanical detail. Isolated object on a fully transparent background (alpha channel, PNG), no backdrop, no text."
+  },
+  {
+   "name": "leaf_banyan",
+   "kind": "photo_object",
+   "importance": 1,
+   "prompt": "One dense leafy spray of a Chinese banyan (Ficus microcarpa), many small thick dark-green leaves on thin twigs, compact round outline filling the frame, twig base at the bottom centre. Flat soft overcast light, no cast shadow, photorealistic, sharp botanical detail. Isolated object on a fully transparent background (alpha channel, PNG), no backdrop, no text."
+  },
+  {
+   "name": "leaf_luan",
+   "kind": "photo_object",
+   "importance": 1,
+   "prompt": "One leafy spray of a Taiwan golden rain tree (Koelreuteria), feathery compound pinnate green leaves with a small cluster of dusty pink papery seed pods at the top, round outline filling the frame, twig base at the bottom centre. Flat soft overcast light, no cast shadow, photorealistic, sharp botanical detail. Isolated object on a fully transparent background (alpha channel, PNG), no backdrop, no text."
+  },
+  {
+   "name": "leaf_tall",
+   "kind": "photo_object",
+   "importance": 1,
+   "prompt": "One airy leafy spray of a blackboard tree (Alstonia scholaris), whorls of long narrow green leaves on thin twigs with gaps between them, round outline filling the frame, twig base at the bottom centre. Flat soft overcast light, no cast shadow, photorealistic, sharp botanical detail. Isolated object on a fully transparent background (alpha channel, PNG), no backdrop, no text."
+  },
+  {
+   "name": "frond_palm",
+   "kind": "photo_object",
+   "importance": 1,
+   "prompt": "One single royal palm frond laid out flat and straight, seen from above, feathery green pinnate leaflets on both sides of a central stem, stem base at the bottom centre, tip at the top centre, tall and narrow, filling the frame height. Flat soft overcast light, no cast shadow, photorealistic, sharp botanical detail. Isolated object on a fully transparent background (alpha channel, PNG), no backdrop, no text."
+  },
+  {
+   "name": "bark_tree",
+   "kind": "photo_object",
+   "importance": 1,
+   "prompt": "Seamless texture of grey-brown camphor tree bark with vertical fissures, frontal view, muted natural colour, perfectly even lighting, no shadows, no moss, fills the whole frame, photorealistic, no text."
+  },
+  {
+   "name": "asphalt_city",
+   "kind": "photo_object",
+   "importance": 1,
+   "prompt": "Seamless texture of a used city asphalt road surface about 2 metres wide, fine dark grey aggregate with small lighter stones, slightly worn and dusty, neutral grey. Strictly top-down orthographic, perfectly even lighting, no shadows, no vignette, uniform across the whole frame so it can tile, photorealistic macro texture, no text, no objects."
+  },
+  {
+   "name": "asphalt_worn",
+   "kind": "photo_object",
+   "importance": 1,
+   "prompt": "Seamless texture of an old city asphalt road surface about 6 metres wide, thin hairline cracks, a sealed crack, faint tyre polish and small stains, neutral mid grey, low contrast. Strictly top-down orthographic, perfectly even lighting, no shadows, no vignette, uniform across the whole frame so it can tile, photorealistic macro texture, no text, no objects."
+  }
+ ]
+}

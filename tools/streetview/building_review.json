@@ -1,0 +1,66 @@
+{
+ "jz:0406": "keep",
+ "why:jz:0406": "historic market hall: the panel's ground is 4 m off, the model's height stands",
+ "sv1:0347": "keep",
+ "why:sv1:0347": "low front with a 20 m tower right behind it",
+ "sv0:1296": "keep",
+ "why:sv0:1296": "only a low annex at one end was seen",
+ "sv0:1322": "keep",
+ "why:sv0:1322": "base of two towers that are buildings of their own",
+ "sv0:0541": "keep",
+ "why:sv0:0541": "the two fronts disagree",
+ "sv0:0670": "keep",
+ "why:sv0:0670": "only the side wall is stepped, the front is one height",
+ "sv0:0825": "keep",
+ "why:sv0:0825": "one row of flats of one height",
+ "sv0:0844": "keep",
+ "why:sv0:0844": "three fronts of four storeys, heights within the reading error",
+ "sv0:0751": "keep",
+ "why:sv0:0751": "set back behind a guard house, heights uncertain",
+ "sv0:0851": "keep",
+ "why:sv0:0851": "difference within the reading error",
+ "sv0:1402": "keep",
+ "why:sv0:1402": "half of the wall belongs to the neighbour",
+ "sv0:0823": {
+  "h": 10
+ },
+ "why:sv0:0823": "two old storeys with a roof shed, about 10 m",
+ "sv1:0052": "gone",
+ "why:sv1:0052": "planter beside a school gate, same in 2016 and 2021",
+ "sv1:0055": {
+  "h": 48.0
+ },
+ "why:sv1:0055": "OSM height 48; photos 44.7; the city model had 4.2",
+ "sv0:0089": {
+  "h": 42.3
+ },
+ "why:sv0:0089": "roof_heights.py: many photos agree, outline checked on two photos",
+ "sv0:0431": {
+  "h": 48.1
+ },
+ "why:sv0:0431": "roof_heights.py: many photos agree, outline checked on two photos",
+ "sv0:0029": {
+  "h": 63.9
+ },
+ "why:sv0:0029": "roof_heights.py: many photos agree, outline checked on two photos",
+ "sv0:0044": {
+  "h": 54.9
+ },
+ "why:sv0:0044": "roof_heights.py: many photos agree, outline checked on two photos",
+ "sv0:0003": {
+  "h": 78.8
+ },
+ "why:sv0:0003": "roof_heights.py: many photos agree, outline checked on two photos",
+ "sv0:0047": {
+  "h": 49.2
+ },
+ "why:sv0:0047": "roof_heights.py: many photos agree, outline checked on two photos",
+ "sv0:0285": {
+  "h": 46.6
+ },
+ "why:sv0:0285": "roof_heights.py: many photos agree, outline checked on two photos",
+ "sv2:0014": {
+  "h": 40.2
+ },
+ "why:sv2:0014": "roof_heights.py: many photos agree, outline checked on two photos"
+}
