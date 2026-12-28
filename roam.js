@@ -116,9 +116,9 @@
   /* ================= the player's cruise driver ================= */
   const D = { jam: 0, held: 0, R: null, off: 0, delta: 0, stuck: 0, seen: null };
   function join(c) { const hx = Math.cos(c.psi), hz = -Math.sin(c.psi), e = nearestEdge(c.x, c.z, hx, hz); D.seen = D.seen || new Map(); D.R = route(e, 0, Math.random, D.seen); const P = D.R.P; let b = 0, bd = 1e9; for (let i = 0; i < P.n && P.S[i] < e.l + 30; i++) { const d = (P.x[i] - c.x) ** 2 + (P.z[i] - c.z) ** 2; if (d < bd) { bd = d; b = i; } } D.R.s = P.S[b]; D.R.i = b; const p = at(P, D.R.s, b); D.off = (c.x - p.x) * p.tz - (c.z - p.z) * p.tx; D.delta = c.delta || 0; }
-  function drive(c, sp, dt, vMax, Fmax) {
+  function drive(c, sp, dt, vMax, Fmax, again) {
     if (!D.R) join(c); const R = D.R, v = Math.max(0, c.vx); let P = R.P;
-    { let b = R.i, bd = 1e9; for (let i = Math.max(0, R.i - 6); i < Math.min(P.n, R.i + 30); i++) { const d = (P.x[i] - c.x) ** 2 + (P.z[i] - c.z) ** 2; if (d < bd) { bd = d; b = i; } } R.i = b; R.s = P.S[b]; if (bd > 14 * 14) { join(c); return drive(c, sp, dt, vMax, Fmax); } }
+    { let b = R.i, bd = 1e9; for (let i = Math.max(0, R.i - 6); i < Math.min(P.n, R.i + 30); i++) { const d = (P.x[i] - c.x) ** 2 + (P.z[i] - c.z) ** 2; if (d < bd) { bd = d; b = i; } } R.i = b; R.s = P.S[b]; if (!(bd <= 14 * 14)) { if (again) { D.R = null; return { thr: 0, brk: 0.35, delta: 0, lost: true, vt: 0, wait: false }; } join(c); return drive(c, sp, dt, vMax, Fmax, true); } }
     if (P.L - R.s < 220) { grow(R); P = R.P; }
     D.off -= clamp(D.off, -1.2 * dt, 1.2 * dt); const Ld = 2.6 + 0.42 * v, p = at(P, R.s + Ld, R.i), tx = p.x + p.tz * D.off - c.x, tz = p.z - p.tx * D.off - c.z, cp = Math.cos(c.psi), sn = Math.sin(c.psi), lon = tx * cp - tz * sn, lat = -tx * sn - tz * cp, r2 = Math.max(4, tx * tx + tz * tz);
     D.delta += clamp(clamp(Math.atan(2 * sp.L * lat / r2), -0.55, 0.55) - D.delta, -1.8 * dt, 1.8 * dt);

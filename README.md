@@ -37,10 +37,10 @@ F1 風格的瀏覽器賽車，可用高度圖、臺北實測地形或 OpenStreet
 - 街上活動（2026-12-28）：`life.js` 畫人行道上的行人（走路、滑手機、聊天）與側街停等的車，都不在賽道上、不參與碰撞。
   人物取自 Microsoft Rocketbox Avatar Library（Copyright (c) Microsoft Corporation，**MIT**），授權全文在 `models/people/LICENSE`；以 `tools/people/` 簡化並烘成頂點動畫，放在 `models/people/`；車輛由程式建模。檢查：`python3 tools/test/life_check.py 0 1 2`。
 - 夜間路燈（2026-12-28）：`lamps.js` 把整條賽道的路燈光烘成一張小圖，路面、樹、人、車、牆都讀同一張，不增加燈光與繪製次數；白天不計算。
-- 休閒逛街模式（2026-12）：`cruise.js`（引擎聲、電台、自動巡航）、`roadcar.js`（車輛材質與燈光）、`models/cars/`（五台真實車款，各 0.2～0.6 MB、含車輪 3～9 萬個三角形）。
+- 休閒逛街模式（2026-12）：在臺北市街道自由兜風，不走賽道。`roam.js`（路網、紅綠燈、車流、自動巡航）、`cockpit.js`（車內儀表與可點的中控螢幕）、`cruise.js`（引擎聲、電台）、`roadcar.js`（車輛材質與燈光）、`models/cars/`（五台真實車款，各 0.2～0.6 MB、含車輪 3～9 萬個三角形）。
   車款改自 Sketchfab 作者以 CC BY／CC BY-SA 公開的模型，出處見 `models/cars/CREDITS.md`，由 `tools/cars/convert.py`（Blender）轉換；與各車廠無關。
   電台 12 首為 AI 生成（Google Flow Music），見 `audio/radio/CREDITS.md`。引擎聲由程式合成，不是實車錄音。
-  按鍵：G 自動／手動、N 換台、B 下一首、− / = 巡航速度；轉向或煞車就交還手動。檢查：`python3 tools/test/cruise_check.py <賽道 0-2> - sport,hatch`。
+  車內直接點中控螢幕換台、調音量與巡航速度，拖曳畫面看窗外。按鍵：C 車內／車外、1～4 選電台、B 下一首、逗號／句號音量、G 自動／手動、− / = 巡航速度；轉向或煞車就交還手動。檢查：`python3 tools/test/cruise_check.py ui|cars|race`，長時間車流模擬：`python3 tools/test/roam/sim.py 600 sport,suv 0`。
 - 寫實化（2026-12）：陰天打光（AgX 色調、軟陰影、霧），以 Mapillary 實景照語意分割後比對校色（game.js 的 `CAL`）；
   路口街道雜物（停放機車、直立招牌、箱子、盆栽、電線），`tools/test/clutter_check.py` 逐點確認沒有雜物落在車道、側街或建物內；
   OSM 雙向分隔道路的分隔島改成綠帶加樹籬；撞車示範 `tools/test/crash_demo.py`。
