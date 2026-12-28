@@ -28,3 +28,9 @@
 | [jou](https://www.mapillary.com/app/user/jou) | 1 |
 | [yiu](https://www.mapillary.com/app/user/yiu) | 1 |
 | [casehsu](https://www.mapillary.com/app/user/casehsu) | 1 |
+
+## canopy.json（樹冠寬高與補列的樹）
+
+由 5283 張 Mapillary 照片（CC BY-SA 4.0）的分割結果推算，未收錄照片本身；本檔同樣以 CC BY-SA 4.0 授權。攝影者與張數：
+
+[heretpe2019](https://www.mapillary.com/app/user/heretpe2019) 2134、[hcyen](https://www.mapillary.com/app/user/hcyen) 1751、[irvinfly](https://www.mapillary.com/app/user/irvinfly) 577、[alllenwang](https://www.mapillary.com/app/user/alllenwang) 164、[littlebtc](https://www.mapillary.com/app/user/littlebtc) 157、[lisbethw1130](https://www.mapillary.com/app/user/lisbethw1130) 147、[Kevin_Omnig](https://www.mapillary.com/app/user/Kevin_Omnig) 103、[supaplex](https://www.mapillary.com/app/user/supaplex) 84、[raymond2828520](https://www.mapillary.com/app/user/raymond2828520) 71、[tryweb](https://www.mapillary.com/app/user/tryweb) 27、[josephine__12](https://www.mapillary.com/app/user/josephine__12) 16、[monica_migu](https://www.mapillary.com/app/user/monica_migu) 12、[letitiacaesa](https://www.mapillary.com/app/user/letitiacaesa) 8、[meng](https://www.mapillary.com/app/user/meng) 8、[jou](https://www.mapillary.com/app/user/jou) 7、[tangyuxuan](https://www.mapillary.com/app/user/tangyuxuan) 4、[jiazheng](https://www.mapillary.com/app/user/jiazheng) 4、[ben890804](https://www.mapillary.com/app/user/ben890804) 4、[sammy197](https://www.mapillary.com/app/user/sammy197) 2、[filipb](https://www.mapillary.com/app/user/filipb) 1、[avanal](https://www.mapillary.com/app/user/avanal) 1、[yiu](https://www.mapillary.com/app/user/yiu) 1

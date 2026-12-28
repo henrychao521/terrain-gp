@@ -7,11 +7,11 @@
   const T = THREE, DIR = 'models/props/leaves/';
   // h: height of the model (game.js scales by the surveyed height); base: where the crown starts; r: crown radius; n: sprays; s: spray size (m)
   const KINDS = {
-    tree_camphor: { tex: 'leaf_camphor', h: 9.5, base: 3.1, r: 3.3, n: 120, s: 2.0, trunk: 0.21, bark: [0.50, 0.45, 0.39], limbs: 6, leaf: [1, 1, 1], seed: 11 },
-    tree_banyan: { tex: 'leaf_banyan', h: 8.5, base: 2.6, r: 3.9, n: 135, s: 2.0, trunk: 0.32, bark: [0.47, 0.44, 0.40], limbs: 8, leaf: [1, 1, 1], seed: 23 },
-    tree_luan: { tex: 'leaf_luan', h: 9.0, base: 3.0, r: 3.0, n: 100, s: 2.0, trunk: 0.17, bark: [0.45, 0.40, 0.34], limbs: 6, leaf: [1, 1, 1], seed: 37 },
-    tree_palm: { tex: 'frond_palm', h: 9.8, palm: true, trunk: 0.21, bark: [0.62, 0.60, 0.55], leaf: [1, 1, 1], seed: 41 },
-    tree_tall: { tex: 'leaf_tall', h: 10.5, base: 3.6, r: 2.5, n: 105, s: 2.0, trunk: 0.19, bark: [0.48, 0.45, 0.40], limbs: 7, leaf: [1, 1, 1], seed: 53 },
+    tree_camphor: { tex: 'leaf_camphor', h: 9.5, base: 2.9, r: 4.5, n: 160, s: 2.35, trunk: 0.19, bark: [0.50, 0.45, 0.39], limbs: 8, leaf: [0.60, 0.62, 0.58], seed: 11 },
+    tree_banyan: { tex: 'leaf_banyan', h: 8.5, base: 2.5, r: 4.9, n: 200, s: 2.5, trunk: 0.30, bark: [0.47, 0.44, 0.40], limbs: 9, leaf: [0.78, 0.78, 0.76], seed: 23 },
+    tree_luan: { tex: 'leaf_luan', h: 9.0, base: 2.8, r: 3.9, n: 130, s: 2.3, trunk: 0.16, bark: [0.45, 0.40, 0.34], limbs: 7, leaf: [0.66, 0.68, 0.64], seed: 37 },
+    tree_palm: { tex: 'frond_palm', h: 9.8, palm: true, trunk: 0.135, bark: [0.47, 0.45, 0.41], leaf: [0.8, 0.82, 0.76], seed: 41 },
+    tree_tall: { tex: 'leaf_tall', h: 10.5, base: 3.4, r: 3.5, n: 150, s: 2.4, trunk: 0.18, bark: [0.48, 0.45, 0.40], limbs: 8, leaf: [0.66, 0.68, 0.64], seed: 53 },
   };
   const rng = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   class Geo {
@@ -63,9 +63,9 @@
     const at = pt[pt.length - 1]; tube(wood, [at, at.clone().add(new V(0, 0.5, 0)), at.clone().add(new V(0, 1.25, 0))], [K.trunk * 0.82, K.trunk * 0.74, K.trunk * 0.34], 8, green);
     const top = at.clone().add(new V(0, 1.1, 0)), F = 16;
     for (let i = 0; i < F; i++) {
-      const t = i * 2.39996 + r() * 0.3, rise = 1.25 - 1.5 * (i / F) + (r() - 0.5) * 0.2, L = 3.0 + r() * 0.5, W = 0.62, seg = 5, d = new V(Math.cos(t), 0, Math.sin(t)), side = new V(-d.z, 0, d.x), p = top.clone(), sh = 0.62 + 0.38 * (1 - i / F), v = 0.9 + r() * 0.2; let ang = rise, last = null;
+      const t = i * 2.39996 + r() * 0.3, rise = 1.25 - 1.5 * (i / F) + (r() - 0.5) * 0.2, L = 3.3 + r() * 0.5, W = 0.66, seg = 5, d = new V(Math.cos(t), 0, Math.sin(t)), side = new V(-d.z, 0, d.x), p = top.clone(), sh = 0.62 + 0.38 * (1 - i / F), v = 0.9 + r() * 0.2; let ang = rise, last = null;
       for (let s = 0; s <= seg; s++) {
-        const dir = d.clone().multiplyScalar(Math.cos(ang)).add(new V(0, Math.sin(ang), 0)), up = d.clone().multiplyScalar(-Math.sin(ang)).add(new V(0, Math.cos(ang), 0)), row = [], c = [sh * v, sh * v, sh * v];
+        const dir = d.clone().multiplyScalar(Math.cos(ang)).add(new V(0, Math.sin(ang), 0)), up = d.clone().multiplyScalar(-Math.sin(ang)).add(new V(0, Math.cos(ang), 0)), row = [], c = [sh * v * K.leaf[0], sh * v * K.leaf[1], sh * v * K.leaf[2]];
         for (const a of [-1, 0, 1]) { const q = p.clone().addScaledVector(side, a * W).addScaledVector(up, a ? -0.24 : 0.04), n = up.clone().addScaledVector(side, a * 0.45); n.y += 0.4; row.push(leaf.v(q, n.normalize(), (a + 1) / 2, s / seg, c)); }
         if (last) for (let a = 0; a < 2; a++) leaf.i.push(last[a], last[a + 1], row[a], row[a], last[a + 1], row[a + 1]);
         last = row; p.addScaledVector(dir, L / seg); ang -= 0.34 + 0.06 * s;
@@ -93,8 +93,11 @@
     renderer.setRenderTarget(old.rt); renderer.setClearColor(old.c, old.a); renderer.autoClear = old.ac; renderer.shadowMap.autoUpdate = old.sh; rt.viewport.set(0, 0, S * names.length, S); rt.scissorTest = false;
     return { tex: rt.texture, cols: names.length, size };
   }
+  // a crown in the street photos is a greyer, bluer green than single leaves (CIELAB b* 2 against 23)
+  function muted(t) { const im = t.image, c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, c.width, c.height), p = d.data;
+    for (let i = 0; i < p.length; i += 4) { const y = 0.3 * p[i] + 0.59 * p[i + 1] + 0.11 * p[i + 2]; p[i] += (y * 0.94 - p[i]) * 0.5; p[i + 1] += (y * 1.02 - p[i + 1]) * 0.5; p[i + 2] += (y * 0.88 - p[i + 2]) * 0.55; } x.putImageData(d, 0, 0); return new T.CanvasTexture(c); }
   function load(renderer) {
-    const L = new T.TextureLoader(), get = (n, rep) => new Promise((ok, no) => L.load(DIR + n + '.webp', t => { t.encoding = T.sRGBEncoding; t.anisotropy = 4; if (rep) t.wrapS = t.wrapT = T.RepeatWrapping; ok(t); }, undefined, () => no(new Error(n))));
+    const L = new T.TextureLoader(), get = (n, rep) => new Promise((ok, no) => L.load(DIR + n + '.webp', t => { if (/^(leaf|frond)/.test(n)) t = muted(t); t.encoding = T.sRGBEncoding; t.anisotropy = 4; if (rep) t.wrapS = t.wrapT = T.RepeatWrapping; ok(t); }, undefined, () => no(new Error(n))));
     const names = Object.keys(KINDS);
     return Promise.all([get('bark_tree', true), ...names.map(k => get(KINDS[k].tex))]).then(([bark, ...tx]) => {
       const parts = {};

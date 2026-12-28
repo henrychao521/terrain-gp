@@ -341,7 +341,9 @@ function finishCity(M) {
 function loadTaipei() {
   if (CITY.taipei) return Promise.resolve(CITY.taipei);
   const get = u => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
-  return Promise.all([get('data/taipei.json'), get('data/taipei_osm.json').catch(() => null), get('models/taipei/tiles.json').catch(() => null), loadProps(), loadTreeAtlas(), get('data/skyline.json').catch(() => null), loadPacks(), get('models/taipei/footprints.json').catch(() => null), get('data/street_facts/xsec.json').catch(() => null)]).then(([d, o, tl, , , sky, packs, fp, xsec]) => {
+  return Promise.all([get('data/taipei.json'), get('data/taipei_osm.json').catch(() => null), get('models/taipei/tiles.json').catch(() => null), loadProps(), loadTreeAtlas(), get('data/skyline.json').catch(() => null), loadPacks(), get('models/taipei/footprints.json').catch(() => null), get('data/street_facts/xsec.json').catch(() => null), get('data/street_facts/canopy.json').catch(() => null)]).then(([d, o, tl, , , sky, packs, fp, xsec, canopy]) => {
+    if (o && canopy) { const cr = new Map(canopy.crown.map(c => [c[0] + ',' + c[1], c])); // crowns measured in the street photos, and trees the survey does not list
+      o.trees = o.trees.map(t => { const c = cr.get(t[0] + ',' + t[1]); return c ? [t[0], t[1], t[2], t[3] || 0, c[2], c[3]] : t; }).concat(canopy.add.map(a => [a[0], a[1], 0, a[2], a[3], a[4]])); }
     if (NEW_TREES && PROPS) Object.assign(PROPS, NEW_TREES);
     const sx = d.nx * d.d, sz = d.ny * d.d, cell = 10, nx = sx / cell + 1, nz = sz / cell + 1;
     const zr = atob(d.z), mr = atob(d.mask), dz = new Float32Array(d.nx * d.ny), dm = new Uint8Array(d.nx * d.ny);
@@ -371,7 +373,7 @@ function loadTaipei() {
       env = { bridges,
         signals: o.signals.map(([x, y, nm]) => { const [a, b] = pt(x, y); return { x: a, z: b, names: nm ? nm.split('／') : [] }; }),
         crossings: o.crossings.map(([x, y]) => pt(x, y)),
-        trees: o.trees.map(([x, y, park, kind = 0, h = 90]) => { const [a, b] = pt(x, y); return [a, b, park, kind, h / 10]; }), // kind: 0 broadleaf, 1 banyan, 2 golden rain tree, 3 palm, 4 tall narrow; height m
+        trees: o.trees.map(([x, y, park, kind = 0, h = 90, r = 0]) => { const [a, b] = pt(x, y); return [a, b, park, kind, h / 10, r / 10]; }), // kind: 0 broadleaf, 1 banyan, 2 golden rain tree, 3 palm, 4 tall narrow; height m; crown radius m (0: not measured)
         green: o.green.map(g => ({ kind: g[0], p: dW(g.slice(1)) })),
         landmarks: o.landmarks.map(l => ({ ...l, p: dW(l.p) })),
       };
@@ -624,7 +626,7 @@ const TONE = { wb: [0.97, 1, 1.03], sat: 1.08, con: 1.08, mid: 0.18 };
 // colour calibration against Mapillary street photos of the 中正紀念堂 loop (Mask2Former classes, work/calib): the overcast
 // sky was 23 L* darker than the photos, sidewalks 28 brighter, façades 13 brighter and warmer, foliage far too yellow (b* +28).
 // Multipliers on the materials (linear colour); TONE above is the light global part. Re-measured with calib_fit.py --eval.
-const CAL = { exp: 0.82, skyGain: 2.3, sky: [1.0, 1.01, 1.04], walk: [0.34, 0.34, 0.35], bld: [0.59, 0.61, 0.68], street: [0.95, 0.93, 0.9], veg: [0.8, 0.74, 1.4], vegModel: [0.8, 0.77, 0.76] }; // vegModel: the tree models share one material with the trunk: no blue lift there (it went violet)
+const CAL = { exp: 0.82, skyGain: 2.3, sky: [1.0, 1.01, 1.04], walk: [0.34, 0.34, 0.35], bld: [0.47, 0.49, 0.55], street: [0.76, 0.75, 0.74], veg: [0.8, 0.74, 1.4], vegModel: [0.8, 0.77, 0.76] }; // vegModel: the tree models share one material with the trunk: no blue lift there (it went violet)
 const calTint = (c, k) => c.setRGB(c.r * CAL[k][0], c.g * CAL[k][1], c.b * CAL[k][2]);
 function toneChunk() {
   const f = v => (+v).toFixed(5);
@@ -1409,8 +1411,8 @@ function buildTaipeiStreet(grp, ribbon, S) {
     for (let k = 0; k < n; ) { if (!m[k]) { k++; continue; } let e = k; while (e < n && m[e]) e++; if ((e - k) * W.ds < 25 || (e - k) && m.slice(k, e).reduce((a, b) => a + b, 0) / (e - k) < 1.8) m.fill(0, k, e); k = e; } // no scraps, no slivers
     return m; };
   W.medHits = []; W.hedgeTris = 0; W.medL = median(1); W.medR = median(-1);
-  const hedgeM = new THREE.MeshStandardMaterial({ map: TEX.hedge, color: calTint(new THREE.Color(1, 1, 1), 'vegModel'), roughness: 0.95, side: THREE.DoubleSide });
-  const beltM = new THREE.MeshStandardMaterial({ map: TEX.grass, color: lin(0x86a86a), roughness: 0.95, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+  const hedgeM = new THREE.MeshStandardMaterial({ map: TEX.hedge, color: calTint(new THREE.Color(0.62, 0.6, 0.6), 'vegModel'), roughness: 0.95, side: THREE.DoubleSide });
+  const beltM = new THREE.MeshStandardMaterial({ map: TEX.grass, color: lin(0x667a55), roughness: 0.95, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
   W.beltN = [0, 0];
   for (const sd of [1, -1]) {
     const op = open(sd), gb = belt(sd), md = sd > 0 ? W.medL : W.medR, keep = r => !op[r] && !op[(r + 1) % n], hs = k => sd > 0 ? W.hwL[k] : -W.hwR[k];
@@ -1760,7 +1762,7 @@ function cornerMarkers(grp) {
         const hs = sd > 0 ? W.hwL[k] : W.hwR[k], wl = sd > 0 ? W.wallL[k] : W.wallR[k], off = (isFinite(wl) ? wl : hs) + 0.6, x = W.x[k] + W.lx[k] * off * sd, z = W.z[k] + W.lz[k] * off * sd;
         p.set(x, Sq(x, z, k), z); e.set(0, Math.atan2(W.lz[k], -W.lx[k]), 0); q.setFromEuler(e); m.compose(p, q, s); im.setMatrixAt(i, m);
       });
-      im.castShadow = true; grp.add(im);
+      im.castShadow = true; im.userData.race = true; grp.add(im);
     }
   }
   if (arrows.length) { // Taiwanese lane arrow: stem with a bent head toward the turn, in the lane nearest the inside of the turn
@@ -1790,7 +1792,7 @@ function waterBarriers(grp) {
   spots.forEach(([k, sd, off], i) => { const t = off * sd, x = X[k] + W.lx[k] * t, z = Z[k] + W.lz[k] * t; p.set(x, Sq(x, z, k), z); e.set(0, Math.atan2(W.lx[k], W.lz[k]) + Math.PI / 2, 0); q.setFromEuler(e); m.compose(p, q, sc); im.setMatrixAt(i, m); im.setColorAt(i, i & 1 ? wht : red); items.push({ m: m.clone(), kind: 'water_barrier', c: i & 1 ? wht : red }); });
   im.castShadow = im.receiveShadow = true; grp.add(im);
   if (PROPS && PROPS.water_barrier) PROPS.water_barrier.forEach(q => { if (/shell/.test(q.m.name)) dirty(q.m); });
-  if (PROPS && PROPS.water_barrier) nearLod(grp, im, items, { water_barrier: PROPS.water_barrier }, COARSE ? 300 : 900, COARSE ? 80 : 140);
+  if (PROPS && PROPS.water_barrier) Object.values(nearLod(grp, im, items, { water_barrier: PROPS.water_barrier }, COARSE ? 300 : 900, COARSE ? 80 : 140).meshes).flat().concat(im).forEach(o => { o.userData.race = true; }); else im.userData.race = true;
 }
 const TILE_CACHE = new Map();
 // repeated street parts of the Blender tiles, drawn as instances: geometry origin at the base, local x along the wall
@@ -2251,22 +2253,24 @@ function buildMeshes() {
   if (W.real) {
     const street = [], park = [], occ = M.occ, HWg = W.hwGrid;
     const free = (x, z) => { const i = Math.floor((x + W.sx / 2) / occ.cs), j = Math.floor((z + W.sz / 2) / occ.cs); return i >= 0 && j >= 0 && i < occ.rw && j < occ.rh && !occ.a[j * occ.rw + i]; };
-    for (const [x, z, pk, kind, h] of M.env.trees) {
+    const kerb = (x, z) => { let b = 1e18, k = 0; for (let i = 0; i < n; i++) { const d = (X[i] - x) ** 2 + (Z[i] - z) ** 2; if (d < b) { b = d; k = i; } } // a surveyed tree on ground our wider carriageway covers stands at its kerb
+      const l = (x - X[k]) * W.lx[k] + (z - Z[k]) * W.lz[k], s = l > 0 ? 1 : -1, t = s * ((l > 0 ? W.hwL[k] : W.hwR[k]) + 1.75); return Math.abs(l) > Math.abs(t) * 0.35 ? [X[k] + W.lx[k] * t, Z[k] + W.lz[k] * t] : null; };
+    for (let [x, z, pk, kind, h, r] of M.env.trees) {
       if (Math.abs(x) > W.sx / 2 - 4 || Math.abs(z) > W.sz / 2 - 4 || !free(x, z)) continue;
-      if (gridSample(D, x, z) < gridSample(HWg, x, z) + 1.4) continue; // keep the carriageway and barrier line clear
-      (pk ? park : street).push([x, z, h / 9, kind]); // surveyed height; the stand-in card is 8.5 m at scale 1
+      if (gridSample(D, x, z) < gridSample(HWg, x, z) + 1.4) { const q = kerb(x, z); if (!q || !free(q[0], q[1]) || gridSample(D, q[0], q[1]) < gridSample(HWg, q[0], q[1]) + 1.3) continue; [x, z] = q; } // keep the carriageway and barrier line clear
+      (pk ? park : street).push([x, z, h / 9, kind, r]); // surveyed height; the stand-in card is 8.5 m at scale 1
     }
     // street-tree volume from the photos (work/calib masks): real kerb trees are pruned high and narrow, the canopy starting
     // above the traffic; the models' crowns are low and wide. Street trees only, parks keep their natural shape.
-    const TSH = { w: 0.8, h: 1.12 };
-    const MODEL = ['tree_camphor', 'tree_banyan', 'tree_luan', 'tree_palm', 'tree_tall'], NATIVE_H = [9.5, 8.5, 9.0, 9.8, 10.5];
+    const TSH = NEW_TREES ? { w: 1.0, h: 1.08 } : { w: 0.8, h: 1.12 };
+    const MODEL = ['tree_camphor', 'tree_banyan', 'tree_luan', 'tree_palm', 'tree_tall'], NATIVE_H = [9.5, 8.5, 9.0, 9.8, 10.5], NATIVE_R = [4.9, 5.3, 4.3, 3, 3.9], wide = (r, s, kind, w) => r && kind !== 3 ? clamp(0.92 * r * NATIVE_H[kind] / (s * 9 * NATIVE_R[kind]), 0.5, 1.7) : w; // crown as measured, else the model's own
     const placeCards = (spots, shape = null) => { // side views of the same models on crossed cards; the near range swaps in the models
       const cnt = spots.length; if (!cnt) return;
       const g = crossGeo(0.4), cellA = new THREE.InstancedBufferAttribute(new Float32Array(cnt), 1); g.setAttribute('aCell', cellA);
       const mat = atlasFoliage(TREE_ATLAS.tex, TREE_ATLAS.cols), cards = new THREE.InstancedMesh(g, mat, cnt); cards.customDepthMaterial = mat.userData.depth;
-      spots.forEach(([x, z, s, kind], i) => {
+      spots.forEach(([x, z, s, kind, r], i) => {
         const side = TREE_ATLAS.size[MODEL[kind]] * s * 9 / NATIVE_H[kind];
-        if (shape) sc.set(side * shape.w, side * shape.h, side * shape.w); else sc.set(side, side, side); ps.set(x, Hq(x, z) - 0.2, z); eu.set(0, tr() * Math.PI, 0); q4.setFromEuler(eu); m4.compose(ps, q4, sc);
+        const cw = wide(r, s, kind, shape ? shape.w : 1); sc.set(side * cw, side * (shape ? shape.h : 1), side * cw); ps.set(x, Hq(x, z) - 0.2, z); eu.set(0, tr() * Math.PI, 0); q4.setFromEuler(eu); m4.compose(ps, q4, sc);
         cards.setMatrixAt(i, m4); cellA.setX(i, kind); treeTint(tc, tr); cards.setColorAt(i, tc);
       });
       q4.identity(); cards.castShadow = true; cards.receiveShadow = true; grp.add(cards); return cards;
@@ -2275,10 +2279,10 @@ function buildMeshes() {
     const fs = atlas ? placeCards(street, TSH) : placeTrees(street, true), fp = atlas ? placeCards(park) : placeTrees(park, true);
     if (PROPS && PROPS.tree_camphor) { // the species group of each surveyed tree picks its model
       const lr = mulberry32(8), kinds = {}; for (const k of MODEL) if (PROPS[k]) kinds[k] = PROPS[k];
-      const mk = (x, z, s, kind, sh) => { const h = s * 9, f = h / NATIVE_H[kind]; eu.set(0, lr() * Math.PI * 2, 0); q4.setFromEuler(eu); return new THREE.Matrix4().compose(new THREE.Vector3(x, Hq(x, z) - 0.2, z), q4.clone(), sh ? new THREE.Vector3(f * sh.w, f * sh.h, f * sh.w) : new THREE.Vector3(f, f, f)); };
+      const mk = (x, z, s, kind, sh, r) => { const h = s * 9, f = h / NATIVE_H[kind]; eu.set(0, lr() * Math.PI * 2, 0); q4.setFromEuler(eu); return new THREE.Matrix4().compose(new THREE.Vector3(x, Hq(x, z) - 0.2, z), q4.clone(), new THREE.Vector3(f * wide(r, s, kind, sh ? sh.w : 1), f * (sh ? sh.h : 1), f * wide(r, s, kind, sh ? sh.w : 1))); };
       const tint = () => treeTint(new THREE.Color(), lr);
       // ~3500 triangles a model: the cards past this range carry the same silhouettes, so the near set can stay small
-      const cap = COARSE ? 150 : 600, R = COARSE ? 70 : 160, item = sh => ([x, z, s, kind]) => { const k = kinds[MODEL[kind]] ? kind : 0; return { m: mk(x, z, s, k, sh), kind: MODEL[k], c: tint() }; };
+      const cap = COARSE ? 70 : 220, R = COARSE ? 45 : 80, /* crowns as wide as the real ones overlap: leaf cards on leaf cards are what costs */ item = sh => ([x, z, s, kind, r]) => { const k = kinds[MODEL[kind]] ? kind : 0; return { m: mk(x, z, s, k, sh, r), kind: MODEL[k], c: tint() }; };
       if (fs) nearLod(grp, fs, street.map(item(TSH)), kinds, cap, R);
       if (fp) nearLod(grp, fp, park.map(item(null)), kinds, cap >> 1, R);
       q4.identity();
@@ -2340,8 +2344,8 @@ function buildMeshes() {
   });
   // --- start gantry
   const gm = new THREE.MeshStandardMaterial({ color: lin(0x2b3038), roughness: 0.5, metalness: 0.6 }), fx = -W.lz[0], fz = W.lx[0], gw = (isFinite(W.wall) ? W.wall : hw + 3);
-  for (const s of [-1, 1]) { const post = new THREE.Mesh(new THREE.BoxGeometry(0.5, 7, 0.5), gm), x = X[0] + W.lx[0] * gw * s, z = Z[0] + W.lz[0] * gw * s; post.position.set(x, Hq(x, z) + 3.5, z); post.castShadow = true; grp.add(post); }
-  const beam = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.9, gw * 2 + 0.5), gm); beam.position.set(X[0], W.h[0] + 7, Z[0]); beam.rotation.y = Math.atan2(-fz, fx); beam.castShadow = true; grp.add(beam);
+  for (const s of [-1, 1]) { const post = new THREE.Mesh(new THREE.BoxGeometry(0.5, 7, 0.5), gm), x = X[0] + W.lx[0] * gw * s, z = Z[0] + W.lz[0] * gw * s; post.position.set(x, Hq(x, z) + 3.5, z); post.castShadow = true; post.userData.race = true; grp.add(post); }
+  const beam = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.9, gw * 2 + 0.5), gm); beam.userData.race = true; beam.position.set(X[0], W.h[0] + 7, Z[0]); beam.rotation.y = Math.atan2(-fz, fx); beam.castShadow = true; grp.add(beam);
 }
 
 /* ================= Car model ================= */

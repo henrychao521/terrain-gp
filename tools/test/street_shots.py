@@ -15,7 +15,8 @@ import instrument  # noqa: E402
 
 POSE_JS = """([p, w, h]) => { const M = TGP.CITY.taipei, x = p.X - M.sx / 2, z = M.sz / 2 - p.Y, hd = p.heading * Math.PI / 180, W = TGP.W;
   let bk = 0, bd = 1e18; for (let k = 0; k < W.n; k++) { const d = (W.x[k] - x) ** 2 + (W.z[k] - z) ** 2; if (d < bd) { bd = d; bk = k; } }
-  TGP.placeCar((bk + 60) % W.n, 0); TGP.state.mode = 'shot'; TGP.car.k = bk; // the car out of sight; tiles and near models follow the camera
+  TGP.placeCar(bk, 0); TGP.state.mode = 'shot'; // the car stays here (the shadow map follows it), unseen; tiles and near models follow the camera
+  const hide = () => { TGP.carModel.root.visible = false; if (window.TGP_CLEAN) { if (W.lineMesh) W.lineMesh.visible = false; for (const o of (TGP.RACE.cars || [])) { const m = o.model || o.mdl; if (m && m.root) m.root.visible = false; } W.group.traverse(o => { if (o.userData.race) o.visible = false; }); } }; hide(); clearInterval(window.TGP_HIDE); window.TGP_HIDE = setInterval(hide, 100);
   const y = TGP.Sq(x, z, bk) + (p.eye || 1.5), vf = 2 * Math.atan(Math.tan((p.fov || 70) * Math.PI / 360) / (w / h)) * 180 / Math.PI, pt = (p.pitch || 0) * Math.PI / 180;
   window.TGP_CAM = { p: [x, y, z], l: [x + Math.sin(hd) * 10, y + Math.tan(pt) * 10, z - Math.cos(hd) * 10], fov: vf }; return { k: bk, off: Math.sqrt(bd) }; }"""
 
@@ -28,14 +29,16 @@ def main():
     ap.add_argument('--size', default='1024x576'); ap.add_argument('--quality', default='high')
     ap.add_argument('--settle', type=float, default=2.5); ap.add_argument('--src', default=os.path.join(os.path.dirname(__file__), '..', '..'))
     ap.add_argument('--aces', action='store_true', help='old ACES tone curve, for before/after')
+    ap.add_argument('--clean', action='store_true', help='no barriers, racing line, gantry or cars: the street as it is'); ap.add_argument('--headless', action='store_true'); ap.add_argument('--tod', default='day')
     a = ap.parse_args()
     w, h = map(int, a.size.split('x')); poses = json.load(open(a.poses)); os.makedirs(a.out, exist_ok=True)
     src = os.path.realpath(a.src); root = instrument.DEFAULT_OUT_ROOT; dst = os.path.join(root, f'shots-{os.getpid()}')
     instrument.instrument(src, dst, root)
     try:
-        with H.serve(dst) as url, H.chrome() as br:
+        with H.serve(dst) as url, H.chrome(headless=a.headless) as br:
             g = H.Game(br, url, ['TGP_CAM', 'setTone'], viewport=(w, h))
             if a.aces: g.pg.add_init_script("window.TGP_TONE = 'aces'")
+            if a.clean: g.pg.add_init_script('window.TGP_CLEAN = 1')
             g.open(a.quality)
             g.pg.evaluate("v => { const s = document.querySelector('#weather'); s.value = v; s.dispatchEvent(new Event('change')); }", a.weather)
             g.taipei(a.preset); g.start()
