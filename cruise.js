@@ -38,10 +38,14 @@
 
   /* ---- radio */
   const STATIONS = [
-    { name: '臺北夜行', kind: 'City Pop', list: [['citypop', 'City Pop'], ['funk_citylights_a', 'City Lights'], ['rnb_midnight', 'Midnight R&B']] },
-    { name: '慢拍電台', kind: 'Lo-fi', list: [['lofi', 'Chill Hop'], ['jazzhop_garage', 'Jazz Hop'], ['boombap', 'Boom Bap']] },
-    { name: '深夜公路', kind: '電子', list: [['chill_garage', 'Future Garage'], ['deep_house', 'Deep House'], ['menu_ambient', 'Ambient']] },
-    { name: '午後散步', kind: '輕音樂', list: [['acoustic_guitar', 'Acoustic Guitar'], ['night_piano', 'Night Piano'], ['electro_swing', 'Electro Swing']] },
+    { name: '臺北夜行', kind: 'City Pop', list: [['xinyi_lights', '信義燈火'], ['dihua_afternoon', '迪化午後'], ['ferry_tamsui', '往淡水的船'], ['disco_overpass', '高架迪斯可'], ['citypop', 'City Pop'], ['funk_citylights_a', 'City Lights'], ['rnb_midnight', 'Midnight R&B']] },
+    { name: '慢拍電台', kind: 'Lo-fi', list: [['heping_rain', '和平東路的雨'], ['alley_coffee', '巷口咖啡'], ['study_window', '書房窗邊'], ['lofi', 'Chill Hop'], ['jazzhop_garage', 'Jazz Hop'], ['boombap', 'Boom Bap']] },
+    { name: '深夜公路', kind: '電子', list: [['bridge_midnight', '過橋之後'], ['riverside_neon', '河岸霓虹'], ['night_tunnel', '夜間隧道'], ['harbor_fog', '港邊的霧'], ['chill_garage', 'Future Garage'], ['deep_house', 'Deep House'], ['menu_ambient', 'Ambient']] },
+    { name: '午後散步', kind: '輕音樂', list: [['sunday_renai', '仁愛路週日'], ['camphor_shade', '樟樹蔭'], ['celtic_morning', '凱爾特早晨'], ['acoustic_guitar', 'Acoustic Guitar'], ['night_piano', 'Night Piano'], ['electro_swing', 'Electro Swing']] },
+    { name: '爵士酒館', kind: '爵士', list: [['blue_note_alley', '藍調小巷'], ['three_chairs', '三張椅子'], ['gypsy_lantern', '吉普賽燈籠'], ['velvet_organ', '絲絨風琴'], ['lamplight_waltz', '燈下圓舞曲']] },
+    { name: '搖滾公路', kind: '搖滾', list: [['north_coast_road', '北海岸公路'], ['open_window', '打開車窗'], ['coastal_heartland', '濱海大道'], ['garage_sunday', '車庫週日'], ['dusty_highway', '塵土公路'], ['slow_horizon', '慢慢的地平線']] },
+    { name: '世界風情', kind: '世界音樂', list: [['temple_lanterns', '廟口燈籠'], ['havana_taxi', '哈瓦那計程車'], ['island_dub', '島嶼 Dub'], ['lagos_sunrise', '拉哥斯日出'], ['tango_dusk', '黃昏探戈'], ['desert_bazaar', '沙漠市集']] },
+    { name: '電影配樂', kind: '管弦與鋼琴', list: [['city_overture', '城市序曲'], ['paper_boats', '紙船'], ['first_light', '第一道光'], ['clockwork_streets', '發條街道'], ['mountain_rail', '山線鐵道']] },
   ];
   const RD = { vol: .6, st: 0, tr: 0, on: true, live: false, el: null, node: null, err: false, onchange: null }, tick = () => RD.onchange && RD.onchange();
   function radioInit(AC, out) { if (RD.node) return; const el = RD.el = new Audio(); el.preload = 'none'; el.addEventListener('ended', () => track(1)); el.addEventListener('error', () => { RD.err = true; tick(); }); el.addEventListener('playing', () => { RD.err = false; tick(); });

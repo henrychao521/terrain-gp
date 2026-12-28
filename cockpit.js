@@ -14,15 +14,15 @@
   };
   const FONT = '"Noto Sans TC", "PingFang TC", sans-serif', SW = 960, SH = 600;
   const BTN = [ // the radio's buttons on the screen: id, x, y, w, h
-    ['prev', 28, 250, 130, 92], ['power', 172, 250, 130, 92], ['skip', 316, 250, 130, 92], ['next', 460, 250, 130, 92], ['vdn', 640, 250, 92, 92], ['vup', 840, 250, 92, 92],
-    ['s0', 28, 364, 216, 84], ['s1', 257, 364, 216, 84], ['s2', 486, 364, 216, 84], ['s3', 715, 364, 217, 84], ['auto', 28, 486, 330, 88], ['ldn', 540, 486, 110, 88], ['lup', 822, 486, 110, 88]];
+    ['prev', 28, 214, 130, 84], ['power', 172, 214, 130, 84], ['skip', 316, 214, 130, 84], ['next', 460, 214, 130, 84], ['vdn', 640, 214, 92, 84], ['vup', 840, 214, 92, 84],
+    ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => ['s' + i, 28 + i % 4 * 229, 314 + (i >> 2) * 82, 217, 72]), ['auto', 28, 490, 330, 84], ['ldn', 540, 490, 110, 84], ['lup', 822, 490, 110, 84]];
   const rr = (g, x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
   let hot = '', flash = '', flashT = 0;
   function drawScreen(g, s) {
     g.fillStyle = '#0a0f16'; g.fillRect(0, 0, SW, SH); g.textBaseline = 'middle';
     g.fillStyle = '#8fa0b5'; g.font = `500 30px ${FONT}`; g.textAlign = 'left'; g.fillText(s.road || '臺北市', 30, 36); g.textAlign = 'right'; g.fillText(s.clock, SW - 30, 36); g.fillStyle = '#1d2733'; g.fillRect(0, 66, SW, 2);
-    g.textAlign = 'left'; g.fillStyle = '#f3f6fa'; g.font = `700 72px ${FONT}`; g.fillText(s.station, 30, 128); g.fillStyle = s.on ? '#57c4ff' : '#76859a'; g.font = `500 36px ${FONT}`; g.fillText(s.track, 32, 196);
-    for (let i = 0; i < 22; i++) { const h = s.on ? 10 + 92 * Math.abs(Math.sin(s.t * (1.7 + i % 5 * .5) + i * 1.9) * Math.sin(s.t * .9 + i * .7)) : 5; g.fillStyle = s.on ? '#2f86c9' : '#263241'; g.fillRect(600 + i * 15, 206 - h, 10, h); }
+    g.textAlign = 'left'; g.fillStyle = '#f3f6fa'; g.font = `700 72px ${FONT}`; g.fillText(s.station, 30, 114); g.fillStyle = s.on ? '#57c4ff' : '#76859a'; g.font = `500 36px ${FONT}`; g.fillText(s.track, 32, 178);
+    for (let i = 0; i < 22; i++) { const h = s.on ? 10 + 92 * Math.abs(Math.sin(s.t * (1.7 + i % 5 * .5) + i * 1.9) * Math.sin(s.t * .9 + i * .7)) : 5; g.fillStyle = s.on ? '#2f86c9' : '#263241'; g.fillRect(600 + i * 15, 192 - h, 10, h); }
     const lab = { vdn: '−', vup: '＋', ldn: '−', lup: '＋', auto: s.auto ? '自動巡航中' : '開啟自動巡航' }; s.stations.forEach((n, i) => { lab['s' + i] = n; });
     for (const [id, x, y, w, h] of BTN) {
       const on = id === 'power' && s.on || id === 'auto' && s.auto || id === 's' + s.i; rr(g, x, y, w, h, 14); g.fillStyle = flash === id ? '#2f86c9' : on ? '#12384f' : hot === id ? '#263546' : '#16202c'; g.fill(); g.lineWidth = 3; g.strokeStyle = on ? (id === 'auto' ? '#3ddc84' : '#57c4ff') : hot === id ? '#6b7f96' : '#2a3747'; g.stroke();
@@ -32,7 +32,7 @@
       else if (id === 'power') { if (s.on) { g.fillRect(cx - 15, cy - 18, 10, 36); g.fillRect(cx + 5, cy - 18, 10, 36); } else { g.beginPath(); g.moveTo(cx - 12, cy - 20); g.lineTo(cx + 18, cy); g.lineTo(cx - 12, cy + 20); g.closePath(); g.fill(); } }
       else { g.textAlign = 'center'; g.font = `600 ${id[0] === 's' ? 32 : id === 'auto' ? 38 : 46}px ${FONT}`; g.fillText(lab[id], cx, cy + 2); }
     }
-    g.textAlign = 'center'; g.fillStyle = '#8fa0b5'; g.font = `500 22px ${FONT}`; g.fillText('音量', 786, 276); g.fillStyle = '#f3f6fa'; g.font = `600 38px ${FONT}`; g.fillText(Math.round(s.vol * 10), 786, 314); g.fillText(s.lim, 736, 520); g.fillStyle = '#8fa0b5'; g.font = `500 22px ${FONT}`; g.fillText('巡航 km/h', 736, 556);
+    g.textAlign = 'center'; g.fillStyle = '#8fa0b5'; g.font = `500 22px ${FONT}`; g.fillText('音量', 786, 236); g.fillStyle = '#f3f6fa'; g.font = `600 38px ${FONT}`; g.fillText(Math.round(s.vol * 10), 786, 274); g.fillText(s.lim, 736, 520); g.fillStyle = '#8fa0b5'; g.font = `500 22px ${FONT}`; g.fillText('巡航 km/h', 736, 556);
   }
   function drawDials(g, w, h, s) {
     g.fillStyle = '#05070a'; g.fillRect(0, 0, w, h); const dial = (cx, cy, r, v, max, step, red, big, small) => { const a = q => (0.75 + 1.5 * q) * Math.PI; g.lineCap = 'butt'; g.strokeStyle = '#273241'; g.lineWidth = 6; g.beginPath(); g.arc(cx, cy, r, a(0), a(1)); g.stroke(); if (red < max) { g.strokeStyle = '#b3262b'; g.beginPath(); g.arc(cx, cy, r, a(red / max), a(1)); g.stroke(); }
@@ -57,7 +57,7 @@
     for (const z of [-.68, -.13, .20, .68]) { add(new T.BoxGeometry(.03, .052, .135), M.black, .592, .818, z); for (let i = -1; i < 2; i++) add(new T.BoxGeometry(.034, .004, .125), M.trim, .588, .818 + i * .014, z); }
     // instruments under their hood
     const dc = document.createElement('canvas'); dc.width = 700; dc.height = 270; const dt = new T.CanvasTexture(dc), dg = dc.getContext('2d'); dt.encoding = T.sRGBEncoding; const dm = new T.MeshBasicMaterial({ map: dt, toneMapped: false });
-    add(new T.PlaneGeometry(.35, .135), dm, .575, .955, -.37, 0, -Math.PI / 2, 0).rotation.set(0, -Math.PI / 2, 0); add(new T.BoxGeometry(.05, .155, .385), M.black, .605, .953, -.37); const hood = new T.CylinderGeometry(.215, .215, .17, 28, 1, true, Math.PI / 2 - .98, 1.96); add(hood, M.dash, .60, .853, -.37, 0, 0, Math.PI / 2).scale.set(.86, 1, .98);
+    add(new T.PlaneGeometry(.35, .135), dm, .575, .955, -.37, 0, -Math.PI / 2, 0).rotation.set(0, -Math.PI / 2, 0); add(new T.BoxGeometry(.05, .155, .385), M.black, .605, .953, -.37); const hood = new T.CylinderGeometry(.7, .7, .17, 28, 1, true, Math.PI / 2 - .285, .57); add(hood, M.dash, .60, .342, -.37, 0, 0, Math.PI / 2);
     // centre screen, turned a little to the driver
     const sc = document.createElement('canvas'); sc.width = SW; sc.height = SH; const st = new T.CanvasTexture(sc), sg = sc.getContext('2d'); st.encoding = T.sRGBEncoding; st.anisotropy = 4; const sm = new T.MeshBasicMaterial({ map: st, toneMapped: false }), holder = new T.Group(); holder.position.set(.50, .925 + y0, .045); holder.rotation.set(0, -Math.PI / 2 - .30, 0); root.add(holder);
     const face = new T.Mesh(new T.PlaneGeometry(.336, .21), sm); face.rotation.x = -.14; holder.add(face); const bez = new T.Mesh(new T.BoxGeometry(.356, .23, .016), M.black); bez.rotation.x = -.14; bez.position.z = -.0105; holder.add(bez); add(new T.BoxGeometry(.10, .12, .10), M.dash, .60, .85, .03);

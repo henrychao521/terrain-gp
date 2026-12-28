@@ -3081,7 +3081,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyQ') shift(-1);
   if (e.code === 'KeyC') nextCam();
   if (e.code === 'KeyR') resetToTrack();
-  if (CZ.on) { if (e.code === 'KeyG') czAuto(!CZ.auto); if (e.code === 'KeyN') TGPCruise.station(1); if (e.code === 'KeyB') TGPCruise.track(1); if (/^Digit[1-4]$/.test(e.code)) { TGPCruise.station(+e.code[5] - 1 - TGPCruise.RD.st); savePrefs(); } if (e.code === 'Comma') { TGPCruise.vol(-0.1); savePrefs(); } if (e.code === 'Period') { TGPCruise.vol(0.1); savePrefs(); } if (e.code === 'Minus') czLimit(-10); if (e.code === 'Equal') czLimit(10); }
+  if (CZ.on) { if (e.code === 'KeyG') czAuto(!CZ.auto); if (e.code === 'KeyN') TGPCruise.station(1); if (e.code === 'KeyB') TGPCruise.track(1); if (/^Digit[1-8]$/.test(e.code)) { TGPCruise.station(+e.code[5] - 1 - TGPCruise.RD.st); savePrefs(); } if (e.code === 'Comma') { TGPCruise.vol(-0.1); savePrefs(); } if (e.code === 'Period') { TGPCruise.vol(0.1); savePrefs(); } if (e.code === 'Minus') czLimit(-10); if (e.code === 'Equal') czLimit(10); }
   if (e.code === 'KeyM') { muted = !muted; banner(muted ? '音效關閉' : '音效開啟', 'info'); }
   if (e.code === 'Escape') openMenu();
   if (e.code.startsWith('Arrow')) e.preventDefault();
