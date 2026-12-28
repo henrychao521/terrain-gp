@@ -1049,7 +1049,7 @@ function normalS(x, z, k, out) {
 function buildWorld() {
   const M = activeMap();
   Object.assign(W, { M, sx: M.sx, sz: M.sz, nx: M.nx, nz: M.nz, base: M.base, city: M.kind === 'city' });
-  W.roam = !!setup.roam && M.id === 'taipei'; if (W.roam) TGPRoam.open(M); // free driving: the whole map's streets, the circuit only marks where it starts
+  document.body.classList.toggle('nocity', M.id !== 'taipei'); W.roam = !!setup.roam && M.id === 'taipei'; if (W.roam) TGPRoam.open(M); // free driving: the whole map's streets, the circuit only marks where it starts
   const raw = M.raw, hw = setup.width / 2, NX = W.nx, NZ = W.nz, cx = W.sx / (NX - 1), cz = W.sz / (NZ - 1);
   W.wall = setup.walls && W.city ? hw + 3.2 : Infinity; // refined once the real widths are known
   // --- centreline
@@ -1159,7 +1159,7 @@ function buildWorld() {
   applyAtmo(); // wet asphalt, lamp pools and fog for the new world
   drawMinimapBase();
   $('#trkLen').textContent = (len / 1000).toFixed(3) + ' km';
-  W.credit = W.city ? '© OpenStreetMap contributors' + (M.id === 'taipei' ? ' · 內政部 DEM · 臺北市 3D 建物' + (W.activeTiles && W.activeTiles.length ? ' · 建物貼圖 AI 生成 · 沿街立面、招牌與部分外牆貼圖取自 Mapillary 貢獻者照片（CC BY-SA 4.0，名單見 models/taipei/street/photo/CREDITS.md）' : '') + (/公園路燈/.test(M.credits || '') ? ' · 行道樹：臺北市公園處' : '') + (TREE_ATLAS ? ' · 樹葉與柏油貼圖 AI 生成' : '') : '') : ''; hudCredit();
+  W.credit = W.city ? '© OpenStreetMap contributors' + (M.id === 'taipei' ? ' · 內政部 DEM · 臺北市 3D 建物' + (W.activeTiles && W.activeTiles.length ? ' · 建物貼圖 AI 生成 · 沿街立面、招牌與部分外牆貼圖取自 Mapillary 貢獻者照片（CC BY-SA 4.0，名單見 models/taipei/street/photo/CREDITS.md）' : '') + (/公園路燈/.test(M.credits || '') ? ' · 行道樹：臺北市公園處' : '') + (TREE_ATLAS ? ' · 樹葉取自 Mapillary 貢獻者照片（CC BY-SA 4.0，名單見 models/props/leaves/CREDITS.md） · 柏油貼圖 AI 生成' : '') : '') : ''; hudCredit();
 }
 
 // 「初階：較寬的轉彎區域」 (setup.wideCorners): at every sharp corner (radius under 45 m) the barrier on the outside moves out
@@ -3613,6 +3613,7 @@ function importOSM(file) {
 }
 $('#osmFile').addEventListener('change', e => { const f = e.target.files[0]; if (f) importOSM(f); e.target.value = ''; });
 dropZone($('#osmDrop'), importOSM);
+let cityBusy = false; // Taipei is on its way
 function selectMap(m) {
   const go = () => {
     setup.map = m;
@@ -3628,8 +3629,8 @@ function selectMap(m) {
     refreshRoute(); mapChanged();
   };
   if (m === 'taipei' && !CITY.taipei) {
-    $('#busy').textContent = '載入臺北地形與建物…'; $('#busy').hidden = false;
-    loadTaipei().then(() => { $('#busy').hidden = true; go(); }).catch(() => { $('#busy').hidden = true; $('#trackInfo').textContent = '臺北資料載入失敗，請重新整理頁面再試。'; });
+    $('#busy').textContent = '載入臺北地形與建物…'; $('#busy').hidden = false; cityBusy = true;
+    loadTaipei().then(() => { cityBusy = false; $('#busy').hidden = true; go(); }).catch(() => { cityBusy = false; $('#busy').hidden = true; $('#trackInfo').textContent = '臺北資料載入失敗，請重新整理頁面再試。'; });
   } else if (m === 'osm' && !CITY.osm) {
     setup.map = 'osm'; document.querySelectorAll('#mapTabs .tab').forEach(t => t.classList.toggle('sel', t.dataset.m === m));
     $('#terrainOpts').hidden = true; $('#taipeiOpts').hidden = true; $('#osmOpts').hidden = false; $('#baseField').hidden = false; $('#mapCredit').hidden = true;
@@ -3715,7 +3716,7 @@ function drawEditor() {
     g.fillStyle = i === 0 ? '#04131d' : '#e9edf3'; g.font = `600 ${10 * dpr}px "Saira Condensed", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(i + 1, p.u * s, p.v * s + 0.5);
   });
   g.textAlign = 'left'; g.textBaseline = 'alphabetic';
-  $('#footStatus').textContent = (city ? (M.id === 'taipei' ? '臺北街道賽' : 'OSM 街道') : '自訂地形') + (line && trackPts.length >= (city ? 3 : 4) ? ` · ${trackPts.length} 點 · ${(approx / 1000).toFixed(2)} km` : ' · 尚未完成賽道');
+  $('#footStatus').textContent = setup.mode === 'cruise' ? '臺北漫步 · 街道自由走' : (city ? (M.id === 'taipei' ? '臺北街道賽' : 'OSM 街道') : '自訂地形') + (line && trackPts.length >= (city ? 3 : 4) ? ` · ${trackPts.length} 點 · ${(approx / 1000).toFixed(2)} km` : ' · 尚未完成賽道');
   $('#trackInfo').innerHTML = trackPts.length < (city ? 3 : 4)
     ? `在地圖上依序點擊放置${city ? '路口' : '彎道控制點'}（目前 <b>${trackPts.length}</b> 點，至少 ${city ? 3 : 4} 點）。${city ? '點會吸附到最近的路口，路線沿真實街道走。' : '點可以拖曳調整，賽道會自動閉合並貼合地形。'}`
     : `<b>${trackPts.length}</b> 個${city ? '路口' : '控制點'} · 約 <b>${(approx / 1000).toFixed(2)} km</b>。拖曳點可調整，藍色箭頭是行駛方向與起跑線。`;
@@ -3754,7 +3755,7 @@ function updateStartBtn() {
     $('#btnStart').disabled = !ok || !inRoom || !NET.isHost || !netCanHost();
     $('#btnStart').textContent = !inRoom ? '先加入房間' : NET.isHost ? `開始比賽（${n} 人）` : '等待房主開始';
   }
-  if (setup.mode === 'cruise') { $('#btnStart').textContent = '開始逛街'; $('#btnStart').disabled = false; }
+  if (setup.mode === 'cruise') { $('#btnStart').textContent = '開始漫步'; $('#btnStart').disabled = false; }
   $('#btnResume').hidden = !(state.mode === 'menu' && !mapDirty);
   $('#tutReplay').disabled = !ok; // the lesson runs solo, so only the track matters
 }
@@ -3776,6 +3777,7 @@ function keepAwake() { try { if (navigator.wakeLock && !wakeLock) navigator.wake
 function startRace(fromNet) {
   if (setup.mode === 'online' && !fromNet) { if (!NET.room2 || !NET.isHost) return; if (!netCanHost()) return; netHostGo(); return; }
   readSetup(); startAudio(); keepAwake(); if (setup.mode === 'cruise' && AC) { TGPCruise.radioInit(AC, eng.master); TGPCruise.live(true); } // inside the tap, or phones refuse to play
+  if (setup.map !== 'taipei') { cityFirst(() => startRace(fromNet)); return; } // pressed while the city is still loading
   setup.roam = setup.mode === 'cruise'; if (!!W.roam !== setup.roam) mapDirty = true;
   if (setup.roam && !(setup.map === 'taipei' && CZ.ready)) { czStreets(() => { CZ.ready = true; startRace(fromNet); CZ.ready = false; }); return; }
   const go = () => {
@@ -4462,8 +4464,14 @@ $('#btnCruise').onclick = () => {
 // leisure driving is always in Taipei: load the city if need be, start at the chosen place
 function czStreets(go) {
   const set = () => { if (!W.roam || CZ.built !== CZ.from) { setup.reverse = false; trackPts = cityPreset(CITY.taipei, CZ.from); CZ.built = CZ.from; mapDirty = true; refreshRoute(); drawEditor(); } go(); };
-  if (setup.map === 'taipei' && CITY.taipei) { set(); return; }
-  trackPts = []; selectMap('taipei'); const t0 = performance.now(), wait = () => { if (setup.map === 'taipei' && CITY.taipei && trackPts.length) set(); else if (performance.now() - t0 < 60000) setTimeout(wait, 100); else TGPCruise.live(false); }; wait();
+  cityFirst(set);
+}
+let cityWait = null;
+function cityFirst(go) { // run go once Taipei is loaded and has a circuit; the last thing asked for wins
+  if (setup.map === 'taipei' && CITY.taipei && trackPts.length) { go(); return; }
+  const first = !cityWait; cityWait = go; if (!first) return;
+  if (!cityBusy) selectMap('taipei');
+  const wait = () => { if (setup.map === 'taipei' && CITY.taipei && trackPts.length) { const f = cityWait; cityWait = null; f(); } else if (cityBusy) setTimeout(wait, 100); else { cityWait = null; TGPCruise.live(false); } }; wait();
 }
 // the car's own screen and instruments
 function czDash(dt) {
@@ -4484,6 +4492,7 @@ function czPress(id) {
 
 function applyRaceMode() {
   document.querySelectorAll('#raceMode button').forEach(x => x.classList.toggle('sel', x.dataset.r === setup.mode));
+  const walk = setup.mode === 'cruise'; document.querySelectorAll('#cityMode button').forEach(x => x.classList.toggle('sel', (x.dataset.w === 'walk') === walk)); $('#tpPresetGroup').classList.toggle('off', walk); $('#walkGroup').hidden = !walk; if (edBase) drawEditor();
   $('#cruiseGroup').hidden = setup.mode !== 'cruise'; $('#btnCruise').hidden = setup.mode === 'cruise'; updateStartBtn();
   $('#lapsGroup').hidden = setup.mode === 'solo' || setup.mode === 'cruise'; $('#aiGroup').hidden = setup.mode !== 'ai'; $('#netGroup').hidden = setup.mode !== 'online';
   if (setup.mode !== 'online' && NET.room2) netLeave();
@@ -4642,6 +4651,8 @@ drawEditorBase();
 buildWorld(); mapDirty = false;
 resetRace(); placeCar(3, 0);
 if (!TUT.done) tutOffer();
+document.querySelectorAll('#cityMode button').forEach(b => b.onclick = () => { const walk = b.dataset.w === 'walk'; if (walk !== (setup.mode === 'cruise')) { setup.mode = walk ? 'cruise' : 'solo'; applyRaceMode(); } });
 requestAnimationFrame(() => { drawEditor(); updateStartBtn(); });
+if (!window.TGP_NO_CITY) selectMap('taipei'); // the only map on offer; what was built above only stands in until it is here
 requestAnimationFrame(frame);
 })();
