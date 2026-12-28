@@ -173,10 +173,15 @@ vec4 pickT(sampler2D t, vec4 r, vec2 q, vec2 gx, vec2 gy){ vec2 s = r.zw - r.xy;
     const v = A.cells[kind] || A.cells.slide, s = v.map(c => Math.abs(Math.log(asp / c.a))), best = Math.min(...s), ok = v.filter((c, i) => s[i] < best + 0.28); return ok[Math.floor((SAME.has(kind) ? r0 : r) * ok.length) % ok.length];
   }
   const sub = (c, a, b, p, q) => [c.uv[0] + (c.uv[2] - c.uv[0]) * a, c.uv[1] + (c.uv[3] - c.uv[1]) * p, c.uv[0] + (c.uv[2] - c.uv[0]) * b, c.uv[1] + (c.uv[3] - c.uv[1]) * q];
-  const AWN = ['3f6b52', '6d7f8c', 'a9b0ae', '7f8d84', '9a5a4a'].map(hex), CAGE = [[188, 190, 188], [150, 152, 150], [214, 214, 208], [120, 128, 120]];
+  const AWN = ['3f6b52', '6d7f8c', 'a9b0ae', '7f8d84', '9a5a4a', '4f7f86', 'b8b39c', '8c9298'].map(hex), CAGE = [[188, 190, 188], [150, 152, 150], [214, 214, 208], [120, 128, 120]];
+
+  // sheet over a window or a cage: sloping, with a lip at its edge. Old flats have them on most storeys; which ones is not known (a guess, by age)
+  function awning(Q, f, a, b, y, o, d, c, ao, old) {
+    const h = 0.16 + d * 0.32; f.at(a, o + d, P, 0, y); f.at(b, o + d, P, 3, y); f.at(b, o, P, 6, y + h); f.at(a, o, P, 9, y + h); Q.add(P, [f.nx * 0.4, 0.9, f.nz * 0.4], A.plain, c, ao, ao, 6, 0, old, 1); rect(Q, f, a, b, y - 0.1, y, o + d, A.plain, shade(c, 0.82), ao, ao, 6, 0, old);
+  }
 
   function buildWall(w, S, f, out) {
-    const { base, near, inst } = out, ph = w.x, [yb, yg, yt] = w.z, seed = rng(w.q || 1), r0 = seed(); let gMax = 0; const L = f.L;
+    const { base, near, inst } = out, ph = w.x, [yb, yg, yt] = w.z, seed = rng(w.q || 1), r0 = seed(), sheet = rng((w.q || 1) ^ 0x5bd1e995), house = Math.floor(sheet() * AWN.length); let gMax = 0; const L = f.L;
     for (const s of w.s) {
       const [u0, u1] = s.u, W = u1 - u0; if (W < 0.05) continue;
       const wcol = hex(s.c), wkind = MAT[s.m] ?? 0, old = s.o || 0, top = s.t, g0 = yg + s.g, n = Math.max(1, s.n), fh = n > 1 ? (top - g0) / (n - 1) : 0, tc = s.tc ? hex(s.tc) : shade(wcol, 0.9), bands = s.tr === 'bands' || s.tr === 'both', piers = s.tr === 'piers' || s.tr === 'both', bcol = s.b ? hex(s.b[1]) : null, bkind = s.b ? MAT[s.b[2]] ?? 0 : 0; gMax = Math.max(gMax, s.g);
@@ -203,11 +208,11 @@ vec4 pickT(sampler2D t, vec4 r, vec2 q, vec2 gx, vec2 gy){ vec2 s = r.zw - r.xy;
             }
             rect(base, f, c0, ce, y0, y1, 0, uv, col, ao, ao, kind, lit, old);
             if (!whole || !mid) continue; const B = c.box, bx0 = c0 + B[0] * c1, bx1 = c0 + B[2] * c1, by0 = y0 + B[1] * fh, by1 = y0 + B[3] * fh;
-            if (type === 'cage') { const cg = CAGE[Math.floor(r2 * 4)], d = 0.36 + 0.3 * r; box(near, f, bx0, bx1, by0, by1, 0, d, cg, ao, 6, old, sub(c, B[0], B[2], B[1], B[3]), A.grille); }
-            else if (type === 'balc') { rect(near, f, c0 + 0.04, ce - 0.04, y0 + 0.02, by0 + 0.03, 0.12, A.plain, shade(col, 1.03), ao, ao, kind, 0, old); if (low) level(near, f, c0 + 0.04, ce - 0.04, y0 + 0.02, 0, 0.12, false, A.plain, col, ao * 0.6, kind, old); }
+            if (type === 'cage') { const cg = CAGE[Math.floor(r2 * 4)], d = 0.36 + 0.3 * r; if (sheet() < 0.15 + 0.2 * old) awning(near, f, bx0 - 0.12, bx1 + 0.12, by1 + 0.02, 0, d + 0.25 + 0.3 * sheet(), AWN[sheet() < 0.6 ? house : Math.floor(sheet() * AWN.length)], ao, old); box(near, f, bx0, bx1, by0, by1, 0, d, cg, ao, 6, old, sub(c, B[0], B[2], B[1], B[3]), A.grille); }
+            else if (type === 'balc') { if (old && sheet() < 0.12 + 0.17 * old) awning(near, f, c0 + 0.03, ce - 0.03, Math.min(by1 + 0.02, y1 - 0.3), 0, 0.6 + 0.35 * sheet(), AWN[sheet() < 0.6 ? house : Math.floor(sheet() * AWN.length)], ao, old); rect(near, f, c0 + 0.04, ce - 0.04, y0 + 0.02, by0 + 0.03, 0.12, A.plain, shade(col, 1.03), ao, ao, kind, 0, old); if (low) level(near, f, c0 + 0.04, ce - 0.04, y0 + 0.02, 0, 0.12, false, A.plain, col, ao * 0.6, kind, old); }
             else if (type === 'rail') { box(near, f, c0, ce, y0 - 0.12, y0 + 0.06, 0, 0.75, tc, ao, 0, old); rect(near, f, c0, ce, y0 + 0.06, y0 + 1.1, 0.72, sub(c, B[0], B[2], B[1], B[1] + (B[3] - B[1]) * 0.4), tc, ao, ao, 0, 0, old); }
             else if (type === 'shade') { box(near, f, bx0 - 0.12, bx1 + 0.12, by1, by1 + 0.14, 0, 0.55, tc, ao, 0, old); box(near, f, bx0 - 0.12, bx1 + 0.12, by0 - 0.14, by0, 0, 0.55, tc, ao, 0, old); box(near, f, bx0 - 0.14, bx0, by0, by1, 0, 0.55, tc, ao, 0, old); box(near, f, bx1, bx1 + 0.14, by0, by1, 0, 0.55, tc, ao, 0, old); }
-            else if (type === 'slide' || type === 'steel') { if (old >= 1 && r < 0.14 * old + 0.04) { const a = AWN[Math.floor(r2 * AWN.length)]; f.at(bx0 - 0.1, 0.62, P, 0, by1 + 0.02); f.at(bx1 + 0.1, 0.62, P, 3, by1 + 0.02); f.at(bx1 + 0.1, 0, P, 6, by1 + 0.36); f.at(bx0 - 0.1, 0, P, 9, by1 + 0.36); near.add(P, [f.nx * 0.5, 0.86, f.nz * 0.5], A.plain, a, ao, ao, 6, 0, old, 1); } else if (low) { rect(near, f, bx0 - 0.06, bx1 + 0.06, by0 - 0.09, by0, 0.12, A.plain, shade(col, 0.92), ao, ao, 0, 0, old); level(near, f, bx0 - 0.06, bx1 + 0.06, by0, 0, 0.12, true, A.plain, shade(col, 0.95), ao, 0, old); } }
+            else if (type === 'slide' || type === 'steel') { if (old >= 1 && sheet() < 0.18 * old + 0.04) awning(near, f, bx0 - 0.12, bx1 + 0.12, by1 + 0.03, 0, 0.5 + 0.35 * sheet(), AWN[sheet() < 0.6 ? house : Math.floor(sheet() * AWN.length)], ao, old); else if (low) { rect(near, f, bx0 - 0.06, bx1 + 0.06, by0 - 0.09, by0, 0.12, A.plain, shade(col, 0.92), ao, ao, 0, 0, old); level(near, f, bx0 - 0.06, bx1 + 0.06, by0, 0, 0.12, true, A.plain, shade(col, 0.95), ao, 0, old); } }
             if ((type === 'cage' || type === 'slide' || type === 'balc' || type === 'small' || type === 'steel') && s.ac && seed() < 0.24 * s.ac) inst.ac.push(f, Math.min(ce - 0.45, bx1 + 0.12), y0 + 0.12, 0.24);
           }
         }
