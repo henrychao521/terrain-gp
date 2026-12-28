@@ -164,10 +164,8 @@ class Game:
 
     def taipei(self, preset):
         pg = self.pg
-        if not pg.evaluate("TGP.setup.map === 'taipei' && !!TGP.CITY.taipei"):
-            pg.click('#mapTabs button[data-m="taipei"]')
         pg.wait_for_function("TGP.CITY.taipei && TGP.setup.map === 'taipei' && !document.querySelector('#btnStart').disabled", timeout=90000)
-        pg.click('.step[data-pane="track"]')
+        pg.click('.step[data-pane="map"]')
         btn = f'#tpPresets button[data-c="{preset}"]'
         if pg.locator(btn).count() != 1:
             raise HarnessError(f'no Taipei preset {preset} in the menu')

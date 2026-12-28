@@ -16,7 +16,7 @@ SIM="""async ([car,SEC])=>{const T=TGP,W=T.W,c=T.car,R=TGPRoam;T.CZ.car=car;T.CZ
 try:
   with H.serve(dst) as url,H.chrome(headless=True) as br:
     g=H.Game(br,url,[],viewport=(500,300),dpr=1);g.open('low');p=g.pg
-    p.click('.step[data-pane="race"]');p.click('#raceMode button[data-r="cruise"]');p.click(f'#czFrom button[data-v="{frm}"]');g.start(until=('race',),timeout=120000);time.sleep(1)
+    p.click('.step[data-pane="map"]');p.click('#cityMode button[data-w="walk"]');p.click(f'#czFrom button[data-v="{frm}"]');g.start(until=('race',),timeout=120000);time.sleep(1)
     for c in cars:
       t=time.time();r=p.evaluate(SIM,[c,SEC]);r['wall']=round(time.time()-t,1);print(json.dumps(r,ensure_ascii=False),flush=True)
     print('ERR',g.errors[:4],g.warnings,flush=True)

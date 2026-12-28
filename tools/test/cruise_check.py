@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Leisure mode in the streets of Taipei: starts from the hills map, the screen in the car works by mouse, cruise and manual
+"""Leisure mode in the streets of Taipei: starts from the first page of the menu, the screen in the car works by mouse, cruise and manual
 driving, models and engine sound, and the racing car afterwards. Long drives with traffic: tools/test/roam/sim.py.
 
   python3 tools/test/cruise_check.py [ui|cars|race] [shots_dir|-] [start 0-2] [WxH] [day|dusk|night] [car]      exit 1 on a failure
@@ -21,8 +21,8 @@ def need(ok, what):
 try:
     with H.serve(dst) as url, H.chrome(headless=True) as br:
         g = H.Game(br, url, [], viewport=vp, dpr=1); g.open('high' if big else 'mid'); pg = g.pg; shot = lambda n: D and (os.makedirs(D, exist_ok=True), pg.screenshot(path=f'{D}/{tag}_{n}.jpg', type='jpeg', quality=85))
-        pg.evaluate("t=>{const s=document.querySelector('#tod');s.value=t;s.dispatchEvent(new Event('change',{bubbles:true}))}", tod); pg.click('.step[data-pane="race"]'); pg.click('#raceMode button[data-r="cruise"]'); pg.click(f'#czFrom button[data-v="{frm}"]')
-        need(pg.locator('#czCars button').count() == 5, 'five cars'); need(pg.inner_text('#btnStart') == '開始逛街', 'start label')
+        pg.evaluate("t=>{const s=document.querySelector('#tod');s.value=t;s.dispatchEvent(new Event('change',{bubbles:true}))}", tod); pg.click('.step[data-pane="map"]'); pg.click('#cityMode button[data-w="walk"]'); pg.click(f'#czFrom button[data-v="{frm}"]'); need(pg.locator('#cruiseGroup').get_attribute('hidden') is None, 'leisure settings on the mode page')
+        need(pg.locator('#czCars button').count() == 5, 'five cars'); need(pg.inner_text('#btnStart') == '開始漫步', 'start label')
         if only: pg.evaluate("c=>{TGP.CZ.car=c;TGP.CZ.col=null}", only)
         shot('menu'); g.start(until=('race',), timeout=120000); time.sleep(6)
         r = pg.evaluate("()=>({map:TGP.setup.map,roam:TGP.W.roam,on:TGP.CZ.on,auto:TGP.CZ.auto,v:TGP.car.vx,x:TGP.car.x,road:TGPRoam.onRoad(TGP.car.x,TGP.car.z),t:TGPCruise.RD.el.currentTime,err:TGPCruise.RD.err,cars:TGPRoam.traffic.cars.filter(o=>o.on).length,real:!!TGP.CZ.model.real})"); print(r, flush=True)

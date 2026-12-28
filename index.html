@@ -20,7 +20,7 @@
   --sl:env(safe-area-inset-left,0px); --sr:env(safe-area-inset-right,0px); --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px);
   color-scheme:dark;
 }
-[hidden]{display:none!important}
+[hidden],.off{display:none!important}
 html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 #view{position:fixed;inset:0;display:block;width:100%;height:100%}
 button{font:inherit;color:inherit}
@@ -223,6 +223,7 @@ body.autogas #shiftBtns{right:calc(var(--sr) + 108px)}
 
 /* ================= Setup sheet ================= */
 #setup{position:fixed;inset:0;z-index:20;background:rgba(5,7,10,.66);overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}
+body.nocity #setup{background:var(--bg)} /* the stand-in world is not for looking at */
 .sheet{min-height:100%;background:var(--panel-solid);display:flex;flex-direction:column;-webkit-user-select:text;user-select:text}
 .sh-head{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;padding-top:calc(var(--st) + 14px);padding-bottom:10px;padding-left:max(16px,var(--sl));padding-right:max(16px,var(--sr))}
 .brand{font-family:var(--f-display);font-weight:800;font-size:30px;letter-spacing:.04em;line-height:.9}
@@ -479,7 +480,7 @@ body.tut-on .zhint{display:none} /* the card says the same, and needs the room o
   <div class="sheet">
     <header class="sh-head">
       <div class="brand">TERRAIN <em>GP</em></div>
-      <p class="tagline">用高度圖、臺北實測地形或 OpenStreetMap 地圖當場景，點出賽道，再用接近 F1 規格的車輛物理去跑。坡度、海拔、空氣密度與胎溫都會改變速度與抓地力。</p>
+      <p class="tagline">臺北市的真實街道：在市區環線上跑接近 F1 規格的賽車，或開一般車在街上漫步。</p>
     </header>
     <div class="sh-body">
       <section class="mapcol">
@@ -504,15 +505,35 @@ body.tut-on .zhint{display:none} /* the card says the same, and needs the room o
 
         <div class="pane" data-pane="map">
           <div class="group">
+            <h3>臺北市</h3>
+            <div class="seg" id="cityMode" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+              <button class="sel" data-w="race" type="button">臺北賽道</button>
+              <button data-w="walk" type="button">臺北漫步</button>
+            </div>
+          </div>
+          <div class="group" id="tpPresetGroup" hidden>
+            <h3>臺北預設環線</h3>
+            <div class="btnrow" id="tpPresets">
+              <button class="btn" data-c="0" type="button">中正紀念堂環線</button>
+              <button class="btn" data-c="1" type="button">萬華艋舺環線</button>
+              <button class="btn" data-c="2" type="button">大安仁愛短程</button>
+            </div>
+          </div>
+          <div class="group" id="walkGroup" hidden>
+            <h3>從哪裡出發</h3><div class="btnrow" id="czFrom"><button class="btn" data-v="0" type="button">中正紀念堂</button><button class="btn" data-v="1" type="button">萬華艋舺</button><button class="btn" data-v="2" type="button">大安仁愛路</button></div>
+            <p class="hint">開一般車在市區兜風，街道都能走，路口自由轉彎。車款、電台和駕駛方式在「模式」頁選。</p>
+          </div>
+          <div class="group" id="taipeiOpts" hidden>
+            <p class="hint">萬華、中正、大安一帶 5.6 × 4.2 km：內政部 20 m 實測 DEM、12,626 棟 3D 建物與 OpenStreetMap 道路。點地圖放置的點會吸附到真實路口，路線沿實際街道走。</p>
+          </div>
+          <div hidden><!-- generated terrain and OSM import: no longer offered (2026-12-28); the engine and the tests still read these fields -->
+          <div class="group">
             <h3>地圖來源</h3>
             <div class="seg" id="mapTabs" role="tablist">
               <button class="tab sel" data-m="terrain" type="button" role="tab">自訂地形</button>
               <button class="tab" data-m="taipei" type="button" role="tab">臺北街道賽</button>
               <button class="tab" data-m="osm" type="button" role="tab">匯入 OSM</button>
             </div>
-          </div>
-          <div class="group" id="taipeiOpts" hidden>
-            <p class="hint">萬華、中正、大安一帶 5.6 × 4.2 km：內政部 20 m 實測 DEM、12,626 棟 3D 建物與 OpenStreetMap 道路。點地圖放置的點會吸附到真實路口，路線沿實際街道走。</p>
           </div>
           <div class="group" id="osmOpts" hidden>
             <div class="drop" id="osmDrop">
@@ -550,25 +571,18 @@ body.tut-on .zhint{display:none} /* the card says the same, and needs the room o
             <div class="field"><label for="range">高低差</label><input type="range" id="range" min="0" max="500" step="5" value="90"><output id="oRange"></output></div>
           </div>
           <div class="field" id="baseField"><label for="base">基準海拔</label><input type="range" id="base" min="0" max="4000" step="10" value="150"><output id="oBase"></output></div>
+          </div>
           <p class="hint credit" id="mapCredit" hidden></p>
         </div>
 
         <div class="pane" data-pane="track" hidden>
-          <div class="group" id="tpPresetGroup" hidden>
-            <h3>臺北預設環線</h3>
-            <div class="btnrow" id="tpPresets">
-              <button class="btn" data-c="0" type="button">中正紀念堂環線</button>
-              <button class="btn" data-c="1" type="button">萬華艋舺環線</button>
-              <button class="btn" data-c="2" type="button">大安仁愛短程</button>
-            </div>
-          </div>
           <div class="group">
             <h3>賽道</h3>
             <div class="field"><label for="width">賽道寬度</label><input type="range" id="width" min="10" max="20" step="1" value="14"><output id="oWidth"></output></div>
             <div class="checks">
               <label><input type="checkbox" id="banking" checked>保留地形橫向傾斜（自然側傾彎）</label>
               <label class="only-taipei"><input type="checkbox" id="elevated">路線可使用高架道路與快速道路</label>
-              <label><input type="checkbox" id="walls" checked>賽道邊界（臺北街道賽：路緣與地面引導線；一般賽道：護欄與輪胎牆）</label>
+              <label><input type="checkbox" id="walls" checked>賽道邊界（路緣與地面引導線）</label>
               <label><input type="checkbox" id="wideCorners">初階：較寬的轉彎區域（急彎外側護欄往外移、鋪一段柏油緩衝區；最佳圈速另外記錄）</label>
             </div>
           </div>
@@ -619,13 +633,12 @@ body.tut-on .zhint{display:none} /* the card says the same, and needs the room o
               <button class="sel" data-r="solo" type="button">單人計時</button>
               <button data-r="ai" type="button">電腦對手</button>
               <button data-r="online" type="button">線上對戰</button>
-              <button data-r="cruise" type="button">休閒逛街</button>
+              <button data-r="cruise" type="button">臺北漫步</button>
             </div>
           </div>
           <div class="group" id="cruiseGroup" hidden>
             <p class="hint">開著一般道路用車在臺北市區兜風：街道都能走，路口自由轉彎，有其他車輛、行人和紅綠燈。不計時，也沒有對手。</p>
             <h3>車款</h3><div class="btnrow" id="czCars"></div>
-            <h3>從哪裡出發</h3><div class="btnrow" id="czFrom"><button class="btn" data-v="0" type="button">中正紀念堂</button><button class="btn" data-v="1" type="button">萬華艋舺</button><button class="btn" data-v="2" type="button">大安仁愛路</button></div>
             <h3>電台</h3><div class="btnrow" id="czStations"></div>
             <h3>駕駛</h3><div class="btnrow" id="czDrive"><button class="btn" data-v="1" type="button">自動巡航</button><button class="btn" data-v="0" type="button">自己開</button></div>
             <p class="hint">坐在車內時，直接點中控螢幕換電台、調音量；拖曳畫面可以轉頭看窗外，C 鍵切換車內與車外。鍵盤：1～8 選電台，B 下一首，逗號／句號調音量，G 切換自動／手動，－／＋ 調整巡航速度。電台音樂為 AI 生成。</p>
@@ -712,7 +725,7 @@ body.tut-on .zhint{display:none} /* the card says the same, and needs the room o
     <footer class="sh-foot">
       <span class="status" id="footStatus"></span>
       <button class="btn" id="btnResume" type="button" hidden>繼續</button>
-      <button class="btn" id="btnCruise" type="button">休閒逛街</button>
+      <button class="btn" id="btnCruise" type="button">臺北漫步</button>
       <button class="primary" id="btnStart" type="button">開始比賽</button>
     </footer>
   </div>

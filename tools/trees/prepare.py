@@ -49,7 +49,6 @@ def seamless(n, S, flat=60, grey=None, con=1.0):
         b = np.roll(a, S // 2, ax); t = np.abs(np.linspace(-1, 1, S)); w = np.clip((t - 0.55) / 0.35, 0, 1); w = w * w * (3 - 2 * w); w = w[:, None, None] if ax == 0 else w[None, :, None]; a = a * (1 - w) + b * w
     return Image.fromarray(a.clip(0, 255).astype(np.uint8))
 
-for n, k, s in (('leaf_camphor', 15, 0.26), ('leaf_banyan', 18, 0.27), ('leaf_luan', 15, 0.29), ('leaf_tall', 14, 0.29)): bleed(branch(n, k, s)).save(OUT + n + '.webp', quality=82, exact=True)
 bleed(trim('frond_palm').resize((256, 512), Image.LANCZOS)).save(OUT + 'frond_palm.webp', quality=84, exact=True)
 seamless('bark_tree', 256).save(OUT + 'bark_tree.webp', quality=78)
 seamless('asphalt_city', 512, 40, 128, 1.0).save(OUT + 'asphalt_city.webp', quality=82)
