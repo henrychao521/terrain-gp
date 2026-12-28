@@ -342,6 +342,7 @@ function loadTaipei() {
   if (CITY.taipei) return Promise.resolve(CITY.taipei);
   const get = u => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
   return Promise.all([get('data/taipei.json'), get('data/taipei_osm.json').catch(() => null), get('models/taipei/tiles.json').catch(() => null), loadProps(), loadTreeAtlas(), get('data/skyline.json').catch(() => null), loadPacks(), get('models/taipei/footprints.json').catch(() => null), get('data/street_facts/xsec.json').catch(() => null)]).then(([d, o, tl, , , sky, packs, fp, xsec]) => {
+    if (NEW_TREES && PROPS) Object.assign(PROPS, NEW_TREES);
     const sx = d.nx * d.d, sz = d.ny * d.d, cell = 10, nx = sx / cell + 1, nz = sz / cell + 1;
     const zr = atob(d.z), mr = atob(d.mask), dz = new Float32Array(d.nx * d.ny), dm = new Uint8Array(d.nx * d.ny);
     for (let k = 0; k < dz.length; k++) { let v = zr.charCodeAt(2 * k) | (zr.charCodeAt(2 * k + 1) << 8); if (v > 32767) v -= 65536; dz[k] = v / 100; dm[k] = mr.charCodeAt(k); }
@@ -619,7 +620,7 @@ renderer.outputEncoding = THREE.sRGBEncoding;
 // AgX tone mapping (three r128 has none: it is put in as the custom operator; the same code three r160 ships), then a
 // small grade calibrated against Mapillary photos of the street (TONE: white balance, saturation, contrast around mid grey).
 // window.TGP_TONE = 'aces' keeps the old ACES curve for comparison.
-const TONE = { wb: [0.97, 1, 1.03], sat: 0.88, con: 1.06, mid: 0.18 };
+const TONE = { wb: [0.97, 1, 1.03], sat: 1.08, con: 1.08, mid: 0.18 };
 // colour calibration against Mapillary street photos of the 中正紀念堂 loop (Mask2Former classes, work/calib): the overcast
 // sky was 23 L* darker than the photos, sidewalks 28 brighter, façades 13 brighter and warmer, foliage far too yellow (b* +28).
 // Multipliers on the materials (linear colour); TONE above is the light global part. Re-measured with calib_fit.py --eval.
@@ -714,9 +715,9 @@ Object.assign(sun.shadow.camera, { left: -70, right: 70, top: 70, bottom: -70, n
 sun.shadow.camera.updateProjectionMatrix(); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04;
 scene.add(sun); scene.add(sun.target);
 // time of day and weather: sun, sky, fog, exposure, street-lamp pools, headlight, rain, wet asphalt and grip
-const ATMO = { tod: 'day', rain: false, cloud: true, grip: 1 }; // cloud: overcast (the default: Taipei street photos are mostly grey-sky days)
+const ATMO = { tod: 'day', rain: false, cloud: false, grip: 1 }; // cloud: overcast
 const ATMO_P = {
-  day: { dir: [-0.45, 0.62, 0.38], sun: 0xfff1dc, si: 2.6, hs: 0xbcd6f5, hg: 0x5f5b4c, hi: 0.62, hor: [0.6, 0.71, 0.83], zen: [0.07, 0.2, 0.55], fog: 0.00017, exp: 0.95, cl: 1, glow: 1, bloom: 0.2, lum: 1, night: 0 },
+  day: { dir: [-0.45, 0.62, 0.38], sun: 0xffefd6, si: 2.35, hs: 0xd3dfee, hg: 0x8a8478, hi: 1.05, hor: [0.6, 0.71, 0.83], zen: [0.07, 0.2, 0.55], fog: 0.00017, exp: 0.95, cl: 1, glow: 1, bloom: 0.2, lum: 1, night: 0 },
   dusk: { dir: [-0.8, 0.11, 0.45], sun: 0xffa463, si: 1.8, hs: 0x8f94b8, hg: 0x45362a, hi: 0.45, hor: [0.98, 0.6, 0.4], zen: [0.12, 0.15, 0.36], fog: 0.00022, exp: 1.0, cl: 0.8, glow: 1, bloom: 0.32, lum: 0.75, night: 0.4 },
   night: { dir: [0.3, 0.72, -0.25], sun: 0x9fb4e6, si: 0.3, hs: 0x2c3c5c, hg: 0x14120f, hi: 0.32, hor: [0.05, 0.07, 0.12], zen: [0.008, 0.012, 0.035], fog: 0.0002, exp: 1.15, cl: 0.1, glow: 0.12, bloom: 0.75, lum: 0.12, night: 1 },
 };
@@ -739,8 +740,8 @@ function applyAtmo() {
   renderer.toneMappingExposure = P.exp * (oc ? CAL.exp : 1); if (POST.bloom) POST.bloom.strength = P.bloom; SKYLINE_U.lum.value = P.lum;
   headlight.intensity = P.night > 0.3 || r ? 2.2 + 2 * P.night : 0;
   if (W.lampPools) W.lampPools.visible = P.night > 0.3; if (W.lampPools) W.lampPools.material.opacity = 0.55 * P.night;
-  if (W.asphalt) { W.asphalt.roughness = r ? 0.42 : 0.8; W.asphalt.envMapIntensity = r ? 0.75 : 0.5; W.asphalt.color.setScalar(r ? 0.5 : 1); W.asphalt.normalScale.setScalar(r ? 0.22 : 0.55); } // wet: darker, smoother, softer grain
-  if (W.lineMesh) W.lineMesh.material.opacity = 0.72 * (1 - 0.5 * P.night); // the unlit guide would glare at night
+  if (W.asphalt) { W.asphalt.roughness = r ? 0.42 : 0.8; W.asphalt.envMapIntensity = r ? 0.75 : 0.2; W.asphalt.color.setScalar(r ? 0.5 : 1); W.asphalt.normalScale.setScalar(r ? 0.1 : 0.16); } // wet: darker, smoother, softer grain
+  if (W.lineMesh) W.lineMesh.material.opacity = 0.45 * (1 - 0.4 * P.night); // the unlit guide would glare at night
   RAIN.mesh.visible = r; facadeLight(); if (window.TGPStreet) TGPStreet.setLight({ night: P.night, cal: CAL.street });
   const grip = r ? 0.72 : 1; if (grip !== ATMO.grip) { ATMO.grip = grip; if (W.n) { buildProfile(); analyzeCorners(); } }
   envRefresh();
@@ -759,6 +760,9 @@ const GradeShader = {
       float g = fract(sin(dot(vUv * res + time * 61.0, vec2(12.9898, 78.233))) * 43758.5453) - 0.5; c += g * 0.018 * (1.0 - l);
       gl_FragColor = LinearTosRGB(vec4(max(c, 0.0), 1.0)); }`,
 };
+// phones: the shadow map (a second pass over the whole street) every other frame; the light moves with it, so nothing swims
+let shadowN = 0;
+function shadowTick() { const a = renderer.shadowMap; if (!COARSE) return; a.autoUpdate = false; if (!(shadowN++ & 1)) a.needsUpdate = true; }
 function setupPost() {
   if (POST.comp || !THREE.EffectComposer || !THREE.UnrealBloomPass || !renderer.capabilities.isWebGL2) return !!POST.comp;
   try {
@@ -1121,7 +1125,7 @@ function buildWorld() {
   applyAtmo(); // wet asphalt, lamp pools and fog for the new world
   drawMinimapBase();
   $('#trkLen').textContent = (len / 1000).toFixed(3) + ' km';
-  $('#hudCredit').textContent = W.city ? '© OpenStreetMap contributors' + (M.id === 'taipei' ? ' · 內政部 DEM · 臺北市 3D 建物' + (W.activeTiles && W.activeTiles.length ? ' · 建物貼圖 AI 生成 · 沿街立面與招牌依 Mapillary 貢獻者照片判讀（CC BY-SA 4.0）' : '') + (/公園路燈/.test(M.credits || '') ? ' · 行道樹：臺北市公園處' : '') + (TREE_ATLAS ? ' · 樹木模型 AI 生成（SDXL＋TRELLIS.2）' : '') : '') : '';
+  $('#hudCredit').textContent = W.city ? '© OpenStreetMap contributors' + (M.id === 'taipei' ? ' · 內政部 DEM · 臺北市 3D 建物' + (W.activeTiles && W.activeTiles.length ? ' · 建物貼圖 AI 生成 · 沿街立面與招牌依 Mapillary 貢獻者照片判讀（CC BY-SA 4.0）' : '') + (/公園路燈/.test(M.credits || '') ? ' · 行道樹：臺北市公園處' : '') + (TREE_ATLAS ? ' · 樹葉與柏油貼圖 AI 生成' : '') : '') : '';
 }
 
 // 「初階：較寬的轉彎區域」 (setup.wideCorners): at every sharp corner (radius under 45 m) the barrier on the outside moves out
@@ -1153,18 +1157,51 @@ function widenCorners() {
 // ground shader: blends grass / dirt / rock / special by per-vertex weights, sampled in world metres with a low-frequency macro layer to hide tiling
 // Large-scale wear on city asphalt: patched and repaved squares, darker oil bands, worn lighter areas, from world-space
 // value noise in the shader (no texture, no extra draw call). Scales 3 m, 9 m and 30 m.
+const roadTex = n => { const t = new THREE.TextureLoader().load('models/props/leaves/' + n + '.webp'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; }; // grey 128 = unchanged
+let ROAD_T = null;
 function roadPatches(mat) {
+  ROAD_T = ROAD_T || { fine: { value: roadTex('asphalt_city') }, worn: { value: roadTex('asphalt_worn') } };
   mat.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, { rpFine: ROAD_T.fine, rpWorn: ROAD_T.worn });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vRp;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvRp = (modelMatrix * vec4(transformed, 1.0)).xz;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec2 vRp;
+      varying vec2 vRp; uniform sampler2D rpFine, rpWorn;
       float rpH(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float rpN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(rpH(i), rpH(i + vec2(1.0, 0.0)), f.x), mix(rpH(i + vec2(0.0, 1.0)), rpH(i + vec2(1.0, 1.0)), f.x), f.y); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       { float big = rpN(vRp / 30.0), mid = rpN(vRp / 9.0 + 7.3), cell = rpH(floor(vRp / vec2(3.2, 2.4)));
         float patchM = step(0.93, cell) * step(0.55, big);           // repaved squares, darker and fresher
         float w = 0.92 + 0.12 * big + 0.06 * (mid - 0.5) - 0.1 * patchM;
-        diffuseColor.rgb *= w; }`);
+        vec2 q = mat2(0.8, 0.6, -0.6, 0.8) * vRp;
+        float worn = texture2D(rpWorn, vRp / 7.0).r * 0.62 + texture2D(rpWorn, q / 17.0 + 0.37).r * 0.38, fine = texture2D(rpFine, q / 2.1).r;
+        w *= (1.0 + (worn - 0.5) * 1.5) * (1.0 + (fine - 0.5) * 1.1);
+        diffuseColor.rgb *= max(w, 0.1); }`);
+  };
+  return mat;
+}
+// road paint: grains of asphalt show through, more in some stretches than others
+function wornPaint(mat) {
+  ROAD_T = ROAD_T || { fine: { value: roadTex('asphalt_city') }, worn: { value: roadTex('asphalt_worn') } };
+  mat.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, { rpFine: ROAD_T.fine, rpWorn: ROAD_T.worn });
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vRp;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvRp = (modelMatrix * vec4(transformed, 1.0)).xz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vRp; uniform sampler2D rpFine, rpWorn;').replace('#include <color_fragment>', `#include <color_fragment>
+      { float a = texture2D(rpFine, vRp / 1.3).r, b = texture2D(rpWorn, vRp / 11.0).r, c = texture2D(rpWorn, vRp.yx / 3.1).r, k = smoothstep(0.50, 0.72, a * 0.5 + b * 0.35 + c * 0.35);
+        diffuseColor.rgb = mix(diffuseColor.rgb * (0.62 + 0.5 * c), vec3(0.09), k * 0.75); }`);
+  };
+  return mat;
+}
+function dirty(mat) { // instanced barrier: grime in the lowest 30 cm, streaks and scuffs above, different on every piece
+  if (mat.userData.dirty) return mat; mat.userData.dirty = true;
+  mat.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vDl; varying float vDs;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvDl = position; vDs = 0.0;\n#ifdef USE_INSTANCING\nvDs = fract(instanceMatrix[3].x * 0.317 + instanceMatrix[3].z * 0.173);\n#endif');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec3 vDl; varying float vDs;
+      float dH(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float dN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(dH(i), dH(i + vec2(1.0, 0.0)), f.x), mix(dH(i + vec2(0.0, 1.0)), dH(i + vec2(1.0, 1.0)), f.x), f.y); }`).replace('#include <color_fragment>', `#include <color_fragment>
+      { float u = (vDl.x + vDl.z) + vDs * 37.0, streak = dN(vec2(u * 14.0, vDl.y * 1.6)), blot = dN(vec2(u * 3.0, vDl.y * 4.0 + vDs * 9.0));
+        float g = clamp(0.55 * (1.0 - smoothstep(0.0, 0.32, vDl.y)) + 0.42 * smoothstep(0.45, 0.95, streak) * blot + 0.22 * vDs, 0.0, 0.8);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.13, 0.12, 0.10), g * 0.72); }`);
   };
   return mat;
 }
@@ -1326,7 +1363,7 @@ function buildTaipeiStreet(grp, ribbon, S) {
     if (main) { quad(r, -hr + curb - 0.08, -hr + curb + 0.08, P.white); if (two) quad(r, hl - curb - 0.08, hl - curb + 0.08, P.white); }
   }
   const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); pg.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); pg.setIndex(idx); pg.computeVertexNormals();
-  const paint = new THREE.Mesh(pg, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }));
+  const paint = new THREE.Mesh(pg, wornPaint(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 })));
   paint.receiveShadow = true; grp.add(paint);
   // 機車停等區 lettering in the scooter boxes
   if (boxes.length) {
@@ -1752,6 +1789,7 @@ function waterBarriers(grp) {
   const items = [];
   spots.forEach(([k, sd, off], i) => { const t = off * sd, x = X[k] + W.lx[k] * t, z = Z[k] + W.lz[k] * t; p.set(x, Sq(x, z, k), z); e.set(0, Math.atan2(W.lx[k], W.lz[k]) + Math.PI / 2, 0); q.setFromEuler(e); m.compose(p, q, sc); im.setMatrixAt(i, m); im.setColorAt(i, i & 1 ? wht : red); items.push({ m: m.clone(), kind: 'water_barrier', c: i & 1 ? wht : red }); });
   im.castShadow = im.receiveShadow = true; grp.add(im);
+  if (PROPS && PROPS.water_barrier) PROPS.water_barrier.forEach(q => { if (/shell/.test(q.m.name)) dirty(q.m); });
   if (PROPS && PROPS.water_barrier) nearLod(grp, im, items, { water_barrier: PROPS.water_barrier }, COARSE ? 300 : 900, COARSE ? 80 : 140);
 }
 const TILE_CACHE = new Map();
@@ -1865,12 +1903,17 @@ function loadProps() {
   }, undefined, () => ok(null)));
 }
 // side views of the five street-tree models, for the crossed cards that stand in for them beyond the near range
-let TREE_ATLAS = null;
-function loadTreeAtlas() {
+let TREE_ATLAS = null, NEW_TREES = null;
+function loadTreeAtlas() { // trees.js builds the models and photographs the far cards; the old Blender trees and their atlas stay as the fallback
+  return (window.TGPTrees ? TGPTrees.load(renderer) : Promise.reject(new Error('trees.js'))).then(t => { NEW_TREES = t.parts; return TREE_ATLAS = t.atlas; }).catch(e => { console.warn('trees', e); return loadOldAtlas(); });
+}
+function loadOldAtlas() {
   return fetch('models/props/trees_atlas.json').then(r => r.ok ? r.json() : null).then(j => j && new Promise(ok => new THREE.TextureLoader().load('models/props/trees_atlas.webp', t => {
     t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; ok(TREE_ATLAS = { tex: t, cols: j.cols, size: Object.fromEntries(j.cells.map(c => [c.name, c.size])) });
   }, undefined, () => ok(null)))).catch(() => null);
 }
+// each tree a little lighter, darker, yellower. The old models keep the tint they were calibrated with
+const treeTint = (c, r) => { if (!NEW_TREES) return calTint(c.setHSL(0.25, 0.1, 0.45 + r() * 0.1).multiplyScalar(2.1), 'veg'); const v = 0.82 + r() * 0.3; return c.setRGB(v * (0.94 + r() * 0.14), v, v * (0.88 + r() * 0.14)); };
 // near the camera an instanced item shows its Blender model; the cheap stand-in (far mesh) keeps the rest
 const LODS = [];
 let lodK = 1, detailR = 450; // set by applyQuality: share of the near-model budget, range of the tiles' street detail (m)
@@ -1878,7 +1921,7 @@ function nearLod(grp, far, items, kinds, cap, radius) {
   // items: [{ m: Matrix4 model transform, kind, c?: Color }]; kinds: { name: parts }
   const meshes = {};
   const tinted = items.some(it => it.c); // the colour buffer must exist before the first draw, or the shader is built without it
-  for (const [k, parts] of Object.entries(kinds)) meshes[k] = parts.map(({ g, m }) => { const im = new THREE.InstancedMesh(g, m, cap); if (tinted) im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3).fill(1), 3); im.count = 0; im.castShadow = im.receiveShadow = true; im.frustumCulled = false; im.userData.keep = true; grp.add(im); return im; });
+  for (const [k, parts] of Object.entries(kinds)) meshes[k] = parts.map(({ g, m }) => { const im = new THREE.InstancedMesh(g, m, cap); if (tinted) im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3).fill(1), 3); im.count = 0; im.castShadow = im.receiveShadow = true; if (m.userData.depth) im.customDepthMaterial = m.userData.depth; im.frustumCulled = false; im.userData.keep = true; grp.add(im); return im; });
   const L = { far, items, meshes, cap, r2: radius * radius, farOrig: far.instanceMatrix.array.slice(), shown: new Set(), at: new THREE.Vector3(1e9, 0, 0), grp };
   LODS.push(L); return L;
 }
@@ -2050,7 +2093,7 @@ function buildMeshes() {
     const edge = smooth((t > 0 ? W.hwL[k] : W.hwR[k]) - 1.2, t > 0 ? W.hwL[k] : W.hwR[k], Math.abs(t)) * 0.12;
     return tmpC.copy(asph).lerp(asph2, shade[k] * 0.4).multiplyScalar(1 - rub * 0.22 - streak * 0.32 + edge).clone();
   }, 0.05, null, false,
-    W.asphalt = roadPatches(new THREE.MeshStandardMaterial({ vertexColors: true, map: TEX.asphalt2, normalMap: TEX.asphaltN, normalScale: new THREE.Vector2(0.55, 0.55), roughness: 0.8, envMapIntensity: 0.5, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 })), 6);
+    W.asphalt = roadPatches(new THREE.MeshStandardMaterial({ vertexColors: true, map: TEX.asphalt2, normalMap: TEX.asphaltN, normalScale: new THREE.Vector2(0.16, 0.16), roughness: 0.8, envMapIntensity: 0.5, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 })), 6);
   if (W.apronL) { // beginners' corner apron: plain asphalt from the road edge to the moved barrier, above the sidewalk
     const apC = lin(0x707074);
     for (const [A, H, sd] of [[W.apronL, W.hwL, 1], [W.apronR, W.hwR, -1]])
@@ -2224,7 +2267,7 @@ function buildMeshes() {
       spots.forEach(([x, z, s, kind], i) => {
         const side = TREE_ATLAS.size[MODEL[kind]] * s * 9 / NATIVE_H[kind];
         if (shape) sc.set(side * shape.w, side * shape.h, side * shape.w); else sc.set(side, side, side); ps.set(x, Hq(x, z) - 0.2, z); eu.set(0, tr() * Math.PI, 0); q4.setFromEuler(eu); m4.compose(ps, q4, sc);
-        cards.setMatrixAt(i, m4); cellA.setX(i, kind); calTint(tc.setHSL(0.25, 0.1, 0.45 + tr() * 0.1).multiplyScalar(2.1), 'veg'); cards.setColorAt(i, tc);
+        cards.setMatrixAt(i, m4); cellA.setX(i, kind); treeTint(tc, tr); cards.setColorAt(i, tc);
       });
       q4.identity(); cards.castShadow = true; cards.receiveShadow = true; grp.add(cards); return cards;
     };
@@ -2233,7 +2276,7 @@ function buildMeshes() {
     if (PROPS && PROPS.tree_camphor) { // the species group of each surveyed tree picks its model
       const lr = mulberry32(8), kinds = {}; for (const k of MODEL) if (PROPS[k]) kinds[k] = PROPS[k];
       const mk = (x, z, s, kind, sh) => { const h = s * 9, f = h / NATIVE_H[kind]; eu.set(0, lr() * Math.PI * 2, 0); q4.setFromEuler(eu); return new THREE.Matrix4().compose(new THREE.Vector3(x, Hq(x, z) - 0.2, z), q4.clone(), sh ? new THREE.Vector3(f * sh.w, f * sh.h, f * sh.w) : new THREE.Vector3(f, f, f)); };
-      const tint = () => calTint(new THREE.Color().setHSL(0.25, 0.1, 0.45 + lr() * 0.1).multiplyScalar(2.1), 'veg');
+      const tint = () => treeTint(new THREE.Color(), lr);
       // ~3500 triangles a model: the cards past this range carry the same silhouettes, so the near set can stay small
       const cap = COARSE ? 150 : 600, R = COARSE ? 70 : 160, item = sh => ([x, z, s, kind]) => { const k = kinds[MODEL[kind]] ? kind : 0; return { m: mk(x, z, s, k, sh), kind: MODEL[k], c: tint() }; };
       if (fs) nearLod(grp, fs, street.map(item(TSH)), kinds, cap, R);
@@ -3689,12 +3732,12 @@ document.querySelectorAll('#steerMode button').forEach(b => b.onclick = () => { 
 document.querySelectorAll('#quality button').forEach(b => b.onclick = () => { setup.quality = b.dataset.q; document.querySelectorAll('#quality button').forEach(x => x.classList.toggle('sel', x === b)); setQuality(); savePrefs(); });
 if (document.fullscreenEnabled) { $('#btnFull').hidden = false; $('#btnFull').onclick = () => { document.documentElement.requestFullscreen().then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {}); }; }
 // per-viewer preferences
-function savePrefs() { try { localStorage.setItem('tgp-prefs', JSON.stringify({ nick: $('#nick').value, steerSens: setup.steerSens, steerMode: setup.steerMode, autogas: setup.autogas, quality: setup.quality, assist: setup.assist, sound: !muted, level: setup.level, volume, turnHints: setup.turnHints, preview: setup.preview, lineGuide: setup.lineGuide, photoFacades: !!setup.photoFacades, tod: ATMO.tod, rain: ATMO.rain, cloud: ATMO.cloud, tut: TUT.done, wideCorners: setup.wideCorners })); } catch (e) { /* storage unavailable */ } }
+function savePrefs() { try { localStorage.setItem('tgp-prefs', JSON.stringify({ nick: $('#nick').value, steerSens: setup.steerSens, steerMode: setup.steerMode, autogas: setup.autogas, quality: setup.quality, assist: setup.assist, sound: !muted, level: setup.level, volume, turnHints: setup.turnHints, preview: setup.preview, lineGuide: setup.lineGuide, photoFacades: !!setup.photoFacades, tod: ATMO.tod, rain: ATMO.rain, cloud: ATMO.cloud, sky2: 1, tut: TUT.done, wideCorners: setup.wideCorners })); } catch (e) { /* storage unavailable */ } }
 function loadPrefs() {
   try {
     const p = JSON.parse(localStorage.getItem('tgp-prefs') || 'null'); if (!p) return;
     if (p.nick) $('#nick').value = p.nick; if (p.steerSens) $('#steer').value = p.steerSens; if (p.steerMode) setup.steerMode = p.steerMode; if (p.quality) setup.quality = p.quality; if (p.level === 'pro' || p.level === 'easy') setup.level = p.level;
-    $('#autogas').checked = !!p.autogas; if (typeof p.wideCorners === 'boolean') $('#wideCorners').checked = p.wideCorners; $('#assist').checked = p.assist !== false; $('#sound').checked = p.sound !== false; if (typeof p.volume === 'number') $('#vol').value = Math.round(p.volume * 100); if (p.turnHints === false) $('#turnHints').checked = false; if (p.preview === false) $('#previewOn').checked = false; if (p.lineGuide === false) $('#lineGuide').checked = false; if (ATMO_P[p.tod]) { ATMO.tod = p.tod; $('#tod').value = p.tod; } if (p.rain) { ATMO.rain = true; ATMO.cloud = false; $('#weather').value = 'rain'; } else if (p.cloud === false) { ATMO.cloud = false; $('#weather').value = 'dry'; } TUT.done = !!p.tut; if (p.photoFacades) { $('#photoFacades').checked = true; setup.photoFacades = true; }
+    $('#autogas').checked = !!p.autogas; if (typeof p.wideCorners === 'boolean') $('#wideCorners').checked = p.wideCorners; $('#assist').checked = p.assist !== false; $('#sound').checked = p.sound !== false; if (typeof p.volume === 'number') $('#vol').value = Math.round(p.volume * 100); if (p.turnHints === false) $('#turnHints').checked = false; if (p.preview === false) $('#previewOn').checked = false; if (p.lineGuide === false) $('#lineGuide').checked = false; if (ATMO_P[p.tod]) { ATMO.tod = p.tod; $('#tod').value = p.tod; } if (p.rain) { ATMO.rain = true; ATMO.cloud = false; $('#weather').value = 'rain'; } else if (p.cloud && p.sky2) { ATMO.cloud = true; $('#weather').value = 'overcast'; } TUT.done = !!p.tut; if (p.photoFacades) { $('#photoFacades').checked = true; setup.photoFacades = true; }
     document.querySelectorAll('#quality button').forEach(x => x.classList.toggle('sel', x.dataset.q === setup.quality));
   } catch (e) { /* storage unavailable */ }
 }
@@ -3722,7 +3765,7 @@ function applyQuality(level, tier = -1) { // a fixed level ('low' | 'mid' | 'hig
   const T = QTIERS[tier], lv = T ? T.q : level; if (lv === qLevel && tier === qTier) return;
   qTier = T ? tier : -1; lodK = T ? T.lod : 1; detailR = T ? T.det : DETAIL_R[lv]; LODS.forEach(L => L.at.set(1e9, 0, 0)); // near models re-picked on the next tile tick
   if (lv !== qLevel) {
-    qLevel = lv; const shadows = COARSE ? lv === 'high' : lv !== 'low', size = lv === 'high' ? 2048 : 1024; // phones: shadows only on 高 (P7: 19 -> 28 fps on 中)
+    qLevel = lv; const shadows = lv !== 'low', size = lv === 'high' ? 2048 : 1024; // phones redraw the shadow map every other frame (shadowTick)
     if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
     sun.shadow.mapSize.set(size, size); sun.castShadow = shadows;
     POST.on = lv === 'high' && setupPost();
@@ -4435,6 +4478,7 @@ function frame(now) {
   sky.position.copy(camera.position); SKY_U.time.value = now / 1000; updateTiles(dt);
   if (RAIN.mesh.visible) { RAIN.u.time.value = now / 1000; RAIN.u.cam.value.copy(camera.position); }
   TEX.waterN.offset.set(now * 0.000011, now * 0.000006);
+  shadowTick();
   if (POST.on && POST.comp) { POST.grade.uniforms.time.value = (now / 1000) % 100; POST.comp.render(); } else renderer.render(scene, camera);
   if (bannerT > 0) { bannerT -= dt; if (bannerT <= 0) $('#banner').classList.remove('show'); }
   tutStep(dt);
