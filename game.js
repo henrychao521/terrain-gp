@@ -749,8 +749,8 @@ function farShadow(x, y, z) {
 const ATMO = { tod: 'day', rain: false, cloud: false, grip: 1 }; // cloud: overcast
 const ATMO_P = {
   day: { dir: [-0.45, 0.62, 0.38], sun: 0xffeccf, si: 3.0, hs: 0xdadfe4, hg: 0x968e80, hi: 1.12, hor: [0.78, 0.84, 0.9], zen: [0.13, 0.29, 0.62], fog: 0.00042, exp: 0.95, cl: 1, glow: 1, bloom: 0.2, lum: 1, night: 0 },
-  dusk: { dir: [-0.8, 0.11, 0.45], sun: 0xffa463, si: 1.8, hs: 0x8f94b8, hg: 0x45362a, hi: 0.45, hor: [0.98, 0.6, 0.4], zen: [0.12, 0.15, 0.36], fog: 0.00022, exp: 1.0, cl: 0.8, glow: 1, bloom: 0.32, lum: 0.75, night: 0.4 },
-  night: { dir: [0.3, 0.72, -0.25], sun: 0x9fb4e6, si: 0.3, hs: 0x2c3c5c, hg: 0x14120f, hi: 0.32, hor: [0.05, 0.07, 0.12], zen: [0.008, 0.012, 0.035], fog: 0.0002, exp: 1.15, cl: 0.1, glow: 0.12, bloom: 0.75, lum: 0.12, night: 1 },
+  dusk: { dir: [-0.8, 0.11, 0.45], sun: 0xffa463, si: 1.8, hs: 0xa3a5c0, hg: 0x7a6250, hi: 1.15, hor: [0.98, 0.6, 0.4], zen: [0.12, 0.15, 0.36], fog: 0.00022, exp: 1.0, cl: 0.8, glow: 1, bloom: 0.32, lum: 0.75, night: 0.4 },
+  night: { dir: [0.3, 0.72, -0.25], sun: 0x9fb4e6, si: 0.3, hs: 0x34435f, hg: 0x4a3d30, hi: 0.75, hor: [0.05, 0.07, 0.12], zen: [0.008, 0.012, 0.035], fog: 0.0002, exp: 1.15, cl: 0.1, glow: 0.12, bloom: 0.75, lum: 0.12, night: 1 },
 };
 const headlight = new THREE.SpotLight(0xfff4e0, 0, 90, 0.45, 0.6, 1.2); headlight.position.set(1.6, 0.7, 0); headlight.target.position.set(40, -2, 0);
 const SKY_R = 8500, SKYLINE_U = { lum: { value: 1 } }; // far skyline impostors (skylineImpostors)
@@ -771,7 +771,7 @@ function applyAtmo() {
   if (renderer.shadowMap.type !== st) { renderer.shadowMap.type = st; if (sunFar.shadow.map) { sunFar.shadow.map.dispose(); sunFar.shadow.map = null; } if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { m.needsUpdate = true; }); }); }
   renderer.toneMappingExposure = P.exp * (oc ? CAL.exp : 1); if (POST.bloom) POST.bloom.strength = P.bloom; SKYLINE_U.lum.value = P.lum;
   headlight.intensity = P.night > 0.3 || r ? 2.2 + 2 * P.night : 0;
-  if (W.lampPools) W.lampPools.visible = P.night > 0.3; if (W.lampPools) W.lampPools.material.opacity = 0.55 * P.night;
+  if (window.TGPLamps) TGPLamps.setNight(P.night); if (PROPS && PROPS.street_lamp) for (const { m } of PROPS.street_lamp) if (m.emissive && m.emissive.r > 0.5) m.emissiveIntensity = 1 + 5 * P.night; // the lamp heads themselves
   if (W.asphalt) { W.asphalt.roughness = r ? 0.42 : 0.8; W.asphalt.envMapIntensity = r ? 0.75 : 0.2; W.asphalt.color.setScalar(r ? 0.5 : 1); W.asphalt.normalScale.setScalar(r ? 0.1 : 0.16); } // wet: darker, smoother, softer grain
   if (W.lineMesh) W.lineMesh.material.opacity = 0.45 * (1 - 0.4 * P.night); // the unlit guide would glare at night
   RAIN.mesh.visible = r; facadeLight(); if (window.TGPLife) TGPLife.NIGHT.value = Math.max(P.night || 0, r ? 0.35 : 0); if (window.TGPStreet) TGPStreet.setLight({ night: P.night, cal: CAL.street });
@@ -2341,12 +2341,10 @@ function buildMeshes() {
     const e = new THREE.Euler();
     lamps.forEach(([k, sd], i) => { const off = W.real ? (sd > 0 ? W.hwL[k] : W.hwR[k]) + 2.4 : (isFinite(W.wall) ? W.wall : (sd > 0 ? W.hwL[k] : W.hwR[k])) + 1.6, x = X[k] + W.lx[k] * off * sd, z = Z[k] + W.lz[k] * off * sd; ps.set(x, Hq(x, z), z); e.set(0, Math.atan2(W.lz[k] * sd, -W.lx[k] * sd), 0); q4.setFromEuler(e); sc.set(1, 1, 1); m4.compose(ps, q4, sc); poles.setMatrixAt(i, m4); heads.setMatrixAt(i, m4); });
     poles.castShadow = heads.castShadow = true; q4.identity();
-    { // pools of lamp light on the road, shown after dusk: a soft additive disc under each lamp head
-      const glow = canvasTex(128, 128, (g, w, h) => { const r = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.45, 'rgba(255,255,255,0.45)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, w, h); }, true, false);
-      const pg = new THREE.PlaneGeometry(1, 1); pg.rotateX(-Math.PI / 2);
-      const pools = W.lampPools = new THREE.InstancedMesh(pg, new THREE.MeshBasicMaterial({ map: glow, color: lin(0xffd59a), transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -12 }), lamps.length);
-      lamps.forEach(([k, sd], i) => { const off = (W.real ? (sd > 0 ? W.hwL[k] : W.hwR[k]) + 2.4 : (isFinite(W.wall) ? W.wall : (sd > 0 ? W.hwL[k] : W.hwR[k])) + 1.6) - 2.3, x = X[k] + W.lx[k] * off * sd, z = Z[k] + W.lz[k] * off * sd; ps.set(x, Sq(x, z, k) + 0.09, z); sc.set(14, 1, 14); m4.compose(ps, q4, sc); pools.setMatrixAt(i, m4); });
-      sc.set(1, 1, 1); pools.visible = false; pools.renderOrder = 2; grp.add(pools);
+    if (window.TGPLamps) { // lamp light after dark (lamps.js): under each lamp head, and dimmer along the streets around the circuit
+      const spots = lamps.map(([k, sd]) => { const h = sd > 0 ? W.hwL[k] : W.hwR[k], off = (W.real ? h + 2.4 : (isFinite(W.wall) ? W.wall : h) + 1.6) - 2.3; return [X[k] + W.lx[k] * off * sd, Z[k] + W.lz[k] * off * sd, 1, 22]; });
+      if (W.real) for (const { p } of W.M.roads) for (let i = 0, run = 17; i + 3 < p.length; i += 2) { const dx = p[i + 2] - p[i], dz = p[i + 3] - p[i + 1], l = Math.hypot(dx, dz) || 1; for (; run < l; run += 34) { const x = p[i] + dx * run / l, z = p[i + 1] + dz * run / l; if (Math.abs(x) < W.sx / 2 && Math.abs(z) < W.sz / 2 && gridSample(D, x, z) > 26) spots.push([x, z, 0.6, 20]); } run -= l; }
+      TGPLamps.build(W.sx, W.sz, spots, Hq);
     }
     if (PROPS && PROPS.street_lamp) { // Blender lamp: same transforms, arm along local +x over the road
       for (const { g, m } of PROPS.street_lamp) { const im = new THREE.InstancedMesh(g, m, lamps.length); for (let i = 0; i < lamps.length; i++) { poles.getMatrixAt(i, m4); im.setMatrixAt(i, m4); } im.castShadow = true; im.userData.keep = true; grp.add(im); }
@@ -2362,7 +2360,7 @@ function buildMeshes() {
     const broad = spots.filter((_, i) => i % 3 === 0), con = spots.filter((_, i) => i % 3 !== 0);
     placeTrees(broad, true); placeTrees(con, false);
   }
-  if (W.lampPools) applyAtmo(); // the lamp pools exist now: night visibility
+  applyAtmo(); // the lamps exist now
   });
   // --- start gantry
   const gm = new THREE.MeshStandardMaterial({ color: lin(0x2b3038), roughness: 0.5, metalness: 0.6 }), fx = -W.lz[0], fz = W.lx[0], gw = (isFinite(W.wall) ? W.wall : hw + 3);

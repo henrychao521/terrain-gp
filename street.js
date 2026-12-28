@@ -81,7 +81,9 @@ vec4 pickT(sampler2D t, vec4 r, vec2 q, vec2 gx, vec2 gy){ vec2 s = r.zw - r.xy;
     m.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, { uNight: U.night, uCal: U.cal });
       sh.fragmentShader = 'uniform float uNight; uniform vec3 uCal;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n vec3 pT = diffuseColor.rgb; diffuseColor.rgb *= uCal;')
-        .replace('#include <emissivemap_fragment>', '{ vec2 c = floor(vUv * 150.0); float h = fract(sin(dot(c, vec2(127.1, 311.7))) * 43758.5453); totalEmissiveRadiance += uNight * step(0.62, h) * (1.0 - smoothstep(0.03, 0.10, dot(pT, vec3(0.3333)))) * vec3(1.0, 0.78, 0.5) * 0.5; }'); // at night some of the dark panes are lit
+        .replace('#include <emissivemap_fragment>', `{ vec2 q = vUv * vec2(120.0, 150.0), c = floor(q), f = min(fract(q), 1.0 - fract(q)); float h = fract(sin(dot(c, vec2(127.1, 311.7))) * 43758.5453);
+          float dim = 1.0 - smoothstep(0.02, 0.11, dot(mapTexelToLinear(texture2D(map, vUv, 3.0)).rgb, vec3(0.3333))), edge = smoothstep(0.0, 0.22, f.x) * smoothstep(0.0, 0.22, f.y); // judged on a blurred copy: whole panes, not specks
+          totalEmissiveRadiance += uNight * step(0.66, h) * dim * edge * vec3(1.0, 0.74, 0.42) * (0.10 + 3.0 * dot(pT, vec3(0.3333))); }`); // at night some of the dark panes are lit
     };
     A.load(url, true).then(t => { m.map = t; }).catch(e => console.warn('photo wall', url, e)); return m;
   }
