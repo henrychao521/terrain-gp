@@ -105,12 +105,16 @@ button{font:inherit;color:inherit}
 #turnHint.fast path{stroke:#ff4a4a}#turnHint div{display:grid;line-height:1.15}#turnHint b{font-size:22px;letter-spacing:.04em}#turnHint span{font:700 18px 'IBM Plex Mono',monospace;color:#cfe8ff}#turnHint small{font-size:13px;color:#aab4c0}#turnHint.fast small{color:#ff8080}
 #czPanel{display:none;left:calc(var(--sl) + 8px);top:calc(var(--st) + 8px);padding:6px;pointer-events:auto;z-index:4;gap:6px}
 body.cruise #czPanel{display:grid}
+body.cruise #locPill{top:calc(var(--st) + 12px);bottom:auto}body.cz-in #wheel{display:none}
+#czPanel .cz-r:first-child{display:none}
+@media (max-width:900px),(max-height:480px){body.cz-in #czPanel .cz-r:first-child{display:flex}}
+@media (min-width:901px) and (min-height:481px){body.cz-in #czPanel{display:none}} /* the car's own screen does it all */
 .cz-r{display:flex;gap:6px;align-items:center}.cz-t{width:118px;display:grid;line-height:1.2;text-align:center}.cz-t b{font-size:16px}.cz-t span{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #czAuto{flex:1;min-height:44px;white-space:nowrap}#czAuto.on,#czPow.on{border-color:var(--green);color:var(--green)}.cz-v{width:44px;text-align:center;display:grid;line-height:1}.cz-v b{font-size:20px}.cz-v small{font-size:10px;color:var(--muted)}
 #raceMode{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media (max-width:480px){#raceMode{grid-template-columns:repeat(2,minmax(0,1fr))}}
 body.cruise #tower,body.cruise #standings,body.cruise #tele,body.cruise #bTele,body.cruise #leds,body.cruise .chips,body.cruise #tDrs,body.cruise #shiftBtns,body.cruise #mapBox .cap,body.cruise #profile{display:none}
-@media (orientation:portrait) and (max-width:700px){#czPanel{top:calc(var(--st) + 62px)}body.cruise #wheel{top:calc(var(--st) + 176px)}body.cruise #mapBox{margin-top:114px}}
+@media (orientation:portrait) and (max-width:700px){#czPanel{top:calc(var(--st) + 62px)}body.cruise #wheel{top:calc(var(--st) + 176px)}body.cruise #mapBox{margin-top:114px}body.cruise #locPill{left:calc(var(--sl) + 8px);transform:none;max-width:calc(100vw - 190px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 body.previewing #tower,body.previewing #rightCol,body.previewing #tele,body.previewing #wheel,body.previewing #standings,body.previewing #touch{visibility:hidden}
 #locPill{bottom:calc(var(--sb) + 150px);left:50%;transform:translateX(-50%);font-size:13px;padding:3px 12px;border-radius:12px;background:rgba(10,14,20,.6);color:#dfe6ee;white-space:nowrap;z-index:3}
 #locCard{top:calc(var(--st) + 22%);left:50%;transform:translateX(-50%);display:grid;justify-items:center;padding:8px 22px;border-radius:6px;background:rgba(10,14,20,.72);opacity:0;transition:opacity .4s;z-index:4;pointer-events:none}
@@ -619,11 +623,12 @@ body.tut-on .zhint{display:none} /* the card says the same, and needs the room o
             </div>
           </div>
           <div class="group" id="cruiseGroup" hidden>
-            <p class="hint">開一般道路用車慢慢逛：不計時、沒有對手，可以聽電台。自動巡航會沿路線靠右開，一轉方向或踩煞車就交還給你。</p>
+            <p class="hint">開著一般道路用車在臺北市區兜風：街道都能走，路口自由轉彎，有其他車輛、行人和紅綠燈。不計時，也沒有對手。</p>
             <h3>車款</h3><div class="btnrow" id="czCars"></div>
+            <h3>從哪裡出發</h3><div class="btnrow" id="czFrom"><button class="btn" data-v="0" type="button">中正紀念堂</button><button class="btn" data-v="1" type="button">萬華艋舺</button><button class="btn" data-v="2" type="button">大安仁愛路</button></div>
             <h3>電台</h3><div class="btnrow" id="czStations"></div>
             <h3>駕駛</h3><div class="btnrow" id="czDrive"><button class="btn" data-v="1" type="button">自動巡航</button><button class="btn" data-v="0" type="button">自己開</button></div>
-            <p class="hint">鍵盤：G 切換自動／手動，N 換電台，B 下一首，－／＋ 調整巡航速度。電台音樂為 AI 生成。</p>
+            <p class="hint">坐在車內時，直接點中控螢幕換電台、調音量；拖曳畫面可以轉頭看窗外，C 鍵切換車內與車外。鍵盤：1～4 選電台，B 下一首，逗號／句號調音量，G 切換自動／手動，－／＋ 調整巡航速度。電台音樂為 AI 生成。</p>
           </div>
           <div class="group" id="lapsGroup" hidden>
             <div class="field"><label for="laps">比賽圈數</label><input type="range" id="laps" min="1" max="20" step="1" value="3"><output id="oLaps"></output></div>
@@ -739,6 +744,8 @@ body.tut-on .zhint{display:none} /* the card says the same, and needs the room o
 <script src="life.js" charset="utf-8"></script>
 <script src="roadcar.js" charset="utf-8"></script>
 <script src="cruise.js" charset="utf-8"></script>
+<script src="roam.js" charset="utf-8"></script>
+<script src="cockpit.js" charset="utf-8"></script>
 <script src="game.js" charset="utf-8"></script>
 </body>
 </html>

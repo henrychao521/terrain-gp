@@ -35,20 +35,20 @@
     const d = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map: D.map, alphaTest: 0.45 }); d.onBeforeCompile = hook; d.customProgramCacheKey = () => 'personD' + D.p.nv; return [m, d];
   }
   function placePeople(c) {
-    const { W, spots, free, behind, onDeck } = c, n = W.n, ds = W.ds, r = rng(n * 3 + 5), list = [], kinds = DATA.people.length, used = new Map(), cell = (x, z) => (x >> 2) + ',' + (z >> 2);
+    const { W, spots, free, behind, onDeck } = c, n = W.n, ds = W.ds, r = rng(c.seed || n * 3 + 5), list = [], kinds = DATA.people.length, used = new Map(), cell = (x, z) => (x >> 2) + ',' + (z >> 2);
     for (const s of spots) if (!s.overhead) { const k = cell(s.x, s.z); used.set(k, 1); }
     const clear = (x, z) => !used.has(cell(x, z)) && free(x, z, 0.35), last = [-1, -1];
     const kind = () => { let k; do k = Math.floor(r() * kinds); while (last.includes(k)); last.shift(); last.push(k); return k; };
     const at = (k, l) => { k = (k % n + n) % n; return [W.x[k] + W.lx[k] * l, W.z[k] + W.lz[k] * l]; };
     for (const sd of [1, -1]) { const H = sd > 0 ? W.hwL : W.hwR, md = sd > 0 ? W.medL : W.medR, ok = new Float32Array(n);
-      for (let k = 0; k < n; k++) { if (onDeck(k) || (md && md.length === n && md[k])) continue; for (const o of [3.3, 4.1, 4.9]) { const [x, z] = at(k, sd * (H[k] + o)); if (clear(x, z)) { ok[k] = o; break; } } }
+      for (let k = 0; k < n; k++) { if (onDeck(k) || (md && md.length === n && md[k]) || c.can && !c.can(k, sd)) continue; for (const o of c.offs || [3.3, 4.1, 4.9]) { const [x, z] = at(k, sd * (H[k] + o)); if (clear(x, z)) { ok[k] = o; break; } } }
       for (let k = 0; k < n; k++) { const j = (k + 1) % n; if (!ok[k] || !ok[j]) continue; const [x0, z0] = at(k, sd * (H[k] + ok[k] + 0.9)), [x1, z1] = at(j, sd * (H[j] + ok[j] + 0.9)); if ((x1 - x0) * (W.x[j] - W.x[k]) + (z1 - z0) * (W.z[j] - W.z[k]) < 0.15 * ds * ds) ok[k] = 0; } // inside a tight corner the pavement line folds back: nobody walks through it
       const whole = (a, e, off) => { for (let k = a; k < e; k++) for (let t = 0; t < 1; t += 0.25) { const [x0, z0] = at(k, sd * (H[k] + ok[k] + off)), [x1, z1] = at(k + 1, sd * (H[(k + 1) % n] + (ok[(k + 1) % n] || ok[k]) + off)); if (!free(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t, 0.2)) return false; } return true; }; // the whole walk is clear at this offset
       for (let k = 0; k < n;) { if (!ok[k]) { k++; continue; } let e = k; while (e + 1 < n && ok[e + 1] && Math.abs(ok[e + 1] - ok[e]) < 1) e++; const L = (e - k) * ds;
-        if (L > 14) { const cnt = Math.max(1, Math.round(L / 9 * (0.6 + r() * 0.8))); // walkers up and down this stretch, now and then a couple side by side
+        if (L > 14) { const cnt = Math.max(1, Math.round(L / 9 * (c.den || 1) * (0.6 + r() * 0.8))); // walkers up and down this stretch, now and then a couple side by side
           for (let i = 0; i < cnt; i++) { const s = r() * L, dir = r() < 0.5 ? 1 : -1, v = 0.9 + r() * 0.25, side = (r() - 0.5) * 0.7, pair = r() < 0.22 ? 2 : 1;
-            for (let q = 0; q < pair; q++) if (whole(k, e, side + q * 0.62)) list.push({ kind: kind(), a: k, L, s, dir, v, sd, H, ok, off: side + q * 0.62, ph: r(), h: 0.92 + r() * 0.07 }); } }
-        if (L > 6) for (let s = 4 + r() * 20; s < L - 2; s += 16 + r() * 30) { // standing: on the phone, chatting in twos, or at the kerb watching the race
+            for (let q = 0; q < pair; q++) if (whole(k, e, side + q * 0.62)) list.push({ W, kind: kind(), a: k, L, s, dir, v, sd, H, ok, off: side + q * 0.62, ph: r(), h: 0.92 + r() * 0.07 }); } }
+        if (L > 6) for (let s = 4 + r() * 20; s < L - 2; s += (16 + r() * 30) / (c.den || 1)) { // standing: on the phone, chatting in twos, or at the kerb watching the race
           const kk = k + Math.round(s / ds), g = r(), m = g < 0.45 ? 1 : 2, o = g < 0.45 && r() < 0.5 ? 2.5 : ok[kk % n] + 0.3, [x, z] = at(kk, sd * (H[kk % n] + o)), yaw = Math.atan2(-W.lx[kk % n] * sd, -W.lz[kk % n] * sd); if (!clear(x, z)) continue;
           for (let q = 0; q < m; q++) { const t = m > 1 ? q * Math.PI + r() * 0.5 : 0; const px = x + (m > 1 ? Math.sin(t) * 0.42 : 0), pz = z + (m > 1 ? Math.cos(t) * 0.42 : 0); if (free(px, pz, 0.2)) list.push({ kind: kind(), x: px, z: pz, yaw: m > 1 ? t + Math.PI : yaw + (r() - 0.5), pose: m > 1 ? 18 - (r() < 0.4 ? 2 : 0) : o < 3 ? 16 : 17, h: 0.92 + r() * 0.07 }); } }
         k = e + 1; } }
@@ -116,7 +116,7 @@
   function build(c) { // c: { W, grp, spots, free, behind, onDeck, edge, H, coarse }
     dispose(); const B = A = { c, W: c.W, grp: c.grp, people: [], cars: [], lanes: [], pm: [], cm: null, t: 0, tick: 0 };
     const own = im => { im.count = 0; im.frustumCulled = false; im.castShadow = im.receiveShadow = true; im.userData.life = true; c.grp.add(im); return im; };
-    const cap = c.coarse ? 40 : 120; { const { cars, lanes } = placeCars(c), K = carKit(); B.cars = cars; B.lanes = lanes; B.cm = {};
+    const cap = c.coarse ? 40 : 120; { const { cars, lanes } = c.noCars ? { cars: [], lanes: [] } : placeCars(c), K = carKit(); B.cars = cars; B.lanes = lanes; B.cm = {};
       for (const t of ['taxi', 'sedan', 'van']) B.cm[t] = ['paint', 'glass', 'trim', 'lamp'].map(k => { const im = own(new T.InstancedMesh(K[t][k], K.M[k], cap)); im.userData.keep = true; if (k === 'paint') im.instanceColor = new T.InstancedBufferAttribute(new Float32Array(cap * 3), 3); im.castShadow = k === 'paint' || k === 'glass'; return im; }); }
     { // soft contact shade under feet and cars, sun or not
       const cv = document.createElement('canvas'); cv.width = cv.height = 64; const g2 = cv.getContext('2d'), gr = g2.createRadialGradient(32, 32, 4, 32, 32, 32); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.55, 'rgba(0,0,0,0.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g2.fillStyle = gr; g2.fillRect(0, 0, 64, 64);
@@ -130,7 +130,7 @@
   function update(dt, cam) {
     const B = A; if (!B || B.W.group !== B.grp) return; const { W, H, coarse } = B.c, n = W.n; let nb = 0; const blob = (w, l) => { if (nb >= B.blob.instanceMatrix.count) return; sc.set(w, 1, l); ps.y += 0.05; m4.compose(ps, q4, sc); B.blob.setMatrixAt(nb++, m4); }; const cx = cam.position.x, cz = cam.position.z, R = coarse ? 85 : 130, R2 = R * R; B.t += dt;
     if (B.pm.length) { const cnt = B.pm.map(() => 0), near = [];
-      for (const p of B.people) { if (p.L) { p.s += p.dir * p.v * dt; if (p.s < 0) { p.s = 0; p.dir = 1; } else if (p.s > p.L) { p.s = p.L; p.dir = -1; } const f = p.a + p.s / W.ds, k = Math.floor(f), t = f - k, i = k % n, j = (k + 1) % n, l = q => p.sd * (p.H[q] + (p.ok[q] || p.ok[i]) + p.off), a = l(i), b = l(j);
+      for (const L of [B.people, B.extra || []]) for (const p of L) { if (p.L) { const W = p.W, n = W.n; p.s += p.dir * p.v * dt; if (p.s < 0) { p.s = 0; p.dir = 1; } else if (p.s > p.L) { p.s = p.L; p.dir = -1; } const f = p.a + p.s / W.ds, k = Math.floor(f), t = f - k, i = k % n, j = (k + 1) % n, l = q => p.sd * (p.H[q] + (p.ok[q] || p.ok[i]) + p.off), a = l(i), b = l(j);
           const x0 = W.x[i] + W.lx[i] * a, z0 = W.z[i] + W.lz[i] * a, x1 = W.x[j] + W.lx[j] * b, z1 = W.z[j] + W.lz[j] * b; p.x = x0 + (x1 - x0) * t; p.z = z0 + (z1 - z0) * t; const y = Math.atan2(-W.lz[i] * p.dir, W.lx[i] * p.dir); let d = y - (p.yaw === undefined ? y : p.yaw); d = Math.atan2(Math.sin(d), Math.cos(d)); p.yaw = p.yaw === undefined ? y : p.yaw + d * Math.min(1, dt * 4); } // turns round on the spot
         const d = (p.x - cx) ** 2 + (p.z - cz) ** 2; if (d < R2) near.push([d, p]); }
       near.sort((a, b) => a[0] - b[0]);
@@ -146,5 +146,5 @@
     B.blob.count = nb; B.blob.instanceMatrix.needsUpdate = true;
     for (const k in cc) B.cm[k].forEach((im, i) => { im.count = cc[k]; im.instanceMatrix.needsUpdate = true; if (!i) im.instanceColor.needsUpdate = true; });
   }
-  window.TGPLife = { NIGHT, load, build, update, carParts, carKit, get state() { return A; }, get data() { return DATA; }, personMaterial };
+  window.TGPLife = { NIGHT, load, build, update, place: c => placePeople(c).map(p => { p.far = true; return p; }), extra(l) { if (A) A.extra = l; }, carParts, carKit, get state() { return A; }, get data() { return DATA; }, personMaterial };
 })();
