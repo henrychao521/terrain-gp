@@ -21,6 +21,13 @@ window.TGPStreet = (() => {
 varying vec4 vWall; varying vec4 vKind; varying vec3 vWp; varying vec2 vTn;
 float sH(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float sN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(sH(i), sH(i + vec2(1.0, 0.0)), f.x), mix(sH(i + vec2(0.0, 1.0)), sH(i + vec2(1.0, 1.0)), f.x), f.y); }
+// rain and soot on a wall, 1 = clean. p: metres along and up; old: 0..1
+float wear(vec2 p, float old){ float big = sN(p * vec2(0.35, 0.22)), run = sN(vec2(p.x * 2.6, p.y * 0.14)), thin = sN(vec2(p.x * 9.0 + 3.0 * sN(p * 0.7), p.y * 0.32)), far = smoothstep(0.02, 0.12, fwidth(p.x));
+  float streak = smoothstep(0.52, 0.95, run * 0.6 + thin * 0.4) * (0.4 + 0.6 * big);
+  return 1.0 - (0.06 + 0.17 * old) * (0.55 * run + 0.45 * big) - (0.10 + 0.42 * old) * streak * (1.0 - 0.5 * far); }
+// a drain pipe every so many metres: x < 0 beside it (shadow), x > 0 on it
+vec2 pipe(vec2 p, float old){ float c = floor(p.x / 7.3), h = sH(vec2(c, 17.0)), x = p.x - (c + 0.2 + 0.6 * h) * 7.3, on = step(1.0 - 0.75 * old, sH(vec2(c, 5.0))), w = max(0.055, fwidth(p.x) * 0.7);
+  return on * vec2(1.0 - smoothstep(w * 0.8, w * 1.2, abs(x)), (1.0 - smoothstep(0.0, 0.16, x - w)) * step(w, x)); }
 // joints of a w x h pattern (every other course shifted by s), faded out where a pixel covers more than half a unit
 float joints(vec2 p, vec2 sz, float s, float j){ vec2 q = p / sz; q.x += s * floor(mod(q.y, 2.0)); vec2 fw = fwidth(p / sz); vec2 d = min(fract(q), 1.0 - fract(q)) * sz; vec2 a = 1.0 - smoothstep(vec2(j), vec2(j) + fwidth(p) * 1.2, d); return max(a.x * (1.0 - smoothstep(0.25, 0.6, fw.x)), a.y * (1.0 - smoothstep(0.25, 0.6, fw.y))); }
 `;
@@ -30,8 +37,8 @@ float joints(vec2 p, vec2 sz, float s, float j){ vec2 q = p / sz; q.x += s * flo
   else if (k == 3.0) { ln = joints(wp, vec2(0.9, 0.6), 0.0, 0.006); vary = 0.06; } else if (k == 5.0) { ln = joints(wp, vec2(0.24, 0.075), 0.5, 0.007); vary = 0.22; } else if (k == 6.0) { ln = joints(wp, vec2(0.76, 60.0), 0.0, 0.02); }
   float old = vKind.z / 3.0, big = sN(wp * vec2(0.35, 0.22)), run = sN(vec2(wp.x * 2.6, wp.y * 0.14)), fine = sN(wp * vec2(9.0, 7.0));
   float unit = k == 1.0 || k == 5.0 ? sH(floor(vec2(wp.x / 0.235, wp.y / 0.068))) - 0.5 : 0.0; unit *= 1.0 - smoothstep(0.15, 0.5, fwidth(wp.x) / 0.235);
-  float grime = 1.0 - (0.05 + 0.16 * old) * (0.55 * run + 0.45 * big) - 0.05 * fine * (k == 0.0 || k == 4.0 ? 1.0 : 0.4);
-  vec3 wc = vWall.rgb * (1.0 + unit * vary) * grime * (1.0 - ln * (k == 5.0 ? -0.25 : 0.28)); float m = cellM.r;
+  float grime = wear(wp, old) - 0.05 * fine * (k == 0.0 || k == 4.0 ? 1.0 : 0.4); vec2 pp = abs(vTn.x) > 0.999 && abs(vTn.y) < 0.001 && vKind.w > 0.5 ? vec2(0.0) : pipe(wp, old);
+  vec3 wc = vWall.rgb * (1.0 + unit * vary) * grime * (1.0 - ln * (k == 5.0 ? -0.25 : 0.28)); float m = cellM.r; wc = mix(wc * (1.0 - 0.45 * pp.y), vec3(0.42, 0.41, 0.39) * grime, pp.x);
   diffuseColor.rgb *= uCal * mix(wc * (1.0 - 0.45 * cellM.b * (1.0 - m)), cellT.rgb * (0.93 + 0.1 * big), m) * vWall.a; sGlass = cellM.g * m; }`;
 
   function cellMaterial() {
@@ -59,8 +66,8 @@ vec4 pickT(sampler2D t, vec4 r, vec2 q, vec2 gx, vec2 gy){ vec2 s = r.zw - r.xy;
   if (kd < 4.5) { bool own = kd == 0.0 || kd == 3.0; float g = floor(min((own ? rc : rb) * 4.0, 3.99)); int v = int(min((own ? rr : fract(rb * 4.0)) * 4.0, 3.99)); vec4 set = uSet[int(kd * 4.0 + g + 0.5)]; int id = int(set[v] + 0.5);
     if (id > 0) { vec4 r = uCells[id - 1]; cellT = sRGBToLinear(pickT(map, r, q, gx, gy)); cellM = pickT(tMask, r, q, gx, gy); } sLit = step(0.6, sH(cb + sd * 0.37)); }
   else if (kd < 5.5 && vB.y > -1.0) { cellT = sRGBToLinear(pickT(tShops, uShop[int(min(rr * float(NSHOP), float(NSHOP) - 0.5))], q, gx, gy)); cellM.r = 1.0; }
-  vec2 wp = vec2(dot(vWp.xz, vTn), vWp.y); float old = 0.35 + 0.6 * rb, big = sN(wp * vec2(0.35, 0.22)), run = sN(vec2(wp.x * 2.6, wp.y * 0.14)), grime = 1.0 - (0.05 + 0.16 * old) * (0.55 * run + 0.45 * big) - 0.04 * sN(wp * vec2(9.0, 7.0)), m = cellM.r;
-  diffuseColor.rgb *= uCal * mix(vBack * grime * (1.0 - 0.45 * cellM.b * (1.0 - m)), cellT.rgb * (0.93 + 0.1 * big), m) * vAo; sGlass = cellM.g * m; }`;
+  vec2 wp = vec2(dot(vWp.xz, vTn), vWp.y); float old = 0.35 + 0.6 * rb, big = sN(wp * vec2(0.35, 0.22)), run = sN(vec2(wp.x * 2.6, wp.y * 0.14)), grime = wear(wp, old) - 0.04 * sN(wp * vec2(9.0, 7.0)), m = cellM.r; vec2 pp = kd < 4.5 && (kd == 0.0 || kd == 3.0) ? pipe(wp, old) : vec2(0.0); vec3 wb = mix(vBack * (1.0 - 0.45 * pp.y), vec3(0.42, 0.41, 0.39), pp.x);
+  diffuseColor.rgb *= uCal * mix(wb * grime * (1.0 - 0.45 * cellM.b * (1.0 - m)), cellT.rgb * (0.93 + 0.1 * big), m) * vAo; sGlass = cellM.g * m; }`;
   function backMaterial() {
     const m = new T.MeshStandardMaterial({ map: A.tex.cells, roughness: 0.88, metalness: 0, envMapIntensity: 0.9 }); m.name = 'street_back';
     const names = {}, rects = [], shops = [], V4 = r => new T.Vector4(...r); for (const k in A.cells) for (const c of A.cells[k]) { rects.push(V4(c.uv)); names[c.n] = rects.length; }
@@ -199,8 +206,8 @@ vec4 pickT(sampler2D t, vec4 r, vec2 q, vec2 gx, vec2 gy){ vec2 s = r.zw - r.xy;
             else if (type === 'balc') { rect(near, f, c0 + 0.04, ce - 0.04, y0 + 0.02, by0 + 0.03, 0.12, A.plain, shade(col, 1.03), ao, ao, kind, 0, old); if (low) level(near, f, c0 + 0.04, ce - 0.04, y0 + 0.02, 0, 0.12, false, A.plain, col, ao * 0.6, kind, old); }
             else if (type === 'rail') { box(near, f, c0, ce, y0 - 0.12, y0 + 0.06, 0, 0.75, tc, ao, 0, old); rect(near, f, c0, ce, y0 + 0.06, y0 + 1.1, 0.72, sub(c, B[0], B[2], B[1], B[1] + (B[3] - B[1]) * 0.4), tc, ao, ao, 0, 0, old); }
             else if (type === 'shade') { box(near, f, bx0 - 0.12, bx1 + 0.12, by1, by1 + 0.14, 0, 0.55, tc, ao, 0, old); box(near, f, bx0 - 0.12, bx1 + 0.12, by0 - 0.14, by0, 0, 0.55, tc, ao, 0, old); box(near, f, bx0 - 0.14, bx0, by0, by1, 0, 0.55, tc, ao, 0, old); box(near, f, bx1, bx1 + 0.14, by0, by1, 0, 0.55, tc, ao, 0, old); }
-            else if (type === 'slide' || type === 'steel') { if (old >= 1 && r < 0.09 * old + 0.03) { const a = AWN[Math.floor(r2 * AWN.length)]; f.at(bx0 - 0.1, 0.62, P, 0, by1 + 0.02); f.at(bx1 + 0.1, 0.62, P, 3, by1 + 0.02); f.at(bx1 + 0.1, 0, P, 6, by1 + 0.36); f.at(bx0 - 0.1, 0, P, 9, by1 + 0.36); near.add(P, [f.nx * 0.5, 0.86, f.nz * 0.5], A.plain, a, ao, ao, 6, 0, old, 1); } else if (low) { rect(near, f, bx0 - 0.06, bx1 + 0.06, by0 - 0.09, by0, 0.12, A.plain, shade(col, 0.92), ao, ao, 0, 0, old); level(near, f, bx0 - 0.06, bx1 + 0.06, by0, 0, 0.12, true, A.plain, shade(col, 0.95), ao, 0, old); } }
-            if ((type === 'cage' || type === 'slide' || type === 'balc' || type === 'small' || type === 'steel') && s.ac && seed() < 0.13 * s.ac) inst.ac.push(f, Math.min(ce - 0.45, bx1 + 0.12), y0 + 0.12, 0.24);
+            else if (type === 'slide' || type === 'steel') { if (old >= 1 && r < 0.14 * old + 0.04) { const a = AWN[Math.floor(r2 * AWN.length)]; f.at(bx0 - 0.1, 0.62, P, 0, by1 + 0.02); f.at(bx1 + 0.1, 0.62, P, 3, by1 + 0.02); f.at(bx1 + 0.1, 0, P, 6, by1 + 0.36); f.at(bx0 - 0.1, 0, P, 9, by1 + 0.36); near.add(P, [f.nx * 0.5, 0.86, f.nz * 0.5], A.plain, a, ao, ao, 6, 0, old, 1); } else if (low) { rect(near, f, bx0 - 0.06, bx1 + 0.06, by0 - 0.09, by0, 0.12, A.plain, shade(col, 0.92), ao, ao, 0, 0, old); level(near, f, bx0 - 0.06, bx1 + 0.06, by0, 0, 0.12, true, A.plain, shade(col, 0.95), ao, 0, old); } }
+            if ((type === 'cage' || type === 'slide' || type === 'balc' || type === 'small' || type === 'steel') && s.ac && seed() < 0.24 * s.ac) inst.ac.push(f, Math.min(ce - 0.45, bx1 + 0.12), y0 + 0.12, 0.24);
           }
         }
         if (bands) box(near, f, u0, u1, y0 - 0.2, y0 + 0.16, 0, 0.1, tc, ao, 0, old);

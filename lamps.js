@@ -6,7 +6,7 @@
   const T = THREE, own = v => { v.clone = function () { return this; }; return v; }; // three.js clones uniform values for each material: these stay shared
   const blank = () => { const t = new T.DataTexture(new Uint8Array(2), 1, 1, T.LuminanceAlphaFormat); t.needsUpdate = true; return t; };
   const holder = own(blank()), K = own(new T.Vector4(0, 0, 0, 0)), A = own(new T.Vector4(1, 1, 0, 1)); // K: light colour, on (0..1). A: size x, size z, lowest ground, height range
-  const COLOR = [1.0, 0.85, 0.66], POWER = 1.6;
+  const COLOR = [1.0, 0.85, 0.66], POWER = 1.35;
   for (const id of ['lambert', 'physical']) {
     const L = T.ShaderLib[id]; Object.assign(L.uniforms, { tLamp: { value: holder }, uLampK: { value: K }, uLampA: { value: A } });
     L.vertexShader = 'varying vec3 vLampP;\n' + L.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\n vLampP = transpose(mat3(viewMatrix)) * (mvPosition.xyz - viewMatrix[3].xyz);'); // not cameraPosition: r128 leaves that unset for Lambert materials
@@ -14,7 +14,7 @@
       if (uLampK.w > 0.0) {
         vec4 lm = texture2D(tLamp, vLampP.xz / uLampA.xy + 0.5); float up = vLampP.y - uLampA.z - lm.a * uLampA.w; // height above the ground
         vec3 fn = cross(dFdx(vLampP), dFdy(vLampP)); float face = 0.45 + 0.55 * abs(fn.y) / max(length(fn), 1e-9); // the light comes from above
-        reflectedLight.indirectDiffuse += diffuseColor.rgb * uLampK.rgb * lm.r * face * (1.0 - 0.94 * smoothstep(5.0, 13.0, up));
+        reflectedLight.indirectDiffuse += diffuseColor.rgb * uLampK.rgb * lm.r * face * (1.0 - 0.82 * smoothstep(5.0, 15.0, up));
       }`);
   }
   // spots: [x, z, strength 0..1, radius m]; ground(x, z): height
