@@ -37,6 +37,7 @@ F1 風格的瀏覽器賽車，場景是臺北市：市區環線賽道，或開�
 - 實景外牆（2026-12-28）：`models/taipei/street/photo/` 是二樓以上外牆的照片拼貼，取自 Mapillary 貢獻者的照片，拉正、調光、拼接而成，以 **CC BY-SA 4.0** 釋出，攝影者名單在該目錄的 `CREDITS.md`。只用照片裡判定為樓房的部分，招牌與看板以影像分割排除、殘留的文字再以 macOS Vision 模糊（仍有少數商家招牌留在牆上），被擋住的地方以同一面牆的其他樓層補上，所以細節不完全等於實況。製作程式 `tools/streetview/photo_walls.py`、`photo_pages.py`、`photo_credits.py`。
 - 行道樹與路面（2026-12-28）：`trees.js` 在載入時產生樹幹枝條與透明葉片，並現場拍成遠處用的樹卡；葉叢（`models/props/leaves/spray_*.webp`）裁自 Mapillary 貢獻者的街景照片，以 **CC BY-SA 4.0** 釋出，名單在該目錄的 `CREDITS.md`，製作 `tools/trees/photo_leaves.py`；棕櫚葉、樹皮、柏油貼圖為 AI 生成（Google Gemini 圖像模型，經 Antigravity），提示詞 `tools/trees/jobs.json`、後製 `tools/trees/prepare.py`。預設天氣改為晴時多雲，手機「中」畫質也有影子（隔格更新）。
 - 街上活動（2026-12-28）：`life.js` 畫人行道上的行人（走路、滑手機、聊天）與側街停等的車，都不在賽道上、不參與碰撞。
+- 路邊停車（2026-12-29，只在漫步模式）：`roam.js` 在路寬足夠的街道畫停車格並停車，行車路線自動讓開，撞到會有反應。**停在哪裡是推測**（地圖資料沒有路邊停車的位置），約 6.4 公尺以下的窄巷不停。60 公尺內的轎車與休旅車用 `models/cars/parked.bin`（出處見 `models/cars/CREDITS.md`），較遠的用 `life.js` 的簡化車身。檢查：`python3 tools/test/parked_check.py 0`（不壓到斑馬線、側街、建物與行車路線，也不互相重疊）。
   人物取自 Microsoft Rocketbox Avatar Library（Copyright (c) Microsoft Corporation，**MIT**），授權全文在 `models/people/LICENSE`；以 `tools/people/` 簡化並烘成頂點動畫，放在 `models/people/`；車輛由程式建模。檢查：`python3 tools/test/life_check.py 0 1 2`。
 - 夜間路燈（2026-12-28）：`lamps.js` 把整條賽道的路燈光烘成一張小圖，路面、樹、人、車、牆都讀同一張，不增加燈光與繪製次數；白天不計算。
 - 休閒逛街模式（2026-12）：在臺北市街道自由兜風，不走賽道。`roam.js`（路網、紅綠燈、車流、自動巡航）、`cockpit.js`（車內儀表與可點的中控螢幕）、`cruise.js`（引擎聲、電台）、`roadcar.js`（車輛材質與燈光）、`models/cars/`（五台真實車款，各 0.2～0.6 MB、含車輪 3～9 萬個三角形）。

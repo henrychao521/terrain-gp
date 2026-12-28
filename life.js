@@ -60,25 +60,26 @@
     const G = { paint: [[], []], glass: [[], []], trim: [[], []], lamp: [[], [], []] };
     const quad = (k, a, b, c, d, col) => { const P = G[k][0]; for (const v of [a, b, c, a, c, d]) { P.push(...v); if (col) G.lamp[2].push(...col); } };
     const both = (k, a, b, c, d, col) => { quad(k, a, b, c, d, col); const m = v => [-v[0], v[1], v[2]]; quad(k, m(d), m(c), m(b), m(a), col); };
-    const van = type === 'van', L = van ? 2.35 : 2.28, w = van ? 0.86 : 0.89, H = van ? 1.9 : 1.46;
+    const van = type === 'van', suv = type === 'suv', L = van ? 2.35 : suv ? 2.26 : 2.28, w = van ? 0.86 : suv ? 0.92 : 0.89, H = van ? 1.9 : suv ? 1.68 : 1.46, WR = suv ? 0.36 : 0.32;
     // lower body: [z, half width, bottom, shoulder, top]
     const B = van ? [[L, 0.76, 0.34, 0.62, 0.74], [L - 0.12, w - 0.03, 0.24, 0.8, 0.96], [L - 0.75, w, 0.22, 0.92, 1.1], [0, w, 0.22, 0.95, 1.1], [-L + 0.2, w, 0.24, 0.95, 1.1], [-L, w - 0.04, 0.34, 0.9, 1.06]]
+      : suv ? [[L, 0.68, 0.425, 0.69, 0.79], [L - 0.12, 0.8, 0.315, 0.81, 0.93], [L - 0.5, w - 0.02, 0.285, 0.89, 1.02], [L - 1.02, w, 0.265, 0.95, 1.1], [0, w, 0.265, 0.99, 1.12], [-L + 0.6, w, 0.285, 1.01, 1.14], [-L + 0.14, w - 0.03, 0.325, 0.99, 1.14], [-L, w - 0.1, 0.445, 0.93, 1.1]]
       : [[L, 0.66, 0.36, 0.52, 0.6], [L - 0.14, 0.8, 0.24, 0.62, 0.72], [L - 0.6, w - 0.02, 0.21, 0.72, 0.84], [L - 1.25, w, 0.2, 0.8, 0.94], [0, w, 0.2, 0.84, 0.95], [-L + 1.1, w, 0.21, 0.86, 0.98], [-L + 0.35, w - 0.03, 0.24, 0.84, 0.98], [-L + 0.05, 0.78, 0.32, 0.8, 0.94], [-L, 0.72, 0.4, 0.74, 0.88]];
     const ring = ([z, hw, y0, y1, y2]) => [[hw * 0.9, y0, z], [hw, y0 + 0.14, z], [hw * 1.0, (y0 + y1) / 2 + 0.08, z], [hw * 0.985, y1, z], [hw * 0.88, y2, z], [0, y2 + 0.025, z]];
     for (let i = 0; i + 1 < B.length; i++) { const a = ring(B[i]), b = ring(B[i + 1]); for (let j = 0; j < 5; j++) both(j === 0 ? 'trim' : 'paint', a[j], b[j], b[j + 1], a[j + 1]); }
     for (const [i, s] of [[0, 1], [B.length - 1, -1]]) { const a = ring(B[i]), z = a[0][2]; for (let j = 0; j < 5; j++) { const p = a[j], q = a[j + 1], c = [0, p[1], z], d = [0, q[1], z]; s > 0 ? both(j < 2 ? 'trim' : 'paint', c, p, q, d) : both(j < 1 ? 'trim' : 'paint', p, c, d, q); } }
     // cabin: windscreen foot, roof front, roof rear, rear glass foot; side glass between painted pillars
-    const C = van ? [L - 0.62, L - 1.25, -L + 0.12, -L + 0.03] : [L - 1.3, L - 2.02, -L + 1.32, -L + 0.62], yb = van ? 1.08 : 0.94, wb = w * 0.87, wr = van ? 0.7 : 0.6, yr = H - 0.05;
+    const C = van ? [L - 0.62, L - 1.25, -L + 0.12, -L + 0.03] : suv ? [L - 1.06, L - 1.78, -L + 0.5, -L + 0.1] : [L - 1.3, L - 2.02, -L + 1.32, -L + 0.62], yb = van ? 1.08 : suv ? 1.10 : 0.94, wb = w * 0.87, wr = van ? 0.7 : suv ? 0.65 : 0.6, yr = H - 0.05;
     const f0 = [wb, yb, C[0]], f1 = [wr, yr, C[1]], r1 = [wr, yr, C[2]], r0 = [wb, yb, C[3]], lerp = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), mir = v => [-v[0], v[1], v[2]], out = (v, d) => [v[0] + d, v[1], v[2]];
     quad('glass', mir(f0), f0, f1, mir(f1)); quad('glass', r0, mir(r0), mir(r1), r1); both('paint', f1, r1, [0, H, C[2]], [0, H, C[1]]); both('glass', f0, r0, r1, f1);
     for (const [t0, t1] of van ? [[0, 0.05], [0.3, 0.34], [0.62, 0.67], [0.95, 1]] : [[0, 0.06], [0.47, 0.52], [0.93, 1]]) both('paint', out(lerp(f0, r0, t0), 0.012), out(lerp(f0, r0, t1), 0.012), out(lerp(f1, r1, t1), 0.012), out(lerp(f1, r1, t0), 0.012));
     both('paint', out(lerp(f0, f1, 0.9), 0.012), out(lerp(r0, r1, 0.9), 0.012), out(r1, 0.012), out(f1, 0.012));
     if (van) both('paint', out(lerp(lerp(f0, r0, 0.62), lerp(f1, r1, 0.62), 0), 0.014), out(r0, 0.014), out(r1, 0.014), out(lerp(f1, r1, 0.62), 0.014)); // panel van: closed behind the front doors
     // lamps, plates, grille
-    const zf = L + 0.006, zr = -L - 0.006, yl = van ? 0.66 : 0.53, yt = van ? 0.86 : 0.7;
+    const zf = L + 0.006, zr = -L - 0.006, yl = van ? 0.66 : suv ? 0.71 : 0.53, yt = van ? 0.86 : suv ? 0.91 : 0.7;
     both('lamp', [0.36, yl - 0.06, zf], [0.63, yl - 0.05, zf], [0.63, yl + 0.06, zf], [0.4, yl + 0.05, zf], [1, 0.97, 0.9]); both('lamp', [0.7, yt - 0.09, zr], [0.4, yt - 0.07, zr], [0.4, yt + 0.06, zr], [0.7, yt + 0.09, zr], [1.0, 0.06, 0.04]);
     quad('lamp', [-0.19, 0.4, zf], [0.19, 0.4, zf], [0.19, 0.5, zf], [-0.19, 0.5, zf], [0.55, 0.55, 0.54]); quad('lamp', [0.19, yt - 0.06, zr], [-0.19, yt - 0.06, zr], [-0.19, yt + 0.05, zr], [0.19, yt + 0.05, zr], [0.55, 0.55, 0.54]);
-    const cyl = (x, z) => { const R = 0.32, S = 14; for (let i = 0; i < S; i++) { const a = i / S * 6.2832, b = (i + 1) / S * 6.2832, p = (t, q, X) => [X, 0.32 + Math.sin(t) * q, z + Math.cos(t) * q], s = Math.sign(x), xi = x - s * 0.2;
+    const cyl = (x, z) => { const R = WR, S = 14; for (let i = 0; i < S; i++) { const a = i / S * 6.2832, b = (i + 1) / S * 6.2832, p = (t, q, X) => [X, WR + Math.sin(t) * q, z + Math.cos(t) * q], s = Math.sign(x), xi = x - s * 0.2;
       quad('trim', p(a, R, x), p(b, R, x), p(b, R, xi), p(a, R, xi)); for (const [q0, q1, k, X, c] of [[0.2, R, 'trim', x], [0, 0.2, 'lamp', x - s * 0.015, [0.34, 0.35, 0.36]]]) s > 0 ? quad(k, p(b, q0, X), p(b, q1, X), p(a, q1, X), p(a, q0, X), c) : quad(k, p(a, q0, X), p(a, q1, X), p(b, q1, X), p(b, q0, X), c); } };
     for (const x of [w + 0.012, -w - 0.012]) for (const z of [L - 0.86, -L + 0.92]) cyl(x, z);
     both('paint', [w + 0.02, 0.96, C[0] - 0.32], [w + 0.18, 0.98, C[0] - 0.36], [w + 0.18, 1.1, C[0] - 0.36], [w + 0.02, 1.08, C[0] - 0.32]);
@@ -95,6 +96,21 @@
     const M = { paint: S({ roughness: 0.32, metalness: 0.25, envMapIntensity: 0.9 }), glass: S({ color: lin(0x11161a), roughness: 0.08, metalness: 0.5, envMapIntensity: 1 }), trim: S({ color: lin(0x17181a), roughness: 0.8 }), lamp: S({ vertexColors: true, roughness: 0.3 }) };
     M.lamp.onBeforeCompile = sh => { sh.uniforms.uNight = NIGHT; sh.fragmentShader = 'uniform float uNight;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += vColor * vColor * uNight * 1.6;'); }; // lights on after dark
     return CARS = { M, taxi: carParts('taxi'), sedan: carParts('sedan'), van: carParts('van') };
+  }
+  // cars that stand at the kerb all day: the same bodies, each as one geometry (a draw per type), lights off. Paint shows the instance colour,
+  // aR carries roughness and metalness of paint, glass, rubber and lamps, and whether the instance colour applies. Near the viewer lighter copies of the real car models stand in (tools/cars/parked.py)
+  let PARKED = null;
+  function parkedKit() {
+    if (PARKED) return PARKED; const M = new T.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, envMapIntensity: 0.9, side: T.DoubleSide }), c = h => lin(h).toArray(), g = lin(0x11161a), LOOK = { paint: [[0.68, 0.68, 0.68], 0.34, 0.15], glass: [g.toArray(), 0.08, 0.1], trim: [c(0x17181a), 0.85, 0], lamp: [null, 0.3, 0] };
+    M.onBeforeCompile = sh => { sh.vertexShader = 'attribute vec3 aR; varying vec3 vR;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvR = aR;').replace('#include <color_vertex>', 'vColor = color;\n#ifdef USE_INSTANCING_COLOR\nif (aR.z > 0.5) vColor *= instanceColor;\n#endif'); sh.fragmentShader = 'varying vec3 vR;\n' + sh.fragmentShader.replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vR.x;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vR.y;'); };
+    PARKED = { M, near: {} }; for (const t of ['sedan', 'suv', 'van', 'taxi']) { const K = carParts(t), P = [], N = [], C = [], A = []; for (const k in LOOK) { const a = K[k].attributes, [v, ro, mt] = LOOK[k]; for (let i = 0; i < a.position.count; i++) { P.push(a.position.getX(i), a.position.getY(i), a.position.getZ(i)); N.push(a.normal.getX(i), a.normal.getY(i), a.normal.getZ(i)); C.push(...v || [a.color.getX(i), a.color.getY(i), a.color.getZ(i)]); A.push(ro, mt, k === 'paint' ? 1 : 0); } }
+      const o = new T.BufferGeometry(); o.setAttribute('position', new T.Float32BufferAttribute(P, 3)); o.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); o.setAttribute('color', new T.Float32BufferAttribute(C, 3)); o.setAttribute('aR', new T.Float32BufferAttribute(A, 3)); PARKED[t] = o; }
+    const J = { paint: [[0.68, 0.68, 0.68], 0.3, 0.2], glass: [c(0x0d1114), 0.05, 0.1], black: [c(0x141618), 0.7, 0], chrome: [c(0xc4c8cb), 0.2, 0.9], lampF: [c(0xaab2b7), 0.12, 0.3], lampR: [c(0x8a1216), 0.15, 0], tyre: [c(0x17181a), 0.92, 0], rim: [c(0x7c8186), 0.35, 0.6], plate: [c(0xe8e8e4), 0.5, 0] };
+    const get = (f, k) => fetch('models/cars/parked.' + f).then(r => { if (!r.ok) throw new Error('parked.' + f); return r[k](); });
+    Promise.all([get('json', 'json'), get('bin', 'arrayBuffer')]).then(([m, b]) => { for (const t in m.cars) { const { nv, ni, at, idx } = m.cars[t], p = new Int16Array(b, at, nv * 3), cl = new Uint8Array(b, at + nv * 9, nv), P = new Float32Array(nv * 3), C = new Float32Array(nv * 3), A = new Float32Array(nv * 3);
+      for (let i = 0; i < nv; i++) { const [v, ro, mt] = J[m.classes[cl[i]]]; for (let k = 0; k < 3; k++) { P[i * 3 + k] = p[i * 3 + k] / 1000; C[i * 3 + k] = v[k]; } A[i * 3] = ro; A[i * 3 + 1] = mt; A[i * 3 + 2] = m.classes[cl[i]] === 'paint' ? 1 : 0; }
+      const o = new T.BufferGeometry(); o.setAttribute('position', new T.BufferAttribute(P, 3)); o.setAttribute('normal', new T.BufferAttribute(new Int8Array(b, at + nv * 6, nv * 3), 3, true)); o.setAttribute('color', new T.BufferAttribute(C, 3)); o.setAttribute('aR', new T.BufferAttribute(A, 3)); o.setIndex(new T.BufferAttribute(new Uint16Array(b, idx, ni), 1)); PARKED.near[t] = o; } }).catch(e => console.warn('parked cars', e)); // the plain bodies stay
+    return PARKED;
   }
   // lanes that run up to the circuit: { p: points, cum: distances }, travel ends a car's length short of the closed road
   function placeCars(c) {
@@ -146,5 +162,5 @@
     B.blob.count = nb; B.blob.instanceMatrix.needsUpdate = true;
     for (const k in cc) B.cm[k].forEach((im, i) => { im.count = cc[k]; im.instanceMatrix.needsUpdate = true; if (!i) im.instanceColor.needsUpdate = true; });
   }
-  window.TGPLife = { NIGHT, load, build, update, place: c => placePeople(c).map(p => { p.far = true; return p; }), extra(l) { if (A) A.extra = l; }, carParts, carKit, get state() { return A; }, get data() { return DATA; }, personMaterial };
+  window.TGPLife = { NIGHT, load, build, update, place: c => placePeople(c).map(p => { p.far = true; return p; }), extra(l) { if (A) A.extra = l; }, carParts, carKit, parkedKit, get state() { return A; }, get data() { return DATA; }, personMaterial };
 })();
