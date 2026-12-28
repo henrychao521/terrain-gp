@@ -12,3 +12,5 @@
 | `retro.glb` | [Fiat 500](https://sketchfab.com/3d-models/4606659ff31142e3b8080f995514452f) | Francesco Coldesina | [CC BY](https://creativecommons.org/licenses/by/4.0/) |
 
 車名與廠徽屬各車廠所有，僅用來說明車款；本遊戲為非商業作品，與各車廠無關，也未經其贊助或認可。
+
+`parked.bin`、`parked.json`：漫步模式路邊停放的車，由 `sedan.glb`、`suv.glb` 再減面而成（`tools/cars/parked.py`；移除看不到的面與休旅車字樣，不含貼圖），原作者與授權同上表（CC BY）。

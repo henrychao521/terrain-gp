@@ -1387,11 +1387,11 @@ function buildTaipeiStreet(grp, ribbon, S) {
     if (!W.roam || !sideStreetAt(X[r] + W.lx[r] * (hl + 0.8), Z[r] + W.lz[r] * (hl + 0.8), -W.lz[r], W.lx[r])) quad(r, hl - 0.35, hl - 0.2, P.white);
     if (!W.roam || !sideStreetAt(X[r] - W.lx[r] * (hr + 0.8), Z[r] - W.lz[r] * (hr + 0.8), -W.lz[r], W.lx[r])) quad(r, -hr + 0.2, -hr + 0.35, P.white);
     if (near[r]) continue;
-    if (two) { quad(r, -0.2, -0.08, P.yellow); quad(r, 0.08, 0.2, P.yellow); }
-    const curb = main ? 1.6 : 0;
-    const dirs = two ? [[-hr + curb, -0.2, Math.max(1, Math.round(ln / 2))], [0.2, hl - curb, Math.max(1, Math.round(ln / 2))]] : [[-hr + curb, hl, ln]];
+    const curb = main ? 1.6 : 0, [pl, pr] = W.roam ? TGPRoam.band(X[r], Z[r], -W.lz[r], W.lx[r]) : [0, 0], cl = pl || curb, cr = pr || curb, cc = (pr - pl) / 2; // free driving: parking bays at the kerb, the lanes beside them
+    if (two) { quad(r, cc - 0.2, cc - 0.08, P.yellow); quad(r, cc + 0.08, cc + 0.2, P.yellow); }
+    const dirs = two ? [[-hr + cr, cc - 0.2, Math.max(1, Math.round(ln / 2))], [cc + 0.2, hl - cl, Math.max(1, Math.round(ln / 2))]] : [[-hr + cr, hl - pl, ln]];
     for (const [a, b, m] of dirs) for (let j = 1; j < m; j++) if (dash(r)) { const t = a + (b - a) * j / m; quad(r, t - 0.07, t + 0.07, P.white); }
-    if (main) { quad(r, -hr + curb - 0.08, -hr + curb + 0.08, P.white); if (two) quad(r, hl - curb - 0.08, hl - curb + 0.08, P.white); }
+    if (main) { if (!pr) quad(r, -hr + curb - 0.08, -hr + curb + 0.08, P.white); if (two && !pl) quad(r, hl - curb - 0.08, hl - curb + 0.08, P.white); }
   }
   const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); pg.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); pg.setIndex(idx); pg.computeVertexNormals();
   const paint = new THREE.Mesh(pg, wornPaint(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 })));
