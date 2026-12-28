@@ -1824,9 +1824,12 @@ function tileParts() {
   if (TILE_PARTS) return TILE_PARTS;
   const grille = canvasTex(128, 128, (g, w, h) => { g.clearRect(0, 0, w, h); g.strokeStyle = '#d4d6d4'; g.lineWidth = 7; g.strokeRect(4, 4, w - 8, h - 8); g.lineWidth = 4; for (let x = 20; x < w; x += 18) { g.beginPath(); g.moveTo(x, 4); g.lineTo(x, h - 4); g.stroke(); } g.beginPath(); g.moveTo(4, h / 2); g.lineTo(w - 4, h / 2); g.stroke(); }, true, false);
   const geo = (g, y) => { g.translate(0, y, 0); return g; };
+  // outdoor unit of an air conditioner: a fan behind its guard on the front, the plain case elsewhere
+  const acT = canvasTex(128, 96, (g, w, h) => { g.fillStyle = '#c9c6ba'; g.fillRect(0, 0, w, h); g.fillStyle = '#8d8a80'; for (let y = 12; y < 86; y += 7) g.fillRect(96, y, 24, 3); g.fillStyle = '#34373a'; g.beginPath(); g.arc(48, 48, 38, 0, 7); g.fill(); g.fillStyle = '#5a5e60'; for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(48, 48); g.arc(48, 48, 34, k * 1.571, k * 1.571 + 0.9); g.fill(); } g.strokeStyle = '#b5b2a7'; g.lineWidth = 2; for (let r = 8; r < 40; r += 7) { g.beginPath(); g.arc(48, 48, r, 0, 7); g.stroke(); } g.fillStyle = 'rgba(96,74,48,.35)'; g.fillRect(0, 88, w, 8); }, true, false);
+  const acG = new THREE.BoxGeometry(0.78, 0.56, 0.3), acU = acG.attributes.uv; for (let i = 0; i < acU.count; i++) if (i < 16 || i > 19) acU.setXY(i, 0.02, 0.5);
   TILE_PARTS = {
     cage: { g: geo(new THREE.BoxGeometry(2.0, 1.7, 0.4), 0.85), m: new THREE.MeshStandardMaterial({ map: grille, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.45, metalness: 0.6 }) },
-    ac: { g: geo(new THREE.BoxGeometry(0.72, 0.48, 0.28), 0.24), m: new THREE.MeshStandardMaterial({ color: lin(0xa9a79d), roughness: 0.6 }) },
+    ac: { g: geo(acG, 0.28), m: new THREE.MeshStandardMaterial({ map: acT, color: lin(0xb9b7ae), roughness: 0.6 }) },
     column: { g: geo(new THREE.BoxGeometry(0.55, 6.0, 0.55), 3.0), m: new THREE.MeshStandardMaterial({ color: lin(0xb4ae9f), roughness: 0.85 }) },
     tank: { g: geo(new THREE.CylinderGeometry(0.75, 0.75, 1.4, 10), 0.7), m: new THREE.MeshStandardMaterial({ color: lin(0xd2d6da), roughness: 0.3, metalness: 0.8 }) },
   };
