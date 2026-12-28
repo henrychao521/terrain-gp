@@ -34,7 +34,12 @@ try:
             for i in range(8): b = press(f's{i}'); need(b['st'] == i, f'station {i}')
             b = press('prev'); need(b['st'] == 6, 'previous station'); b = press('next'); need(b['st'] == 7, 'next station'); t = b['tr']; b = press('skip'); need(b['tr'] != t, 'next song')
             b = press('power'); need(b['paused'] and not b['on'], 'radio off'); b = press('power'); need(b['on'] and not b['paused'], 'radio on'); v = b['vol']; b = press('vdn'); need(b['vol'] < v, 'quieter'); b = press('vup'); need(abs(b['vol'] - v) < .01, 'louder')
-            l = b['lim']; b = press('ldn'); need(b['lim'] == l - 10, 'slower'); b = press('lup'); need(b['lim'] == l, 'faster'); b = press('auto'); need(not b['auto'], 'manual from the screen')
+            l = b['lim']; b = press('ldn'); need(b['lim'] == l - 10, 'slower'); b = press('lup'); need(b['lim'] == l, 'faster'); CLEAR = "()=>{const c=TGP.car,h=window.__h||(window.__h=[c.x,c.z]),m=Math.hypot(c.x-h[0],c.z-h[1]);if(m>.3){window.__d=[(c.x-h[0])/m,(c.z-h[1])/m];window.__h=[c.x,c.z];}const d=window.__d;if(!d)return false;for(let s=5;s<=75;s+=5)if(!TGPRoam.onRoad(c.x+d[0]*s,c.z+d[1]*s,0))return false;for(const o of TGPRoam.traffic.cars)if(o.on){const x=o.x-c.x,z=o.z-c.z,a=x*d[0]+z*d[1];if(a>-5&&a<100&&Math.abs(x*d[1]-z*d[0])<8)o.on=false;}return true}"
+            for _ in range(160): # the throttle is held without looking: hand over where the street runs straight and take the cars ahead away, or a corner or a queue decides the result
+                if pg.evaluate(CLEAR): break
+                time.sleep(.25)
+            else: need(False, 'no straight street within 40 s')
+            b = press('auto'); need(not b['auto'], 'manual from the screen')
             pg.keyboard.down('ArrowUp'); time.sleep(3); pg.keyboard.up('ArrowUp'); s = pg.evaluate(ST); need(s['v'] > 15 and not s['auto'], f'manual throttle {s["v"]}'); p0 = pg.evaluate("TGP.car.psi"); pg.keyboard.down('ArrowLeft'); time.sleep(1); pg.keyboard.up('ArrowLeft'); p1 = pg.evaluate("TGP.car.psi"); need(p1 > p0 + .1, f'steers left {p1-p0:.2f}'); shot('manual')
             pg.keyboard.press('KeyG'); need(pg.evaluate("TGP.CZ.auto"), 'G returns to automatic'); time.sleep(5); need(pg.evaluate("TGPRoam.onRoad(TGP.car.x,TGP.car.z,1)"), 'finds the street again')
             q = pg.evaluate("()=>{const c=TGP.car,R=TGPRoam;for(let i=0;i<4000;i++){const x=c.x+(Math.random()-.5)*900,z=c.z+(Math.random()-.5)*900;let ok=true;for(let a=0;a<6.3&&ok;a+=.5)for(const r of [0,15,30])if(R.onRoad(x+Math.cos(a)*r,z+Math.sin(a)*r,0))ok=false;if(ok){c.x=x;c.z=z;c.vx=c.vy=0;TGP.czAuto(true);return true}}return false}"); time.sleep(3); need(not q or pg.evaluate("TGPRoam.onRoad(TGP.car.x,TGP.car.z,1)"), 'cruise from the middle of a block')

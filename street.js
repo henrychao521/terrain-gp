@@ -106,7 +106,7 @@ vec4 pickT(sampler2D t, vec4 r, vec2 q, vec2 gx, vec2 gy){ vec2 s = r.zw - r.xy;
       const [cells, mask, shops] = await Promise.all([tex(j.files.cells, true), tex(j.files.mask, false), tex(j.files.shops, true)]);
       A = j; A.tex = { cells, mask, shops, signs: {} }; U.tMask.value = mask; A.load = tex;
       // cells.map is decoded in the shader (sRGBToLinear): keep three from doing it a second time
-      cells.encoding = T.LinearEncoding; mats.cells = cellMaterial(); mats.shops = litMaterial('street_shops', shops, 0.22); setLight(LIGHT);
+      cells.encoding = T.LinearEncoding; mats.cells = cellMaterial(); mats.shops = litMaterial('street_shops', shops, 0.22); mats.shopsIn = litMaterial('street_shops_in', shops, 0.12); // under the arcade: out of the daylight setLight(LIGHT);
       return A;
     }).catch(e => { ready = null; throw e; });
     return ready;
@@ -115,6 +115,7 @@ vec4 pickT(sampler2D t, vec4 r, vec2 q, vec2 gx, vec2 gy){ vec2 s = r.zw - r.xy;
   function setLight(o) { // from the game's applyAtmo(): how much night it is (0..1), the colour calibration of buildings
     LIGHT = Object.assign({}, LIGHT, o); U.night.value = LIGHT.night; if (LIGHT.cal) U.cal.value.set(...LIGHT.cal);
     if (mats.shops) { mats.shops.emissiveIntensity = 0.22 + 0.75 * LIGHT.night; if (LIGHT.cal) mats.shops.color.setRGB(...LIGHT.cal); }
+    if (mats.shopsIn) { mats.shopsIn.emissiveIntensity = 0.12 + 0.75 * LIGHT.night; mats.shopsIn.color.setRGB(...(LIGHT.cal || [1, 1, 1]).map(v => v * 0.6)); }
     for (const k in mats) if (k.startsWith('sign')) { mats[k].emissiveIntensity = 0.18 + 0.8 * LIGHT.night; if (LIGHT.cal) mats[k].color.setRGB(...LIGHT.cal); }
   }
 
@@ -243,11 +244,37 @@ vec4 pickT(sampler2D t, vec4 r, vec2 q, vec2 gx, vec2 gy){ vec2 s = r.zw - r.xy;
       if (kind === 'wall' || kind === 'none') rect(base, fr, u0, u1, yb, yc, 0, A.plain, col, ao * 0.9, ao, mk, 0, old);
       else if (kind === 'fence' || kind === 'hoarding') { const h = kind === 'fence' ? 2.0 : 3.0; rect(base, fr, u0, u1, yb, yc, -0.4, A.plain, shade(col, 0.55), ao, ao, mk, 0, old); rect(base, fr, u0, u1, yb, yg + h, 0, A.plain, kind === 'fence' ? [150, 148, 140] : [92, 132, 112], ao, 1, 6, 0, old); }
       else {
-        const v = A.shops[kind] || A.shops.unknown, m = Math.max(1, Math.round((u1 - u0) / (yc - yg) / 1.9)); rect(base, fr, u0, u1, yb, yg, 0, A.plain, shade(col, 0.7), ao * 0.8, ao * 0.8, 0, 0, old);
-        for (let j = 0; j < m; j++) { const c = v[Math.floor(seed() * v.length)]; rect(shop, fr, u0 + (u1 - u0) * j / m, u0 + (u1 - u0) * (j + 1) / m, yg, yc, fi ? 0 : -0.12, c, null, 0, 0, 0, 0, 0); }
-        if (!fi) { box(near, fr, u0 - 0.16, u0 + 0.16, yb, yc, -0.12, 0.08, shade(col, 0.95), 0.85, mk, old, null, null, false); if (seed() < 0.3 && kind !== 'lobby' && kind !== 'bank' && kind !== 'entrance' && kind !== 'garage') { const aw = AWN[Math.floor(seed() * AWN.length)]; f.at(u0 + 0.2, 1.3, P, 0, yc - 0.55); f.at(u1 - 0.2, 1.3, P, 3, yc - 0.55); f.at(u1 - 0.2, 0, P, 6, yc); f.at(u0 + 0.2, 0, P, 9, yc); near.add(P, [f.nx * 0.4, 0.9, f.nz * 0.4], A.plain, aw, 1, 1, 6, 0, 1, 1); } }
+        const sk = kind !== 'unknown' ? kind : u1 - u0 > 9 ? (seed() < 0.5 ? 'shutter' : 'office') : GUESS[Math.floor(seed() * GUESS.length)];
+        const v = A.shops[sk] || A.shops.unknown, m = Math.max(1, Math.round((u1 - u0) / (yc - yg) / 1.9)); rect(base, fr, u0, u1, yb, yg, 0, A.plain, shade(col, 0.7), ao * 0.8, ao * 0.8, 0, 0, old);
+        for (let j = 0; j < m; j++) { const c = v[Math.floor(seed() * v.length)]; rect(fi ? out.shopIn : shop, fr, u0 + (u1 - u0) * j / m, u0 + (u1 - u0) * (j + 1) / m, yg, yc, fi ? 0 : -0.12, c, null, 0, 0, 0, 0, 0); }
+        dress(w, f, fr, fi, sk, kind, a, b, u0, u1, yg, yc, yg + s.g, s, out, seed);
+        if (!fi) { box(near, fr, u0 - 0.16, u0 + 0.16, yb, yc, -0.12, 0.08, shade(col, 0.95), 0.85, mk, old, null, null, false); if (seed() < 0.42 && kind !== 'lobby' && kind !== 'bank' && kind !== 'entrance' && kind !== 'garage') { const aw = AWN[Math.floor(seed() * AWN.length)]; f.at(u0 + 0.2, 1.3, P, 0, yc - 0.55); f.at(u1 - 0.2, 1.3, P, 3, yc - 0.55); f.at(u1 - 0.2, 0, P, 6, yc); f.at(u0 + 0.2, 0, P, 9, yc); near.add(P, [f.nx * 0.4, 0.9, f.nz * 0.4], A.plain, aw, 1, 1, 6, 0, 1, 1); } }
       }
       if (!fi) rect(base, f, a, b, yc, yg + s.g, 0, A.plain, col, 0.92, 1, mk, 0, old);
+    }
+  }
+  // what a shop puts out: its sign over the front, a blade up the wall, goods at the door. Only where no sign was read from a photo; the
+  // words are trades, not businesses (tools/streetview/shop_signs.py). Share of fronts that get one: a shop always has a sign, a shutter seldom.
+  const GUESS = ['shutter', 'shutter', 'shutter', 'shutter', 'office', 'entrance', 'hardware', 'eatery', 'clothes', 'cafe', 'scooter', 'grocery', 'incense', 'salon'];
+  const HANG = { shutter: 0.35, office: 0.4, lobby: 0, entrance: 0, bank: 0, garage: 0, gate: 0 }, GOODS = { eatery: 0.7, breakfast: 0.7, hardware: 0.9, grocery: 0.95, clothes: 0.6, incense: 0.7, scooter: 0.6, books: 0.4, drinks: 0.4, shutter: 0.35, cafe: 0.35, salon: 0.25, optical: 0.15, pharmacy: 0.35 };
+  const BOXES = [[158, 124, 84], [172, 140, 98], [146, 112, 74], [164, 130, 90], [150, 118, 82], [186, 182, 172], [92, 104, 116], [96, 104, 92]];
+  function dress(w, f, fr, fi, kind, read, a, b, u0, u1, yg, yc, g0, s, out, seed) {
+    const C = A.common, q = seed(), q2 = seed(), q3 = seed(), W = b - a, taken = (p, r, y0, y1) => (out.read || []).some(o => o[0] < r && o[1] > p && o[2] < y1 && o[3] > y0);
+    if (C && C[kind] && W > 1.6) {
+      const guess = read === 'unknown' ? 0.75 : 1, set = C[kind], Q = out.signs.common || (out.signs.common = new Quads(false)), at = (u, g) => signBox(Q, new Frame(f.x + f.dx * u, f.z + f.dz * u, f.x + f.dx * (u + 1), f.z + f.dz * (u + 1)), g);
+      const pad = 0.12, y = yc - 0.02, h = Math.min(1.15, Math.max(0.7, g0 - yc + 0.4));
+      if (set.f.length && q < (HANG[kind] ?? 0.94) * guess && !taken(a + pad, b - pad, y - 0.6, y + h + 0.5)) {
+        const c = set.f[Math.floor(q2 * set.f.length)], ww = Math.min(W - pad * 2, Math.max(c[4] * h * 0.72, Math.min(W * 0.92, c[4] * h * 1.35))); at((a + b) / 2, { k: 'fascia', uv: c, w: ww, h, y, o: 0.06 });
+      }
+      const up = s.n >= 3 && q3 < 0.3 && C.upper ? C.upper.b : set.b, top = Math.min(s.t - 0.4, g0 + 11), c = up.length && up[Math.floor(q3 * 97) % up.length], left = q2 < 0.5, u = left ? a + 0.25 : b - 0.25;
+      if (c && s.n >= 2 && seed() < 0.6 * guess * (HANG[kind] === 0 ? 0 : 1)) { const ww = 0.8 + 0.6 * seed(), hh = ww / c[4], yy = g0 + 0.5 + (hh < 4 ? seed() * Math.max(0, Math.min(3.4, top - g0 - 0.5 - hh)) : 0); if (yy + hh < top && !taken(u - 0.9, u + 0.9, yy - 0.3, yy + hh + 0.3)) at(u, { k: 'blade', uv: c, w: ww, h: hh, y: yy }); }
+    }
+    if (seed() < (GOODS[kind] || 0) * (read === 'unknown' ? 0.7 : 1) && u1 - u0 > 1.8) { // cartons, crates and racks beside the door, never more than 0.7 m out
+      const near = out.near, m = 1 + Math.floor(seed() * 3), ao = fi ? 0.5 : 0.85;
+      for (let i = 0; i < m; i++) {
+        const left = seed() < 0.5, bw = 0.45 + seed() * 0.75, e = left ? u0 + 0.2 + seed() * (u1 - u0) * 0.2 : u1 - 0.2 - bw - seed() * (u1 - u0) * 0.2, d = 0.4 + seed() * 0.3; if (e < u0 || e + bw > u1) continue;
+        let y = yg; const lv = 1 + Math.floor(seed() * 4); for (let j = 0; j < lv; j++) { const h = 0.24 + seed() * 0.22, in1 = seed() * 0.12, col = shade(BOXES[Math.floor(seed() * BOXES.length)], 0.8 + 0.35 * seed()); box(near, fr, e + in1, e + bw - seed() * 0.12, y, y + h, 0.02, d, col, ao, 0, 1); y += h; }
+      }
     }
   }
   function columns(sh, L) { // at the shops' party walls, never more than 6 m apart
@@ -258,13 +285,16 @@ vec4 pickT(sampler2D t, vec4 r, vec2 q, vec2 gx, vec2 gy){ vec2 s = r.zw - r.xy;
   // ---------- signs: light boxes with redrawn lettering
   function buildSigns(list, X, Z, out) {
     for (const g of list) {
-      const Q = out.signs[g.a] || (out.signs[g.a] = new Quads(false)), f = new Frame(X(g.p[0]), Z(g.p[1]), X(g.p[0] + g.d[0]), Z(g.p[1] + g.d[1])), [u0, v0, u1, v1] = g.uv, w = g.w, h = g.h, y = g.z, e = 0.004, edge = [u0 + e * 0.5, v0 + e * 0.5, u0 + e * 0.6, v0 + e * 0.6];
+      signBox(out.signs[g.a] || (out.signs[g.a] = new Quads(false)), new Frame(X(g.p[0]), Z(g.p[1]), X(g.p[0] + g.d[0]), Z(g.p[1] + g.d[1])), { k: g.k, uv: g.uv, w: g.w, h: g.h, y: g.z, o: g.o });
+    }
+  }
+  function signBox(Q, f, g) { // centred on the frame's origin
+      const [u0, v0, u1, v1] = g.uv, w = g.w, h = g.h, y = g.y, e = 0.004, edge = [u0 + e * 0.5, v0 + e * 0.5, u0 + e * 0.6, v0 + e * 0.6];
       const q = (fn, ...a) => fn(Q, f, ...a);
       if (g.k === 'blade') { // sticks out from the wall: read from both ends of the street
         const o0 = 0.22, o1 = o0 + w, t = Math.min(0.14, w * 0.18); q(side, -t, y, y + h, o0, o1, -1, [u0, v0, u1, v1], null, 0, 0, 0); q(side, t, y, y + h, o0, o1, 1, [u0, v0, u1, v1], null, 0, 0, 0);
         q(rect, -t, t, y, y + h, o1, edge, null, 0, 0, 0, 0, 0); q(level, -t, t, y, o0, o1, false, edge, null, 0, 0, 0);
       } else { const o0 = g.o || 0, d = g.k === 'wall' || g.k === 'banner' ? 0.06 : 0.22; q(rect, -w / 2, w / 2, y, y + h, o0 + d, [u0, v0, u1, v1], null, 0, 0, 0, 0, 0); q(side, -w / 2, y, y + h, o0, o0 + d, -1, edge, null, 0, 0, 0); q(side, w / 2, y, y + h, o0, o0 + d, 1, edge, null, 0, 0, 0); q(level, -w / 2, w / 2, y, o0, o0 + d, false, edge, null, 0, 0, 0); q(level, -w / 2, w / 2, y + h, o0, o0 + d, true, edge, null, 0, 0, 0); }
-    }
   }
   function signMaterial(k) {
     if (mats['sign' + k]) return mats['sign' + k]; const m = mats['sign' + k] = litMaterial('street_signs_' + k, null, 0.18); m.visible = false;
@@ -274,15 +304,21 @@ vec4 pickT(sampler2D t, vec4 r, vec2 q, vec2 gx, vec2 gy){ vec2 s = r.zw - r.xy;
   // one tile: { group, detail } ; js: <tile>.walls.json, M: the map (sx, sz), parts: the game's instanced street parts
   function build(js, M, parts, photo) { // photo: { dir, small, ...<tile>.photo.json } or null
     const X = x => x - M.sx / 2, Z = y => M.sz / 2 - y, grp = new T.Group(), detail = [], put = (m, d) => { grp.add(m); if (d) { m.userData.detail = true; detail.push(m); } return m; };
-    const out = { base: new Quads(true), near: new Quads(true), shop: new Quads(false), signs: {}, photo: {}, inst: { ac: [], tank: [] } }, st = { walls: js.walls.length, signs: (js.signs || []).length };
-    js.walls.forEach((w, wi) => buildWall(Object.assign({}, w, photo && photo.walls[wi] && { x: photo.walls[wi] }, w.i && { i: [X(w.i[0]), Z(w.i[1]), X(w.i[2]), Z(w.i[3])] }), null, new Frame(X(w.a[0]), Z(w.a[1]), X(w.b[0]), Z(w.b[1])), out));
+    const out = { base: new Quads(true), near: new Quads(true), shop: new Quads(false), shopIn: new Quads(false), signs: {}, photo: {}, inst: { ac: [], tank: [] } }, st = { walls: js.walls.length, signs: (js.signs || []).length };
+    const G = new Map(), cell = (x, y) => Math.floor(x / 25) + ',' + Math.floor(y / 25); for (const g of js.signs || []) { const k = cell(g.p[0], g.p[1]); G.has(k) ? G.get(k).push(g) : G.set(k, [g]); }
+    const readOn = w => { // signs read from photos on this wall: [left, right, bottom, top] in its frame
+      const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1e-6, dx = (w.b[0] - w.a[0]) / L, dy = (w.b[1] - w.a[1]) / L, o = [];
+      for (let i = Math.floor((Math.min(w.a[0], w.b[0]) - 3) / 25); i <= Math.floor((Math.max(w.a[0], w.b[0]) + 3) / 25); i++) for (let j = Math.floor((Math.min(w.a[1], w.b[1]) - 3) / 25); j <= Math.floor((Math.max(w.a[1], w.b[1]) + 3) / 25); j++) for (const g of G.get(i + ',' + j) || []) {
+        const x = g.p[0] - w.a[0], y = g.p[1] - w.a[1], u = x * dx + y * dy, h = g.k === 'blade' ? 0.5 : g.w / 2; if (Math.abs(x * dy - y * dx) < 2 && u > -1 && u < L + 1) o.push([u - h, u + h, g.z, g.z + g.h]); }
+      return o; };
+    js.walls.forEach((w, wi) => { out.read = readOn(w); buildWall(Object.assign({}, w, photo && photo.walls[wi] && { x: photo.walls[wi] }, w.i && { i: [X(w.i[0]), Z(w.i[1]), X(w.i[2]), Z(w.i[3])] }), null, new Frame(X(w.a[0]), Z(w.a[1]), X(w.b[0]), Z(w.b[1])), out); });
     buildSigns(js.signs || [], X, Z, out);
-    if (out.base.n) put(out.base.mesh(mats.cells)); if (out.near.n) put(out.near.mesh(mats.cells), true); if (out.shop.n) put(out.shop.mesh(mats.shops)); for (const k in out.photo) put(out.photo[k].mesh(photoMaterial(`${photo.dir}.p${k}${photo.small ? 's' : ''}.webp`))); for (const k in out.signs) put(out.signs[k].mesh(signMaterial(k)), true);
+    if (out.base.n) put(out.base.mesh(mats.cells)); if (out.near.n) put(out.near.mesh(mats.cells), true); if (out.shop.n) put(out.shop.mesh(mats.shops)); if (out.shopIn.n) put(out.shopIn.mesh(mats.shopsIn)); for (const k in out.photo) put(out.photo[k].mesh(photoMaterial(`${photo.dir}.p${k}${photo.small ? 's' : ''}.webp`))); for (const k in out.signs) put(out.signs[k].mesh(signMaterial(k)), true);
     for (const k of ['ac', 'tank']) if (parts && parts[k] && out.inst[k].length) {
       const a = out.inst[k], n = a.length / 4, im = new T.InstancedMesh(parts[k].g, parts[k].m, n), m = new T.Matrix4(), v = [0, 0, 0]; for (let i = 0; i < n; i++) { const f = a[i * 4]; f.at(a[i * 4 + 1], a[i * 4 + 3], v, 0, a[i * 4 + 2]); m.makeRotationY(Math.atan2(-f.dz, f.dx)); m.setPosition(...v); im.setMatrixAt(i, m); }
       im.castShadow = false; im.receiveShadow = true; im.userData.tile = true; bound(im); put(im, true);
     }
-    Object.assign(st, { quads: out.base.n + out.near.n + out.shop.n + Object.values(out.signs).reduce((a, q) => a + q.n, 0) }); grp.userData.tile = true; grp.userData.stats = st; return { group: grp, detail, stats: st };
+    Object.assign(st, { quads: out.base.n + out.near.n + out.shop.n + out.shopIn.n + Object.values(out.signs).reduce((a, q) => a + q.n, 0) }); grp.userData.tile = true; grp.userData.stats = st; return { group: grp, detail, stats: st };
   }
   // three r128 culls an InstancedMesh by the bounds of ONE copy at the origin: give each its own geometry record with the bounds of all copies
   function bound(im) {

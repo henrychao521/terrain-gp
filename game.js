@@ -1556,7 +1556,7 @@ function buildingBehind(x, z, ox, oz, d0, d1) { // a building within d0..d1 m al
   for (let d = d0; d <= d1; d += 1) { const i = Math.floor((x + ox * d + W.sx / 2) / occ.cs), j = Math.floor((z + oz * d + W.sz / 2) / occ.cs); if (i >= 0 && j >= 0 && i < occ.rw && j < occ.rh && occ.a[j * occ.rw + i]) return true; }
   return false;
 }
-function buildClutter(grp) {
+function buildClutter(grp, trees = []) {
   CLUTTER.spots = [];
   const env = W.M.env, n = W.n, ds = W.ds, r = mulberry32(W.n * 7 + 11), S = CLUTTER.spots;
   const ks = []; for (const [x, z] of env.crossings) { const k = nearestSample(x, z, 9); if (k >= 0 && !onDeck(k) && !ks.some(o => Math.min(Math.abs(o - k), n - Math.abs(o - k)) * ds < 40)) ks.push(k); }
@@ -1606,7 +1606,8 @@ function buildClutter(grp) {
   const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), eu = new THREE.Euler(), ps = new THREE.Vector3(), sc = new THREE.Vector3(1, 1, 1);
   const place = (im, i, x, z, yaw, y = 0) => { ps.set(x, Hq(x, z) + y, z); eu.set(0, yaw, 0); q4.setFromEuler(eu); m4.compose(ps, q4, sc); im.setMatrixAt(i, m4); };
   const add = im => { im.userData.detail = true; im.receiveShadow = true; im.frustumCulled = false; grp.add(im); return im; }; // r128 culls an InstancedMesh by its base geometry at the origin
-  if (scoot.length && PROPS && PROPS.scooter) PROPS.scooter.forEach((part, pi) => {
+  if (window.TGPKerb) { const rows = TGPKerb.build({ W, grp, extra: scoot, taken: S, trees, onDeck, H: Hq, coarse: COARSE || qLevel === 'low', free: clutterFree, shop: (x, z, ox, oz) => buildingBehind(x, z, ox, oz, 1, 8) }); S.push(...rows); }
+  else if (scoot.length && PROPS && PROPS.scooter) PROPS.scooter.forEach((part, pi) => {
     const im = new THREE.InstancedMesh(part.g, part.m, scoot.length); scoot.forEach(([x, z, yaw], i) => { place(im, i, x, z, yaw); if (pi === 0) im.setColorAt(i, SCOOTER_COLORS[(i * 5 + ((x * 3) | 0)) & 7]); }); add(im).castShadow = pi === 0;
   });
   if (signs.length) { // lightbox: white box, a vertical word per side in one of four colour schemes
@@ -1829,7 +1830,7 @@ function tileParts() {
     column: { g: geo(new THREE.BoxGeometry(0.55, 6.0, 0.55), 3.0), m: new THREE.MeshStandardMaterial({ color: lin(0xb4ae9f), roughness: 0.85 }) },
     tank: { g: geo(new THREE.CylinderGeometry(0.75, 0.75, 1.4, 10), 0.7), m: new THREE.MeshStandardMaterial({ color: lin(0xd2d6da), roughness: 0.3, metalness: 0.8 }) },
   };
-  if (PROPS && PROPS.scooter) TILE_PARTS.scooter = PROPS.scooter; // Blender model, several parts; the first (body) is tinted per scooter
+  if (window.TGPKerb) TILE_PARTS.scooter = [{ g: TGPKerb.scooter(), m: TGPKerb.material() }]; else if (PROPS && PROPS.scooter) TILE_PARTS.scooter = PROPS.scooter; // Blender model, several parts; the first (body) is tinted per scooter
   return TILE_PARTS;
 }
 const SCOOTER_COLORS = [0xf2f2ee, 0xf2f2ee, 0x1c1c1e, 0xa9adb2, 0xb3262b, 0x2a5aa8, 0xe8c547, 0x6f8f62].map(c => new THREE.Color(c).convertSRGBToLinear());
@@ -1842,7 +1843,7 @@ function tileInstances(js, M) {
     (Array.isArray(parts[k]) ? parts[k] : [parts[k]]).forEach((part, pi) => {
       const im = new THREE.InstancedMesh(part.g, part.m, n);
       for (let i = 0; i < n; i++) { p.set(ox + a[i * 4] / 10, a[i * 4 + 2] / 10, oz - a[i * 4 + 1] / 10); e.set(0, a[i * 4 + 3] / 10000, 0); q.setFromEuler(e); m.compose(p, q, sc); im.setMatrixAt(i, m); }
-      if (k === 'scooter' && pi === 0) for (let i = 0; i < n; i++) im.setColorAt(i, SCOOTER_COLORS[(a[i * 4] * 7 + a[i * 4 + 1] * 13) & 7]);
+      if (k === 'scooter' && pi === 0) for (let i = 0; i < n; i++) { const h = a[i * 4] * 7 + a[i * 4 + 1] * 13; im.setColorAt(i, window.TGPKerb ? TGPKerb.COLORS[h & 15] : SCOOTER_COLORS[h & 7]); }
       im.castShadow = k !== 'cage' && k !== 'scooter'; im.receiveShadow = true; im.userData.tile = true; im.userData.detail = true; grp.add(window.TGPStreet ? TGPStreet.bound(im) : im); /* bound: r128 culls an InstancedMesh by one copy at the origin, which hid the arcade columns and parked scooters almost everywhere */
     });
   }
@@ -1999,7 +2000,7 @@ function runLater(budgetMs) {
 }
 function updateTiles(dt) {
   if ((tileT -= dt) > 0) return; tileT = 0.3;
-  updateLods(); if (W.roam && W.tiles) roamTiles(car.x, car.z);
+  updateLods(); if (window.TGPKerb) TGPKerb.update(camera); if (W.roam && W.tiles) roamTiles(car.x, car.z);
   if (!W.tiles || !W.tiles.length) return;
   for (const T of W.tiles) {
     const near = Math.hypot(camera.position.x - T.cx, camera.position.z - T.cz) - T.r < detailR;
@@ -2330,7 +2331,7 @@ function buildMeshes() {
       q4.identity();
     }
     taipeiScenery(grp);
-    if (W.M.occ && W.M.env) buildClutter(grp); // C: clutter at the crossings
+    if (W.M.occ && W.M.env) buildClutter(grp, street); // C: clutter at the crossings
     if (W.M.occ && W.M.env && window.TGPLife) TGPLife.build({ noCars: W.roam, W, grp, spots: CLUTTER.spots, free: clutterFree, onDeck, edge: (x, z) => Math.abs(x) > W.sx / 2 - 5 || Math.abs(z) > W.sz / 2 - 5 ? -99 : gridSample(W.dist, x, z) - gridSample(W.hwGrid, x, z), H: Hq, coarse: COARSE || qLevel === 'low' }); // people and side-street cars
     if (W.M.skyline) skylineImpostors(grp, W.M.skyline);
     FACADE.promise = loadFacadePhotos(grp);
@@ -3536,7 +3537,7 @@ function setVolume(v, save = true) {
 }
 ['#vol', '#pVol'].forEach(id => $(id).addEventListener('input', e => { setVolume(+e.target.value / 100); if (volume > 0 && muted) { muted = false; $('#sound').checked = true; } }));
 function updateAudio() {
-  if (!eng) return; const road = CZ.on, play = road && !muted && (state.mode === 'race' || state.mode === 'lights');
+  if (!eng || !Number.isFinite(car.rpm + car.thr + car.vx)) return; const road = CZ.on, play = road && !muted && (state.mode === 'race' || state.mode === 'lights');
   if (road) TGPCruise.engineStart(AC, eng.master, CZ.car); TGPCruise.engine(car.rpm, car.thr, play); TGPCruise.live(road && (state.mode === 'race' || state.mode === 'lights'));
   const t = AC.currentTime, c = car, f = c.rpm / 60 * 3, spd = Math.hypot(c.vx, c.vy);
   eng.o1.frequency.setTargetAtTime(f, t, 0.015); eng.o2.frequency.setTargetAtTime(f / 2, t, 0.015); eng.o3.frequency.setTargetAtTime(f * 1.005, t, 0.015);

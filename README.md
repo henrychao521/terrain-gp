@@ -32,6 +32,8 @@ F1 風格的瀏覽器賽車，場景是臺北市：市區環線賽道，或開�
 - 沿街立面（2026-12）：三條臺北賽道沿路看得到的牆面，由 `street.js` 依 `models/taipei/<區塊>.walls.json` 畫出。934 個街面以 Mapillary 照片逐一判讀（樓層、窗型、牆色、店面、招牌），看不清楚的牆沿用鄰近同類建物的樣式，屬推測而非實況，逐面來源見 `data/street_facts/walls_report.json`。
   判讀資料與招牌以 **CC BY-SA 4.0** 釋出，攝影者名單在 `data/street_facts/CREDITS.md`；窗戶與店面圖是 AI 生成（Google Gemini 圖像模型，經 Antigravity），提示詞在 `tools/streetview/cells/`。
 - 補缺樓（2026-12-28）：`data/street_facts/extra_buildings.json` 補上 148 棟臺北市 3D 近似模型沒有的樓（建出 146 棟）。輪廓取自 OpenStreetMap（ODbL，經 Overture Maps），高度依 OSM 樓層、OSM 高度或街景照片量測，逐棟註明來源；沒有可靠高度的不補。
+- 招牌與一樓（2026-12-28）：照片裡讀到的招牌之外，沒有讀到招牌的店面由 `street.js` 補上通用行業名（牛肉麵、五金行、補習班……，`tools/streetview/shop_signs.py`），**這些是推測，不是該處真實商家**；看不清楚的店面，店種也是推測。騎樓下的店面較暗、門口有箱子貨物。
+  沿街成排的機車在 `kerb.js`，停在人行道靠路緣處，`tools/test/clutter_check.py` 逐台確認不在車道或建物內。新增的老街店面圖為 AI 生成（Google Gemini 圖像模型，經 Antigravity），提示詞 `tools/streetview/cells/jobs_shops2.json`。
 - 實景外牆（2026-12-28）：`models/taipei/street/photo/` 是二樓以上外牆的照片拼貼，取自 Mapillary 貢獻者的照片，拉正、調光、拼接而成，以 **CC BY-SA 4.0** 釋出，攝影者名單在該目錄的 `CREDITS.md`。只用照片裡判定為樓房的部分，招牌與看板以影像分割排除、殘留的文字再以 macOS Vision 模糊（仍有少數商家招牌留在牆上），被擋住的地方以同一面牆的其他樓層補上，所以細節不完全等於實況。製作程式 `tools/streetview/photo_walls.py`、`photo_pages.py`、`photo_credits.py`。
 - 行道樹與路面（2026-12-28）：`trees.js` 在載入時產生樹幹枝條與透明葉片，並現場拍成遠處用的樹卡；葉叢（`models/props/leaves/spray_*.webp`）裁自 Mapillary 貢獻者的街景照片，以 **CC BY-SA 4.0** 釋出，名單在該目錄的 `CREDITS.md`，製作 `tools/trees/photo_leaves.py`；棕櫚葉、樹皮、柏油貼圖為 AI 生成（Google Gemini 圖像模型，經 Antigravity），提示詞 `tools/trees/jobs.json`、後製 `tools/trees/prepare.py`。預設天氣改為晴時多雲，手機「中」畫質也有影子（隔格更新）。
 - 街上活動（2026-12-28）：`life.js` 畫人行道上的行人（走路、滑手機、聊天）與側街停等的車，都不在賽道上、不參與碰撞。
