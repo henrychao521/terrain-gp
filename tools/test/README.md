@@ -215,3 +215,9 @@ node tools/test/node/recover_test.js [game.js]                   # P2 自動油�
 - 原本是 iOS 移植 CampusRacer 的 `tools/physaudit/`。`js/physaudit.js` 在 `node/world.js` 建好的世界裡照遊戲的 `frame()` 步驟開車（輸入 → 換檔 → 1/240 秒物理 → 計圈 → 電腦車），不畫畫面。
 - 亂數固定（每個情境開頭用種子重設 `Math.random`，預設 1），同一個版本每次數字相同；「電腦車9台故意撞 種子8」排第一個，重現中正紀念堂起跑格頂牆卡住。
 - `--set quick` 是 `run.py quick --no-browser` 用的短版。
+
+### rider_check：機車與騎士
+
+- `python3 tools/test/rider_check.py --headless`：在網頁裡把 60 種騎士（騎行、停等、後座載人；近、中、遠三級）逐一擺出來量：三角形數、有沒有 NaN、車長車寬、安全帽頂高度、最低點離路面、手離握把、腳的位置、頭髮有沒有穿出安全帽、朝向與側傾方向。約 20 秒，有不符就以 1 結束。
+- 加 `--shots 目錄` 另外拍特寫（5、25、60 公尺，前後左右）；`--k` 換地點，`--tod night` 看夜間車燈，`--only rear5,front5` 只拍幾張。
+- 模型由 `tools/people/scooter.py`（機車，全部由程式建模）、`riders.py`、`riders_pack.py` 產生，放在 `models/riders/`；重做的指令寫在各檔開頭。

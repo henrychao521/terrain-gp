@@ -341,7 +341,7 @@ function finishCity(M) {
 function loadTaipei() {
   if (CITY.taipei) return Promise.resolve(CITY.taipei);
   const get = u => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
-  return Promise.all([get('data/taipei.json'), get('data/taipei_osm.json').catch(() => null), get('models/taipei/tiles.json').catch(() => null), loadProps(), loadTreeAtlas(), get('data/skyline.json').catch(() => null), loadPacks(), get('models/taipei/footprints.json').catch(() => null), get('data/street_facts/xsec.json').catch(() => null), get('data/street_facts/canopy.json').catch(() => null), get('data/street_facts/footbridges.json').catch(() => null), window.TGPPark ? TGPPark.load() : null]).then(([d, o, tl, , , sky, packs, fp, xsec, canopy, foot]) => {
+  return Promise.all([get('data/taipei.json'), get('data/taipei_osm.json').catch(() => null), get('models/taipei/tiles.json').catch(() => null), loadProps(), loadTreeAtlas(), get('data/skyline.json').catch(() => null), loadPacks(), get('models/taipei/footprints.json').catch(() => null), get('data/street_facts/xsec.json').catch(() => null), get('data/street_facts/canopy.json').catch(() => null), get('data/street_facts/footbridges.json').catch(() => null), window.TGPPark ? TGPPark.load() : null, window.TGPKerb ? TGPKerb.load() : null]).then(([d, o, tl, , , sky, packs, fp, xsec, canopy, foot]) => {
     if (o && canopy) { const cr = new Map(canopy.crown.map(c => [c[0] + ',' + c[1], c])); // crowns measured in the street photos, and trees the survey does not list
       o.trees = o.trees.map(t => { const c = cr.get(t[0] + ',' + t[1]); return c ? [t[0], t[1], t[2], t[3] || 0, c[2], c[3]] : t; }).concat(canopy.add.map(a => [a[0], a[1], 0, a[2], a[3], a[4]])); }
     if (o && foot && foot.trees) o.trees = o.trees.concat(foot.trees.map(a => [a[0], a[1], 0, a[2], a[3], a[4]])); // the row in front of the roofed walkway, as the photos show it
@@ -1893,7 +1893,7 @@ function tileParts() {
     column: { g: geo(new THREE.BoxGeometry(0.55, 6.0, 0.55), 3.0), m: new THREE.MeshStandardMaterial({ color: lin(0xb4ae9f), roughness: 0.85 }) },
     tank: { g: geo(new THREE.CylinderGeometry(0.75, 0.75, 1.4, 10), 0.7), m: new THREE.MeshStandardMaterial({ color: lin(0xd2d6da), roughness: 0.3, metalness: 0.8 }) },
   };
-  if (window.TGPKerb) TILE_PARTS.scooter = [{ g: TGPKerb.scooter(), m: TGPKerb.material() }]; else if (PROPS && PROPS.scooter) TILE_PARTS.scooter = PROPS.scooter; // Blender model, several parts; the first (body) is tinted per scooter
+  if (window.TGPKerb) TILE_PARTS.scooter = [{ g: TGPKerb.scooter('far'), m: TGPKerb.material() }]; /* the near ones are better: TGPKerb.adopt */ else if (PROPS && PROPS.scooter) TILE_PARTS.scooter = PROPS.scooter; // Blender model, several parts; the first (body) is tinted per scooter
   return TILE_PARTS;
 }
 const SCOOTER_COLORS = [0xf2f2ee, 0xf2f2ee, 0x1c1c1e, 0xa9adb2, 0xb3262b, 0x2a5aa8, 0xe8c547, 0x6f8f62].map(c => new THREE.Color(c).convertSRGBToLinear());
@@ -1907,7 +1907,7 @@ function tileInstances(js, M) {
       const im = new THREE.InstancedMesh(part.g, part.m, n);
       for (let i = 0; i < n; i++) { p.set(ox + a[i * 4] / 10, a[i * 4 + 2] / 10, oz - a[i * 4 + 1] / 10); if (k === 'scooter') { const g = Gq(p.x, p.z); if (Math.abs(p.y - g) < 0.4) p.y = g; if (window.TGPPark && TGPPark.taken(p.x, p.z)) p.y -= 60; } e.set(0, a[i * 4 + 3] / 10000, 0); q.setFromEuler(e); m.compose(p, q, sc); im.setMatrixAt(i, m); }
       if (k === 'scooter' && pi === 0) for (let i = 0; i < n; i++) { const h = a[i * 4] * 7 + a[i * 4 + 1] * 13; im.setColorAt(i, window.TGPKerb ? TGPKerb.COLORS[h & 15] : SCOOTER_COLORS[h & 7]); }
-      im.castShadow = k !== 'cage' && k !== 'scooter'; im.receiveShadow = true; im.userData.tile = true; im.userData.detail = true; grp.add(window.TGPStreet ? TGPStreet.bound(im) : im); /* bound: r128 culls an InstancedMesh by one copy at the origin, which hid the arcade columns and parked scooters almost everywhere */
+      im.castShadow = k !== 'cage' && k !== 'scooter'; im.receiveShadow = true; im.userData.tile = true; im.userData.detail = true; grp.add(window.TGPStreet ? TGPStreet.bound(im) : im); if (k === 'scooter' && window.TGPKerb) TGPKerb.adopt(im); /* bound: r128 culls an InstancedMesh by one copy at the origin, which hid the arcade columns and parked scooters almost everywhere */
     });
   }
   return grp;
@@ -2063,7 +2063,7 @@ function runLater(budgetMs) {
 }
 function updateTiles(dt) {
   if ((tileT -= dt) > 0) return; tileT = 0.3;
-  updateLods(); if (window.TGPKerb) TGPKerb.update(camera); if (window.TGPPark) TGPPark.update(camera); if (W.roam && W.tiles) roamTiles(car.x, car.z);
+  updateLods(); if (window.TGPKerb) TGPKerb.update(camera, W.group, COARSE || qLevel === 'low'); if (window.TGPPark) TGPPark.update(camera); if (W.roam && W.tiles) roamTiles(car.x, car.z);
   if (!W.tiles || !W.tiles.length) return;
   for (const T of W.tiles) {
     const near = Math.hypot(camera.position.x - T.cx, camera.position.z - T.cz) - T.r < detailR;

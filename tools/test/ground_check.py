@@ -38,7 +38,7 @@ GATE = {'scooter_row': 6, 'lightbox_sign': 2, 'person': 6, 'plant_pot': 0} # per
 CHECK_JS = r"""([SUNK, FLOAT]) => { const T = THREE, scene = TGP.scene; scene.updateMatrixWorld(true);
   const v = new T.Vector3(), m4 = new T.Matrix4(), flags = im => { let f = ''; for (let o = im; o && !f; o = o.parent) { const u = o.userData || {}; f = u.kerb ? 'kerb' : u.life ? 'life' : u.tile ? 'tile' : ''; } return f; };
   const label = (im, hgt, wid, nv) => { if (im.name) return im.name; const f = flags(im), L = Math.max(wid, 0), sig = 'h' + hgt.toFixed(1) + '_w' + wid.toFixed(1) + '_v' + nv;
-    if (nv === 4 && Math.abs(hgt - 1) < 1e-3) return 'tree_card'; if (nv === 1920 || f === 'kerb') return f === 'kerb' ? 'scooter_row' : f === 'tile' ? 'scooter_tile' : 'scooter_other';
+    if (nv === 4 && Math.abs(hgt - 1) < 1e-3) return 'tree_card'; if (f === 'kerb') return 'scooter_row'; // the others carry a name: scooter_row, scooter_tile, rider
     if (f === 'life' && wid < 1 && hgt > 1.4) return 'person'; if (wid > 3.8 && wid < 5.6 && hgt < 2.4 && hgt > 0.4) return f === 'life' ? 'car_side_street' : 'car_parked_or_traffic';
     if (sig === 'h6.2_w0.3_v52') return 'signal_pole'; if (!f) { const t = { 'h1.4_w1.5_v76': 'roof_tank', 'h0.3_w0.5_v24': 'crate', 'h0.2_w0.1_v40': 'lightbox_sign', 'h0.5_w0.6_v64': 'plant_pot' }[sig]; if (t) return t; } if (f === 'tile') { const t = { 'h0.6_w0.8_v24': 'tile_ac', 'h1.7_w2.0_v24': 'tile_cage', 'h1.4_w1.5_v64': 'tile_tank', 'h6.0_w0.6_v24': 'tile_column' }[sig]; if (t) return t; } return (f ? f + ':' : '') + sig; };
   // 1. lowest point of every object: the instances of several meshes that share one origin (body, glass and wheels of a car, pole and head of a lamp) are one object
