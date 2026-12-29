@@ -46,12 +46,16 @@ def main():
             if a.walk: g.pg.click('#cityMode button[data-w="walk"]'); g.pg.click(f'#czFrom button[data-v="{a.preset}"]'); g.start(until=('race',), timeout=120000)
             else: g.start()
             g.pg.add_style_tag(content='body > *:not(canvas){visibility:hidden !important}')
+            # the streets are built a little each frame: shots taken before that is done show bare blocks, and how long it takes depends on the frame rate
+            g.pg.wait_for_function("(() => { const W = TGP.W, n = (W.later ? W.later.length : 0) + (W.tileBusy | 0), k = n + ':' + (W.tiles ? W.tiles.length : 0); if (window.TGP_IDLE_K !== k) { window.TGP_IDLE_K = k; window.TGP_IDLE_T = performance.now(); } return !n && performance.now() - window.TGP_IDLE_T > 2500; })()", timeout=120000)
+            frame = lambda: g.pg.evaluate('TGP.renderer.info.render.frame')
             if a.tone: g.pg.evaluate("t => TGP.setTone(t)", json.loads(a.tone))
             if a.exposure is not None: g.pg.evaluate("e => { TGP.renderer.toneMappingExposure = e; }", a.exposure)
             info = {}
             for p in poses:
                 info[p['id']] = g.pg.evaluate(POSE_JS, [p, w, h])
-                time.sleep(a.settle)
+                f0 = frame(); time.sleep(a.settle); t0 = time.time()
+                while frame() - f0 < 24 and time.time() - t0 < 12: time.sleep(0.1)  # near models and tile detail follow the camera every 0.3 s of game time: a slow renderer needs longer
                 g.pg.screenshot(path=os.path.join(a.out, p['id'] + '.png'))
             json.dump({'poses': os.path.realpath(a.poses), 'weather': a.weather, 'tone': a.tone, 'exposure': a.exposure, 'aces': a.aces, 'size': [w, h],
                        'quality': a.quality, 'info': info, 'errors': g.errors, 'src': H.git_info(src)}, open(os.path.join(a.out, 'shots.json'), 'w'), ensure_ascii=False, indent=1)
