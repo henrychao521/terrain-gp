@@ -1430,14 +1430,16 @@ function buildTaipeiStreet(grp, ribbon, S) {
   // metres beyond the kerb means a divider island lies between: planted, with a clipped hedge, not a paved sidewalk
   const median = sd => { const m = new Float32Array(n), G = W.roadGrid; if (!G) return m;
     for (let k = 0; k < n; k++) { if (onDeck(k)) continue; const hs = sd > 0 ? W.hwL[k] : W.hwR[k], tx = -W.lz[k], tz = W.lx[k];
-      for (let t = hs + 1.5; t <= hs + 14 && !m[k]; t += 0.5) { const x = X[k] + W.lx[k] * t * sd, z = Z[k] + W.lz[k] * t * sd, lst = G.grid.get(Math.floor(x / G.cs) + ',' + Math.floor(z / G.cs)); if (!lst) continue;
+      for (let t = hs + 1.5; t <= hs + 14 && !m[k]; t += 0.5) { const x = X[k] + W.lx[k] * t * sd, z = Z[k] + W.lz[k] * t * sd, cx0 = Math.floor(x / G.cs), cz0 = Math.floor(z / G.cs); let hit = false;
+        // a segment is filed under the cell of its midpoint only: look in the 3×3 neighbourhood (as realWidths does), or a segment longer than a cell is missed
+        for (let ca = -1; ca <= 1 && !hit; ca++) for (let cb = -1; cb <= 1 && !hit; cb++) { const lst = G.grid.get((cx0 + ca) + ',' + (cz0 + cb)); if (!lst) continue;
         for (let e = 0; e < lst.length; e += 2) { const r = W.M.roads[lst[e]], i = lst[e + 1], x0 = r.p[i], z0 = r.p[i + 1], dx = r.p[i + 2] - x0, dz = r.p[i + 3] - z0, l2 = dx * dx + dz * dz || 1, l = Math.sqrt(l2);
           if (Math.abs(dx * tx + dz * tz) / l < 0.94) continue; // not parallel
           const nb = nm => (nm || '').replace(/[一二三四五六七八九十]+段$/, ''); if (r.n && W.rname[k] && nb(r.n) !== nb(W.rname[k])) continue; // the other half of our own road only
           const f = clamp(((x - x0) * dx + (z - z0) * dz) / l2, 0, 1), d = Math.hypot(x - x0 - dx * f, z - z0 - dz * f);
           const f0 = clamp(((X[k] - x0) * dx + (Z[k] - z0) * dz) / l2, 0, 1); if (Math.hypot(X[k] - x0 - dx * f0, Z[k] - z0 - dz * f0) < hs + 1) continue; // our own street
           if (d < (r.w || 6) / 2) { let clear = true; for (let u = hs + 0.5; u < t && clear; u += 1) { const ux = X[k] + W.lx[k] * u * sd, uz = Z[k] + W.lz[k] * u * sd; if (inBuilding(ux, uz, 0)) clear = false; }
-            if (clear) { m[k] = t - hs; (W.medHits ||= []).push([sd, k, r.n || '', r.w, +(t - hs).toFixed(1)]); } else t = 1e9; break; } } } } // a building in between: a street behind a block, not a divider
+            if (clear) { m[k] = t - hs; (W.medHits ||= []).push([sd, k, r.n || '', r.w, +(t - hs).toFixed(1)]); } else t = 1e9; hit = true; break; } } } } } // a building in between: a street behind a block, not a divider
     for (let k = 0; k < n; ) { if (!m[k]) { k++; continue; } let e = k; while (e < n && m[e]) e++; if ((e - k) * W.ds < 25 || (e - k) && m.slice(k, e).reduce((a, b) => a + b, 0) / (e - k) < 1.8) m.fill(0, k, e); k = e; } // no scraps, no slivers
     return m; };
   W.medHits = []; W.hedgeTris = 0; W.medL = median(1); W.medR = median(-1);
