@@ -7,6 +7,7 @@ Three parts per view, each scaled so that 0 = a photo of some other street, 100 
 another day): layout (IoU of sky, buildings, trees, ground; Mask2Former, Mapillary Vistas), look (DINOv2 patch features at
 the same place in the picture, sky left out), colour (CIELAB of buildings, trees, road; listed as measured, outside the total: photos of one spot differ as much as photos of two). Cars, people and the lowest fifth
 (the dashcam's bonnet) are left out. Night photos are skipped. Writes DIR/score_TAG.json. Features are cached in DIR/cache.
+How sure the score is, and the two measures that now stand beside it (place, realness): tools/streetview/ruler/README.md.
 """
 import hashlib, json, os, sys
 import numpy as np, torch
