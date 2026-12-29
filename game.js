@@ -1754,6 +1754,7 @@ function taipeiScenery(grp) {
       }
       sig.push({ k: (k - Math.round(6 / W.ds) + n) % n, name: cross[0] || '' });
     }
+    W.plates = sig.map(o => o.name); // '': no plate
     if (sig.length) {
       const cols = 4, rows = Math.ceil(sig.length / cols), cw = 256, ch = 64;
       const atlas = canvasTex(cw * cols, ch * rows, (g, w, h) => { g.fillStyle = '#1e6b3e'; g.fillRect(0, 0, w, h);

@@ -54,7 +54,7 @@
     tail: `
         { float dr = 100.0 - vGr.x, dl = 100.0 - vGr.y, d = min(dr, dl), a = step(0.24, rpH(vec2(floor(gs / 47.0), dr < dl ? 3.0 : 8.0))); // concrete gutter along the kerb, paved over in places
           float g = a * (1.0 - smoothstep(0.42 - gp, 0.42 + gp, d)), jt = gLine(abs(fract(gs / 2.0) - 0.5) * 2.0 - 1.0, 0.008, gp);
-          diffuseColor.rgb = mix(diffuseColor.rgb * vec3(0.992, 1.0, 1.008) * (1.0 - 0.14 * (1.0 - smoothstep(0.0, 0.5, d))), diffuse * vec3(0.156, 0.153, 0.144) * (0.5 + worn) * (0.8 + 0.4 * fine) * (1.0 - 0.45 * jt) * (0.78 + 0.22 * smoothstep(0.0, 0.12, d)), g); }`
+          diffuseColor.rgb = mix(diffuseColor.rgb * vec3(1.0, 1.013, 1.026) * (1.0 - 0.14 * (1.0 - smoothstep(0.0, 0.5, d))), diffuse * vec3(0.156, 0.153, 0.144) * (0.5 + worn) * (0.8 + 0.4 * fine) * (1.0 - 0.45 * jt) * (0.78 + 0.22 * smoothstep(0.0, 0.12, d)), g); }`
   });
   // lane coordinate at lateral t for lanes from a to b (our side) and c to d (the other side of a two-way street, none: c >= d)
   const laneU = (t, a, b, m, c, d, m2) => t < a ? 0 : t <= b || !(d > c) ? 1 + (t - a) / (b - a) * m : t < c ? 1 + m : 1 + m + Math.min(1, (t - c) / (d - c)) * m2;
@@ -198,7 +198,7 @@
       if (best < 0.12) { spots.push([x, z, tall ? 1 : 0.55, tall ? 22 : 15]); continue; } x += ox * move; z += oz * move;
       const t = !tall ? 5 : V.n[i] > 1 ? TWIN[g.r.n] || 0 : ONE[g.r.n] || 3, o = { x, z, y: C.G(x, z), h: tall ? h : 5, t, a: Math.atan2(oz, -ox), m: 0 }; // local +x towards the street
       const k = Math.floor(x / 100) * 1000 + Math.floor(z / 100); if (!bin.has(k)) bin.set(k, []); bin.get(k).push(o); L.push(o);
-      const reach = t === 5 ? 1.2 : 2.1; if (tall && C.edge(x, z) < 6) near6++; for (const q of t < 3 ? [1, -1] : [1]) spots.push([x - ox * reach * q, z - oz * reach * q, tall ? (t < 3 ? 0.7 : 1) : 0.55, tall ? 22 : 15]); }
+      const reach = t === 5 ? 1.2 : 2.1; if (tall && C.edge(x, z) < 6) near6++; for (const q of t < 3 ? [1, -1] : [1]) spots.push([x - ox * reach * q, z - oz * reach * q, tall ? (t < 3 ? 0.85 : 1) : 0.6, tall ? (t < 3 ? 26 : 22) : 15]); }
     C.near6 = near6;
     const K = lampKit(), cap = C.coarse ? 160 : 420; C.lm = K.g.map((g, t) => { const im = new T.InstancedMesh(g, K.m, cap); im.count = 0; im.instanceMatrix.setUsage(T.DynamicDrawUsage); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; im.userData.keep = true; C.grp.add(im); return im; }); C.lamps = L; return true;
   }
