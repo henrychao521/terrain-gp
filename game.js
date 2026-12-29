@@ -2449,7 +2449,7 @@ function buildMeshes() {
   }
   applyAtmo(); // the lamps exist now
   });
-  if (W.roam) TGPRoam.init({ W, H: Hq, G: Gq, edge: (x, z) => gridSample(W.dist, x, z) - gridSample(W.hwGrid, x, z), free: clutterFree, inBld: (x, z) => inBuilding(x, z, 0), wall: buildingPush, tex: TEX, tint: calTint, worn: wornPaint, props: PROPS, coarse: COARSE || qLevel === 'low', grp, asphalt: W.asphalt, bound: im => window.TGPStreet ? TGPStreet.bound(im) : im }, defer);
+  if (W.roam) TGPRoam.init({ W, H: Hq, G: Gq, edge: (x, z) => gridSample(W.dist, x, z) - gridSample(W.hwGrid, x, z), free: clutterFree, inBld: (x, z) => inBuilding(x, z, 0), wall: buildingPush, tex: TEX, tint: calTint, worn: wornPaint, props: PROPS, coarse: COARSE || qLevel === 'low', cam: camera, grp, asphalt: W.asphalt, bound: im => window.TGPStreet ? TGPStreet.bound(im) : im }, defer);
   // --- start gantry
   if (!W.roam) {
   const gm = new THREE.MeshStandardMaterial({ color: lin(0x2b3038), roughness: 0.5, metalness: 0.6 }), fx = -W.lz[0], fz = W.lx[0], gw = (isFinite(W.wall) ? W.wall : hw + 3);
