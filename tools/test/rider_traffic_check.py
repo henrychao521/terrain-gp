@@ -49,7 +49,7 @@ HIT = """async()=>{const T=TGP,c=T.car,R=TGPRoam,TR=R.traffic,DN=R.down,out=[],b
   for(const q of [...TR.cars,...TR.rid])if(q!==o&&q.on&&Math.hypot(q.x-o.x,q.z-o.z)<45){q.on=false;q.wait=6;}
   const ov=o.v,v=kmh/3.6+(light&&!stand?o.v:0),a=Math.atan2(-o.tz,o.tx)+yaw,hx=Math.cos(a),hz=-Math.sin(a);let d=9,hit=0,t=0,x0,z0,v0=0,B=[],S=null,Rr=null,vr=0,vs=0,vy=0,pushed=0,moved=0,leanMax=0,under=0,inB=0,rode=0,pil=o.pillion;c.psi=a;c.r=0;
   for(;t<26;t+=1/60){const inp=hit&&t-hit>.7&&brk?{brk:Math.abs(c.vx)>.3?1:0}:!hit&&early?{brk:.3}:null;const before=EV.length,kin=o.kin;
-   await step(inp,()=>{if(!hit){if(stand)o.v=0;else if(light)o.v=ov;if(d>2.9){d-=v/60-(yaw||stand?0:o.v/60);c.x=o.x-hx*d-o.tz*off;c.z=o.z-hz*d+o.tx*off;c.psi=a;}c.vx=v;c.vy=0;c.r=0;}else if(brk&&t-hit>.7&&Math.abs(c.vx)<.4)c.vx=c.vy=0;});
+   await step(inp,()=>{if(!hit){if(stand)o.v=0;else if(light)o.v=ov;if(d>2.9){d-=v/60-(yaw||stand?0:o.v/60);c.x=o.x-hx*d-o.tz*off;c.z=o.z-hz*d+o.tx*off;c.psi=a;}c.vx=light&&!stand?o.v+kmh/3.6:v;c.vy=0;c.r=0;}else if(brk&&t-hit>.7&&Math.abs(c.vx)<.4)c.vx=c.vy=0;});
    if(!hit&&(EV.length>before||light&&o.kin)){hit=t||1e-3;x0=o.x;z0=o.z;v0=kmh;B=DN.slice();S=B.find(b=>b.part==='scooter');Rr=B.find(b=>b.part==='rider');if(S){vs=Math.hypot(S.kx,S.kz);vr=Math.hypot(Rr.kx,Rr.kz);vy=Rr.vy;}}if(!hit&&t>5)break;
    if(hit&&light){leanMax=Math.max(leanMax,Math.abs(o.lean+o.wob*.2));moved=Math.max(moved,Math.hypot(o.x-x0,o.z-z0));if(o.kin===2)pushed=1;if(!o.kin&&o.v>2){rode=t-hit;break;}}
    if(hit&&S&&t-hit<.5){vs=Math.max(vs,Math.hypot(S.kx,S.kz));vr=Math.max(vr,Math.hypot(Rr.kx,Rr.kz));} // the car may push on for a moment
