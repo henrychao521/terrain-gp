@@ -4570,9 +4570,10 @@ function czPress(id) {
   for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (ROAM.drag && e.pointerId === ROAM.drag.id) ROAM.drag = null; });
 }
 
-// after a crash with a rider (incident.js): it brakes the car through inp, holds the game as the pause does, and can put the car back
+// after a crash with somebody on a scooter or on foot (incident.js): it brakes the car through inp, holds the game as the pause does while the panel is open, and can put the car back
 if (window.TGPIncident) TGPIncident.init({
   car, inp, auto: () => CZ.auto, manual: () => czAuto(false, true), say: banner, autogas: () => setup.autogas,
+  colour: () => CZ.on ? CZ.col || TGPRoadCar.CARS[CZ.car].colour : setup.color,
   want: () => CZ.auto || Math.abs(inp.steer) > 0.12 || !!(keys.ArrowUp || keys.KeyW || touch.gas) || !setup.autogas && (inp.thr > 0.02 || inp.uB > 0.1), // the player wants to drive on, or to back away
   hold(b) { if (b) { prevMode = state.mode; state.mode = 'menu'; for (const k in keys) keys[k] = false; } else { state.mode = 'race'; startAudio(); keepAwake(); } },
   back(p, at) { // p: where the car was before the crash; what was hit there is cleared away

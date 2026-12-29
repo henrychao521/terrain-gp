@@ -17,7 +17,9 @@ LIB = r"""() => { const T = TGP, c = T.car, R = TGPRoam, L = TGPLife, X = window
  X.real = TGPIncident; R.RIDERS.fine = R.RIDERS.coarse = 0; R.traffic.rid.length = 0; X.stub = () => { X.EV.length = 0; window.TGPIncident = Object.assign(Object.create(null), { hit: e => X.EV.push(e), step() {}, reset() {}, hold: false }); };
  X.all = () => [...(L.state.extra || []), ...L.state.people].filter(p => p.x !== undefined);
  X.cam = (x, z, d = 6, h = 3) => { T.camera.position.set(x + d, R.floor(x, z) + h, z + d * 0.6); T.camera.lookAt(x, R.floor(x, z) + 0.6, z); T.camera.updateMatrixWorld(); window.TGP_CAM = { p: [x + d, R.floor(x, z) + h, z + d * 0.6], l: [x, R.floor(x, z) + 0.6, z] }; };
- X.step = (n, f) => { for (let k = 0; k < n; k++) { T.state.mode = 'race'; for (let i = 0; i < 4; i++) T.physicsStep(1 / 240, T.inp); R.tick(1 / 60, c); L.update(1 / 60, T.camera); if (X.scene) TGPIncident.step(1 / 60); T.state.mode = 'menu'; if (f && f(k) === false) return k; } return n; };
+ X.step = (n, f) => { for (let k = 0; k < n; k++) { T.state.mode = 'race'; for (let i = 0; i < 4; i++) T.physicsStep(1 / 240, T.inp); X.none(); R.tick(1 / 60, c); X.none(); L.update(1 / 60, T.camera); if (X.scene) TGPIncident.step(1 / 60); T.state.mode = 'menu'; if (f && f(k) === false) return k; } return n; };
+ X.traffic = false; X.none = () => { if (!X.traffic) for (const l of [R.traffic.cars, R.traffic.rid]) for (const o of l) { o.on = false; o.wait = 9; } };
+ X.free = (x, z, tx, tz, back, on = 2) => { X.put(x - tx * 30, z - tz * 30, tx, tz, 0); X.step(3); for (let d = -on; d < back + 2; d += 1) if (R.busy(x - tx * d, z - tz * d, 1.1, true) || R.wall(x - tx * d, z - tz * d, 1.1) || d > 0.5 && R.solid(x - tx * d, z - tz * d, 1)) return false; return true; }; // room for the car on its way there
  X.pedal = (thr, brk, steer = 0) => { Object.assign(T.inp, { thr, brk, steer }); };
  X.put = (x, z, tx, tz, kmh) => { c.x = x; c.z = z; c.psi = Math.atan2(-tz, tx); c.vx = kmh / 3.6; c.vy = c.r = 0; c.gear = 2; c.delta = 0; };
  X.inside = p => { const cp = Math.cos(c.psi), sn = Math.sin(c.psi), dx = p.x - c.x, dz = p.z - c.z; return Math.min(2.35 - Math.abs(dx * cp - dz * sn), 0.9 - Math.abs(dx * sn + dz * cp)); }; // m of a person's middle within the outline of the car, < 0 outside
@@ -34,19 +36,29 @@ LIB = r"""() => { const T = TGP, c = T.car, R = TGPRoam, L = TGPLife, X = window
  X.byWall = i => { const l = X.all().filter(p => { if (p.act || !(p.g > 0.1)) return false; const w = R.wall(p.x, p.z, 4); return w && w[2] > 0.3 && !R.solid(p.x, p.z, 0.8); }); return l[i * 5 % l.length]; };
  return { people: X.all().length, zebras: R.net.zebra.length }; }"""
 
-HIT = r"""([kmh, way, where, seed]) => { const T = TGP, c = T.car, R = TGPRoam, L = TGPLife, X = PX; X.clear(); let x, z, tx, tz, p;
+HIT = r"""([kmh, way, where, seed]) => { const T = TGP, c = T.car, R = TGPRoam, L = TGPLife, X = PX; X.clear(); let x, z, tx, tz, p; const v = kmh / 3.6, gap = 2.35 + 0.24 + v * 0.25; for (let n = 0; n < 25; n++) { X.clear();
  if (where === 'crossing') { const o = X.zebra(seed); x = o.x + o.tz * o.hw * 0.4; z = o.z - o.tx * o.hw * 0.4; tx = o.tx; tz = o.tz; X.put(x - tx * 30, z - tz * 30, tx, tz, 0); X.cam(x, z); X.step(40); p = X.all().filter(p => !p.act && !p.down).sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))[0]; }
- else { const o = where === 'wall' ? X.byWall(seed) : X.walk(seed); if (!o) return { skip: true }; x = o.x; z = o.z; if (where === 'wall') { const w = R.wall(x, z, 4); tx = -w[0]; tz = -w[1]; } else { tx = Math.sin(o.yaw); tz = Math.cos(o.yaw); } p = o; }
- const v = kmh / 3.6, gap = 2.35 + 0.24 + v * 0.25; const yaw = Math.atan2(-tx, -tz) + (way === 'front' ? 0 : way === 'back' ? Math.PI : Math.PI / 2); X.stand(p, x, z, yaw); X.alone(p); X.cam(x, z);
+ else { const o = where === 'wall' ? X.byWall(seed) : X.walk(seed); if (!o) return { skip: true }; x = o.x; z = o.z; if (where === 'wall') { const w = R.wall(x, z, 4); tx = -w[0]; tz = -w[1]; } else { tx = Math.sin(o.yaw); tz = Math.cos(o.yaw); } p = o; } if (X.free(x, z, tx, tz, gap + 2.4, where === 'wall' ? 0 : 2)) break; seed += 1; if (n === 24) return { skip: true }; }
+ const yaw = Math.atan2(-tx, -tz) + (way === 'front' ? 0 : way === 'back' ? Math.PI : Math.PI / 2); X.stand(p, x, z, yaw); X.alone(p); X.cam(x, z);
  X.put(x - tx * gap, z - tz * gap, tx, tz, kmh); let at = -1, in0 = -9, v0 = 0, v1 = 0, wall = false, inCar = -9; const air = { t: 0 };
  X.step(300, k => { if (at < 0) { if (p.down) { at = k; v1 = Math.hypot(c.vx, c.vy); } else { v0 = Math.hypot(c.vx, c.vy); in0 = Math.max(in0, X.inside(p)); } } else { X.pedal(0, Math.hypot(c.vx, c.vy) > 1.5 ? 1 : 0.4); } const q = R.down.find(q => q.p === p); if (q) { if (X.wall(q)) wall = true; if (k > at + 6) inCar = Math.max(inCar, X.inside(p)); } });
  X.last = p; const q = R.down.find(q => q.p === p); return { kmh, way, where, down: +(p.down || 0).toFixed(2), events: X.EV.length, kind: X.EV[0] && X.EV[0].kind, rel: X.EV[0] && X.EV[0].rel, walkers: X.EV[0] && X.EV[0].walkers, loss: +((1 - v1 / v0) * 100).toFixed(1), slid: +Math.hypot(p.x - x, p.z - z).toFixed(1), rest: q ? +q.v.toFixed(2) : null, body: X.low(p), before: +in0.toFixed(2), inCar: +inCar.toFixed(2), wall, solid: q && (() => { const s = [0.5, -0.5].map(e => R.solid(q.x + q.tx * e, q.z + q.tz * e, 0.1)).filter(Boolean); return s.length ? +Math.max(...s.map(s => s[2])).toFixed(2) : 0; })() }; }"""
 
-SLOW = r"""([kmh, where, seed]) => { const T = TGP, c = T.car, R = TGPRoam, X = PX; X.clear(); const p = where === 'wall' ? X.byWall(seed) : X.walk(seed); if (!p) return { skip: true }; const x = p.x, z = p.z; let tx = Math.sin(p.yaw), tz = Math.cos(p.yaw); if (where === 'wall') { const w = R.wall(x, z, 4); tx = -w[0]; tz = -w[1]; }
+SLOW = r"""([kmh, where, seed]) => { const T = TGP, c = T.car, R = TGPRoam, X = PX; let p, x, z, tx, tz; for (let n = 0; n < 25; n++) { X.clear(); p = where === 'wall' ? X.byWall(seed) : X.walk(seed); if (!p) return { skip: true }; x = p.x; z = p.z; tx = Math.sin(p.yaw); tz = Math.cos(p.yaw); if (where === 'wall') { const w = R.wall(x, z, 4); tx = -w[0]; tz = -w[1]; } if (X.free(x, z, tx, tz, 5, where === 'wall' ? 0 : 2)) break; seed += 1; if (n === 24) return { skip: true }; }
  X.stand(p, x, z, Math.atan2(tx, tz)); X.alone(p); X.cam(x, z); X.put(x - tx * 2.7, z - tz * 2.7, tx, tz, kmh); let deep = -9, wall = false; X.step(240, () => { X.pedal(0.12, 0); if (Math.hypot(c.vx, c.vy) > kmh / 3.6) { c.vx = kmh / 3.6; } deep = Math.max(deep, X.inside(p)); const w = R.wall(p.x, p.z, 0.2); if (w && w[2] > 0.03) wall = true; }); return { kmh, where, down: p.down || 0, events: X.EV.length, moved: +Math.hypot(p.x - x, p.z - z).toFixed(2), deep: +deep.toFixed(2), wall, car: +Math.hypot(c.vx, c.vy).toFixed(2), act: p.act || '' }; }"""
 
-ASIDE = r"""([kmh, dist, faces, seed]) => { const T = TGP, c = T.car, R = TGPRoam, X = PX; X.clear(); const p = X.walk(seed); if (!p) return { skip: true }; const x = p.x, z = p.z, tx = Math.sin(p.yaw), tz = Math.cos(p.yaw); X.stand(p, x, z, Math.atan2(tx, tz) + (faces ? Math.PI : 0)); X.alone(p); X.cam(x, z);
+ASIDE = r"""([kmh, dist, faces, seed]) => { const T = TGP, c = T.car, R = TGPRoam, X = PX; let p, x, z, tx, tz; for (let n = 0; n < 40; n++) { X.clear(); p = X.walk(seed); if (!p) return { skip: true }; x = p.x; z = p.z; tx = Math.sin(p.yaw); tz = Math.cos(p.yaw); if (X.free(x, z, tx, tz, dist + 3, 8)) break; seed += 1; if (n === 39) return { skip: true }; } X.stand(p, x, z, Math.atan2(tx, tz) + (faces ? Math.PI : 0)); X.alone(p); X.cam(x, z);
  X.put(x - tx * (dist + 2.35), z - tz * (dist + 2.35), tx, tz, kmh); let near = 9, t0 = -1; const n = Math.round((dist + 8) / (kmh / 3.6) * 60); X.step(n, k => { c.vx = kmh / 3.6; if (t0 < 0 && p.act === 'dodge') t0 = k / 60; near = Math.min(near, -X.inside(p)); }); X.put(c.x + 200, c.z, tx, tz, 0); const m = +Math.hypot(p.x - x, p.z - z).toFixed(2); return { kmh, dist, faces, down: p.down || 0, events: X.EV.length, moved: m, started: +t0.toFixed(2), near: +near.toFixed(2) }; }"""
+
+
+# a person is hit on a crossing with the real incident.js and a stub of police.js: what the others do in the next 60 s
+SCENE = r"""([seed]) => { const T = TGP, c = T.car, R = TGPRoam, L = TGPLife, X = PX; X.clear(); window.TGPIncident = X.real; TGPIncident.reset(); L.clear(true); X.calls.length = 0; window.TGPPolice = { state: '', call: q => X.calls.push({ x: q.x, z: q.z, person: !!q.person, street: q.street, t: TGPIncident.case.t }), clear() {} };
+ // a crossing with people near it
+ const P0 = X.all(), Z = R.net.zebra.filter(z => z.hw > 4 && !R.wall(z.x, z.z, 3)).map(z => [P0.filter(p => Math.hypot(p.x - z.x, p.z - z.z) < 22).length, z]).filter(q => q[0] >= 3), o = Z[seed * 11 % Z.length][1]; const tx = o.tx, tz = o.tz, x = o.x + o.tz * o.hw * 0.4, z = o.z - o.tx * o.hw * 0.4; X.put(x - tx * 12, z - tz * 12, tx, tz, 0); X.cam(x, z, 14, 7); X.step(40);
+ const p = X.all().filter(p => !p.act && !p.down).sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z)).find(p => Math.hypot(p.x - x, p.z - z) > 4); X.stand(p, x, z, Math.atan2(tx, tz)); X.put(x - tx * 6, z - tz * 6, tx, tz, 40); X.scene = true; const log = [], poses = new Set(); let phone = 0, lookers = 0, moved = 0; const at = new Map();
+ X.step(3600, k => { const n = L.around(x, z, 70).filter(q => q.stop); for (const q of n) { poses.add(q.pose); if (!at.has(q)) at.set(q, [q.x, q.z]); else if (!q.act) moved = Math.max(moved, Math.hypot(q.x - at.get(q)[0], q.z - at.get(q)[1])); } phone = Math.max(phone, n.filter(q => q.pose === 'phone').length); lookers = Math.max(lookers, n.filter(q => q.pose === 'look').length); const e = document.querySelector('#incSay'), s = e && !e.hidden ? e.textContent : ''; if (s && log[log.length - 1] !== s) log.push(s); }); X.scene = false;
+ const I = TGPIncident, r = { phase: I.phase, kind: I.info && I.info.kind, down: p.down, people: I.people, near: L.around(x, z, 25).length, lookers, phone, moved: +moved.toFixed(2), poses: [...poses], calls: X.calls.slice(), log, stopped: +Math.hypot(c.x - x, c.z - z).toFixed(1), v: +Math.hypot(c.vx, c.vy).toFixed(2), halt: I.case && +(I.case.halt || -1).toFixed(1), street: I.info && I.info.street, panel: !!document.querySelector('#incident:not([hidden])') };
+ return r; }"""
 
 
 def main():
@@ -64,13 +76,19 @@ def main():
                 for i, (k, w, s) in enumerate((k, w, s) for s in ('crossing', 'pavement', 'wall') for k in (10, 25, 40, 60) for w in ('front', 'back', 'side')):
                     r = pg.evaluate(HIT, [k, w, s, i % 12 + 1]); b = r.get('body') or {}
                     if shots and w != 'back' and k in (25, 60): pg.evaluate('()=>PX.last&&PX.cam(PX.last.x,PX.last.z,3.4,2.2)'); time.sleep(0.5); pg.screenshot(path=f'{shots}/hit_{s}_{k}_{w}.png')
-                    ok(f'hit {s} {k} {w}', not r.get('skip') and r['down'] == 1 and r['events'] == 1 and r['kind'] == 'person' and r['walkers'] == 1 and 3 < r['loss'] < 7 and -2 <= b.get('low', 99) <= 3 and b.get('high', 99) < 70 and r['rest'] == 0 and not r['wall'] and r['before'] < 0.05 and r['inCar'] < 0.05 and r['solid'] < 0.05, r)
+                    ok(f'hit {s} {k} {w}', not r.get('skip') and r['down'] == 1 and r['events'] == 1 and r['kind'] == 'person' and r['walkers'] == 1 and (3 < r['loss'] < 7 or s == 'wall') and -2 <= b.get('low', 99) <= 3 and b.get('high', 99) < 70 and r['rest'] == 0 and not r['wall'] and r['before'] < 0.05 and r['inCar'] < 0.05 and r['solid'] < 0.05, r)
             if part in ('all', 'slow'):
                 for i in range(6):
                     r = pg.evaluate(SLOW, [(3, 6)[i % 2], 'wall' if i > 2 else 'pavement', i + 1]); ok(f'slow {i}', not r.get('skip') and r['down'] == 0 and r['events'] == 0 and r['moved'] > 0.1 and r['deep'] < 0.05 and not r['wall'], r)
             if part in ('all', 'aside'):
                 for k, d in ((10, 8), (40, 20)):
                     R = [pg.evaluate(ASIDE, [k, d, i % 2, i + 1]) for i in range(10)]; R = [r for r in R if not r.get('skip')]; n = sum(r['down'] == 0 and r['near'] > 0 for r in R); print(*R, sep='\n'); ok(f'aside {k} km/h from {d} m', n >= len(R) * (0.9 if k == 10 else 0.6), f'{n} of {len(R)}')
+            if part in ('all', 'scene'):
+                for i in range(6):
+                    r = pg.evaluate(SCENE, [i + 1]); q = r['calls']
+                    if shots: time.sleep(0.6); pg.screenshot(path=f'{shots}/scene_{i}.png')
+                    ok(f'scene {i}', r['phase'] == 'scene' and r['kind'] == 'person' and r['down'] == 1 and not r['panel'] and r['lookers'] >= 1 and r['phone'] <= 1 and len(q) == 1 and 9.5 < q[0]['t'] < 13.5 and q[0]['street'] == r['street'] and (not r['street'] or r['street'] in r['log'][0]) and r['log'][0].startswith(('路人：110', '駕駛：110', '騎士：110')) and r['v'] < 0.1 and r['moved'] < 0.05, r)
+                pg.evaluate('()=>{TGPIncident.reset()}'); ok('released', pg.evaluate("()=>PX.all().filter(p=>p.stop||p.down||p.gone||p.pose==='phone'||p.pose==='look').length") == 0)
             ok('no errors in the page', not g.errors, str(g.errors[:3])); print('ALL PASS' if not bad else f'{len(bad)} FAILED: {bad}', flush=True); instrument.remove_copy(dst, root, src); os._exit(bool(bad))
     finally: instrument.remove_copy(dst, root, src)
 

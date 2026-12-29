@@ -1,14 +1,17 @@
-/* After a crash with a rider in the leisure mode (W.roam): what happened, why the distance was not enough, what the driver has to do and
-   what the law says. For secondary school students, to be used with a teacher. roam.js calls TGPIncident.hit({ kind, kmh, rel, limit, light,
-   x, z, brake, auto }) once per crash; game.js hands over what it owns in init(ctx), calls step(dt) in every driving frame after the input is
-   read, and reset() at every start. The car is braked, 2 s later the world holds and the panel opens.
-   phase: '' driving, 'hit' the 2 s after the crash, 'panel' the world holds, 'wait' closed and still at the scene.
+/* After a crash with somebody on a scooter or on foot in the leisure mode (W.roam). For secondary school students, to be used with a teacher.
+   Nothing opens at once. The car is braked to a stop, the player stays or drives away, people stop and look, one of them telephones the police (police.js), and
+   when an officer stands beside the car the panel opens: what happened, why the distance was not enough, what the driver has to do, what the law says.
+     hit({ kind 'scooter'|'person', kmh, rel, limit, light, x, z, brake, auto, riders, street })   roam.js, once for each crash. Another one before the panel belongs to the same case
+     caught({ how 'stayed'|'left', secs, metres, took })   police.js, once: opens the panel. Without police.js it opens when the car has stood 20 s at the scene
+     say(text, secs)   one line at the bottom of the screen: the telephone call, what an officer says
+   game.js hands over what it owns in init(ctx), calls step(dt) in every driving frame after the input is read, and reset() at every start.
+   phase: '' driving, 'scene' from the crash to the panel (the game goes on), 'panel' the world holds, 'wait' closed, the car stands until the player drives on.
    Every fact below has its source sentence in docs/incident_sources.md: change the two together. */
 (function () {
   'use strict';
-  const SHOW = 2, WAIT = 20, AWAY = 50; // s until the panel opens; s of standing at the scene that count as waiting for the police; m that count as leaving
-  const REACT = 1.5, DECEL = 7, G = 9.8, READ = '2026-12-29'; // reaction time (s) and braking (m/s²) of an average driver and car on a dry road, Queensland Government
-  let C = null, phase = '', info = null, t = 0, last = 0, stood = 0, restX = NaN, restZ = NaN, held = false, left = false, el = null, page = 0, note = null, noteT = 0;
+  const AWAY = 50, LOOK = 25, CALL = 60, TALK = 8, WAIT = 20; // m that count as leaving; m within which people stop and look, and from which somebody telephones; s the call takes; s of standing without police.js
+  const REACT = 1.5, DECEL = 7, G = 9.8, READ = '2026-12-30'; // reaction time (s) and braking (m/s²) of an average driver and car on a dry road, Queensland Government
+  let C = null, phase = '', info = null, cs = null, held = false, fresh = false, kept = 0, el = null, page = 0; // cs: the case; held: the car stands until the player wants to go
 
   /* ================= the player's own way: a point every 3 m, the last 144 m ================= */
   const N = 48, STEP = 3, ring = new Float32Array(N * 4); let head = 0, count = 0, clock = 0;
@@ -32,7 +35,7 @@
   const LAW = 'https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=', art = (p, n) => LAW + p + '&flno=' + n;
   const SOURCES = [
     ['道路交通管理處罰條例第62條', art('K0040012', '62')], ['中華民國刑法第185條之4', art('C0000001', '185-4')], ['中華民國刑法第284條', art('C0000001', '284')], ['中華民國刑法第276條', art('C0000001', '276')],
-    ['道路交通安全規則第93條', art('K0040013', '93')], ['道路交通事故處理辦法第3條、第4條', 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0080090'], ['少年事件處理法第2條、第3條', 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=C0010011'],
+    ['道路交通管理處罰條例第44條', art('K0040012', '44')], ['道路交通安全規則第93條', art('K0040013', '93')], ['道路交通安全規則第103條', art('K0040013', '103')], ['道路交通事故處理辦法第3條、第4條', 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0080090'], ['少年事件處理法第2條、第3條', 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=C0010011'],
     ['內政部消防署：119 報案要領', 'https://www.nfa.gov.tw/cht/index.php?code=list&ids=68'], ['內政部消防署：消防救護車使用指南', 'https://www.nfa.gov.tw/upload/cht/attachment/a8652c48d13ee8131af335a0e1179d28.pdf'],
     ['內政部警政署：110 報案', 'https://www.npa.gov.tw/ch/app/artwebsite/view?module=artwebsite&id=1048&serno=e3ad2889-4dee-41cf-aef8-9b9d26dc6950'],
     ['交通部道安資訊查詢網：30 日死亡人數', 'https://roadsafety.tw/Dashboard/Custom?type=30%E6%97%A5%E6%AD%BB%E4%BA%A1%E4%BA%BA%E6%95%B8'],
@@ -41,21 +44,28 @@
     ['澳洲昆士蘭州政府：Stopping distances', 'https://www.qld.gov.au/transport/safety/road-safety/driving-safely/stopping-distances'],
   ];
   const src = s => `<small class="inc-src">${s}</small>`, li = (b, s, c) => `<li><b>${b}</b>${s}${c ? src(c) : ''}</li>`;
-  const LIGHT = ['紅燈', '黃燈', '綠燈'];
+  const LIGHT = ['紅燈', '黃燈', '綠燈'], walker = () => info.kind === 'person', who = () => walker() ? '行人' : '騎士', span = s => s < 60 ? `${Math.max(0, Math.round(s))} 秒` : `${Math.floor(Math.round(s) / 60)} 分 ${Math.round(s) % 60} 秒`, far = m => m < 1000 ? `${Math.round(m / 10) * 10} 公尺` : `${(m / 1000).toFixed(1)} 公里`;
   const PAGES = [
     ['發生了什麼', () => {
       const i = info, over = i.limit && i.kmh > i.limit, row = (a, b, s) => `<div><dt>${a}</dt><dd>${b}${s ? `<small>${s}</small>` : ''}</dd></div>`;
-      return `<dl class="inc-facts">${row('撞擊時的車速', `${i.kmh} km/h`, i.kmh < 3 ? '幾乎停著' : '')}${i.limit ? row('這條路的速限', `${i.limit} km/h`, over ? `超過 ${i.kmh - i.limit} km/h` : '沒有超過') : ''}${i.rel === null ? '' : row('與機車的相對速度', `${i.rel} km/h`)}${i.light === null ? '' : row('你這個方向的號誌', LIGHT[i.light])}${row('撞擊前的煞車', i.brake ? '有踩' : '沒有踩')}${row('駕駛方式', i.auto ? '自動巡航' : '手動駕駛')}</dl>
-      <p class="inc-note">遊戲的物理是簡化的：撞擊、倒地和車子的反應都不是真實事故的重建，速限也是遊戲的設定。這些數字用來討論，不能推算真實事故的傷勢或責任。</p>`; }],
+      return `<dl class="inc-facts">${row('撞擊時的車速', `${i.kmh} km/h`, i.kmh < 3 ? '幾乎停著' : '')}${i.limit ? row('這條路的速限', `${i.limit} km/h`, over ? `超過 ${i.kmh - i.limit} km/h` : '沒有超過') : ''}${i.rel === null ? '' : row(`與${walker() ? '行人' : '機車'}的相對速度`, `${i.rel} km/h`)}${i.light === null ? '' : row('你這個方向的號誌', LIGHT[i.light])}${row('撞擊前的煞車', i.brake ? '有踩' : '沒有踩')}${row('駕駛方式', i.auto ? '自動巡航' : '手動駕駛')}${row('被撞的人', `${people()} 人`, cs.hits.length > 1 ? `共 ${cs.hits.length} 次碰撞，這裡的數字是第一次的` : '')}${cs.left ? row('撞擊之後', '離開現場', `開了 ${far(cs.metres)}，${span(cs.secs)}後停車${cs.back ? '；後來回到現場' : ''}`) : row('撞擊之後', '留在現場', cs.halt === null ? '' : `撞擊後 ${span(cs.halt)}停車`)}${cs.called === null ? row('報案', '還沒有人報案') : row('誰報案', cs.by, `撞擊後 ${span(cs.called)}講完電話`)}${cs.took === null ? '' : row('警察到場', span(cs.took), '從報案後算起')}</dl>
+      <p class="inc-note">遊戲的物理是簡化的：撞擊、倒地和車子的反應都不是真實事故的重建，速限也是遊戲的設定。這些數字用來討論，不能推算真實事故的傷勢或責任。</p>
+      <p class="inc-note">遊戲裡的警車照號誌和速限行駛，沒有開警鳴器。真實的警備車執行任務時，得不受行車速度的限制；開啟警示燈及警鳴器執行緊急任務時，得不受標誌、標線及號誌指示的限制（道路交通安全規則第93條第2項）。</p>`; }],
     ['為什麼來不及', () => {
       const v = info.kmh, L = info.limit, D30 = stop(30), rows = []; const add = (k, name) => { const r = rows.find(o => o.v === k); if (r) r.n += '、' + name; else rows.push({ v: k, n: name }); };
       if (v >= 3) add(v, '你的車速'); if (L) add(L, '速限'); add(30, '對照'); const max = Math.max(...rows.map(r => stop(r.v).total));
       const bars = rows.map(r => { const s = stop(r.v), w = x => (x / max * 100).toFixed(2); return `<li><div><span><b>${r.v} km/h</b>　${r.n}</span><b>${s.total.toFixed(1)} 公尺</b></div><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="r" width="${w(s.react)}" height="10"/><rect class="k" x="${w(s.react)}" width="${w(s.brake)}" height="10"/></svg><small>反應 ${s.react.toFixed(1)} ＋ 煞車 ${s.brake.toFixed(1)} 公尺</small></li>`; }).join('');
       const rest = speedAt(v, D30.total), far = D30.total.toFixed(1);
-      const say = v < 3 ? '撞擊時你的車幾乎停著，所以這裡只比較速限和 30 km/h。' : v > 30 ? `同樣的狀況，30 km/h 的車在 ${far} 公尺處停住；${v} km/h 的車到了 ${far} 公尺處，${rest === v ? '駕駛還在反應，沒有開始減速' : `車速還有 ${Math.round(rest)} km/h`}。${v} km/h 的動能是 30 km/h 的 ${(v * v / 900).toFixed(1)} 倍（動能與車速的平方成正比）。` : `這個車速從看到危險到停住，要 ${stop(v).total.toFixed(1)} 公尺。騎士出現在這段距離之內，踩了煞車也停不住。`;
+      const say = v < 3 ? '撞擊時你的車幾乎停著，所以這裡只比較速限和 30 km/h。' : v > 30 ? `同樣的狀況，30 km/h 的車在 ${far} 公尺處停住；${v} km/h 的車到了 ${far} 公尺處，${rest === v ? '駕駛還在反應，沒有開始減速' : `車速還有 ${Math.round(rest)} km/h`}。${v} km/h 的動能是 30 km/h 的 ${(v * v / 900).toFixed(1)} 倍（動能與車速的平方成正比）。` : `這個車速從看到危險到停住，要 ${stop(v).total.toFixed(1)} 公尺。${who()}出現在這段距離之內，踩了煞車也停不住。`;
       return `<p class="inc-key"><i class="r"></i>反應距離：看到危險到踩下煞車<br><i class="k"></i>煞車距離：踩下煞車到停住</p><ul class="inc-bars">${bars}</ul><p>${say}</p>
       <p class="inc-note">反應距離＝車速 × ${REACT} 秒；煞車距離＝車速² ÷（2 × ${DECEL} m/s²），車速以 m/s 計算。${REACT} 秒與 ${DECEL} m/s² 是澳洲昆士蘭州政府對一般駕駛、車況良好的車在乾燥路面的假設；換算成摩擦係數約 ${(DECEL / G).toFixed(1)}。路面潮濕時距離更長。遊戲裡的車另有煞車與抓地力的設定，和這個算式不同。</p>`; }],
-    ['對騎士可能的後果', () => `<ul class="inc-list">
+    [() => `對${who()}可能的後果`, () => walker() ? `<ul class="inc-list">
+      ${li('臺北市：死亡', '114 年交通事故 30 日內死亡 114 人，其中行人 29 人，約 25%；這 29 人裡，65 歲以上有 22 人。', '臺北市政府交通局')}
+      ${li('臺北市：受傷', '114 年交通事故受傷 30,201 人，其中行人 1,703 人，占 5.6%。', '臺北市政府交通局')}
+      ${li('車速', '行人被車頭撞上時，65 km/h 的死亡風險是 50 km/h 的 4.5 倍。', '世界衛生組織')}
+      ${li('整條路的車速', '道路的平均車速每增加 1%，致死車禍的風險增加 4%，嚴重車禍的風險增加 3%。', '世界衛生組織')}
+      ${li('全世界', '道路交通的死者，一半以上是行人、自行車騎士和機車騎士。', '世界衛生組織')}</ul>
+      <p class="inc-note">這裡沒有寫這位行人的傷勢：遊戲算不出來。上面是全體的統計，不能推算一個人的傷勢。</p>` : `<ul class="inc-list">
       ${li('臺灣', '115 年 1 到 10 月，道路事故 30 日內死亡 2,269 人，其中機車騎士 1,380 人，約 61%。', '交通部道安資訊查詢網')}
       ${li('臺北市', '114 年交通事故受傷 30,201 人，其中機車 22,799 人，占 75.5%。', '臺北市政府交通局')}
       ${li('車速', '道路的平均車速每增加 1%，致死車禍的風險增加 4%，嚴重車禍的風險增加 3%。', '世界衛生組織')}
@@ -69,23 +79,26 @@
       ${li('救護傷者，打 119', '有人受傷，應迅速救護，並儘快通知消防機關。用手機報案時先說地點；值勤人員在電話中指導急救時，照著做。', '事故處理辦法第3條；消防署')}
       ${li('保持現場', '不任意移動車輛和現場痕跡。有人受傷時，要當事人都同意，並先標繪位置，才能把車移開。', '事故處理辦法第3條')}
       ${li('通知警察，打 110', '留在原地等候，配合必要的調查。', '事故處理辦法第3條；警政署')}</ol>
-      <p class="inc-note">按「繼續」後，在原地停 ${WAIT} 秒，代表你留下來等候警察。真實的處理時間長得多。</p>`; }],
-    ['法律責任', () => `<ul class="inc-list">
-      ${li('沒有依規定處置', '肇事致人受傷或死亡，應立即救護、依規定處置並通知警察，不得任意移動肇事車輛和現場痕跡；違反者罰 3,000 到 9,000 元。', '道路交通管理處罰條例第62條第3項')}
-      ${li('肇事逃逸：駕照', '致人受傷而逃逸，吊銷駕駛執照；致人重傷或死亡而逃逸，吊銷後不得再考領。', '道路交通管理處罰條例第62條第4項')}
-      ${li('肇事逃逸：刑罰', '致人傷害而逃逸，處六月以上五年以下有期徒刑；致人於死或重傷而逃逸，處一年以上七年以下有期徒刑。對事故沒有過失的人，減輕或免除其刑。', '刑法第185條之4')}
-      ${li('過失傷害', '處一年以下有期徒刑、拘役或十萬元以下罰金；致重傷，處三年以下有期徒刑、拘役或三十萬元以下罰金。', '刑法第284條')}
-      ${li('過失致人於死', '處五年以下有期徒刑、拘役或五十萬元以下罰金。', '刑法第276條')}
-      ${li('速限', '依標誌或標線。沒有標誌、標線時，時速不得超過 50 公里；在設有快慢車道分隔線的慢車道，不得超過 40 公里；沒有劃設車道線、行車分向線或分向限制線的道路，不得超過 30 公里。', '道路交通安全規則第93條第1項第1款')}
-      ${li('12 歲以上、未滿 18 歲', '觸犯刑罰法律的行為，由少年法院依《少年事件處理法》處理。', '少年事件處理法第2條、第3條')}</ul>
-      <p class="inc-note">這裡是條文的摘要，不是對個案的判斷。完整條文見「資料來源」。</p>`],
+      <p class="inc-note">遊戲裡，你能做的是停車、留在現場；打電話的是路人。真實的事故裡，這些事是駕駛人自己要做的。</p>`; }],
+    ['法律責任', () => { const F = { // whoever left reads about leaving first
+      duty: () => li('沒有依規定處置', '肇事致人受傷或死亡，應立即救護、依規定處置並通知警察，不得任意移動肇事車輛和現場痕跡；違反者罰 3,000 到 9,000 元。', '道路交通管理處罰條例第62條第3項'),
+      flee: () => li('肇事逃逸：駕照', '致人受傷而逃逸，吊銷駕駛執照；致人重傷或死亡而逃逸，吊銷後不得再考領。', '道路交通管理處罰條例第62條第4項') + li('肇事逃逸：刑罰', '致人傷害而逃逸，處六月以上五年以下有期徒刑；致人於死或重傷而逃逸，處一年以上七年以下有期徒刑。對事故沒有過失的人，減輕或免除其刑。', '刑法第185條之4'),
+      harm: () => li('過失傷害', '處一年以下有期徒刑、拘役或十萬元以下罰金；致重傷，處三年以下有期徒刑、拘役或三十萬元以下罰金。', '刑法第284條') + li('過失致人於死', '處五年以下有期徒刑、拘役或五十萬元以下罰金。', '刑法第276條'),
+      cross: () => walker() ? li('行人穿越道', '汽車行近行人穿越道，遇有行人穿越時，無論有沒有交通指揮人員或號誌，都應暫停，讓行人先行通過。', '道路交通安全規則第103條第2項') + li('沒有停讓行人', '行近行人穿越道，有行人穿越時不暫停讓行人先行通過，處 1,200 到 6,000 元罰鍰。因而肇事致人受傷，處 18,000 到 36,000 元罰鍰，吊扣駕駛執照一年到二年；致人重傷或死亡，處 36,000 元罰鍰，吊銷駕駛執照。', '道路交通管理處罰條例第44條第2項、第4項') : '',
+      limit: () => li('速限', '依標誌或標線。沒有標誌、標線時，時速不得超過 50 公里；在設有快慢車道分隔線的慢車道，不得超過 40 公里；沒有劃設車道線、行車分向線或分向限制線的道路，不得超過 30 公里。', '道路交通安全規則第93條第1項第1款'),
+      young: () => li('12 歲以上、未滿 18 歲', '觸犯刑罰法律的行為，由少年法院依《少年事件處理法》處理。', '少年事件處理法第2條、第3條') };
+      return `<ul class="inc-list">${(cs.left ? ['flee', 'duty', 'harm', 'cross', 'limit', 'young'] : ['duty', 'cross', 'harm', 'flee', 'limit', 'young']).map(k => F[k]()).join('')}</ul>
+      <p class="inc-note">這裡是條文的摘要，不是對個案的判斷。${walker() ? '行人穿越道的規定，適用在行人穿越道和其他可以穿越的路口。' : ''}完整條文見「資料來源」。</p>`; }],
     ['討論', () => `<ol class="inc-list q">
       <li>${info.kmh > 30 ? `如果當時的車速是 30 km/h，不是 ${info.kmh} km/h，哪些事情會不一樣？用第 2 頁的距離說明。` : '車速不快，還是發生了碰撞。除了車速，還有哪些原因會讓駕駛來不及反應？'}</li>
       <li>自動巡航開著的時候，誰應該負責看路？為什麼？</li>
-      <li>駕駛人、騎士和道路的設計，各可以改變什麼，讓這樣的事故少發生？</li></ol>`],
-    ['資料來源', () => `<ul class="inc-links">${SOURCES.map(([n, u]) => `<li><a href="${u.replace(/&/g, '&amp;')}" target="_blank" rel="noopener noreferrer">${n}</a></li>`).join('')}</ul><p class="inc-note">讀取日期：${READ}。法規會修正，上課前請再查全國法規資料庫。摩擦係數與動能的倍數由本遊戲換算；61% 由網站的人數算出。</p>`],
+      <li>${cs.called === null ? '如果有路人經過，他打電話報案時，要先說清楚哪些事？為什麼？' : `${cs.by}在電話裡說了什麼？如果你是${cs.by === '路人' ? '這位路人' : '在場的人'}，還會補充哪些資訊，讓救護車和警察更快找到地方？`}</li>
+      <li>${cs.left ? '這次車子離開了現場。' : '這次車子留在現場。'}留下來和離開，對倒在路上的人、對處理事故的人、對駕駛自己，各有什麼不同？</li>
+      <li>駕駛人、${who()}和道路的設計，各可以改變什麼，讓這樣的事故少發生？</li></ol>`],
+    ['資料來源', () => `<ul class="inc-links">${SOURCES.map(([n, u]) => `<li><a href="${u.replace(/&/g, '&amp;')}" target="_blank" rel="noopener noreferrer">${n}</a></li>`).join('')}</ul><p class="inc-note">讀取日期：${READ}。法規會修正，上課前請再查全國法規資料庫。摩擦係數與動能的倍數由本遊戲換算；${walker() ? '25% 由報告的人數算出' : '61% 由網站的人數算出'}。</p>`],
   ];
-  const TABS = ['發生了什麼', '為什麼來不及', '騎士的後果', '該做什麼', '法律責任', '討論', '資料來源'];
+  const TABS = ['發生了什麼', '為什麼來不及', '後果', '該做什麼', '法律責任', '討論', '資料來源'], name = i => typeof PAGES[i][0] === 'string' ? PAGES[i][0] : PAGES[i][0]();
+  const people = () => cs ? cs.hits.reduce((n, o) => n + (o.riders > 0 ? o.riders : 1), 0) : 0; // roam.js counts on in the same object while others go down
 
   /* ================= the panel ================= */
   const CSS = `
@@ -111,19 +124,19 @@
 .inc-list{margin:0;padding:0 0 0 22px;display:grid;gap:12px}ul.inc-list{list-style:none;padding:0}.inc-list b{display:block}.inc-list li::marker{color:var(--accent);font-weight:700}.inc-list.q{gap:18px;font-size:16px}
 .inc-src{display:block;font-size:12px;color:var(--muted)}
 .inc-links{list-style:none;margin:0;padding:0}.inc-links a{display:flex;align-items:center;min-height:44px;color:var(--accent);line-height:1.4;border-bottom:1px solid var(--line-soft)}
-#incNote{position:fixed;z-index:9;box-sizing:border-box;left:50%;transform:translateX(-50%);top:calc(var(--st) + 62px);width:min(460px,calc(100% - 24px));padding:12px 14px;background:var(--panel-solid);border:1px solid var(--line);border-radius:10px;font-size:14px;line-height:1.6;display:flex;gap:12px;align-items:center}
-#incNote b{display:block;font-size:16px}#incNote .btn{flex:none}
+#incSay{position:fixed;z-index:4;box-sizing:border-box;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 128px);width:max-content;max-width:min(620px,calc(100% - 24px));padding:7px 14px;background:rgba(10,14,20,.82);border-radius:8px;color:#fff;font-size:17px;line-height:1.5;text-align:center;text-wrap:balance;pointer-events:none}
 @media (max-width:640px){#incident .tabs span{display:none}.inc-facts{grid-template-columns:1fr}}
 @media (min-width:641px){#incident footer{grid-template-columns:auto auto 1fr auto auto}#incident footer .btn{padding:8px 16px}#incident [data-a="retry"]{grid-column:4}}
 @media (max-height:480px){#incident{padding-top:calc(var(--st) + 6px);padding-bottom:calc(var(--sb) + 6px)}#incident header{flex-wrap:nowrap;padding:5px 6px 5px 14px}#incident h2{flex:none;font-size:16px}#incident .tabs{flex:1;order:0;margin:0}#incident .tabs span{display:none}#incident .body{padding:10px 14px}#incident footer{padding:5px 14px}}
-@media (max-height:480px) and (max-width:950px){#incNote{left:calc(var(--sl) + 348px);right:calc(var(--sr) + 124px);transform:none;width:auto;top:calc(var(--st) + 46px);padding:8px 10px;gap:8px;font-size:13px;line-height:1.5}} /* between the radio and the map */
+@media (orientation:portrait) and (max-width:700px){#incSay{bottom:calc(var(--sb) + 210px);font-size:15px;padding:6px 10px}} /* above the pedals */
+@media (max-height:480px){#incSay{bottom:calc(var(--sb) + 128px);font-size:14px;line-height:1.45;padding:5px 10px;max-width:min(460px,calc(100% - var(--sl) - var(--sr) - 420px));min-width:260px}body.touch #incSay{bottom:calc(var(--sb) + 16px)}body.touch:not(.cz-in) #incSay{bottom:calc(var(--sb) + 104px)}}
 @media (prefers-reduced-motion:reduce){#incident{animation:none}}`;
   const $ = s => el.querySelector(s);
   function build() {
     const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     el = document.createElement('div'); el.id = 'incident'; el.hidden = true;
-    el.innerHTML = `<div class="card" role="dialog" aria-modal="true" aria-labelledby="incTitle"><header><h2 id="incTitle" tabindex="-1">你的車和機車相撞</h2>
-      <div class="tabs" role="tablist" aria-label="說明的頁次">${TABS.map((n, i) => `<button type="button" role="tab" id="incTab${i}" aria-controls="incBody" aria-label="${i + 1} ${PAGES[i][0]}"><b>${i + 1}</b><span>${n}</span></button>`).join('')}</div>
+    el.innerHTML = `<div class="card" role="dialog" aria-modal="true" aria-labelledby="incTitle"><header><h2 id="incTitle" tabindex="-1"></h2>
+      <div class="tabs" role="tablist" aria-label="說明的頁次">${TABS.map((n, i) => `<button type="button" role="tab" id="incTab${i}" aria-controls="incBody"><b>${i + 1}</b><span>${n}</span></button>`).join('')}</div>
       <button class="ibtn" type="button" data-a="close" aria-label="關閉說明"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
       <div class="body" id="incBody" role="tabpanel" tabindex="0"></div>
       <footer><button class="btn" type="button" data-a="prev">上一頁</button><button class="btn next" type="button" data-a="next">下一頁</button><button class="btn" type="button" data-a="retry">回到撞擊前再試一次</button><button class="btn" type="button" data-a="go">繼續</button></footer></div>`;
@@ -132,7 +145,7 @@
     addEventListener('keydown', key, true); // before the game's own keys, which stay silent while the panel is open
   }
   function turn(i, quiet) {
-    page = Math.max(0, Math.min(PAGES.length - 1, i)); const b = $('#incBody'); b.innerHTML = `<h3>${PAGES[page][0]}</h3>${PAGES[page][1]()}`; b.scrollTop = 0; b.setAttribute('aria-labelledby', 'incTab' + page);
+    page = Math.max(0, Math.min(PAGES.length - 1, i)); const b = $('#incBody'); b.innerHTML = `<h3>${name(page)}</h3>${PAGES[page][1]()}`; b.scrollTop = 0; b.setAttribute('aria-labelledby', 'incTab' + page);
     el.querySelectorAll('[role="tab"]').forEach((q, n) => { q.classList.toggle('sel', n === page); q.setAttribute('aria-selected', n === page); q.tabIndex = n === page ? 0 : -1; });
     const p = $('[data-a="prev"]'), n = $('[data-a="next"]'), was = document.activeElement; p.disabled = page === 0; n.disabled = page === PAGES.length - 1; if (!quiet && was && was.disabled) b.focus();
   }
@@ -143,40 +156,70 @@
     if (e.code !== 'Tab') return; const L = [...el.querySelectorAll('button, a[href], [tabindex="0"]')].filter(o => !o.disabled && o.tabIndex >= 0), i = L.indexOf(a), inside = el.contains(a);
     if (!inside || i < 0 && e.shiftKey || (e.shiftKey ? i === 0 : i === L.length - 1)) { e.preventDefault(); L[e.shiftKey ? L.length - 1 : 0].focus(); }
   }
-  function open() { if (!el) build(); hideNote(); phase = 'panel'; C.hold(true); turn(0, true); el.hidden = false; $('#incTitle').focus(); }
+  function open() { if (!el) build(); hush(); phase = 'panel'; C.hold(true); $('#incTitle').textContent = walker() ? '你的車撞到行人' : '你的車和機車相撞'; el.querySelectorAll('[role="tab"]').forEach((b, i) => b.setAttribute('aria-label', `${i + 1} ${name(i)}`)); turn(0, true); el.hidden = false; $('#incTitle').focus(); }
   function shut() { if (el && !el.hidden) { if (el.contains(document.activeElement)) document.activeElement.blur(); el.hidden = true; } }
-  function close() { // and the car stays where it stands until the player drives on
-    if (phase !== 'panel' && phase !== 'hit') return; const p = phase; shut(); phase = 'wait'; stood = 0; restX = restZ = NaN; held = true; if (p === 'panel') C.hold(false); if (C.autogas()) C.say('轉動方向盤才會開走', 'info');
+  function close() { // the scene is cleared; the car stays where it stands until the player drives on
+    if (phase !== 'panel') return; shut(); over(false); if (window.TGPRoam && TGPRoam.clearScene) TGPRoam.clearScene(); phase = 'wait'; stay(); C.hold(false);
   }
-  function retry() { if (phase !== 'panel') return; const p = before(); shut(); phase = ''; held = false; C.hold(false); C.back(p, info); count = 0; clock = 0; }
+  function retry() { if (phase !== 'panel') return; const p = cs.before; shut(); over(true); phase = ''; held = false; C.hold(false); C.back(p, info); if (window.TGPLife && TGPLife.clear) TGPLife.clear(true); count = 0; clock = 0; }
+  function over(back) { // the people go on; the police as well, unless the game sets them back itself
+    if (cs) letGo(); if (!back && window.TGPPolice && TGPPolice.clear) TGPPolice.clear(); cs = cs && { ...cs, done: true };
+  }
 
-  /* ================= leaving the scene ================= */
-  function hideNote() { if (note) note.hidden = true; noteT = 0; }
-  function drivenOff() {
-    if (!note) { note = document.createElement('div'); note.id = 'incNote'; note.setAttribute('role', 'status'); document.body.appendChild(note); }
-    note.innerHTML = '<div><b>你離開了事故現場</b>肇事致人受傷而離開，是肇事逃逸：吊銷駕駛執照（道路交通管理處罰條例第62條），處六月以上五年以下有期徒刑（刑法第185條之4）。</div><button class="btn" type="button">知道了</button>';
-    note.querySelector('button').onclick = e => { e.currentTarget.blur(); hideNote(); }; note.hidden = false; noteT = 25; left = true; phase = '';
+  /* ================= the scene ================= */
+  let line = null, lineT = 0;
+  function say(s, secs = 4) { if (!line) { if (!el) build(); line = document.createElement('div'); line.id = 'incSay'; line.setAttribute('role', 'status'); line.setAttribute('aria-live', 'polite'); document.body.appendChild(line); } line.hidden = false; line.textContent = s; lineT = secs; }
+  function hush() { if (line) { line.hidden = true; line.textContent = ''; } lineT = 0; }
+  const L = () => window.TGPLife && TGPLife.around ? TGPLife : null, dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+  function lying() { const D = window.TGPRoam && TGPRoam.down; let b = info, bd = 40; if (D) for (const q of D) if (q.part !== 'scooter' && dist(q, info) < bd) { bd = dist(q, info); b = q; } return b; } // what they look at
+  // whoever is within LOOK stops and looks, one after the other, a dozen at most; the nearest one within CALL takes out a telephone after 2 to 4 s. If nobody is on foot
+  // there, it is somebody who had to stop behind the accident, and if there is nobody at all, whoever comes by first
+  function crowd(dt) {
+    if ((cs.look -= dt) > 0) return; cs.look = 0.4; const Q = L(), at = lying(); if (Q) for (const p of Q.around(info.x, info.z, LOOK)) { if (cs.crowd.length >= 12) break; if (cs.crowd.includes(p) || p === cs.caller || p.act && p.act !== 'watch') continue; const w = Math.abs(p.x * 5.1 + p.z * 2.7) % 1.8; if (cs.t > 0.7 + w && Q.hold(p, 'look', at)) cs.crowd.push(p); } // some see it later than others
+    cs.crowd = cs.crowd.filter(p => p.stop);
+    if (cs.called !== null || cs.caller || cs.t < cs.ring) return; const near = Q && Q.around(info.x, info.z, CALL).find(p => !p.act || p.act === 'watch' || p.stop);
+    if (near && Q.hold(near, 'phone', at)) { cs.crowd = cs.crowd.filter(p => p !== near); talk(near, '路人', true); return; }
+    const TR = window.TGPRoam && TGPRoam.traffic; if (!TR) return; let b = null, bd = CALL; for (const l of [TR.cars, TR.rid]) for (const o of l) if (o.on && !o.cop && !o.kin && (o.held || cs.t > 12)) { const d = dist(o, info); if (d < bd) { bd = d; b = o; } } if (b) talk(b, TR.rid.includes(b) ? '騎士' : '駕駛', false);
   }
+  function talk(p, by, foot) { cs.caller = p; cs.foot = foot; cs.by = by; cs.talk = 0; cs.told = false; cs.street = info.street; say(`${by}：110 嗎？${info.street ? info.street + '，' : '這裡'}有汽車撞到${walker() ? '行人' : '機車騎士'}，有人倒在${walker() && !info.road ? '地' : '路'}上。`, TALK); }
+  const HUE = [[20, '紅色'], [45, '橘色'], [70, '黃色'], [160, '綠色'], [195, '藍綠色'], [260, '藍色'], [330, '紫色'], [361, '紅色']];
+  function colour(v) { if (typeof v === 'number') v = '#' + v.toString(16).padStart(6, '0'); const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(v || ''); if (!m) return ''; const [r, g, b] = m.slice(1).map(x => parseInt(x, 16)), a = Math.max(r, g, b), i = Math.min(r, g, b); if (a - i < Math.max(32, a * 0.22)) return a > 215 ? '白色' : a > 160 ? '銀色' : a > 70 ? '灰色' : '黑色'; const h = ((a === r ? (g - b) / (a - i) : a === g ? 2 + (b - r) / (a - i) : 4 + (r - g) / (a - i)) * 60 + 360) % 360; return HUE.find(q => h < q[0])[1]; }
+  function gone() { cs.told = true; const c = C.car, S = window.TGPRoam && TGPRoam.street && TGPRoam.street(c.x, c.z, Math.cos(c.psi), -Math.sin(c.psi)), n = S && S.r.n, k = colour(C.colour && C.colour()); say(`${cs.by}：撞到人的${k ? k + '汽車' : '車'}開走了${n ? `，往${n}的方向` : ''}。`, TALK / 2 + 1); } // what a witness sees of a car that drives off
+  function call(dt) { // the call: at its end the police know. A car that has driven off is part of it
+    const p = cs.caller, foot = cs.foot; if (foot ? p.down || p.gone || !p.stop : !p.on) { cs.caller = null; cs.ring = cs.t + 2; hush(); return; } cs.talk += dt;
+    if (!cs.told && cs.talk > TALK / 2 && dist(C.car, info) > LOOK && Math.hypot(C.car.vx, C.car.vy) > 2) gone();
+    if (cs.talk < TALK) return; cs.called = cs.t; cs.caller = null; if (foot) { L().hold(p, 'look', lying()); cs.crowd.push(p); }
+    if (window.TGPPolice && TGPPolice.call) try { TGPPolice.call({ x: info.x, z: info.z, person: foot ? p : null, street: info.street, kind: info.kind, gone: cs.told }); } catch (e) { console.warn('police', e); }
+  }
+  function letGo() { const Q = L(); if (Q) { if (cs.caller && cs.caller.stop) Q.release(cs.caller); for (const p of cs.crowd) Q.release(p); } cs.crowd = []; cs.caller = null; }
 
   /* ================= the game's side ================= */
+  function stay() { held = true; fresh = false; kept = 0; if (C.autogas()) C.say('轉動方向盤才會開走', 'info'); }
   function hit(o) {
-    if (!C || phase === 'hit' || phase === 'panel') return; const c = C.car, r = v => v === null ? null : Math.round(v); o = o || {};
-    info = { kind: o.kind || 'scooter', kmh: r(num(o.kmh, Math.hypot(c.vx, c.vy) * 3.6)), rel: r(num(o.rel, null)), limit: r(num(o.limit, 0)), light: o.light === 0 || o.light === 1 || o.light === 2 ? o.light : null, x: Number.isFinite(o.x) ? o.x : c.x, z: Number.isFinite(o.z) ? o.z : c.z, brake: !!o.brake, auto: !!o.auto };
-    phase = 'hit'; t = 0; last = 0; left = false; held = false; hideNote();
+    if (!C || phase === 'panel') return; const c = C.car, r = v => v === null ? null : Math.round(v); o = o || {}; if (phase === 'scene') { cs.hits.push(o); cs.braking = 0; held = false; return; }
+    const x = Number.isFinite(o.x) ? o.x : c.x, z = Number.isFinite(o.z) ? o.z : c.z, R = window.TGPRoam; let street = ''; try { street = R && R.place ? R.place(x, z, Math.cos(c.psi), -Math.sin(c.psi)) : ''; } catch (e) { console.warn('place', e); }
+    info = { kind: o.kind === 'person' ? 'person' : 'scooter', kmh: r(num(o.kmh, Math.hypot(c.vx, c.vy) * 3.6)), rel: r(num(o.rel, null)), limit: r(num(o.limit, 0)), light: o.light === 0 || o.light === 1 || o.light === 2 ? o.light : null, x, z, brake: !!o.brake, auto: !!o.auto, street, road: !R || !R.onRoad || R.onRoad(x, z, 0) };
+    cs = { t: 0, hits: [o], before: before(), braking: 0, halt: null, left: false, back: false, metres: 0, secs: 0, away: 0, px: c.x, pz: c.z, look: 0, crowd: [], ring: 2 + Math.random() * 2, caller: null, by: '', talk: 0, told: false, called: null, took: null, stood: 0, rx: NaN, rz: NaN }; phase = 'scene'; held = false;
+  }
+  function caught(o) { // an officer stands beside the car
+    if (phase !== 'scene') return false; o = o || {}; const n = (v, d) => Number.isFinite(v) && v >= 0 ? v : d; if (o.how === 'left') cs.left = true; if (cs.left) { cs.metres = n(o.metres, cs.metres); cs.secs = n(o.secs, cs.secs); } if (cs.took === null) cs.took = n(o.took, null); cs.back = cs.left && dist(C.car, info) < AWAY; open(); return true;
   }
   function brake() { // reverse gear swaps the pedals, and a hard foot at a standstill would select it (gearLogic)
     const c = C.car, p = C.inp, v = Math.hypot(c.vx, c.vy); if (c.gear === -1 && c.vx < -0.6) { p.thr = 1; p.brk = 0; return; } if (c.gear === -1) c.gear = 1; p.thr = 0; p.brk = v > 1.5 ? 1 : 0.4;
   }
-  function step(dt) {
-    if (!C) return; const c = C.car; if (noteT > 0 && (noteT -= dt) <= 0) hideNote();
-    if (phase === '') { record(c, dt); return; }
-    if (phase === 'hit') { const now = performance.now(); if (last) t += Math.min(0.5, (now - last) / 1000); last = now; if (C.auto()) C.manual(); brake(); if (t >= SHOW) open(); return; }
-    if (phase !== 'wait') return; if (held && C.want()) held = false; if (held) brake();
-    const d = Math.hypot(c.x - info.x, c.z - info.z), v = Math.hypot(c.vx, c.vy); if (v < 0.5 && d < AWAY) { if (restX !== restX) { restX = c.x; restZ = c.z; } if (Math.hypot(c.x - restX, c.z - restZ) < 8) stood += dt; } // where it stopped, not at the next red light
-    if (stood >= WAIT) { phase = ''; held = false; C.say('已等候警察處理，可以離開', 'info'); } else if (d > AWAY) drivenOff();
+  function hold(dt) { // the car stands until the player wants to go on: a pedal or key still down from before the crash counts after 1.5 s only
+    const w = C.want(); if (!w) fresh = true; kept = w ? kept + dt : 0; if (w && (fresh || kept > 1.5)) held = false; else brake();
   }
-  function reset() { shut(); hideNote(); phase = ''; info = null; left = false; held = false; count = 0; clock = 0; }
+  function step(dt) {
+    if (!C) return; const c = C.car; if (lineT > 0 && (lineT -= dt) <= 0) hush(); if (phase === '') { record(c, dt); return; } if (phase === 'wait') { if (held) hold(dt); if (!held) phase = ''; return; } if (phase !== 'scene') return;
+    const v = Math.hypot(c.vx, c.vy), d = dist(c, info); cs.t += dt; if (cs.braking !== null) { if (C.auto()) C.manual(); brake(); cs.braking += dt; if (v < 0.3 && cs.braking > 0.2 || cs.braking > 8) { cs.braking = null; if (cs.halt === null) cs.halt = cs.t; stay(); } } else if (held) hold(dt);
+    if (cs.left) { cs.metres += Math.min(5, Math.hypot(c.x - cs.px, c.z - cs.pz)); if (v > 0.5) cs.secs = cs.t - cs.away; } else if (d > AWAY) { cs.left = true; cs.away = cs.t; cs.metres = d; if (cs.called !== null && !cs.told) gone(); } cs.px = c.x; cs.pz = c.z;
+    if (cs.caller) call(dt); crowd(dt);
+    if (window.TGPPolice) { if (cs.took === null && cs.called !== null && TGPPolice.state === 'there') cs.took = cs.t - cs.called; return; } // without the police: whoever stands there long enough has waited
+    if (v < 0.5 && d < AWAY) { if (!(Math.hypot(c.x - cs.rx, c.z - cs.rz) < 8)) { cs.rx = c.x; cs.rz = c.z; cs.stood = 0; } cs.stood += dt; } if (cs.stood >= WAIT) caught({});
+  }
+  function reset() { shut(); hush(); if (cs) { if (!cs.done) letGo(); if (window.TGPPolice && TGPPolice.clear && !cs.done) TGPPolice.clear(); if (window.TGPLife && TGPLife.clear) TGPLife.clear(true); } phase = ''; info = null; cs = null; held = false; count = 0; clock = 0; }
 
-  window.TGPIncident = { init(ctx) { C = ctx; }, hit, step, close, retry, reset, stop, speedAt, before, SOURCES,
-    get active() { return phase === 'hit' || phase === 'panel'; }, get hold() { return phase === 'panel'; }, get left() { return left; }, get phase() { return phase; }, get info() { return info; } };
+  window.TGPIncident = { init(ctx) { C = ctx; }, hit, caught, say, step, close, retry, reset, stop, speedAt, before, SOURCES,
+    get active() { return phase === 'scene' || phase === 'panel'; }, get hold() { return phase === 'panel'; }, get left() { return !!cs && cs.left; }, get case() { return cs; }, get people() { return people(); }, get phase() { return phase; }, get info() { return info; } };
 })();
