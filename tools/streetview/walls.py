@@ -65,6 +65,20 @@ def known(rows):  # bays nobody could see take the window next to them; None: no
     for q in out: q[2] = q[2] or min(good, key=lambda g: abs(g[0] - q[0]))[2]
     return out
 
+def front_at(ring, i, fl):  # the photographed front edge i belongs to: (cosine between them, front id, front) or None
+    (ax, ay), (bx, by) = ring[i], ring[(i + 1) % len(ring)]; L = math.hypot(bx - ax, by - ay); nx, ny = (by - ay) / L, -(bx - ax) / L; best = None
+    for fi, f in fl:
+        d = nx * f['n'][0] + ny * f['n'][1]; off = (ax + bx) / 2 * f['n'][0] + (ay + by) / 2 * f['n'][1] - (f['o'][0] * f['n'][0] + f['o'][1] * f['n'][1]); um = ((ax + bx) / 2 - f['o'][0]) * f['u'][0] + ((ay + by) / 2 - f['o'][1]) * f['u'][1]
+        if d > 0.82 and off > -9 and -1.5 < um < f['L'] + 1.5 and (best is None or d > best[0]): best = (d, fi, f)
+    return best
+def along(ring, i, f):  # where edge i runs along the front, from and to, in metres
+    (ax, ay), (bx, by) = ring[i], ring[(i + 1) % len(ring)]; ua = (ax - f['o'][0]) * f['u'][0] + (ay - f['o'][1]) * f['u'][1]; return ua, ua + f['u'][0] * (bx - ax) + f['u'][1] * (by - ay)
+def lay(segs, f, ua, ub):  # the parts of a reading on the edge ua..ub: parts touch, the outer ones reach the ends
+    for s, t in zip(segs, segs[1:]): m = (s['U'][1] + t['U'][0]) / 2; s['U'][1] = t['U'][0] = m
+    if segs[0]['U'][0] < 4 or len(segs) == 1: segs[0]['U'][0] = min(segs[0]['U'][0], 0.0)
+    if segs[-1]['U'][1] > f['L'] - 4 or len(segs) == 1: segs[-1]['U'][1] = max(segs[-1]['U'][1], f['L'])
+    segs[0]['U'][0] = min(segs[0]['U'][0], ua); segs[-1]['U'][1] = max(segs[-1]['U'][1], ub); return [s for s in segs if min(s['U'][1], ub) - max(s['U'][0], ua) > 0.02]
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--dump', required=True); ap.add_argument('--work', required=True); ap.add_argument('--readings', required=True); ap.add_argument('--signs', default=os.path.join(REPO, 'models/taipei/street/signs.json'))
     ap.add_argument('--out', default=os.path.join(REPO, 'models/taipei')); ap.add_argument('--facts', default=os.path.join(REPO, 'data/street_facts')); ap.add_argument('--tiles'); a = ap.parse_args()
@@ -108,25 +122,19 @@ def main():
         b = B.get(key)
         if not b: stat['building gone from the dump'] += 1; continue
         if todo and b['tile'] not in todo: continue
-        ring, inner = b['ring'], b.get('inner'); n = len(ring); fl = by_key.get(key, []); read = {i: R[i] for i, _ in fl if usable(R.get(i))}; main = max(read, key=lambda i: fronts[i]['L'], default=None)
+        ring = b['ring']; n = len(ring); fl = by_key.get(key, []); read = {i: R[i] for i, _ in fl if usable(R.get(i))}; main = max(read, key=lambda i: fronts[i]['L'], default=None)
         for i in range(n):
             (ax, ay), (bx, by) = ring[i], ring[(i + 1) % n]; L = math.hypot(bx - ax, by - ay)
             if L < 0.25: continue
-            nx, ny = (by - ay) / L, -(bx - ax) / L; best = None
-            for fi, f in fl:
-                d = nx * f['n'][0] + ny * f['n'][1]; off = (ax + bx) / 2 * f['n'][0] + (ay + by) / 2 * f['n'][1] - (f['o'][0] * f['n'][0] + f['o'][1] * f['n'][1]); um = ((ax + bx) / 2 - f['o'][0]) * f['u'][0] + ((ay + by) / 2 - f['o'][1]) * f['u'][1]
-                if d > 0.82 and off > -9 and -1.5 < um < f['L'] + 1.5 and (best is None or d > best[0]): best = (d, fi, f)
+            nx, ny = (by - ay) / L, -(bx - ax) / L; best = front_at(ring, i, fl)
             hit = any(math.hypot(p[0] - ax, p[1] - ay) < .05 and math.hypot(q[0] - bx, q[1] - by) < .05 for p, q in seen[key])
             if not hit and not (best and L > 0.4): continue  # not seen by anyone and not part of a front that is
             mx, my = (ax + bx) / 2, (ay + by) / 2; yg = float(dem(mx, my)); top = b['top']; H = top - yg; sd = seed(key, i); src = 'guess'; r = None
             if best and best[1] in read:
-                fi, f = best[1], best[2]; r = read[fi]; ua = (ax - f['o'][0]) * f['u'][0] + (ay - f['o'][1]) * f['u'][1]; ub = ua + L * (f['u'][0] * (bx - ax) + f['u'][1] * (by - ay)) / L; segs = [norm_seg(s, 0) for s in r['segs']]; src = 'read'
+                fi, f = best[1], best[2]; r = read[fi]; ua, ub = along(ring, i, f); segs = [norm_seg(s, 0) for s in r['segs']]; src = 'read'
                 for s in segs:
                     if s['rows']: s['rows'] = known(s['rows']) or guess(b, mx, my, s['U'][1] - s['U'][0], H, sd)['rows']
-                for s, t in zip(segs, segs[1:]): m = (s['U'][1] + t['U'][0]) / 2; s['U'][1] = t['U'][0] = m  # parts touch
-                if segs[0]['U'][0] < 4 or len(segs) == 1: segs[0]['U'][0] = min(segs[0]['U'][0], 0.0)
-                if segs[-1]['U'][1] > f['L'] - 4 or len(segs) == 1: segs[-1]['U'][1] = max(segs[-1]['U'][1], f['L'])
-                segs[0]['U'][0] = min(segs[0]['U'][0], ua); segs[-1]['U'][1] = max(segs[-1]['U'][1], ub); here = [s for s in segs if min(s['U'][1], ub) - max(s['U'][0], ua) > 0.02]
+                here = lay(segs, f, ua, ub)
             elif main: base_ = norm_seg(max(read[main]['segs'], key=lambda s: s['u'][1] - s['u'][0]), 0); here = [side(base_, L, H)]; ua, ub = 0.0, L; src = 'side'
             else: here = [guess(b, mx, my, L, H, seed(key))]; ua, ub = 0.0, L
             parts, shops = [], []
@@ -144,7 +152,7 @@ def main():
                     if hi - lo > 0.05: shops.append([k, r2(lo - ua), r2(hi - ua)])
             if not parts: continue
             pr = [((p[0] - ax) * nx + (p[1] - ay) * ny) for p in ring]; w = {'a': [r2(ax), r2(ay)], 'b': [r2(bx), r2(by)], 'z': [r2(b['base']), r2(yg), r2(top)], 'd': r2(min(30, -min(pr))), 'q': sd, 's': parts, 'h': shops}
-            if inner and b['arcade'] and b['street'][i] and L >= 3: w['i'] = [r2(v) for q in (inner[i], inner[(i + 1) % n]) for v in q]
+            if str(i) in b['shop']: w['i'] = [r2(v) for v in b['shop'][str(i)]]  # the shops stand back behind an arcade
             tiles[b['tile']]['walls'].append(w); edges_out[key].append(i); stat[src] += 1; report.setdefault(key, []).append([i, src] + ([best[1]] if src == 'read' else []))
     # ---- the signs of the read fronts
     for key in sorted(k for k in {q.split('#')[0] for q in edges_out}):
@@ -168,7 +176,8 @@ def main():
                 if kind != 'roof' and z1 > H + 1: z0 -= z1 - H - 0.2; z1 = H + 0.2
                 z0 = max(z0, 2.3 if kind == 'blade' else 0.6); h = max(0.35, z1 - z0); (ax, ay), (bx, by) = ring[i], ring[(i + 1) % n]; dx, dy = (bx - ax) / L, (by - ay) / L
                 off = 0.0; arc = next((q for q in tiles[b['tile']]['walls'] if q['a'] == [r2(ax), r2(ay)] and q['b'] == [r2(bx), r2(by)]), None)
-                if arc and 'i' in arc and kind != 'blade' and z1 < arc['s'][0]['g'] - .5: off = -2.95  # under the arcade: on the shop's own front
+                if arc and 'i' in arc and kind != 'blade' and z1 < arc['s'][0]['g'] - .5:  # under the arcade: on the shop's own front, which can be shorter than the wall, and clear of the walls at its ends
+                    i_ = arc['i']; off = r2(0.05 - abs((i_[0] - ax) * nx + (i_[1] - ay) * ny)); lo, hi = (max(0, (i_[0] - ax) * dx + (i_[1] - ay) * dy), min(L, (i_[2] - ax) * dx + (i_[3] - ay) * dy)); m = 0.1 if hi - lo > 1 else 0; lo += m; hi -= m; w = min(w, hi - lo); u_ = min(max(u_, lo + w / 2), hi - w / 2)
                 tiles[b['tile']]['signs'].append({'k': kind, 'a': cell['page'], 'uv': cell['uv'], 'p': [r2(ax + dx * u_), r2(ay + dy * u_)], 'd': [round(dx, 4), round(dy, 4)], 'z': r2(float(dem(x, y)) + z0), 'w': r2(w), 'h': r2(h), **({'o': off} if off else {})}); stat['signs'] += 1
     # ---- the look of every other wall in the city
     looks = {}; import numpy as np
