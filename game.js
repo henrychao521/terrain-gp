@@ -750,7 +750,7 @@ function farShadow(x, y, z) {
 // time of day and weather: sun, sky, fog, exposure, street-lamp pools, headlight, rain, wet asphalt and grip
 const ATMO = { tod: 'day', rain: false, cloud: false, grip: 1 }; // cloud: overcast
 const ATMO_P = {
-  day: { dir: [-0.45, 0.62, 0.38], sun: 0xffeccf, si: 3.0, hs: 0xdadfe4, hg: 0x968e80, hi: 1.12, hor: [0.78, 0.84, 0.9], zen: [0.13, 0.29, 0.62], fog: 0.00042, exp: 0.95, cl: 1, glow: 1, bloom: 0.2, lum: 1, night: 0, veil: 0.75, sg: 1.35 }, // veil, sg: the dry day sky as a camera sees it (measured against Taipei street photos: L* 85, chroma 5.5; ours was 69, 14.9)
+  day: { dir: [-0.45, 0.62, 0.38], sun: 0xffeccf, si: 3.0, hs: 0xdadfe4, hg: 0x968e80, hi: 1.12, hor: [0.78, 0.84, 0.9], zen: [0.13, 0.29, 0.62], fog: 0.00042, exp: 0.95, cl: 1, glow: 1, bloom: 0.2, lum: 1, night: 0, veil: 0.75, sg: 1.45 }, // veil, sg: the dry day sky as a camera sees it (measured against Taipei street photos: L* 85, chroma 5.5; ours was 69, 14.9)
   dusk: { dir: [-0.8, 0.11, 0.45], sun: 0xffa463, si: 1.8, hs: 0xa3a5c0, hg: 0x7a6250, hi: 1.6, hor: [0.98, 0.6, 0.4], zen: [0.12, 0.15, 0.36], fog: 0.00022, exp: 1.0, cl: 0.8, glow: 1, bloom: 0.32, lum: 0.75, night: 0.4 },
   night: { dir: [0.3, 0.72, -0.25], sun: 0x9fb4e6, si: 0.3, hs: 0x34435f, hg: 0x5a4a3a, hi: 1.5, hor: [0.05, 0.07, 0.12], zen: [0.008, 0.012, 0.035], fog: 0.0002, exp: 1.15, cl: 0.1, glow: 0.12, bloom: 0.45, lum: 0.12, night: 1 },
 };
