@@ -341,7 +341,7 @@ function finishCity(M) {
 function loadTaipei() {
   if (CITY.taipei) return Promise.resolve(CITY.taipei);
   const get = u => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
-  return Promise.all([get('data/taipei.json'), get('data/taipei_osm.json').catch(() => null), get('models/taipei/tiles.json').catch(() => null), loadProps(), loadTreeAtlas(), get('data/skyline.json').catch(() => null), loadPacks(), get('models/taipei/footprints.json').catch(() => null), get('data/street_facts/xsec.json').catch(() => null), get('data/street_facts/canopy.json').catch(() => null), get('data/street_facts/footbridges.json').catch(() => null)]).then(([d, o, tl, , , sky, packs, fp, xsec, canopy, foot]) => {
+  return Promise.all([get('data/taipei.json'), get('data/taipei_osm.json').catch(() => null), get('models/taipei/tiles.json').catch(() => null), loadProps(), loadTreeAtlas(), get('data/skyline.json').catch(() => null), loadPacks(), get('models/taipei/footprints.json').catch(() => null), get('data/street_facts/xsec.json').catch(() => null), get('data/street_facts/canopy.json').catch(() => null), get('data/street_facts/footbridges.json').catch(() => null), window.TGPPark ? TGPPark.load() : null]).then(([d, o, tl, , , sky, packs, fp, xsec, canopy, foot]) => {
     if (o && canopy) { const cr = new Map(canopy.crown.map(c => [c[0] + ',' + c[1], c])); // crowns measured in the street photos, and trees the survey does not list
       o.trees = o.trees.map(t => { const c = cr.get(t[0] + ',' + t[1]); return c ? [t[0], t[1], t[2], t[3] || 0, c[2], c[3]] : t; }).concat(canopy.add.map(a => [a[0], a[1], 0, a[2], a[3], a[4]])); }
     if (o && foot && foot.trees) o.trees = o.trees.concat(foot.trees.map(a => [a[0], a[1], 0, a[2], a[3], a[4]])); // the row in front of the roofed walkway, as the photos show it
@@ -776,7 +776,7 @@ function applyAtmo() {
   renderer.toneMappingExposure = P.exp * (oc ? CAL.exp : 1); if (POST.bloom) POST.bloom.strength = P.bloom; SKYLINE_U.lum.value = P.lum;
   headlight.intensity = P.night > 0.3 || r ? 2.2 + 2 * P.night : 0;
   if (window.TGPLamps) TGPLamps.setNight(P.night); if (PROPS && PROPS.street_lamp) for (const { m } of PROPS.street_lamp) if (m.emissive && m.emissive.r > 0.5) m.emissiveIntensity = 1 + 5 * P.night; // the lamp heads themselves
-  if (W.asphalt) { W.asphalt.roughness = r ? 0.42 : 0.8; W.asphalt.envMapIntensity = r ? 0.75 : 0.2; W.asphalt.color.setScalar(r ? 0.5 : 1); W.asphalt.normalScale.setScalar(r ? 0.1 : 0.16); } // wet: darker, smoother, softer grain
+  if (W.asphalt) { W.asphalt.roughness = r ? 0.42 : 0.8; W.asphalt.envMapIntensity = r ? 0.75 : 0.2; W.asphalt.color.setRGB(...(W.real ? [0.93, 0.99, 1.08] : [1, 1, 1])).multiplyScalar(r ? 0.5 : 1); /* Taipei: in the sun the photos' roads are a neutral to bluish grey, ours were 11 to 20 levels redder than blue */ W.asphalt.normalScale.setScalar(r ? 0.1 : 0.16); } // wet: darker, smoother, softer grain
   if (W.lineMesh) W.lineMesh.material.opacity = 0.45 * (1 - 0.4 * P.night); // the unlit guide would glare at night
   RAIN.mesh.visible = r; facadeLight(); if (window.TGPLife) TGPRoadCar.NIGHT.value = TGPLife.NIGHT.value = Math.max(P.night || 0, r ? 0.35 : 0); if (window.TGPStreet) TGPStreet.setLight({ night: P.night, cal: CAL.street });
   const grip = r ? 0.72 : 1; if (grip !== ATMO.grip) { ATMO.grip = grip; if (W.n) { buildProfile(); analyzeCorners(); } }
@@ -1174,7 +1174,7 @@ function buildWorld() {
   applyAtmo(); // wet asphalt, lamp pools and fog for the new world
   drawMinimapBase();
   $('#trkLen').textContent = (len / 1000).toFixed(3) + ' km';
-  W.credit = W.city ? '© OpenStreetMap contributors' + (M.id === 'taipei' ? ' · 內政部 DEM · 臺北市 3D 建物' + (W.activeTiles && W.activeTiles.length ? ' · 建物貼圖 AI 生成 · 沿街立面、招牌與部分外牆貼圖取自 Mapillary 貢獻者照片（CC BY-SA 4.0，名單見 models/taipei/street/photo/CREDITS.md）' : '') + (/公園路燈/.test(M.credits || '') ? ' · 行道樹：臺北市公園處' : '') + (TREE_ATLAS ? ' · 樹葉取自 Mapillary 貢獻者照片（CC BY-SA 4.0，名單見 models/props/leaves/CREDITS.md） · 柏油貼圖 AI 生成' : '') : '') : ''; hudCredit();
+  W.credit = W.city ? '© OpenStreetMap contributors' + (M.id === 'taipei' ? ' · 內政部 DEM · 臺北市 3D 建物' + (W.activeTiles && W.activeTiles.length ? ' · 建物貼圖 AI 生成 · 沿街立面、招牌與部分外牆貼圖取自 Mapillary 貢獻者照片（CC BY-SA 4.0，名單見 models/taipei/street/photo/CREDITS.md）' : '') + (/公園路燈/.test(M.credits || '') ? ' · 行道樹：臺北市公園處' : '') + (W.M.park ? ' · 停車格位：臺北市停車管理工程處' : '') + (TREE_ATLAS ? ' · 樹葉取自 Mapillary 貢獻者照片（CC BY-SA 4.0，名單見 models/props/leaves/CREDITS.md） · 柏油貼圖 AI 生成' : '') : '') : ''; hudCredit();
 }
 
 // 「初階：較寬的轉彎區域」 (setup.wideCorners): at every sharp corner (radius under 45 m) the barrier on the outside moves out
@@ -1386,7 +1386,8 @@ function buildTaipeiStreet(grp, ribbon, S) {
     if (signal) stops.push(k0);
   }
   // stop line and scooter waiting box before each signalised crossing (traffic runs along +k, keeps right = negative lateral)
-  const boxes = [];
+  // before a stop line: lane lines turn solid (no lane change), a straight arrow in every lane, the speed limit in yellow further back
+  const boxes = [], solid = new Uint8Array(n), ahead = [], turns = (W.corners || []).filter(c => c.deg >= 45), nearX = near.slice(), clearBack = []; // nearX: before the boxes add theirs; clearBack: metres back from a stop line to the next crossing
   for (const k0 of stops) {
     const kb = (k0 - Math.round(4.5 / ds) + n) % n, ks = (kb - Math.round(0.5 / ds) + n) % n, hr = W.hwR[kb], half = W.two[kb] ? 0 : W.hwL[kb];
     mark(ks, 0.5, -hr + 0.3, half - 0.2, P.white); // stop line across our side of the road
@@ -1395,19 +1396,66 @@ function buildTaipeiStreet(grp, ribbon, S) {
     mark(kb, 4.1, bx0, bx0 + 0.15, P.white); mark(kb, 4.1, bx1 - 0.15, bx1, P.white);
     boxes.push([(kb + Math.round(2 / ds)) % n, (bx0 + bx1) / 2, bx1 - bx0]);
     for (let o = -Math.round(10 / ds); o <= 0; o++) near[(kb + o + n) % n] = 1;
+    let own = true, free = 60; for (let o = 0; o <= Math.round(60 / ds); o++) { const q = (ks - o + n) % n; if (!nearX[q]) own = false; else if (!own) { free = o * ds; break; } if (own && o * ds > 1 && crossList.some(v => { const d = Math.abs(v - q), e = Math.abs(v - k0); return Math.min(e, n - e) * ds > 6 && Math.min(d, n - d) * ds < 4; })) { free = o * ds; break; } }
+    for (let o = Math.round(1 / ds); o <= Math.round(26 / ds) && o * ds < free; o++) solid[(ks - o + n) % n] = 1; clearBack[ks] = free;
+    if (!turns.some(t => (t.entry - ks + n) % n * ds < 60 || (ks - t.entry + n) % n <= (t.exit - t.entry + n) % n)) ahead.push(ks); // a turn of the circuit has its own arrows (cornerMarkers)
   }
+  // a one-way half with the opposite carriageway beside it has its left edge line in yellow (設置規則 §149: both sides of a divider between opposing traffic)
+  const facing = new Uint8Array(n), divs = [new Uint8Array(n), new Uint8Array(n)], G0 = W.roadGrid; // divs: any carriageway alongside, per side
+  if (G0) for (const sd of [1, -1]) for (let k = 0; k < n; k += 3) { if (W.two[k] || onDeck(k)) continue; const hs = sd > 0 ? W.hwL[k] : W.hwR[k], tx = -W.lz[k], tz = W.lx[k]; let v = 0;
+    for (let t = hs + 1.5; t <= hs + 24 && !v; t += 1) { const x = X[k] + W.lx[k] * t * sd, z = Z[k] + W.lz[k] * t * sd; if (inBuilding(x, z, 0)) break; const a0 = Math.floor(x / G0.cs), b0 = Math.floor(z / G0.cs);
+      for (let a = a0 - 1; a <= a0 + 1 && !v; a++) for (let b = b0 - 1; b <= b0 + 1 && !v; b++) { const l = G0.grid.get(a + ',' + b); if (l) for (let e = 0; e < l.length; e += 2) { const r = W.M.roads[l[e]], i = l[e + 1]; if (!r.one) continue;
+        const x0 = r.p[i], z0 = r.p[i + 1], dx = r.p[i + 2] - x0, dz = r.p[i + 3] - z0, L = Math.hypot(dx, dz) || 1, f = clamp(((x - x0) * dx + (z - z0) * dz) / (L * L), 0, 1); if (Math.abs(dx * tx + dz * tz) / L > 0.94 && Math.hypot(x - x0 - dx * f, z - z0 - dz * f) < (r.w || 6) / 2) { v = dx * tx + dz * tz < 0 ? 1 : 2; break; } } } }
+    if (v) for (let q = 0; q < 3; q++) { divs[sd > 0 ? 0 : 1][(k + q) % n] = 1; if (v === 1 && sd > 0) facing[(k + q) % n] = 1; } }
+  for (let k = 0; k < n; k++) if (!facing[k]) { let a = 0, b = 0; for (let q = 1; q <= 20 / ds; q++) { a |= facing[(k - q + n) % n] === 1; b |= facing[(k + q) % n] === 1; } if (a && b && !W.two[k]) facing[k] = 2; } // short holes at openings of the divider
+  W.facing = facing;
+  // the street's cross-section from OpenStreetMap: a parallel carriageway (the other half of a dual road, or a slow lane) a few
+  // metres beyond the kerb means a divider island lies between: planted, with a clipped hedge, not a paved sidewalk
+  const median = sd => { const m = new Float32Array(n), G = W.roadGrid; if (!G) return m;
+    for (let k = 0; k < n; k++) { if (onDeck(k)) continue; const hs = sd > 0 ? W.hwL[k] : W.hwR[k], tx = -W.lz[k], tz = W.lx[k];
+      for (let t = hs + 1.5; t <= hs + 14 && !m[k]; t += 0.5) { const x = X[k] + W.lx[k] * t * sd, z = Z[k] + W.lz[k] * t * sd, cx0 = Math.floor(x / G.cs), cz0 = Math.floor(z / G.cs); let hit = false;
+        // a segment is filed under the cell of its midpoint only: look in the 3×3 neighbourhood (as realWidths does), or a segment longer than a cell is missed
+        for (let ca = -1; ca <= 1 && !hit; ca++) for (let cb = -1; cb <= 1 && !hit; cb++) { const lst = G.grid.get((cx0 + ca) + ',' + (cz0 + cb)); if (!lst) continue;
+        for (let e = 0; e < lst.length; e += 2) { const r = W.M.roads[lst[e]], i = lst[e + 1], x0 = r.p[i], z0 = r.p[i + 1], dx = r.p[i + 2] - x0, dz = r.p[i + 3] - z0, l2 = dx * dx + dz * dz || 1, l = Math.sqrt(l2);
+          if (Math.abs(dx * tx + dz * tz) / l < 0.94) continue; // not parallel
+          const nb = nm => (nm || '').replace(/[一二三四五六七八九十]+段$/, ''); if (r.n && W.rname[k] && nb(r.n) !== nb(W.rname[k])) continue; // the other half of our own road only
+          const f = clamp(((x - x0) * dx + (z - z0) * dz) / l2, 0, 1), d = Math.hypot(x - x0 - dx * f, z - z0 - dz * f);
+          const f0 = clamp(((X[k] - x0) * dx + (Z[k] - z0) * dz) / l2, 0, 1); if (Math.hypot(X[k] - x0 - dx * f0, Z[k] - z0 - dz * f0) < hs + 1) continue; // our own street
+          if (d < (r.w || 6) / 2) { let clear = true; for (let u = hs + 0.5; u < t && clear; u += 1) { const ux = X[k] + W.lx[k] * u * sd, uz = Z[k] + W.lz[k] * u * sd; if (inBuilding(ux, uz, 0)) clear = false; }
+            if (clear) { m[k] = t - hs; (W.medHits ||= []).push([sd, k, r.n || '', r.w, +(t - hs).toFixed(1)]); } else t = 1e9; hit = true; break; } } } } } // a building in between: a street behind a block, not a divider
+    for (let k = 0; k < n; ) { if (!m[k]) { k++; continue; } let e = k; while (e < n && m[e]) e++; if ((e - k) * W.ds < 25) m.fill(0, k, e); else if (m.slice(k, e).reduce((a, b) => a + b, 0) / (e - k) < 1.8) m.fill(1.5, k, e); k = e; } // no scraps; a narrow divider is a 1.2 m strip: a 3.5 m sidewalk would lie on the other carriageway
+    return m; };
+  W.medHits = []; W.hedgeTris = 0; W.walk = [null, null]; W.medL = median(1); W.medR = median(-1);
+  // parking spaces beside the circuit (parking.js): bay[side][k] = 1 where they lie on the carriageway
+  const bay = [new Uint8Array(n), new Uint8Array(n)], park = window.TGPPark && TGPPark.open(W.M), bayLines = []; if (park) { const c = { W, edge: (x, z) => gridSample(W.dist, x, z) - gridSample(W.hwGrid, x, z), nearest: nearestSample };
+    for (const o of [...park.cars, ...park.scooters]) if (o.road && c.edge(o.x, o.z) < 1) { const l = TGPPark.atLoop(c, o); if (!l || onDeck(l.k) || crossList.some(k => Math.min(Math.abs(k - l.k), n - Math.abs(k - l.k)) * ds < 7)) continue; if (o.k || W.roam) bayLines.push([o, l]); else continue; const m = Math.ceil((o.k ? 3 : 0.8) / ds); for (let q = -m; q <= m; q++) bay[l.sd > 0 ? 0 : 1][(l.k + q + n) % n] = 1; } }
+  // red (no stopping) and yellow (no parking) paint on the kerbs, 設置規則 §168, §169: 1 red, 2 yellow. No open data says which is where, so: red within 10 m of a crossing, bare beside
+  // parking spaces and dividers, else street by street in the shares the street photos show (about 45 % red, 35 % yellow)
+  W.kerbPaint = [1, -1].map((sd, q) => { const c = new Uint8Array(n), md = sd > 0 ? W.medL : W.medR; let left = 0, v = 0, i = 0; for (let k = 0; k < n; k++) { if ((left -= ds) <= 0) { const h = Math.abs(Math.sin((++i * 12.9898 + sd * 4.1 + n * 0.37)) * 43758.5453) % 1; left = 25 + (h * 7919 % 1) * 70; v = h < 0.45 ? 1 : h < 0.8 ? 2 : 0; } c[k] = v; }
+    for (const k0 of crossList) for (let o = -Math.round(12 / ds); o <= Math.round(12 / ds); o++) c[(k0 + o + n) % n] = 1; for (let k = 0; k < n; k++) if (bay[q][k] || md[k] || divs[q][k] || onDeck(k)) c[k] = 0; return c; });
   // lane lines: edge lines, double yellow centre on two-way streets, dashed lane dividers, slow-lane line for scooters
   for (let r = 0; r < n; r++) {
     const hl = W.hwL[r], hr = W.hwR[r], two = W.two[r], ln = Math.max(1, W.lanes[r] || Math.round((hl + hr) / 3.4)), main = hl + hr >= 11;
-    if (!W.roam || !sideStreetAt(X[r] + W.lx[r] * (hl + 0.8), Z[r] + W.lz[r] * (hl + 0.8), -W.lz[r], W.lx[r])) quad(r, hl - 0.35, hl - 0.2, P.white);
-    if (!W.roam || !sideStreetAt(X[r] - W.lx[r] * (hr + 0.8), Z[r] - W.lz[r] * (hr + 0.8), -W.lz[r], W.lx[r])) quad(r, -hr + 0.2, -hr + 0.35, P.white);
-    if (near[r]) continue;
+    if (!W.roam || !sideStreetAt(X[r] + W.lx[r] * (hl + 0.8), Z[r] + W.lz[r] * (hl + 0.8), -W.lz[r], W.lx[r])) if (facing[r] || !W.kerbPaint[0][r] && !bay[0][r]) quad(r, hl - 0.35, hl - 0.2, facing[r] ? P.yellow : P.white);
+    if (!W.roam || !sideStreetAt(X[r] - W.lx[r] * (hr + 0.8), Z[r] - W.lz[r] * (hr + 0.8), -W.lz[r], W.lx[r])) if (!W.kerbPaint[1][r] && !bay[1][r]) quad(r, -hr + 0.2, -hr + 0.35, P.white); // no edge line where the kerb is painted
+    if (near[r] && !solid[r]) continue;
     const curb = main ? 1.6 : 0, [pl, pr] = W.roam ? TGPRoam.band(X[r], Z[r], -W.lz[r], W.lx[r]) : [0, 0], cl = pl || curb, cr = pr || curb, cc = (pr - pl) / 2; // free driving: parking bays at the kerb, the lanes beside them
     if (two) { quad(r, cc - 0.2, cc - 0.08, P.yellow); quad(r, cc + 0.08, cc + 0.2, P.yellow); }
     const dirs = two ? [[-hr + cr, cc - 0.2, Math.max(1, Math.round(ln / 2))], [cc + 0.2, hl - cl, Math.max(1, Math.round(ln / 2))]] : [[-hr + cr, hl - pl, ln]];
-    for (const [a, b, m] of dirs) for (let j = 1; j < m; j++) if (dash(r)) { const t = a + (b - a) * j / m; quad(r, t - 0.07, t + 0.07, P.white); }
-    if (main) { if (!pr) quad(r, -hr + curb - 0.08, -hr + curb + 0.08, P.white); if (two && !pl) quad(r, hl - curb - 0.08, hl - curb + 0.08, P.white); }
+    for (const [a, b, m] of dirs) for (let j = 1; j < m; j++) if (dash(r) || solid[r] && b === dirs[0][1]) { const t = a + (b - a) * j / m; quad(r, t - 0.07, t + 0.07, P.white); }
+    if (main) { if (!pr && !bay[1][r]) quad(r, -hr + curb - 0.08, -hr + curb + 0.08, P.white); if (two && !pl && !bay[0][r]) quad(r, hl - curb - 0.08, hl - curb + 0.08, P.white); }
   }
+  // lanes of our side at sample k: [centre, width]
+  const lanesAt = k => { const hl = W.hwL[k], hr = W.hwR[k], two = W.two[k], ln = Math.max(1, W.lanes[k] || Math.round((hl + hr) / 3.4)), main = hl + hr >= 11, [pl, pr] = W.roam ? TGPRoam.band(X[k], Z[k], -W.lz[k], W.lx[k]) : [0, 0], cc = (pr - pl) / 2;
+    const a = -hr + (pr || (main ? 1.6 : 0)), b = two ? cc - 0.2 : hl - pl, m = two ? Math.max(1, Math.round(ln / 2)) : ln; return Array.from({ length: m }, (_, j) => [a + (b - a) * (j + 0.5) / m, (b - a) / m]); };
+  const limits = [], atX = k => crossList.some(v => { const d = Math.abs(v - k); return Math.min(d, n - d) * ds < 2.2; }), over = [0, 0]; for (let k = 0; k < n; k++) if (solid[k] && atX(k)) over[0]++; for (const ks of ahead) for (const [back, what] of [[7, 0], [38, 0], [52, 1]]) { const k = (ks - Math.round(back / ds) + n) % n; if (onDeck(k) || (near[k] || near[(k - Math.round(5 / ds) + n) % n]) && back > 10 || back < 10 && clearBack[ks] < 13.5 || turns.some(t => (k - t.entry + n) % n <= (t.exit - t.entry + n) % n) || W.hwL[k] + W.hwR[k] < 7) continue;
+    const L = lanesAt(k); for (let o = 0; o * ds < 5; o++) if (atX((k - o + n) % n)) { over[1]++; break; } if (what) { if (L.length > 1) for (const [t] of L) limits.push([k, t]); continue; }
+    for (const [t, w] of L) { if (w < 2.2) continue; const fx = -W.lz[k], fz = W.lx[k], b = pos.length / 3; // 5 m long, as wide as 指向線 are painted
+      for (const [f, l] of [[-5, -0.08], [-5, 0.08], [-1.9, 0.08], [-1.9, -0.08], [-2.1, -0.42], [-2.1, 0.42], [0, 0]]) { const x = X[k] + W.lx[k] * (t + l) + fx * f, z = Z[k] + W.lz[k] * (t + l) + fz * f; pos.push(x, Sq(x, z, k) + 0.075, z); col.push(P.white.r, P.white.g, P.white.b); }
+      idx.push(b, b + 1, b + 2, b, b + 2, b + 3, b + 4, b + 5, b + 6); } }
+  if (!W.roam) for (const [o, l] of bayLines) { const k = l.k, fx = -W.lz[k], fz = W.lx[k], ox = W.lx[k] * l.sd, oz = W.lz[k] * l.sd, bar = (f0, f1, t0, t1) => { const b = pos.length / 3; for (const [f, t] of [[f0, t0], [f1, t0], [f0, t1], [f1, t1]]) { const x = l.x + fx * f + ox * t, z = l.z + fz * f + oz * t; pos.push(x, Sq(x, z, k) + 0.076, z); col.push(P.white.r, P.white.g, P.white.b); } idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); }; // t: towards the kerb. Free driving draws its own (roam.js)
+    const h = o.p / 2, d = o.k ? 1.05 : 1; bar(-h, h, -d, -d + 0.09); bar(-h, -h + 0.09, -d, d); bar(h - 0.09, h, -d, d); }
+  W.marks = { bays: bayLines.length, red: W.kerbPaint.map(c => c.reduce((a, v) => a + (v === 1), 0)), yellow: W.kerbPaint.map(c => c.reduce((a, v) => a + (v === 2), 0)), arrows: ahead.length, limits: limits.length, over, /* solid lines and arrows on a zebra: none */ facing: facing.reduce((a, v) => a + (v ? 1 : 0), 0) };
   const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); pg.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); pg.setIndex(idx); pg.computeVertexNormals();
   const paint = new THREE.Mesh(pg, wornPaint(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 })));
   paint.receiveShadow = true; grp.add(paint);
@@ -1427,36 +1475,25 @@ function buildTaipeiStreet(grp, ribbon, S) {
     const tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.Float32BufferAttribute(tp, 3)); tg.setAttribute('uv', new THREE.Float32BufferAttribute(tu, 2)); tg.setIndex(ti); tg.computeVertexNormals();
     grp.add(new THREE.Mesh(tg, new THREE.MeshStandardMaterial({ map: tex, transparent: true, depthWrite: false, roughness: 0.6, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -10 })));
   }
+  if (limits.length) { // 50 km/h, the limit of Taipei's main streets
+    const tex = canvasTex(128, 256, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = '#e2a21c'; g.font = '700 110px "Arial Narrow", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.setTransform(1, 0, 0, 2.3, 0, 0); g.fillText('50', w / 2, h / 4.6); g.setTransform(1, 0, 0, 1, 0, 0); }, true, false);
+    const tp = [], tu = [], ti = []; for (const [k, t] of limits) { const fx = -W.lz[k], fz = W.lx[k], b = tp.length / 3; for (const [u, v] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const lat = t + (0.5 - u) * 1.3, f = (v - 0.5) * 2.6, x = X[k] + W.lx[k] * lat + fx * f, z = Z[k] + W.lz[k] * lat + fz * f; tp.push(x, Sq(x, z, k) + 0.08, z); tu.push(u, v); } ti.push(b, b + 2, b + 1, b + 1, b + 2, b + 3); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(tp, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(tu, 2)); g.setIndex(ti); g.computeVertexNormals();
+    grp.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: tex, transparent: true, depthWrite: false, roughness: 0.6, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -10 })));
+  }
   // kerbs and sidewalks, open where a side street joins or another part of the circuit runs alongside
   const open = side => { const o = new Uint8Array(n);
     for (let k = 0; k < n; k++) { const hs = side > 0 ? W.hwL[k] : W.hwR[k], t = (hs + 1.8) * side, x = X[k] + W.lx[k] * t, z = Z[k] + W.lz[k] * t;
       if (onDeck(k) || sideStreetAt(x, z, -W.lz[k], W.lx[k]) || gridSample(W.dist, x, z) < hs + 1.2) o[k] = 1; }
     const c = o.slice(); for (let k = 0; k < n; k++) if (c[k]) for (let q = -2; q <= 2; q++) o[(k + q + n) % n] = 1; return o; };
   const walkM = new THREE.MeshStandardMaterial({ map: TEX.walk, color: calTint(new THREE.Color(1, 1, 1), 'walk'), roughness: 0.85, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
-  const kerbM = new THREE.MeshStandardMaterial({ color: lin(0xa7a49c), roughness: 0.8, side: THREE.DoubleSide });
+  const kerbM = new THREE.MeshStandardMaterial({ color: lin(0xa7a49c), roughness: 0.8, side: THREE.DoubleSide }), kerbPaintM = wornPaint(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }));
   // what lies beyond the kerb, read from street photos (data/street_facts/xsec.json): planted belt instead of paving where the photos show one
   const XS = W.M.xsec || [], belt = sd => { const g = new Uint8Array(n); if (!XS.length) return g;
     for (let k = 0; k < n; k++) { let bd = 45 * 45, hit = null; const fx = -W.lz[k], fz = W.lx[k];
       for (const r of XS) { const dx = r[0] - X[k], dz = r[1] - Z[k], d = dx * dx + dz * dz; if (d < bd && r[2] * fx + r[3] * fz > 0.6) { bd = d; hit = r; } }
       if (hit && hit[sd > 0 ? 4 : 5] === 'g') g[k] = 1; }
     return g; };
-  // the street's cross-section from OpenStreetMap: a parallel carriageway (the other half of a dual road, or a slow lane) a few
-  // metres beyond the kerb means a divider island lies between: planted, with a clipped hedge, not a paved sidewalk
-  const median = sd => { const m = new Float32Array(n), G = W.roadGrid; if (!G) return m;
-    for (let k = 0; k < n; k++) { if (onDeck(k)) continue; const hs = sd > 0 ? W.hwL[k] : W.hwR[k], tx = -W.lz[k], tz = W.lx[k];
-      for (let t = hs + 1.5; t <= hs + 14 && !m[k]; t += 0.5) { const x = X[k] + W.lx[k] * t * sd, z = Z[k] + W.lz[k] * t * sd, cx0 = Math.floor(x / G.cs), cz0 = Math.floor(z / G.cs); let hit = false;
-        // a segment is filed under the cell of its midpoint only: look in the 3×3 neighbourhood (as realWidths does), or a segment longer than a cell is missed
-        for (let ca = -1; ca <= 1 && !hit; ca++) for (let cb = -1; cb <= 1 && !hit; cb++) { const lst = G.grid.get((cx0 + ca) + ',' + (cz0 + cb)); if (!lst) continue;
-        for (let e = 0; e < lst.length; e += 2) { const r = W.M.roads[lst[e]], i = lst[e + 1], x0 = r.p[i], z0 = r.p[i + 1], dx = r.p[i + 2] - x0, dz = r.p[i + 3] - z0, l2 = dx * dx + dz * dz || 1, l = Math.sqrt(l2);
-          if (Math.abs(dx * tx + dz * tz) / l < 0.94) continue; // not parallel
-          const nb = nm => (nm || '').replace(/[一二三四五六七八九十]+段$/, ''); if (r.n && W.rname[k] && nb(r.n) !== nb(W.rname[k])) continue; // the other half of our own road only
-          const f = clamp(((x - x0) * dx + (z - z0) * dz) / l2, 0, 1), d = Math.hypot(x - x0 - dx * f, z - z0 - dz * f);
-          const f0 = clamp(((X[k] - x0) * dx + (Z[k] - z0) * dz) / l2, 0, 1); if (Math.hypot(X[k] - x0 - dx * f0, Z[k] - z0 - dz * f0) < hs + 1) continue; // our own street
-          if (d < (r.w || 6) / 2) { let clear = true; for (let u = hs + 0.5; u < t && clear; u += 1) { const ux = X[k] + W.lx[k] * u * sd, uz = Z[k] + W.lz[k] * u * sd; if (inBuilding(ux, uz, 0)) clear = false; }
-            if (clear) { m[k] = t - hs; (W.medHits ||= []).push([sd, k, r.n || '', r.w, +(t - hs).toFixed(1)]); } else t = 1e9; hit = true; break; } } } } } // a building in between: a street behind a block, not a divider
-    for (let k = 0; k < n; ) { if (!m[k]) { k++; continue; } let e = k; while (e < n && m[e]) e++; if ((e - k) * W.ds < 25) m.fill(0, k, e); else if (m.slice(k, e).reduce((a, b) => a + b, 0) / (e - k) < 1.8) m.fill(1.5, k, e); k = e; } // no scraps; a narrow divider is a 1.2 m strip: a 3.5 m sidewalk would lie on the other carriageway
-    return m; };
-  W.medHits = []; W.hedgeTris = 0; W.walk = [null, null]; W.medL = median(1); W.medR = median(-1);
   const hedgeM = new THREE.MeshStandardMaterial({ map: TEX.hedge, color: calTint(new THREE.Color(0.86, 0.6, 0.86), 'vegModel'), roughness: 0.95, side: THREE.DoubleSide });
   const beltM = new THREE.MeshStandardMaterial({ map: TEX.grass, color: lin(0x978f83), roughness: 0.95, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
   W.beltN = [0, 0];
@@ -1482,6 +1519,9 @@ function buildTaipeiStreet(grp, ribbon, S) {
       for (let r = 0; r <= n; r++) { const k = r % n, t = hs(k), x = X[k] + W.lx[k] * t, z = Z[k] + W.lz[k] * t, h = Hq(x, z); id[r] = push(x, h + 0.02, z, 0, 0, w); push(x, h + 0.17, z, 0, 1, w); }
       for (let r = 0; r < n; r++) if (keep(r)) I.push(id[r], id[r + 1], id[r] + 1, id[r] + 1, id[r + 1], id[r + 1] + 1); });
     const km = new THREE.Mesh(kg, kerbM); km.receiveShadow = true; grp.add(km);
+    { const c = W.kerbPaint[sd > 0 ? 0 : 1], pc = [null, lin(0xb23a2e), lin(0xd9a11e)]; // its face and the first 15 cm of its top
+      const g = ribbonGeo((push, I) => { for (let r = 0; r < n; r++) { if (!keep(r) || !c[r]) continue; const id = [r, (r + 1) % n].map(k => [[-0.012, 0.03], [-0.012, 0.176], [0.15, 0.176]].map(([t, y], i) => { const tt = hs(k) + sd * t, x = X[k] + W.lx[k] * tt, z = Z[k] + W.lz[k] * tt; return push(x, Hq(x, z) + y, z, r, i, pc[c[r]]); })); for (const i of [0, 1]) I.push(id[0][i], id[1][i], id[0][i + 1], id[0][i + 1], id[1][i], id[1][i + 1]); } });
+      if (g.index.count) { const m = new THREE.Mesh(g, kerbPaintM); m.receiveShadow = true; grp.add(m); } }
   }
 }
 // parks and lawns, traffic lights with street-name signs, and landmark buildings from OpenStreetMap
@@ -1624,7 +1664,9 @@ function buildClutter(grp, trees = []) {
   const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), eu = new THREE.Euler(), ps = new THREE.Vector3(), sc = new THREE.Vector3(1, 1, 1);
   const place = (im, i, x, z, yaw, y = 0) => { ps.set(x, Gr(x, z, 0.3) + y, z); eu.set(0, yaw, 0); q4.setFromEuler(eu); m4.compose(ps, q4, sc); im.setMatrixAt(i, m4); };
   const add = im => { im.userData.detail = true; im.receiveShadow = true; im.frustumCulled = false; grp.add(im); return im; }; // r128 culls an InstancedMesh by its base geometry at the origin
-  if (window.TGPKerb) { const rows = TGPKerb.build({ W, grp, extra: scoot, taken: S, trees, onDeck, H: Gq, coarse: COARSE || qLevel === 'low', free: clutterFree, shop: (x, z, ox, oz) => buildingBehind(x, z, ox, oz, 1, 8) }); S.push(...rows); }
+  const real = window.TGPPark && TGPPark.open(W.M) && TGPPark.setup({ W, grp, roam: W.roam, H: Hq, G: Gq, edge: (x, z) => gridSample(W.dist, x, z) - gridSample(W.hwGrid, x, z), nearest: nearestSample, inBld: (x, z) => inBuilding(x, z, 0), trees, taken: S.filter(s => s.kind !== 'scooter'), crossings: env.crossings, coarse: COARSE || qLevel === 'low' });
+  if (real) { CLUTTER.spots = S.filter(s => s.kind !== 'scooter').concat(real); if (window.TGPKerb) TGPKerb.clear(); } // the city's own scooter spaces instead of guessed rows
+  else if (window.TGPKerb) { const rows = TGPKerb.build({ W, grp, extra: scoot, taken: S, trees, onDeck, H: Gq, coarse: COARSE || qLevel === 'low', free: clutterFree, shop: (x, z, ox, oz) => buildingBehind(x, z, ox, oz, 1, 8) }); S.push(...rows); }
   else if (scoot.length && PROPS && PROPS.scooter) PROPS.scooter.forEach((part, pi) => {
     const im = new THREE.InstancedMesh(part.g, part.m, scoot.length); scoot.forEach(([x, z, yaw], i) => { place(im, i, x, z, yaw); if (pi === 0) im.setColorAt(i, SCOOTER_COLORS[(i * 5 + ((x * 3) | 0)) & 7]); }); add(im).castShadow = pi === 0;
   });
@@ -1863,7 +1905,7 @@ function tileInstances(js, M) {
     const n = a.length / 4; if (!n) continue;
     (Array.isArray(parts[k]) ? parts[k] : [parts[k]]).forEach((part, pi) => {
       const im = new THREE.InstancedMesh(part.g, part.m, n);
-      for (let i = 0; i < n; i++) { p.set(ox + a[i * 4] / 10, a[i * 4 + 2] / 10, oz - a[i * 4 + 1] / 10); if (k === 'scooter') { const g = Gq(p.x, p.z); if (Math.abs(p.y - g) < 0.4) p.y = g; } e.set(0, a[i * 4 + 3] / 10000, 0); q.setFromEuler(e); m.compose(p, q, sc); im.setMatrixAt(i, m); }
+      for (let i = 0; i < n; i++) { p.set(ox + a[i * 4] / 10, a[i * 4 + 2] / 10, oz - a[i * 4 + 1] / 10); if (k === 'scooter') { const g = Gq(p.x, p.z); if (Math.abs(p.y - g) < 0.4) p.y = g; if (window.TGPPark && TGPPark.taken(p.x, p.z)) p.y -= 60; } e.set(0, a[i * 4 + 3] / 10000, 0); q.setFromEuler(e); m.compose(p, q, sc); im.setMatrixAt(i, m); }
       if (k === 'scooter' && pi === 0) for (let i = 0; i < n; i++) { const h = a[i * 4] * 7 + a[i * 4 + 1] * 13; im.setColorAt(i, window.TGPKerb ? TGPKerb.COLORS[h & 15] : SCOOTER_COLORS[h & 7]); }
       im.castShadow = k !== 'cage' && k !== 'scooter'; im.receiveShadow = true; im.userData.tile = true; im.userData.detail = true; grp.add(window.TGPStreet ? TGPStreet.bound(im) : im); /* bound: r128 culls an InstancedMesh by one copy at the origin, which hid the arcade columns and parked scooters almost everywhere */
     });
@@ -2021,7 +2063,7 @@ function runLater(budgetMs) {
 }
 function updateTiles(dt) {
   if ((tileT -= dt) > 0) return; tileT = 0.3;
-  updateLods(); if (window.TGPKerb) TGPKerb.update(camera); if (W.roam && W.tiles) roamTiles(car.x, car.z);
+  updateLods(); if (window.TGPKerb) TGPKerb.update(camera); if (window.TGPPark) TGPPark.update(camera); if (W.roam && W.tiles) roamTiles(car.x, car.z);
   if (!W.tiles || !W.tiles.length) return;
   for (const T of W.tiles) {
     const near = Math.hypot(camera.position.x - T.cx, camera.position.z - T.cz) - T.r < detailR;
@@ -2115,7 +2157,7 @@ function buildMeshes() {
         }
       }
     });
-    const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, map: TEX.asphalt, roughness: 0.92, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
+    const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, map: TEX.asphalt, color: W.real ? new THREE.Color(0.93, 0.99, 1.08) : new THREE.Color(1, 1, 1), roughness: 0.92, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
     mesh.receiveShadow = true; grp.add(mesh);
   });
   // --- circuit ribbons
@@ -2355,7 +2397,7 @@ function buildMeshes() {
     taipeiScenery(grp);
     if (window.TGPFootbridge && W.M.foot) TGPFootbridge.build({ grp, data: W.M.foot, sx: W.sx, sz: W.sz, H: Hq, blocked: (x, z) => !clutterFree(x, z, 0.3) });
     if (W.M.occ && W.M.env) buildClutter(grp, street); // C: clutter at the crossings
-    if (W.M.occ && W.M.env && window.TGPLife) TGPLife.build({ noCars: W.roam, W, grp, spots: CLUTTER.spots, free: clutterFree, onDeck, edge: (x, z) => Math.abs(x) > W.sx / 2 - 5 || Math.abs(z) > W.sz / 2 - 5 ? -99 : gridSample(W.dist, x, z) - gridSample(W.hwGrid, x, z), H: Hq, G: Gq, Gr, coarse: COARSE || qLevel === 'low' }); // people and side-street cars
+    if (W.M.occ && W.M.env && window.TGPLife) TGPLife.build({ noCars: W.roam, inBld: (x, z) => inBuilding(x, z, 0), W, grp, spots: CLUTTER.spots, free: clutterFree, onDeck, edge: (x, z) => Math.abs(x) > W.sx / 2 - 5 || Math.abs(z) > W.sz / 2 - 5 ? -99 : gridSample(W.dist, x, z) - gridSample(W.hwGrid, x, z), H: Hq, G: Gq, Gr, coarse: COARSE || qLevel === 'low' }); // people and side-street cars
     if (W.M.skyline) skylineImpostors(grp, W.M.skyline);
     FACADE.promise = loadFacadePhotos(grp);
   }
@@ -4029,6 +4071,7 @@ function buildProfile() {
 const accelAt = v => clamp(SPEC.Pmax * 0.82 / (SPEC.m * Math.max(v, 4)), 0, 12.5) - 0.5 * 1.2 * aeroOf(0.5).CdA * v * v / SPEC.m;
 function clearOpponents() { RACE.cars.forEach(c => disposeModel(c.model)); RACE.cars = []; }
 function setupGrid() {
+  if (window.TGPPark) TGPPark.reset(); // scooters knocked over stand again
   clearOpponents(); $('#results').hidden = true;
   RACE.on = setup.mode === 'ai' || setup.mode === 'online'; RACE.done = false; RACE.finT = NaN;
   if (!RACE.on) { placeCar(3, 0); if (W.roam) { roamPlace(W.x[3], W.z[3], -W.lz[3], W.lx[3]); TGPRoam.reset(); } else if (CZ.on) { TGPCruise.reset(); car.psi = Math.atan2(-W.lx[3], -W.lz[3]); } return; }
@@ -4470,7 +4513,7 @@ function czApply(on) {
   if (W.n) { buildProfile(); analyzeCorners(); if (W.lineMesh) W.lineMesh.visible = !on && !W.roam && setup.lineGuide !== false; for (const e of W.edgeLines || []) e.material.opacity = on ? 0.3 : 0.95; if (PHYS.R && was !== key) physWorld(); }
 }
 function czAuto(b, quiet) {
-  CZ.auto = b; CZ.wantAuto = b; TGPCruise.reset(); if (W.roam) TGPRoam.reset(); ROAM.wait = false; if (!quiet) { banner(b ? '自動巡航' : '手動駕駛', 'info'); savePrefs(); }
+  CZ.auto = b; CZ.wantAuto = b; TGPCruise.reset(); if (W.roam) TGPRoam.reset(true); ROAM.wait = false; if (!quiet) { banner(b ? '自動巡航' : '手動駕駛', 'info'); savePrefs(); }
   document.body.classList.toggle('cz-auto', b); czUi();
 }
 function czLimit(d) { CZ.lim = clamp(CZ.lim + d, 20, 90); czUi(); savePrefs(); }
@@ -4664,7 +4707,7 @@ function frame(now) {
   else if (state.mode === 'menu0') { const t = now / 1000 * 0.08, R = 26; camera.position.set(car.x + Math.cos(t) * R, (car.y || 0) + 9, car.z + Math.sin(t) * R); camera.up.copy(UP); camera.lookAt(car.x, (car.y || 0) + 0.5, car.z); }
   else updateCamera(dt);
   if (window.TGP_CAM) { const c = window.TGP_CAM; camera.position.set(c.p[0], c.p[1], c.p[2]); camera.up.copy(UP); camera.lookAt(c.l[0], c.l[1], c.l[2]); if (c.fov && camera.fov !== c.fov) { camera.fov = c.fov; camera.updateProjectionMatrix(); } } // test hook: a fixed camera (street-photo comparison)
-  sky.position.copy(camera.position); SKY_U.time.value = now / 1000; updateTiles(dt); if (W.roam) TGPRoam.update(dt, car, CZ.on && CZ.auto); if (CZ.on && CZ.pit) czDash(dt); if (window.TGPLife) TGPLife.update(dt, camera);
+  sky.position.copy(camera.position); SKY_U.time.value = now / 1000; updateTiles(dt); if (W.roam) TGPRoam.update(dt, car, CZ.on && CZ.auto); if (CZ.on && CZ.pit) czDash(dt); if (window.TGPLife) TGPLife.update(dt, camera); if (window.TGPPark) TGPPark.update(camera, dt);
   if (RAIN.mesh.visible) { RAIN.u.time.value = now / 1000; RAIN.u.cam.value.copy(camera.position); }
   TEX.waterN.offset.set(now * 0.000011, now * 0.000006);
   shadowTick();

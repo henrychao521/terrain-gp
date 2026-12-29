@@ -15,6 +15,8 @@ Blender axes: x east, y north, z up, origin at the map centre; glTF export turns
 """
 import bpy, bmesh, json, math, base64, random, sys, os
 from mathutils import Vector
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import arcade as arcade_lines
 
 argv = sys.argv[sys.argv.index('--') + 1:]
 DATA, TEX, X0, X1, Y0, Y1, OUT = argv[0], argv[1], *map(float, argv[2:6]), argv[6]
@@ -348,7 +350,7 @@ CORR_REPLACES = {bi for c in CORR for bi in c.get('replaces', [])}  # data/taipe
 # street.js draws
 SF = os.path.join(DATA, 'street_facts')
 def sf(name): p = os.path.join(SF, name); return json.load(open(p)) if os.path.exists(p) else {}
-FIXES, LOOKS, FRONT_EDGES = sf('buildings.json').get('buildings', {}), sf('looks.json'), sf('front_edges.json')
+FIXES, LOOKS, FRONT_EDGES, ARCADES = sf('buildings.json').get('buildings', {}), sf('looks.json'), sf('front_edges.json'), sf('arcades.json').get('edges', {})
 def simple_ring(r):
     """no two non-adjacent edges cross (offset_ring can fold concave footprints)"""
     n = len(r)
@@ -418,6 +420,13 @@ def build_buildings():
     print('buildings', stats)
     return bld.to_object('buildings') + back_object()
 
+def parked(rnd, s, end):
+    """機車 side by side along an arcade: (metres from its start, turn)"""
+    out = []
+    while s < end:
+        if rnd.random() < 0.5: s += rnd.uniform(1.5, 4.0); continue
+        out.append((s, (math.pi if rnd.random() < 0.5 else 0) + rnd.uniform(-0.15, 0.15))); s += rnd.uniform(0.68, 0.8)
+    return out
 def one_building(bld, stats, bi, h, ring, gx, gy, P=None):
     """One ordinary building. P: corridor parameters (footprint already clear of the roads), or None for data/taipei.json."""
     ring0 = ccw(ring); ring = clear_roads(ring0) if P is None else ring0
@@ -435,22 +444,28 @@ def one_building(bld, stats, bi, h, ring, gx, gy, P=None):
     inner = offset_ring(ring, [3.0 if (arcade and street[i]) else 0 for i in range(n)]) if arcade and any(street) else ring
     if inner is not ring and (not simple_ring(inner) or not all(pip(x, y, ring) or near_ring(x, y, ring) for x, y in inner)):
         arcade, inner = False, ring; stats['arcade_dropped'] = stats.get('arcade_dropped', 0) + 1  # folded inner ring: shop walls would stick out of the building
-    DUMP.append({'bid': bi, 'id': P and P['id'], 'src': P and P['src'], 'params': P and {k: P.get(k) for k in ('roof', 'use', 'landmark', 'floors', 'arcade')}, 'ring0': ring0, 'ring': ring, 'inner': inner if inner is not ring else None, 'h': h, 'base': base, 'top': top, 'arcade': arcade and any(street), 'street': street, 'shops': bool(shops)})
+    # shop line of every arcaded wall street.js draws: edge -> (a, b, jamb at a, jamb at b, depth). Photos decide edge by edge (tools/streetview/arcades.py); where they change nothing, the inner ring stands
+    now = {i for i in front if i < n and inner is not ring and street[i]}; said = {int(i): v for i, v in ARCADES.get(key, {}).items()} if h >= 7 else {}
+    want = {i for i in front if i < n and said.get(i, i in now)}; read = want != now
+    shop = arcade_lines.fit(ring, want) if read else {i: (inner[i], inner[(i + 1) % n], False, False, 3.0) for i in now}
+    if read: stats['arcades_read'] = stats.get('arcades_read', 0) + 1; stats['arcade_no_room'] = stats.get('arcade_no_room', 0) + len(want - set(shop))
+    DUMP.append({'bid': bi, 'id': P and P['id'], 'src': P and P['src'], 'params': P and {k: P.get(k) for k in ('roof', 'use', 'landmark', 'floors', 'arcade')}, 'ring0': ring0, 'ring': ring, 'inner': inner if inner is not ring else None, 'h': h, 'base': base, 'top': top, 'arcade': arcade and any(street), 'shop': {i: [*v[0], *v[1]] for i, v in sorted(shop.items())}, 'street': street, 'shops': bool(shops)})
     look = LOOKS.get(key) or LOOKS.get(key.split('#')[0]); rgb = hexrgb(look[0] if look else WALL_RGB[(hsh // 11) % len(WALL_RGB)])
     kind = look[1] if look else PUBLIC if use in ('institutional', 'religious') else (CURTAIN if hsh % 3 == 0 else OFFICE) if h > 45 else (OFFICE if hsh % 3 == 0 else APT) if h > 24 else APT
     lead = max(front, key=lambda i: norm[i][2]) if front and all(i < n for i in front) else max((i for i in range(n) if street[i]), key=lambda i: norm[i][2], default=None); per = 0.0
     for i in range(n):
         a, b = ring[i], ring[(i + 1) % n]; nx_, ny_, L = norm[i]; A, Bp = B(*a), B(*b)
         if i in front:  # street.js draws it; the arcade keeps its parked 機車, side by side, nose to the shops or to the street
-            low = g0 if inner is not ring and street[i] else base; OCC.quad('concrete', (*A, low), (*Bp, low), (*Bp, top), (*A, top)); stats['front'] += 1
-            if inner is not ring and street[i]:
-                Ai, Bi = B(*inner[i]), B(*inner[(i + 1) % n]); OCC.quad('concrete', (*Ai, base), (*Bi, base), (*Bi, g0), (*Ai, g0)); stats['arcades'] += 1
-                ux, uy = -ny_, nx_; s = 0.9 if shops else L
-                while s < L - 0.9:
-                    if R.random() < 0.5: s += R.uniform(1.5, 4.0); continue
-                    px, py = a[0] + ux * s - nx_ * 1.55, a[1] + uy * s - ny_ * 1.55
-                    inst('scooter', *B(px, py), dem(px, py), math.atan2(-ny_, -nx_) + (math.pi if R.random() < 0.5 else 0) + R.uniform(-0.15, 0.15)); stats['scooters'] = stats.get('scooters', 0) + 1
-                    s += R.uniform(0.68, 0.8)
+            low = g0 if i in shop else base; OCC.quad('concrete', (*A, low), (*Bp, low), (*Bp, top), (*A, top)); stats['front'] += 1
+            if i in shop:
+                ia, ib, ja, jb, deep = shop[i]; Ai, Bi = B(*ia), B(*ib); OCC.quad('concrete', (*Ai, base), (*Bi, base), (*Bi, g0), (*Ai, g0)); stats['arcades'] += 1
+                gj = min(base + 8.4, top - 0.3)  # above any ceiling street.js hangs
+                for p, q, need in ((A, Ai, ja), (Bi, Bp, jb)):
+                    if need: BACK.append((((*p, base), (*q, base), (*q, gj), (*p, gj)), ((0, 0),) * 4, PARTY + 0.5, tuple(0.8 * c for c in rgb))); stats['jambs'] = stats.get('jambs', 0) + 1  # plain wall: no window sits at the corner of a bay
+                u0, u1 = (0.9, L - 0.9) if not read else (max(0.9, (ia[0] - a[0]) * -ny_ + (ia[1] - a[1]) * nx_ + 0.6), min(L - 0.9, (ib[0] - a[0]) * -ny_ + (ib[1] - a[1]) * nx_ - 0.6))
+                for t, yaw in parked(random.Random(f'{key}/{i}') if read else R, u0 if shops else L, u1):
+                    d = min(1.55, deep - 1.15); px, py = a[0] - ny_ * t - nx_ * d, a[1] + nx_ * t - ny_ * d; inst('scooter', *B(px, py), dem(px, py), math.atan2(-ny_, -nx_) + yaw); stats['scooters'] = stats.get('scooters', 0) + 1
+            if read and i in now and shops: parked(R, 0.9, L - 0.9)  # the numbers these took before: the rest of the tile stays as it was
         elif own: bld.quad(own, (*A, base), (*Bp, base), (*Bp, top), (*A, top), [(per / 12.0, 0), ((per + L) / 12.0, 0), ((per + L) / 12.0, (top - base) / 12.8), (per / 12.0, (top - base) / 12.8)])
         elif L > 0.05:
             seed = 0.02 + 0.9 * (((hsh >> 3) + i * 7919) % 211) / 211; k, c = kind, rgb
