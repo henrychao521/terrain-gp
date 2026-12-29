@@ -34,7 +34,7 @@ src = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 try:
     with H.serve(dst) as url, H.chrome(headless=True) as br:
         g = H.Game(br, url, ['CZ', 'W', 'czAuto'], viewport=(1280, 720), dpr=1); g.open('high'); pg = g.pg
-        pg.click('.step[data-pane="map"]'); pg.click('#cityMode button[data-w="walk"]'); pg.click(f'#czFrom button[data-v="{frm}"]'); g.start(until=('race',), timeout=120000)
+        pg.click('.step[data-pane="map"]'); pg.click('#cityMode button[data-w="walk"]'); pg.click(f'#czFrom button[data-v="{frm}"]'); g.start(until=('race',), timeout=120000); g.settle()
         t0 = time.time(); r = pg.evaluate(CHECK); r['secs'] = round(time.time() - t0, 1); print(json.dumps({'start': frm, **r}, ensure_ascii=False), flush=True); ok = r['cars'] > 100 and not any(r[k] for k in r if k.startswith('n_'))
         s = pg.evaluate(SCOOT); print('scooters', json.dumps(s, ensure_ascii=False), flush=True); ok = ok and bool(s) and s['fell'] and s['back'] and s['scooters'] > 5000 and not any(s[k] for k in s if k.startswith('n_'))
         for i in range(4 if D else 0):
