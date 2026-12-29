@@ -341,7 +341,7 @@ function finishCity(M) {
 function loadTaipei() {
   if (CITY.taipei) return Promise.resolve(CITY.taipei);
   const get = u => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
-  return Promise.all([get('data/taipei.json'), get('data/taipei_osm.json').catch(() => null), get('models/taipei/tiles.json').catch(() => null), loadProps(), loadTreeAtlas(), get('data/skyline.json').catch(() => null), loadPacks(), get('models/taipei/footprints.json').catch(() => null), get('data/street_facts/xsec.json').catch(() => null), get('data/street_facts/canopy.json').catch(() => null), get('data/street_facts/footbridges.json').catch(() => null), window.TGPPark ? TGPPark.load() : null]).then(([d, o, tl, , , sky, packs, fp, xsec, canopy, foot]) => {
+  return Promise.all([get('data/taipei.json'), get('data/taipei_osm.json').catch(() => null), get('models/taipei/tiles.json').catch(() => null), loadProps(), loadTreeAtlas(), get('data/skyline.json').catch(() => null), loadPacks(), get('models/taipei/footprints.json').catch(() => null), get('data/street_facts/xsec.json').catch(() => null), get('data/street_facts/canopy.json').catch(() => null), get('data/street_facts/footbridges.json').catch(() => null), window.TGPPark ? TGPPark.load() : null, window.TGPFurniture ? TGPFurniture.load() : null]).then(([d, o, tl, , , sky, packs, fp, xsec, canopy, foot]) => {
     if (o && canopy) { const cr = new Map(canopy.crown.map(c => [c[0] + ',' + c[1], c])); // crowns measured in the street photos, and trees the survey does not list
       o.trees = o.trees.map(t => { const c = cr.get(t[0] + ',' + t[1]); return c ? [t[0], t[1], t[2], t[3] || 0, c[2], c[3]] : t; }).concat(canopy.add.map(a => [a[0], a[1], 0, a[2], a[3], a[4]])); }
     if (o && foot && foot.trees) o.trees = o.trees.concat(foot.trees.map(a => [a[0], a[1], 0, a[2], a[3], a[4]])); // the row in front of the roofed walkway, as the photos show it
@@ -1744,10 +1744,10 @@ function taipeiScenery(grp) {
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
     g.setAttribute('uv', new THREE.Float32BufferAttribute(pos.filter((v, i) => i % 3 !== 1).map(v => v / 6), 2)); g.setIndex(idx); g.computeVertexNormals();
-    const gm = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: TEX.grass, vertexColors: true, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 })); gm.receiveShadow = true; grp.add(gm);
+    const gm = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: TEX.grass, vertexColors: true, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 })); gm.receiveShadow = true; grp.add(gm); W.green = gm;
   }
   // --- traffic lights at the circuit's signalised junctions: pole on the right-hand kerb, mast arm over the road, green name sign
-  if (!W.roam) { const sig = []; // free driving has working lights at every junction (roam.js)
+  W.masts = []; if (!W.roam) { const sig = []; // free driving has working lights at every junction (roam.js)
     for (const sg of env.signals) {
       const k = nearestSample(sg.x, sg.z, 22); if (k < 0 || onDeck(k)) continue;
       if (sig.some(o => Math.min(Math.abs(o.k - k), n - Math.abs(o.k - k)) * W.ds < 25)) continue;
@@ -1779,6 +1779,7 @@ function taipeiScenery(grp) {
       const lampCol = [lin(0x401010), lin(0x40300a), lin(0x30ff80)], m4h = new THREE.Matrix4();
       sig.forEach((o, i) => {
         const k = o.k, hr = W.hwR[k], reach = Math.min(hr + W.hwL[k] * (W.two[k] ? 0 : 1), 9), bx = X_(k) - W.lx[k] * (hr + 1.3), bz = W.z[k] - W.lz[k] * (hr + 1.3), by = Gq(bx, bz);
+        W.masts.push({ x: bx, z: bz, y: by, tx: -W.lz[k], tz: W.lx[k], lx: W.lx[k], lz: W.lz[k], f0: reach * 0.35 + 2.65, f1: reach * 0.75 + 0.64, h: 6, many: (W.two[k] ? hr : hr + W.hwL[k]) > 9 }); // room for a sign on the arm (furniture.js)
         const yaw = Math.atan2(W.lx[k], W.lz[k]) - Math.PI / 2, fx = -W.lz[k], fz = W.lx[k]; // arm points left (+lateral), signals face oncoming (-forward)
         e.set(0, 0, 0); q.setFromEuler(e); p.set(bx, by, bz); sc.set(1, 1, 1); m.compose(p, q, sc); poles.setMatrixAt(i, m);
         e.set(0, yaw, 0); q.setFromEuler(e); p.set(bx, by + 5.9, bz); sc.set(reach + 1.3, 1, 1); m.compose(p, q, sc); arms.setMatrixAt(i, m);
@@ -2063,7 +2064,7 @@ function runLater(budgetMs) {
 }
 function updateTiles(dt) {
   if ((tileT -= dt) > 0) return; tileT = 0.3;
-  updateLods(); if (window.TGPKerb) TGPKerb.update(camera); if (window.TGPPark) TGPPark.update(camera); if (W.roam && W.tiles) roamTiles(car.x, car.z);
+  updateLods(); if (window.TGPKerb) TGPKerb.update(camera); if (window.TGPPark) TGPPark.update(camera); if (window.TGPFurniture) TGPFurniture.update(camera); if (W.roam && W.tiles) roamTiles(car.x, car.z);
   if (!W.tiles || !W.tiles.length) return;
   for (const T of W.tiles) {
     const near = Math.hypot(camera.position.x - T.cx, camera.position.z - T.cz) - T.r < detailR;
@@ -2397,6 +2398,7 @@ function buildMeshes() {
     taipeiScenery(grp);
     if (window.TGPFootbridge && W.M.foot) TGPFootbridge.build({ grp, data: W.M.foot, sx: W.sx, sz: W.sz, H: Hq, blocked: (x, z) => !clutterFree(x, z, 0.3) });
     if (W.M.occ && W.M.env) buildClutter(grp, street); // C: clutter at the crossings
+    if (W.M.occ && W.M.env && window.TGPFurniture) CLUTTER.spots.push(...TGPFurniture.build({ W, grp, roam: W.roam, H: Hq, G: Gq, edge: (x, z) => gridSample(W.dist, x, z) - gridSample(W.hwGrid, x, z), nearest: nearestSample, inBld: inBuilding, trees: street.concat(park), taken: CLUTTER.spots, crossings: W.M.env.crossings, masts: W.masts, green: W.green, coarse: COARSE || qLevel === 'low' })); // shelters, cabinets, signs, YouBike docks at their real places
     if (W.M.occ && W.M.env && window.TGPLife) TGPLife.build({ noCars: W.roam, inBld: (x, z) => inBuilding(x, z, 0), W, grp, spots: CLUTTER.spots, free: clutterFree, onDeck, edge: (x, z) => Math.abs(x) > W.sx / 2 - 5 || Math.abs(z) > W.sz / 2 - 5 ? -99 : gridSample(W.dist, x, z) - gridSample(W.hwGrid, x, z), H: Hq, G: Gq, Gr, coarse: COARSE || qLevel === 'low' }); // people and side-street cars
     if (W.M.skyline) skylineImpostors(grp, W.M.skyline);
     FACADE.promise = loadFacadePhotos(grp);

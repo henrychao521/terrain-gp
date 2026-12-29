@@ -20,9 +20,12 @@ Not judged, and counted apart with the reason:
             a post is set into the pavement; deeper or floating ones are judged like the rest
   mounted   what the building tiles hang on walls and put on roofs: air conditioners, window cages, water tanks. Their heights come with the tile
   stacked   crates whose bottom is one or two crate heights (0.3 m) above the surface: they stand on the crate below
+  part      what hangs on a piece of street furniture (sign plates, glass, hazard bands, pedestrian heads, trusses): clutter_check.py judges their height
   none      no surface under it at all (beyond the edge of the map)
 Meshes that are one merged geometry (footbridge columns, signal poles of the circuit, hedges) are not instances and are not checked.
 A thing is judged against the highest surface under its base (the bottom vertices within 2 cm of the lowest): one that straddles the edge of the paving stands on the paving.
+Street furniture (furn_*, furniture.js): all of it is put into the meshes for the check (TGPFurniture.whole()), posts too, and every vertex of its
+sole is judged against the surface right under it: the lowest may be 3 cm below or above, and no other corner more than 6 cm above (`gap`, the largest is reported).
 roof_tank (the water tanks the generated buildings carry on their roofs, on legs that are not drawn) counts as mounted.
 Exit 1 when a kind in GATE (the ones that have been put right) has a sunk or floating instance, or on a page error; with --strict also when any instance at all is sunk or floating.
 """
@@ -33,9 +36,9 @@ import instrument  # noqa: E402
 
 # the kinds whose placement has been put right: more than this many sunk or floating instances in any run fails the check, with or without --strict
 # (limits = the most measured on 2026-12-29 over both modes and the three presets, not zero: what is left straddles the edge of the paving)
-GATE = {'scooter_row': 6, 'lightbox_sign': 2, 'person': 6, 'plant_pot': 0} # person: 4 until the scooters moved to the city's spaces and the crowd stood elsewhere (6 of 38 at the edge of the paving, up to 0.17 m)
+GATE = {'scooter_row': 6, 'lightbox_sign': 2, 'person': 6, 'plant_pot': 0, **{'furn_' + k: 0 for k in 'bay plat stop power telecom box hyd dock bike bikeFar pole mrt bol bin bench post cam mast fence'.split()}} # person: 4 until the scooters moved to the city's spaces and the crowd stood elsewhere (6 of 38 at the edge of the paving, up to 0.17 m)
 
-CHECK_JS = r"""([SUNK, FLOAT]) => { const T = THREE, scene = TGP.scene; scene.updateMatrixWorld(true);
+CHECK_JS = r"""([SUNK, FLOAT]) => { const T = THREE, scene = TGP.scene; if (window.TGPFurniture && TGPFurniture.state) TGPFurniture.whole(TGP.W.roam ? TGP.camera.position : null); scene.updateMatrixWorld(true);
   const v = new T.Vector3(), m4 = new T.Matrix4(), flags = im => { let f = ''; for (let o = im; o && !f; o = o.parent) { const u = o.userData || {}; f = u.kerb ? 'kerb' : u.life ? 'life' : u.tile ? 'tile' : ''; } return f; };
   const label = (im, hgt, wid, nv) => { if (im.name) return im.name; const f = flags(im), L = Math.max(wid, 0), sig = 'h' + hgt.toFixed(1) + '_w' + wid.toFixed(1) + '_v' + nv;
     if (nv === 4 && Math.abs(hgt - 1) < 1e-3) return 'tree_card'; if (nv === 1920 || f === 'kerb') return f === 'kerb' ? 'scooter_row' : f === 'tile' ? 'scooter_tile' : 'scooter_other';
@@ -44,15 +47,16 @@ CHECK_JS = r"""([SUNK, FLOAT]) => { const T = THREE, scene = TGP.scene; scene.up
   // 1. lowest point of every object: the instances of several meshes that share one origin (body, glass and wheels of a car, pole and head of a lamp) are one object
   const obj = new Map(); scene.traverse(im => { if (!im.isInstancedMesh || !im.count || !im.geometry.attributes.position) return; const g = im.geometry; if (!g.boundingBox) g.computeBoundingBox(); const b = g.boundingBox, hgt = b.max.y - b.min.y, wid = Math.max(b.max.x - b.min.x, b.max.z - b.min.z);
     const P = g.attributes.position, low = []; for (let i = 0; i < P.count; i++) if (P.getY(i) < b.min.y + 0.4) low.push(P.getX(i), P.getY(i), P.getZ(i));
-    const kind = label(im, hgt, wid, P.count);
+    const kind = label(im, hgt, wid, P.count), fu = /^furn_/.test(kind), sole = []; if (fu) for (let j = 0; j < low.length; j += 3) if (low[j + 1] < b.min.y + 0.02) sole.push(j);
     for (let i = 0; i < im.count; i++) { im.getMatrixAt(i, m4); m4.premultiply(im.matrixWorld); const E = m4.elements, sy = Math.hypot(E[4], E[5], E[6]), sx = Math.hypot(E[0], E[1], E[2]); if (!(sx > 1e-6) || !isFinite(E[13])) continue; // parked at scale 0: not shown
       let y = 1e9, x = 0, z = 0; const wl = []; for (let j = 0; j < low.length; j += 3) { v.set(low[j], low[j + 1], low[j + 2]).applyMatrix4(m4); wl.push(v.x, v.y, v.z); if (v.y < y) { y = v.y; x = v.x; z = v.z; } }
       let base = []; for (let j = 0; j < wl.length && base.length < 48; j += 3) if (wl[j + 1] < y + 0.02) base.push(wl[j], wl[j + 2]);
+      let feet = null; if (fu) { feet = []; const seen = new Set(); for (const j of sole) { const q = Math.round(wl[j] * 50) + ',' + Math.round(wl[j + 2] * 50); if (!seen.has(q)) { seen.add(q); feet.push(wl[j], wl[j + 1], wl[j + 2]); } } }
       const k = Math.round(E[12] * 100) + ',' + Math.round(E[13] * 100) + ',' + Math.round(E[14] * 100), o = obj.get(k), H = hgt * sy, Wd = wid * sx;
-      if (!o) obj.set(k, { kind, nv: P.count, x, y, z, base, ox: E[12], oz: E[14], H, Wd, top: E[13] + b.max.y * sy }); else { if (y < o.y - 0.02) o.base = base; else if (y < o.y + 0.02) o.base = o.base.concat(base).slice(0, 96); if (y < o.y) { o.y = y; o.x = x; o.z = z; } if (P.count > o.nv && o.kind !== 'scooter_row') { o.kind = kind; o.nv = P.count; } o.H = Math.max(o.H, H); o.Wd = Math.max(o.Wd, Wd); o.top = Math.max(o.top, E[13] + b.max.y * sy); } } });
-  const pts = [...obj.values()]; for (const p of pts) p.cls = p.top - p.y < 0.06 ? 'flat' : /^(tile_(ac|cage|tank)|roof_tank)$/.test(p.kind) ? 'mounted' : p.kind === 'tree_card' || p.top - p.y > 4 && p.Wd > 2 ? 'rooted' : p.top - p.y > 4 && p.Wd <= 2 ? 'pole' : '';
+      if (!o) obj.set(k, { feet, kind, nv: P.count, x, y, z, base, ox: E[12], oz: E[14], H, Wd, top: E[13] + b.max.y * sy }); else { if (fu && o.feet) o.feet = o.feet.concat(feet); if (y < o.y - 0.02) o.base = base; else if (y < o.y + 0.02) o.base = o.base.concat(base).slice(0, 96); if (y < o.y) { o.y = y; o.x = x; o.z = z; } if (P.count > o.nv && o.kind !== 'scooter_row') { o.kind = kind; o.nv = P.count; } o.H = Math.max(o.H, H); o.Wd = Math.max(o.Wd, Wd); o.top = Math.max(o.top, E[13] + b.max.y * sy); } } });
+  const pts = [...obj.values()]; for (const p of pts) p.cls = /^furn_/.test(p.kind) ? /^furn_(plate|glass|band|ped|rung|truss)/.test(p.kind) ? 'part' : '' : p.top - p.y < 0.06 ? 'flat' : /^(tile_(ac|cage|tank)|roof_tank)$/.test(p.kind) ? 'mounted' : p.kind === 'tree_card' || p.top - p.y > 4 && p.Wd > 2 ? 'rooted' : p.top - p.y > 4 && p.Wd <= 2 ? 'pole' : '';
   // 2. the drawn surface: upward triangles of opaque plain meshes, binned in 2 m cells (only the cells that are asked for)
-  const CS = 2, key = (i, j) => i * 73856093 ^ j * 19349663, cells = new Map(); for (const p of pts) { const k = key(Math.floor(p.x / CS), Math.floor(p.z / CS)); if (!cells.has(k)) cells.set(k, []); for (let j = 0; j < p.base.length; j += 2) { const k2 = key(Math.floor(p.base[j] / CS), Math.floor(p.base[j + 1] / CS)); if (!cells.has(k2)) cells.set(k2, []); } }
+  const CS = 2, key = (i, j) => i * 73856093 ^ j * 19349663, cells = new Map(); for (const p of pts) { const k = key(Math.floor(p.x / CS), Math.floor(p.z / CS)); if (!cells.has(k)) cells.set(k, []); if (p.feet) for (let j = 0; j < p.feet.length; j += 3) { const k2 = key(Math.floor(p.feet[j] / CS), Math.floor(p.feet[j + 2] / CS)); if (!cells.has(k2)) cells.set(k2, []); } for (let j = 0; j < p.base.length; j += 2) { const k2 = key(Math.floor(p.base[j] / CS), Math.floor(p.base[j + 1] / CS)); if (!cells.has(k2)) cells.set(k2, []); } }
   const a = new T.Vector3(), b = new T.Vector3(), c = new T.Vector3(), box = new T.Box3(); let nTri = 0; const used = {};
   scene.traverse(o => { if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh) return; const mt = Array.isArray(o.material) ? o.material[0] : o.material; if (!mt || mt.transparent || mt.depthWrite === false || mt.isShaderMaterial && !mt.lights) return;
     for (let q = o; q; q = q.parent) if (!q.visible) return; const g = o.geometry, P = g.attributes && g.attributes.position; if (!P || P.count > 3e6) return; const I = g.index, n = I ? I.count : P.count, W = o.matrixWorld;
@@ -65,9 +69,10 @@ CHECK_JS = r"""([SUNK, FLOAT]) => { const T = THREE, scene = TGP.scene; scene.up
     for (let i = 0; i < L.length; i += 10) { const x0 = L[i], z0 = L[i + 2], x1 = L[i + 3], z1 = L[i + 5], x2 = L[i + 6], z2 = L[i + 8], d = (z1 - z2) * (x0 - x2) + (x2 - x1) * (z0 - z2); if (!d) continue;
       const s = ((z1 - z2) * (x - x2) + (x2 - x1) * (z - z2)) / d, t = ((z2 - z0) * (x - x2) + (x0 - x2) * (z - z2)) / d, u = 1 - s - t; if (s < -1e-6 || t < -1e-6 || u < -1e-6) continue; const y = s * L[i + 1] + t * L[i + 4] + u * L[i + 7]; if (y <= top && y > best) { best = y; id = L[i + 9]; } } return [best, id]; };
   // 3. judge
-  const kinds = {}, worst = [], on = {}; for (const p of pts) { const K = kinds[p.kind] || (kinds[p.kind] = { n: 0, sunk: 0, floating: 0, flat: 0, raised: 0, rooted: 0, pole: 0, mounted: 0, stacked: 0, none: 0, min: 0, max: 0, sum: 0, judged: 0 }); K.n++;
-    let [s, id] = surf(p.x, p.z, p.y + 0.6); for (let j = 0; j < p.base.length; j += 2) { const [s2, id2] = surf(p.base[j], p.base[j + 1], p.y + 0.6); if (s2 > s) { s = s2; id = id2; } } const d = p.y - s; /* a thing rests on the highest surface under its base: one that straddles the edge of the paving stands on the paving */ if (s < -1e8) { K.none++; continue; } if (p.cls === 'pole') { if (d >= -0.25 && d <= FLOAT) { K.pole++; continue; } } else if (p.cls) { K[p.cls]++; continue; } if (d > 1) { K.raised++; continue; } if (p.kind === 'crate' && d > 0.2 && Math.abs(d / 0.3 - Math.round(d / 0.3)) < 0.1) { K.stacked++; continue; }
-    K.judged++; K.sum += d; K.min = Math.min(K.min, d); K.max = Math.max(K.max, d); on[id] = (on[id] || 0) + 1; if (d < -SUNK) { K.sunk++; worst.push({ kind: p.kind, d: +d.toFixed(3), x: +p.ox.toFixed(1), z: +p.oz.toFixed(1), on: used[id] }); } else if (d > FLOAT) { K.floating++; worst.push({ kind: p.kind, d: +d.toFixed(3), x: +p.ox.toFixed(1), z: +p.oz.toFixed(1), on: used[id] }); } }
+  const kinds = {}, worst = [], on = {}; for (const p of pts) { const K = kinds[p.kind] || (kinds[p.kind] = { n: 0, sunk: 0, floating: 0, flat: 0, raised: 0, rooted: 0, pole: 0, mounted: 0, part: 0, stacked: 0, gap: 0, none: 0, min: 0, max: 0, sum: 0, judged: 0 }); K.n++;
+    let [s, id] = surf(p.x, p.z, p.y + 0.6); for (let j = 0; j < p.base.length; j += 2) { const [s2, id2] = surf(p.base[j], p.base[j + 1], p.y + 0.6); if (s2 > s) { s = s2; id = id2; } } let d = p.y - s, gap = 0; const fu = p.feet && !p.cls; if (fu) { d = 1e9; for (let j = 0; j < p.feet.length; j += 3) { const [s2, id2] = surf(p.feet[j], p.feet[j + 2], p.feet[j + 1] + 0.6); if (s2 < -1e8) continue; const e = p.feet[j + 1] - s2; if (e < d) { d = e; id = id2; } gap = Math.max(gap, e); } } /* a thing rests on the highest surface under its base: one that straddles the edge of the paving stands on the paving */ if (s < -1e8) { K.none++; continue; } if (p.cls === 'pole') { if (d >= -0.25 && d <= FLOAT) { K.pole++; continue; } } else if (p.cls) { K[p.cls]++; continue; } if (d > 1) { K.raised++; continue; } if (p.kind === 'crate' && d > 0.2 && Math.abs(d / 0.3 - Math.round(d / 0.3)) < 0.1) { K.stacked++; continue; }
+    K.gap = Math.max(K.gap, +gap.toFixed(3));
+    K.judged++; K.sum += d; K.min = Math.min(K.min, d); K.max = Math.max(K.max, d); on[id] = (on[id] || 0) + 1; if (d < -SUNK) { K.sunk++; worst.push({ kind: p.kind, d: +d.toFixed(3), x: +p.ox.toFixed(1), z: +p.oz.toFixed(1), on: used[id] }); } else if (d > (fu ? 0.03 : FLOAT) || gap > 0.06) { K.floating++; worst.push({ kind: p.kind, d: +d.toFixed(3), gap: +gap.toFixed(3), x: +p.ox.toFixed(1), z: +p.oz.toFixed(1), on: used[id] }); } }
   for (const k in kinds) { const K = kinds[k]; K.mean = K.judged ? +(K.sum / K.judged).toFixed(3) : null; K.min = +K.min.toFixed(3); K.max = +K.max.toFixed(3); delete K.sum; }
   worst.sort((p, q) => Math.abs(q.d) - Math.abs(p.d)); const sample = {}; for (const w of worst) (sample[w.kind] ||= []).length < 3 && sample[w.kind].push(w);
   const surfaces = {}; for (const id in on) surfaces[used[id] + '#' + id] = on[id];
@@ -80,7 +85,7 @@ CAM_JS = """([x, y, z]) => { const W = TGP.W; let bk = 0, bd = 1e18; for (let k 
   const lx = W.lx[bk], lz = W.lz[bk], sd = Math.sign((x - W.x[bk]) * lx + (z - W.z[bk]) * lz) || 1, fx = -lz, fz = lx; if (!W.roam) { TGP.placeCar(bk, 0); TGP.state.mode = 'shot'; }
   const hide = () => { TGP.carModel.root.visible = false; }; hide(); clearInterval(window.TGP_HIDE); window.TGP_HIDE = setInterval(hide, 100);
   window.TGP_CAM = { p: [x - lx * sd * 2.6 - fx * 2.4, y + 0.75, z - lz * sd * 2.6 - fz * 2.4], l: [x + fx * 1.2, y + 0.3, z + fz * 1.2], fov: 42 }; return bk; }"""
-IDLE = "(() => { const W = TGP.W, n = (W.later ? W.later.length : 0) + (W.tileBusy | 0), k = n + ':' + (W.tiles ? W.tiles.length : 0); if (window.TGP_IDLE_K !== k) { window.TGP_IDLE_K = k; window.TGP_IDLE_T = performance.now(); } return !n && performance.now() - window.TGP_IDLE_T > 2500; })()"
+IDLE = "(() => { const W = TGP.W, n = (W.later ? W.later.length : 0) + (W.tileBusy | 0), k = n + ':' + (W.tiles ? W.tiles.length : 0) + ':' + (window.TGPFurniture && TGPFurniture.state ? TGPFurniture.state.used.size : 0); if (window.TGP_IDLE_K !== k) { window.TGP_IDLE_K = k; window.TGP_IDLE_T = performance.now(); } return !n && performance.now() - window.TGP_IDLE_T > 5000; })()" # the blocks of the open streets count too
 
 
 def main():
@@ -106,7 +111,7 @@ def main():
                     r = pg.evaluate(CHECK_JS, [a.sunk, a.float]); r['name'] = name; res[f'{mode}{p}'] = r
                     H.log(f'{mode} preset {p} {name}: {r["instances"]} instances, {r["judged"]} judged, {r["sunk"]} sunk, {r["floating"]} floating')
                     for k, K in sorted(r['kinds'].items()):
-                        if K['sunk'] or K['floating'] or K['judged']: H.log(f'    {k}: n {K["n"]} judged {K["judged"]} sunk {K["sunk"]} floating {K["floating"]} (bottom - surface: min {K["min"]} mean {K["mean"]} max {K["max"]})')
+                        if K['sunk'] or K['floating'] or K['judged']: H.log(f'    {k}: n {K["n"]} judged {K["judged"]} sunk {K["sunk"]} floating {K["floating"]} (bottom - surface: min {K["min"]} mean {K["mean"]} max {K["max"]}{", gap " + str(K["gap"]) if K["gap"] else ""})')
                     if r['sunk'] or r['floating'] or not r['judged']: ok = False
                     for k, lim in GATE.items():
                         K = r['kinds'].get(k)

@@ -36,7 +36,7 @@
   }
   function placePeople(c) {
     const { W, spots, free, behind, onDeck } = c, n = W.n, ds = W.ds, r = rng(c.seed || n * 3 + 5), list = [], kinds = DATA.people.length, used = new Map(), cell = (x, z) => (x >> 2) + ',' + (z >> 2);
-    const fine = (x, z) => Math.round(x) + '/' + Math.round(z); for (const s of spots) if (s.kind === 'scooter_row') for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) used.set(fine(s.x + a * 0.6, s.z + b * 0.6), 1); else if (!s.overhead) used.set(cell(s.x, s.z), 1);
+    const fine = (x, z) => Math.round(x) + '/' + Math.round(z); for (const s of spots) if (s.kind === 'scooter_row' || s.r) for (let a = -1, q = s.r || 0.6; a <= 1; a++) for (let b = -1; b <= 1; b++) used.set(fine(s.x + a * q, s.z + b * q), 1); else if (!s.overhead) used.set(cell(s.x, s.z), 1);
     const clear = (x, z) => !used.has(cell(x, z)) && !used.has(fine(x, z)) && free(x, z, 0.35), last = [-1, -1];
     const kind = () => { let k; do k = Math.floor(r() * kinds); while (last.includes(k)); last.shift(); last.push(k); return k; };
     const at = (k, l) => { k = (k % n + n) % n; return [W.x[k] + W.lx[k] * l, W.z[k] + W.lz[k] * l]; };
