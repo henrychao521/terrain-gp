@@ -74,4 +74,14 @@ def skins():
     np.savez(OUT + '/skins.npz', **R)
 
 
-if __name__ == '__main__': only = os.environ.get('ONLY', 'parts,clips,skins'); [globals()[f]() for f in only.split(',')]
+def base(): # the bones in the 19 frames of models/people (bake.py), and in more of them for people_pose.py
+    R = {}
+    for sx in 'mf':
+        for c, fr in (('walk_neutral_01', None), ('idle_neutral_01', .1), ('cell_phone_textmessage', .5), ('gestic_talk_neutral_01', .5)):
+            bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.fbx(filepath=f'{P}/anim/{sx}_{c}.fbx', use_anim=True, ignore_leaf_bones=False); arm = [o for o in bpy.data.objects if o.type == 'ARMATURE'][0]; act = max(bpy.data.actions, key=lambda a: a.frame_range[1] - a.frame_range[0]); a, b = act.frame_range; sc = bpy.context.scene; turn = Matrix.Rotation(math.pi / 2, 4, 'Z'); pre = next(b.name for b in arm.pose.bones if b.name.endswith('Pelvis'))[:-6]
+            n = {round(p['cycle'] * 30) for p in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../models/people/people.json')))['people'] if ('Fe' in p['name']) == (sx == 'f')}; assert len(n) == 1; n = n.pop()
+            for f in [int(a) + i * n / 16 for i in range(16)] if fr is None else [a + (b - a) * fr]: sc.frame_set(int(f), subframe=f % 1); R.setdefault(sx, []).append([(turn @ arm.matrix_world @ arm.pose.bones[pre + q].matrix).to_3x3().normalized() for q in BONES])
+    np.savez(OUT + '/base.npz', **{k: A(v) for k, v in R.items()}); print('BASE', {k: A(v).shape for k, v in R.items()})
+
+
+if __name__ == '__main__': only = os.environ.get('ONLY', 'parts,clips,skins,base'); [globals()[f]() for f in only.split(',')]
