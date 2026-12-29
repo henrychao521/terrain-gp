@@ -117,7 +117,7 @@ window.TGPRider = (() => {
           scooter(k, a); person(k, Z[a + 6], st); if (Z[a + 12]) person(k, TGPRider.pillion(Z[a + 6]), 2);
           eu.set(0, Z[a + 3] - Math.PI / 2, Z[a + 5]); q4.setFromEuler(eu); ps.y = Z[a + 1] + 0.02; m4.compose(ps, q4, one); S.blob.setMatrixAt(S.blob.count++, m4); }
         if (rows) tex.needsUpdate = true; for (const im of all) { if (im.row) im.visible = im.count > 0 || !im.seen; if (!im.count) continue; if (im.row) im.row.needsUpdate = im.top.needsUpdate = im.helm.needsUpdate = true; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; if (im.lamp) im.lamp.needsUpdate = true; if (im.pose) im.pose.needsUpdate = im.top.needsUpdate = im.helm.needsUpdate = true; } },
-      dispose() { for (const im of all) { if (im.parent) im.parent.remove(im); im.dispose(); } if (tex) { tex.dispose(); tex = null; } all.length = 0; built = false; n = 0; }, get stats() { return { near: drawn[0], mid: drawn[1], far: drawn[2] }; }, get meshes() { return all; }, get bones() { return bones; },
+      dispose() { for (const im of all) { if (im.parent) im.parent.remove(im); im.geometry.dispose(); im.dispose(); } if (tex) { tex.dispose(); tex = null; } all.length = 0; built = false; n = 0; }, get stats() { return { near: drawn[0], mid: drawn[1], far: drawn[2] }; }, get meshes() { return all; }, get bones() { return bones; },
     };
   }
   const go = () => load().then(() => { load.done = true; });

@@ -91,7 +91,8 @@ def main(src):
     for v in READ.values():
         for x, y, k in v: sh[district(x, y)][k] += 1
     meta = {'covers': len(out), 'lamps': len(L), 'pit': size, 'pits': len(pits), 'kinds': KINDS, 'paving': READ, 'shares': sh, 'tactile': TACTILE,
-            'source': '人手孔、路燈、樹穴：臺北市政府工務局（政府資料開放授權條款-第1版）；人行道鋪面：Mapillary 街景照片判讀（CC BY-SA 4.0）'}
+            'source': '人手孔：臺北市政府工務局、臺北自來水事業處（地下式消防栓）；路燈、樹穴：臺北市政府工務局（政府資料開放授權條款-第1版）；人行道鋪面：Mapillary 街景照片判讀（CC BY-SA 4.0）',
+            'sources': [[s['title'], s['org'], s['url']] for n in ('covers', 'lamps', 'ramps_treepits') for s in J(n + '.json')['meta']['sources']]}
     json.dump(meta, open(os.path.join(ROOT, 'data/ground.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print({'covers': len(out), 'by kind': collections.Counter(c[2] for c in out), 'lamps': len(L), 'lamp heights': sorted(collections.Counter(c[2] // 10 for c in L).items()), 'lights': collections.Counter(c[3] for c in L), 'pit': size, 'shares': dict(sh), 'readings': sum(map(len, READ.values()))})
 
