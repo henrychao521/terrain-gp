@@ -1454,7 +1454,7 @@ function buildTaipeiStreet(grp, ribbon, S) {
           const f0 = clamp(((X[k] - x0) * dx + (Z[k] - z0) * dz) / l2, 0, 1); if (Math.hypot(X[k] - x0 - dx * f0, Z[k] - z0 - dz * f0) < hs + 1) continue; // our own street
           if (d < (r.w || 6) / 2) { let clear = true; for (let u = hs + 0.5; u < t && clear; u += 1) { const ux = X[k] + W.lx[k] * u * sd, uz = Z[k] + W.lz[k] * u * sd; if (inBuilding(ux, uz, 0)) clear = false; }
             if (clear) { m[k] = t - hs; (W.medHits ||= []).push([sd, k, r.n || '', r.w, +(t - hs).toFixed(1)]); } else t = 1e9; hit = true; break; } } } } } // a building in between: a street behind a block, not a divider
-    for (let k = 0; k < n; ) { if (!m[k]) { k++; continue; } let e = k; while (e < n && m[e]) e++; if ((e - k) * W.ds < 25 || (e - k) && m.slice(k, e).reduce((a, b) => a + b, 0) / (e - k) < 1.8) m.fill(0, k, e); k = e; } // no scraps, no slivers
+    for (let k = 0; k < n; ) { if (!m[k]) { k++; continue; } let e = k; while (e < n && m[e]) e++; if ((e - k) * W.ds < 25) m.fill(0, k, e); else if (m.slice(k, e).reduce((a, b) => a + b, 0) / (e - k) < 1.8) m.fill(1.5, k, e); k = e; } // no scraps; a narrow divider is a 1.2 m strip: a 3.5 m sidewalk would lie on the other carriageway
     return m; };
   W.medHits = []; W.hedgeTris = 0; W.walk = [null, null]; W.medL = median(1); W.medR = median(-1);
   const hedgeM = new THREE.MeshStandardMaterial({ map: TEX.hedge, color: calTint(new THREE.Color(0.86, 0.6, 0.86), 'vegModel'), roughness: 0.95, side: THREE.DoubleSide });
