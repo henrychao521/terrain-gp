@@ -833,6 +833,15 @@ function gridTri(arr, x, z) {
     : d + (d - c) * (a - 1) + (d - q) * (b - 1);        // triangle (i+1, j), (i, j+1), (i+1, j+1)
 }
 const Hq = (x, z) => gridTri(W.H, x, z);
+// the surface that is drawn at (x, z), for things that stand beside the road: the circuit's sidewalks lie 0.17 m and its planted belts 0.2 m above
+// the terrain of the height grid (W.walk, per side and sample, from buildTaipeiStreet). For placing once, not for every frame: it looks for the nearest sample
+function Gq(x, z) {
+  const h = Hq(x, z), L = W.real && W.walk; if (!L || !W.dist) return h;
+  if (gridSample(W.dist, x, z) > 30) return h; // not within reach of a kerb
+  const k = nearestSample(x, z, 32); if (k < 0) return h;
+  const n = W.n, dx = x - W.x[k], dz = z - W.z[k], lat = dx * W.lx[k] + dz * W.lz[k], r = dx * -W.lz[k] + dz * W.lx[k] >= 0 ? k : (k - 1 + n) % n, S = L[lat > 0 ? 0 : 1], t = Math.abs(lat) - (lat > 0 ? W.hwL[k] : W.hwR[k]);
+  return S && S.y.length === n && S.y[r] && t >= 0.05 && t <= S.w[r] - 0.1 ? h + S.y[r] : h; // at the very edge it stays down: a foot in the paving shows less than one in the air
+}
 // the slope of the drawn triangles over the car's footprint (±1.5 m). Not the plane of the single triangle under the
 // car: that normal jumps at every crease (up to 8° per frame on 丘陵, measured), which the car's attitude and grade force follow
 function normalAt(x, z, out) { const e = 1.5; out.set(-(Hq(x + e, z) - Hq(x - e, z)) / (2 * e), 1, -(Hq(x, z + e) - Hq(x, z - e)) / (2 * e)).normalize(); return out; }
@@ -1440,7 +1449,7 @@ function buildTaipeiStreet(grp, ribbon, S) {
             if (clear) { m[k] = t - hs; (W.medHits ||= []).push([sd, k, r.n || '', r.w, +(t - hs).toFixed(1)]); } else t = 1e9; break; } } } } // a building in between: a street behind a block, not a divider
     for (let k = 0; k < n; ) { if (!m[k]) { k++; continue; } let e = k; while (e < n && m[e]) e++; if ((e - k) * W.ds < 25 || (e - k) && m.slice(k, e).reduce((a, b) => a + b, 0) / (e - k) < 1.8) m.fill(0, k, e); k = e; } // no scraps, no slivers
     return m; };
-  W.medHits = []; W.hedgeTris = 0; W.medL = median(1); W.medR = median(-1);
+  W.medHits = []; W.hedgeTris = 0; W.walk = [null, null]; W.medL = median(1); W.medR = median(-1);
   const hedgeM = new THREE.MeshStandardMaterial({ map: TEX.hedge, color: calTint(new THREE.Color(0.86, 0.6, 0.86), 'vegModel'), roughness: 0.95, side: THREE.DoubleSide });
   const beltM = new THREE.MeshStandardMaterial({ map: TEX.grass, color: lin(0x978f83), roughness: 0.95, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
   W.beltN = [0, 0];
@@ -1448,6 +1457,7 @@ function buildTaipeiStreet(grp, ribbon, S) {
     const op = open(sd), gb = belt(sd), md = sd > 0 ? W.medL : W.medR, keep = r => !op[r] && !op[(r + 1) % n], hs = k => sd > 0 ? W.hwL[k] : -W.hwR[k];
     for (let k = 0; k < n; k++) if (md[k]) gb[k] = 1;
     const isG = r => gb[r] && gb[(r + 1) % n], wide = k => md[k] ? Math.max(1.2, md[k] - 0.3) : 3.5; W.beltN[sd > 0 ? 0 : 1] = gb.reduce((a, b) => a + b, 0);
+    { const y = new Float32Array(n), w = new Float32Array(n); for (let r = 0; r < n; r++) if (keep(r)) { y[r] = isG(r) ? 0.2 : 0.17; w[r] = isG(r) ? Math.min(wide(r), wide((r + 1) % n)) : 3.5; } W.walk[sd > 0 ? 0 : 1] = { y, w }; } // what Gq() answers with
     ribbon(k => hs(k), k => hs(k) + sd * 3.5, 2, () => lin(0xffffff), 0.17, r => keep(r) && !isG(r), false, walkM, 2);
     if (W.beltN[sd > 0 ? 0 : 1]) ribbon(k => hs(k), k => hs(k) + sd * wide(k), 2, () => lin(0xffffff), 0.2, r => keep(r) && isG(r), false, beltM, 2);
     // clipped hedge on the planted belts and dividers: 0.95 m tall, 1.1 m in from the kerb (clear of the water barriers)
@@ -1605,9 +1615,9 @@ function buildClutter(grp, trees = []) {
     }
   }
   const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), eu = new THREE.Euler(), ps = new THREE.Vector3(), sc = new THREE.Vector3(1, 1, 1);
-  const place = (im, i, x, z, yaw, y = 0) => { ps.set(x, Hq(x, z) + y, z); eu.set(0, yaw, 0); q4.setFromEuler(eu); m4.compose(ps, q4, sc); im.setMatrixAt(i, m4); };
+  const place = (im, i, x, z, yaw, y = 0) => { ps.set(x, Gq(x, z) + y, z); eu.set(0, yaw, 0); q4.setFromEuler(eu); m4.compose(ps, q4, sc); im.setMatrixAt(i, m4); };
   const add = im => { im.userData.detail = true; im.receiveShadow = true; im.frustumCulled = false; grp.add(im); return im; }; // r128 culls an InstancedMesh by its base geometry at the origin
-  if (window.TGPKerb) { const rows = TGPKerb.build({ W, grp, extra: scoot, taken: S, trees, onDeck, H: Hq, coarse: COARSE || qLevel === 'low', free: clutterFree, shop: (x, z, ox, oz) => buildingBehind(x, z, ox, oz, 1, 8) }); S.push(...rows); }
+  if (window.TGPKerb) { const rows = TGPKerb.build({ W, grp, extra: scoot, taken: S, trees, onDeck, H: Gq, coarse: COARSE || qLevel === 'low', free: clutterFree, shop: (x, z, ox, oz) => buildingBehind(x, z, ox, oz, 1, 8) }); S.push(...rows); }
   else if (scoot.length && PROPS && PROPS.scooter) PROPS.scooter.forEach((part, pi) => {
     const im = new THREE.InstancedMesh(part.g, part.m, scoot.length); scoot.forEach(([x, z, yaw], i) => { place(im, i, x, z, yaw); if (pi === 0) im.setColorAt(i, SCOOTER_COLORS[(i * 5 + ((x * 3) | 0)) & 7]); }); add(im).castShadow = pi === 0;
   });
@@ -1719,7 +1729,7 @@ function taipeiScenery(grp) {
       const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), sc = new THREE.Vector3();
       const lampCol = [lin(0x401010), lin(0x40300a), lin(0x30ff80)], m4h = new THREE.Matrix4();
       sig.forEach((o, i) => {
-        const k = o.k, hr = W.hwR[k], reach = Math.min(hr + W.hwL[k] * (W.two[k] ? 0 : 1), 9), bx = X_(k) - W.lx[k] * (hr + 1.3), bz = W.z[k] - W.lz[k] * (hr + 1.3), by = Hq(bx, bz);
+        const k = o.k, hr = W.hwR[k], reach = Math.min(hr + W.hwL[k] * (W.two[k] ? 0 : 1), 9), bx = X_(k) - W.lx[k] * (hr + 1.3), bz = W.z[k] - W.lz[k] * (hr + 1.3), by = Gq(bx, bz);
         const yaw = Math.atan2(W.lx[k], W.lz[k]) - Math.PI / 2, fx = -W.lz[k], fz = W.lx[k]; // arm points left (+lateral), signals face oncoming (-forward)
         e.set(0, 0, 0); q.setFromEuler(e); p.set(bx, by, bz); sc.set(1, 1, 1); m.compose(p, q, sc); poles.setMatrixAt(i, m);
         e.set(0, yaw, 0); q.setFromEuler(e); p.set(bx, by + 5.9, bz); sc.set(reach + 1.3, 1, 1); m.compose(p, q, sc); arms.setMatrixAt(i, m);
@@ -1846,7 +1856,7 @@ function tileInstances(js, M) {
     const n = a.length / 4; if (!n) continue;
     (Array.isArray(parts[k]) ? parts[k] : [parts[k]]).forEach((part, pi) => {
       const im = new THREE.InstancedMesh(part.g, part.m, n);
-      for (let i = 0; i < n; i++) { p.set(ox + a[i * 4] / 10, a[i * 4 + 2] / 10, oz - a[i * 4 + 1] / 10); e.set(0, a[i * 4 + 3] / 10000, 0); q.setFromEuler(e); m.compose(p, q, sc); im.setMatrixAt(i, m); }
+      for (let i = 0; i < n; i++) { p.set(ox + a[i * 4] / 10, a[i * 4 + 2] / 10, oz - a[i * 4 + 1] / 10); if (k === 'scooter') { const g = Gq(p.x, p.z); if (Math.abs(p.y - g) < 0.4) p.y = g; } e.set(0, a[i * 4 + 3] / 10000, 0); q.setFromEuler(e); m.compose(p, q, sc); im.setMatrixAt(i, m); }
       if (k === 'scooter' && pi === 0) for (let i = 0; i < n; i++) { const h = a[i * 4] * 7 + a[i * 4 + 1] * 13; im.setColorAt(i, window.TGPKerb ? TGPKerb.COLORS[h & 15] : SCOOTER_COLORS[h & 7]); }
       im.castShadow = k !== 'cage' && k !== 'scooter'; im.receiveShadow = true; im.userData.tile = true; im.userData.detail = true; grp.add(window.TGPStreet ? TGPStreet.bound(im) : im); /* bound: r128 culls an InstancedMesh by one copy at the origin, which hid the arcade columns and parked scooters almost everywhere */
     });
@@ -2338,7 +2348,7 @@ function buildMeshes() {
     taipeiScenery(grp);
     if (window.TGPFootbridge && W.M.foot) TGPFootbridge.build({ grp, data: W.M.foot, sx: W.sx, sz: W.sz, H: Hq, blocked: (x, z) => !clutterFree(x, z, 0.3) });
     if (W.M.occ && W.M.env) buildClutter(grp, street); // C: clutter at the crossings
-    if (W.M.occ && W.M.env && window.TGPLife) TGPLife.build({ noCars: W.roam, W, grp, spots: CLUTTER.spots, free: clutterFree, onDeck, edge: (x, z) => Math.abs(x) > W.sx / 2 - 5 || Math.abs(z) > W.sz / 2 - 5 ? -99 : gridSample(W.dist, x, z) - gridSample(W.hwGrid, x, z), H: Hq, coarse: COARSE || qLevel === 'low' }); // people and side-street cars
+    if (W.M.occ && W.M.env && window.TGPLife) TGPLife.build({ noCars: W.roam, W, grp, spots: CLUTTER.spots, free: clutterFree, onDeck, edge: (x, z) => Math.abs(x) > W.sx / 2 - 5 || Math.abs(z) > W.sz / 2 - 5 ? -99 : gridSample(W.dist, x, z) - gridSample(W.hwGrid, x, z), H: Hq, G: Gq, coarse: COARSE || qLevel === 'low' }); // people and side-street cars
     if (W.M.skyline) skylineImpostors(grp, W.M.skyline);
     FACADE.promise = loadFacadePhotos(grp);
   }
@@ -2367,7 +2377,7 @@ function buildMeshes() {
     const poles = new THREE.InstancedMesh(lampG, new THREE.MeshStandardMaterial({ color: lin(0x5d6166), roughness: 0.5, metalness: 0.7 }), lamps.length);
     const heads = new THREE.InstancedMesh(headG, new THREE.MeshStandardMaterial({ color: lin(0x4a4d52), roughness: 0.5, metalness: 0.5, emissive: lin(0x333020) }), lamps.length);
     const e = new THREE.Euler();
-    lamps.forEach(([k, sd], i) => { const off = W.real ? (sd > 0 ? W.hwL[k] : W.hwR[k]) + 2.4 : (isFinite(W.wall) ? W.wall : (sd > 0 ? W.hwL[k] : W.hwR[k])) + 1.6, x = X[k] + W.lx[k] * off * sd, z = Z[k] + W.lz[k] * off * sd; ps.set(x, Hq(x, z), z); e.set(0, Math.atan2(W.lz[k] * sd, -W.lx[k] * sd), 0); q4.setFromEuler(e); sc.set(1, 1, 1); m4.compose(ps, q4, sc); poles.setMatrixAt(i, m4); heads.setMatrixAt(i, m4); });
+    lamps.forEach(([k, sd], i) => { const off = W.real ? (sd > 0 ? W.hwL[k] : W.hwR[k]) + 2.4 : (isFinite(W.wall) ? W.wall : (sd > 0 ? W.hwL[k] : W.hwR[k])) + 1.6, x = X[k] + W.lx[k] * off * sd, z = Z[k] + W.lz[k] * off * sd; ps.set(x, Gq(x, z), z); e.set(0, Math.atan2(W.lz[k] * sd, -W.lx[k] * sd), 0); q4.setFromEuler(e); sc.set(1, 1, 1); m4.compose(ps, q4, sc); poles.setMatrixAt(i, m4); heads.setMatrixAt(i, m4); });
     poles.castShadow = heads.castShadow = true; q4.identity();
     if (window.TGPLamps) { // lamp light after dark (lamps.js): under each lamp head, and dimmer along the streets around the circuit
       const spots = lamps.map(([k, sd]) => { const h = sd > 0 ? W.hwL[k] : W.hwR[k], off = (W.real ? h + 2.4 : (isFinite(W.wall) ? W.wall : h) + 1.6) - 2.3; return [X[k] + W.lx[k] * off * sd, Z[k] + W.lz[k] * off * sd, 1, 22]; });
@@ -2390,7 +2400,7 @@ function buildMeshes() {
   }
   applyAtmo(); // the lamps exist now
   });
-  if (W.roam) TGPRoam.init({ W, H: Hq, edge: (x, z) => gridSample(W.dist, x, z) - gridSample(W.hwGrid, x, z), free: clutterFree, inBld: (x, z) => inBuilding(x, z, 0), wall: buildingPush, tex: TEX, tint: calTint, worn: wornPaint, props: PROPS, coarse: COARSE || qLevel === 'low', grp, asphalt: W.asphalt, bound: im => window.TGPStreet ? TGPStreet.bound(im) : im }, defer);
+  if (W.roam) TGPRoam.init({ W, H: Hq, G: Gq, edge: (x, z) => gridSample(W.dist, x, z) - gridSample(W.hwGrid, x, z), free: clutterFree, inBld: (x, z) => inBuilding(x, z, 0), wall: buildingPush, tex: TEX, tint: calTint, worn: wornPaint, props: PROPS, coarse: COARSE || qLevel === 'low', grp, asphalt: W.asphalt, bound: im => window.TGPStreet ? TGPStreet.bound(im) : im }, defer);
   // --- start gantry
   if (!W.roam) {
   const gm = new THREE.MeshStandardMaterial({ color: lin(0x2b3038), roughness: 0.5, metalness: 0.6 }), fx = -W.lz[0], fz = W.lx[0], gw = (isFinite(W.wall) ? W.wall : hw + 3);
