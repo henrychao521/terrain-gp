@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """People on foot and the player's car on the open streets (life.js hitPeople, roam.js bump), headless, stepped by hand.
 
-  python3 people_hit_check.py [all|hit|slow|aside|scene|rest] [--shots DIR]
+  python3 people_hit_check.py [all|hit|slow|aside|scene|rest] [--shots DIR] [--phone]      --phone: a touch screen, so the light version of everything
 
 hit    10, 25, 40 and 60 km/h, from the front, the back and the side, on a crossing, on the pavement and beside a wall: down, once reported, slide, resting height,
        clear of walls, furniture and the car
@@ -77,9 +77,10 @@ def main():
     def ok(name, good, info=''): print(('ok   ' if good else 'FAIL ') + name, info if isinstance(info, str) else json.dumps(info, ensure_ascii=False), flush=True); bad.append(name) if not good else None
     try:
         with H.serve(dst) as url, H.chrome(headless=True) as br:
-            g = H.Game(br, url, [], viewport=(700, 420), dpr=1); g.open('low'); pg = g.pg; pg.evaluate("()=>{TGP.setup.quality='mid';TGP.applyQuality('mid')}")
+            phone = type('Phone', (), {'new_page': lambda _, **k: br.new_page(**k, has_touch=True, is_mobile=True)})() if '--phone' in sys.argv else br
+            g = H.Game(phone, url, [], viewport=(700, 420), dpr=1); g.open('low'); pg = g.pg; '--phone' in sys.argv or pg.evaluate("()=>{TGP.setup.quality='mid';TGP.applyQuality('mid')}")
             pg.click('.step[data-pane="map"]'); pg.click('#cityMode button[data-w="walk"]'); pg.click('#czFrom button[data-v="0"]'); g.start(until=('race',), timeout=120000); time.sleep(9); pg.evaluate("()=>{TGP.czAuto(false,true);TGP.state.mode='menu'}")
-            print(pg.evaluate(LIB), flush=True)
+            print(pg.evaluate(LIB), 'coarse', pg.evaluate('TGPLife.state.c.coarse'), flush=True)
             if part in ('all', 'hit', 'slow', 'aside'): pg.evaluate('()=>PX.stub()')
             if part in ('all', 'hit'):
                 for i, (k, w, s) in enumerate((k, w, s) for s in ('crossing', 'pavement', 'wall') for k in (10, 25, 40, 60) for w in ('front', 'back', 'side')):
@@ -91,7 +92,7 @@ def main():
                     r = pg.evaluate(SLOW, [(3, 6)[i % 2], 'wall' if i > 2 else 'pavement', i + 1]); ok(f'slow {i}', not r.get('skip') and r['down'] == 0 and r['events'] == 0 and r['moved'] > 0.1 and r['deep'] < 0.05 and not r['wall'], r)
             if part in ('all', 'aside'):
                 for k, d in ((10, 8), (40, 20)):
-                    R = [pg.evaluate(ASIDE, [k, d, i % 2, i + 1]) for i in range(10)]; R = [r for r in R if not r.get('skip')]; n = sum(r['down'] == 0 and r['near'] > 0 for r in R); print(*R, sep='\n'); ok(f'aside {k} km/h from {d} m', n >= len(R) * (0.9 if k == 10 else 0.6), f'{n} of {len(R)}')
+                    R = [pg.evaluate(ASIDE, [k, d, i % 2, i + 1]) for i in range(10)]; R = [r for r in R if not r.get('skip')]; n = sum(r['down'] == 0 and r['near'] > 0 for r in R); print(*R, sep='\n'); F = [r for r in R if r['faces']]; f = sum(r['down'] == 0 and r['near'] > 0 for r in F); ok(f'aside {k} km/h from {d} m', len(F) > 3 and f == len(F) and (k > 10 or n >= len(R) * 0.9), f'{n} of {len(R)}, of those who face the car {f} of {len(F)}')  # at 40 km/h the time is too short for somebody who only hears it
             if part in ('all', 'rest'):
                 pg.evaluate('()=>PX.stub()'); r = pg.evaluate(REST, 60); print(json.dumps(r)); ok('rest', r['crashes'] >= 40 and len(r['sunk']) == 0 and len(r['high']) == 0 and len(r['rider']) <= 1 and len(r['solid']) <= 1 and not r['wall'], {k: v if isinstance(v, int) else len(v) for k, v in r.items()})
             if part in ('all', 'scene'):
