@@ -339,7 +339,7 @@ function finishCity(M) {
 function loadTaipei() {
   if (CITY.taipei) return Promise.resolve(CITY.taipei);
   const get = u => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
-  return Promise.all([get('data/taipei.json'), get('data/taipei_osm.json').catch(() => null), get('models/taipei/tiles.json').catch(() => null), loadProps(), loadTreeAtlas(), get('data/skyline.json').catch(() => null), loadPacks(), get('models/taipei/footprints.json').catch(() => null), get('data/street_facts/xsec.json').catch(() => null), get('data/street_facts/canopy.json').catch(() => null), get('data/street_facts/footbridges.json').catch(() => null), window.TGPPark ? TGPPark.load() : null, window.TGPFurniture ? TGPFurniture.load() : null, window.TGPKerb ? TGPKerb.load() : null, TGPGround.load()]).then(([d, o, tl, , , sky, packs, fp, xsec, canopy, foot]) => {
+  return Promise.all([get('data/taipei.json'), get('data/taipei_osm.json').catch(() => null), get('models/taipei/tiles.json').catch(() => null), loadProps(), loadTreeAtlas(), get('data/skyline.json').catch(() => null), loadPacks(), get('models/taipei/footprints.json').catch(() => null), get('data/street_facts/xsec.json').catch(() => null), get('data/street_facts/canopy.json').catch(() => null), get('data/street_facts/footbridges.json').catch(() => null), window.TGPPark ? TGPPark.load() : null, window.TGPFurniture ? (TGPFurniture.load(), null) : null /* nobody waits: its build job does */, window.TGPKerb ? TGPKerb.load() : null, TGPGround.load()]).then(([d, o, tl, , , sky, packs, fp, xsec, canopy, foot]) => {
     if (o && canopy) { const cr = new Map(canopy.crown.map(c => [c[0] + ',' + c[1], c])); // crowns measured in the street photos, and trees the survey does not list
       o.trees = o.trees.map(t => { const c = cr.get(t[0] + ',' + t[1]); return c ? [t[0], t[1], t[2], t[3] || 0, c[2], c[3]] : t; }).concat(canopy.add.map(a => [a[0], a[1], 0, a[2], a[3], a[4]])); }
     if (o && foot && foot.trees) o.trees = o.trees.concat(foot.trees.map(a => [a[0], a[1], 0, a[2], a[3], a[4]])); // the row in front of the roofed walkway, as the photos show it
@@ -2064,7 +2064,7 @@ function queueTiles(grp, M, x0, z0) {
 // work buildMeshes() left for later (city streets, generated buildings, trees, street furniture, landmarks): a little each frame
 function runLater(budgetMs) {
   const L = W.later; if (!L || !L.length) return;
-  const t0 = performance.now(); do L.shift()(); while (L.length && performance.now() - t0 < budgetMs);
+  const t0 = performance.now(); do if (L.shift()() === false) break; while (L.length && performance.now() - t0 < budgetMs); // false: waits for a file, not again in this frame
 }
 function updateTiles(dt) {
   if ((tileT -= dt) > 0) return; tileT = 0.3;
@@ -2081,7 +2081,8 @@ function buildMeshes() {
     if (o.userData.keep) { // its shape and pictures may be shared with the next world: what they hold on the graphics card goes, three.js sends it again if it is drawn again. The compiled materials stay
       if (o.isInstancedMesh) o.dispose(); if (o.geometry) o.geometry.dispose(); for (const m of [].concat(o.material || [])) for (const k of ['map', 'alphaMap', 'normalMap', 'roughnessMap']) if (m[k]) m[k].dispose(); return; } if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach(m => { if (m.map && m.map.isCanvasTexture && !Object.values(TEX).includes(m.map)) m.map.dispose(); /* drawn for that world only: letters, names, arrows */ m.dispose(); }); }); }
   const grp = W.group = new THREE.Group(); scene.add(grp);
-  const later = W.later = [], defer = f => later.push(() => { if (W.group === grp) f(); }); // built a few frames later, during the countdown (runLater)
+  const later = W.later = [], defer = f => later.push(() => { if (W.group === grp) f(); }), // built a few frames later, during the countdown (runLater)
+    bit = (make, done) => { let it; const f = () => { if (W.group !== grp) return; it = it || make(); const r = it.next(); if (r.done) { if (done) done(r.value); return; } later.unshift(f); return r.value !== 'wait'; }; return f; }; // work that comes in steps: next in line until it is done
   W.activeTiles = W.roam ? W.M.tiles : W.real ? pickTiles(W.M) : [];
   const M = W.M, NX = W.nx, NZ = W.nz, cx = W.sx / (NX - 1), cz = W.sz / (NZ - 1), H = W.H, D = W.dist, hw = setup.width / 2, n = W.n, X = W.x, Z = W.z;
   const nrm = new THREE.Vector3();
@@ -2405,13 +2406,15 @@ function buildMeshes() {
     }
     taipeiScenery(grp);
     if (window.TGPFootbridge && W.M.foot) TGPFootbridge.build({ grp, data: W.M.foot, sx: W.sx, sz: W.sz, H: Hq, blocked: (x, z) => !clutterFree(x, z, 0.3) });
-    W.lit = TGPGround.lamps(street.concat(park)); // the city's own lamps, before what has to stand clear of them
-    if (W.M.occ && W.M.env) buildClutter(grp, street); // C: clutter at the crossings
-    if (W.M.occ && W.M.env && window.TGPFurniture) CLUTTER.spots.push(...TGPFurniture.build({ W, grp, roam: W.roam, H: Hq, G: Gq, edge: (x, z) => gridSample(W.dist, x, z) - gridSample(W.hwGrid, x, z), nearest: nearestSample, inBld: inBuilding, trees: street.concat(park), taken: CLUTTER.spots, crossings: W.M.env.crossings, masts: W.masts, green: W.green, coarse: COARSE || qLevel === 'low' })); // shelters, cabinets, signs, YouBike docks at their real places
-    if (W.M.occ && W.M.env && window.TGPLife) TGPLife.build({ noCars: W.roam, open: !setup.walls, inBld: (x, z) => inBuilding(x, z, 0), W, grp, spots: CLUTTER.spots, free: clutterFree, onDeck, edge: (x, z) => Math.abs(x) > W.sx / 2 - 5 || Math.abs(z) > W.sz / 2 - 5 ? -99 : gridSample(W.dist, x, z) - gridSample(W.hwGrid, x, z), H: Hq, G: Gq, Gr, coarse: COARSE || qLevel === 'low' }); // people and side-street cars
-    if (W.M.skyline) skylineImpostors(grp, W.M.skyline);
-    FACADE.promise = loadFacadePhotos(grp);
+    const ours = W.M.occ && W.M.env; // the rest in this order, a little at a time: each has to know where the ones before it stand
+    const line = [bit(() => TGPGround.lamps(street.concat(park)), r => { W.lit = r; }), // the city's own lamps, before what has to stand clear of them
+      () => { if (W.lit) rest(); }, () => { if (ours) buildClutter(grp, street); }]; // C: clutter at the crossings
+    if (ours && window.TGPFurniture) line.push(bit(() => TGPFurniture.build({ W, grp, roam: W.roam, H: Hq, G: Gq, edge: (x, z) => gridSample(W.dist, x, z) - gridSample(W.hwGrid, x, z), nearest: nearestSample, inBld: inBuilding, trees: street.concat(park), taken: CLUTTER.spots, crossings: W.M.env.crossings, masts: W.masts, green: W.green, coarse: COARSE || qLevel === 'low' , last: it => later.push(bit(() => it)) }), s => CLUTTER.spots.push(...s))); // shelters, cabinets, signs, YouBike docks at their real places
+    if (ours && window.TGPLife) line.push(() => TGPLife.build({ noCars: W.roam, open: !setup.walls, inBld: (x, z) => inBuilding(x, z, 0), W, grp, spots: CLUTTER.spots, free: clutterFree, onDeck, edge: (x, z) => Math.abs(x) > W.sx / 2 - 5 || Math.abs(z) > W.sz / 2 - 5 ? -99 : gridSample(W.dist, x, z) - gridSample(W.hwGrid, x, z), H: Hq, G: Gq, Gr, coarse: COARSE || qLevel === 'low' })); // people and side-street cars
+    line.push(() => { if (W.M.skyline) skylineImpostors(grp, W.M.skyline); FACADE.promise = loadFacadePhotos(grp); }, () => { if (!W.lit) rest(); });
+    later.unshift(...line.map(f => () => { if (W.group === grp) return f(); }));
   }
+  function rest() {
   if (W.city && !W.real) {
     const spots = [], occ = M.occ, free = (x, z) => { const i = Math.floor((x + W.sx / 2) / occ.cs), j = Math.floor((z + W.sz / 2) / occ.cs); return i >= 0 && j >= 0 && i < occ.rw && j < occ.rh && !occ.a[j * occ.rw + i]; };
     for (const r of M.roads) {
@@ -2430,7 +2433,7 @@ function buildMeshes() {
     placeTrees(spots, true);
   }
   if (W.city) {
-    if (W.real && (W.lit || TGPGround.lamps())) TGPLamps.build(W.sx, W.sz, TGPGround.ctx.spots, Hq); // the city's own lamps, where they stand
+    if (W.real && W.lit) TGPLamps.build(W.sx, W.sz, TGPGround.ctx.spots, Hq); // the city's own lamps, where they stand
     else {
     // street lights along the circuit
     const lamps = [], lampG = new THREE.CylinderGeometry(0.09, 0.12, 9, 6); lampG.translate(0, 4.5, 0);
@@ -2462,6 +2465,8 @@ function buildMeshes() {
     placeTrees(broad, true); placeTrees(con, false);
   }
   applyAtmo(); // the lamps exist now
+  }
+  if (!W.real) rest();
   });
   if (W.roam) TGPRoam.init({ W, H: Hq, G: Gq, edge: (x, z) => gridSample(W.dist, x, z) - gridSample(W.hwGrid, x, z), free: clutterFree, inBld: (x, z) => inBuilding(x, z, 0), wall: buildingPush, tex: TEX, worn: wornPaint, props: PROPS, coarse: COARSE || qLevel === 'low', cam: camera, grp, asphalt: W.asphalt, worn8: ROAD_T.worn, manual: () => { if (CZ.auto) czAuto(false, true); }, bound: im => window.TGPStreet ? TGPStreet.bound(im) : im }, defer);
   // --- start gantry
