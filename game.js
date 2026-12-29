@@ -4071,6 +4071,7 @@ const accelAt = v => clamp(SPEC.Pmax * 0.82 / (SPEC.m * Math.max(v, 4)), 0, 12.5
 function clearOpponents() { RACE.cars.forEach(c => disposeModel(c.model)); RACE.cars = []; }
 function setupGrid() {
   if (window.TGPPark) TGPPark.reset(); // scooters knocked over stand again
+  if (window.TGPIncident) TGPIncident.reset();
   clearOpponents(); $('#results').hidden = true;
   RACE.on = setup.mode === 'ai' || setup.mode === 'online'; RACE.done = false; RACE.finT = NaN;
   if (!RACE.on) { placeCar(3, 0); if (W.roam) { roamPlace(W.x[3], W.z[3], -W.lz[3], W.lx[3]); TGPRoam.reset(); } else if (CZ.on) { TGPCruise.reset(); car.psi = Math.atan2(-W.lx[3], -W.lz[3]); } return; }
@@ -4569,6 +4570,18 @@ function czPress(id) {
   for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (ROAM.drag && e.pointerId === ROAM.drag.id) ROAM.drag = null; });
 }
 
+// after a crash with a rider (incident.js): it brakes the car through inp, holds the game as the pause does, and can put the car back
+if (window.TGPIncident) TGPIncident.init({
+  car, inp, auto: () => CZ.auto, manual: () => czAuto(false, true), say: banner, autogas: () => setup.autogas,
+  want: () => CZ.auto || Math.abs(inp.steer) > 0.12 || !!(keys.ArrowUp || keys.KeyW || touch.gas) || !setup.autogas && (inp.thr > 0.02 || inp.uB > 0.1), // the player wants to drive on, or to back away
+  hold(b) { if (b) { prevMode = state.mode; state.mode = 'menu'; for (const k in keys) keys[k] = false; } else { state.mode = 'race'; startAudio(); keepAwake(); } },
+  back(p, at) { // p: where the car was before the crash; what was hit there is cleared away
+    p = p || { x: car.x, z: car.z, psi: car.psi }; placeCar(0, 0, true); car.x = p.x; car.z = p.z; car.psi = p.psi; car.y = Hq(p.x, p.z) + 0.05; camInit = false; inp.thr = inp.brk = 0;
+    TGPRoam.reset(); if (window.TGPPark) TGPPark.reset(); if (TGPRoam.clearCrash) TGPRoam.clearCrash(at.x, at.z); // clearCrash: the riders that lie there (roam.js)
+    for (const L of [TGPRoam.traffic.cars, TGPRoam.traffic.rid || []]) for (const o of L) if (o.on && (o.kin && Math.hypot(o.x - at.x, o.z - at.z) < 60 || Math.hypot(o.x - p.x, o.z - p.z) < 18)) { o.on = false; o.wait = 1; }
+  },
+});
+
 function applyRaceMode() {
   document.querySelectorAll('#raceMode button').forEach(x => x.classList.toggle('sel', x.dataset.r === setup.mode));
   const walk = setup.mode === 'cruise'; document.querySelectorAll('#cityMode button').forEach(x => x.classList.toggle('sel', (x.dataset.w === 'walk') === walk)); $('#tpPresetGroup').classList.toggle('off', walk); $('#walkGroup').hidden = !walk; if (edBase) drawEditor();
@@ -4677,10 +4690,11 @@ const MAX_DT = 0.1;
 let last = performance.now(), acc = 0;
 function frame(now) {
   requestAnimationFrame(frame);
-  const rawDt = (now - last) / 1000, dt = Math.min(window.TGP_MAX_DT || MAX_DT, rawDt); last = now;
+  const rawDt = (now - last) / 1000, dt = window.TGPIncident && TGPIncident.hold ? 0 : Math.min(window.TGP_MAX_DT || MAX_DT, rawDt); last = now; // the world holds while the panel after a crash is open (incident.js)
   autoQuality(rawDt);
   runLater(COARSE ? 6 : 12); // the rest of the world build, a job or two per frame
   if (state.mode === 'race' || state.mode === 'lights') readInput(dt);
+  if (window.TGPIncident && W.roam && state.mode === 'race') TGPIncident.step(dt);
   if (state.mode === 'lights') {
     state.lightsT += dt; const on = Math.min(5, Math.floor(state.lightsT / 0.8)), out = state.lightsT >= state.lightsOut;
     [...$('#lights').children].forEach((l, i) => l.classList.toggle('on', !out && i < on));
