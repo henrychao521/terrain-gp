@@ -5,7 +5,7 @@
    The cars are drawn by roam.js; the scooters here: setup(ctx) for a new world, update(camera), hit(x, z, …) knocks them over. */
 window.TGPPark = (() => {
   'use strict';
-  const T = THREE, PW = 2.3, CS = 40, key = (i, j) => (i + 2048) * 4096 + j + 2048, cell = v => Math.floor(v / CS); let D = null, A = null, LOW = null; // PW: width of a parking band on the carriageway
+  const T = THREE, PW = 2.3, CS = 40, key = (i, j) => (i + 2048) * 4096 + j + 2048, cell = v => Math.floor(v / CS); let D = null, A = null, LOW = null, DONE = null; // PW: width of a parking band on the carriageway
   const load = () => load.p || (load.p = fetch('data/parking.json').then(r => { if (!r.ok) throw new Error('parking.json ' + r.status); return r.json(); }).then(j => D = j).catch(e => { console.warn('parking', e); return null; }));
   const rnd = (i, q) => { let t = Math.imul(i * 7 + q * 131 + 11 ^ 0x5bd1e995, 0x6D2B79F5); t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   function open(M) {
@@ -30,8 +30,8 @@ window.TGPPark = (() => {
   // on the carriageway of another street (m: metres outside its edge that still count)
   function crossing(P, x, z, own, m) { for (const i of P.grid.get(key(cell(x), cell(z))) || []) { const s = P.seg[i]; if (s.ri === own) continue; const f = Math.max(0, Math.min(s.l, (x - s.x) * s.tx + (z - s.z) * s.tz)); if (Math.hypot(x - s.x - s.tx * f, z - s.z - s.tz * f) < s.hw + m) return true; } return false; }
   // the finely dressed circuit has kerbs of its own: a space beside it goes to that kerb. null: not beside it, false: no room there, else { k, x, z }
-  function atLoop(c, o) { const { W } = c, e = c.edge(o.x, o.z); if (e > 3.2) return null; const k = c.nearest(o.x, o.z, 40); if (k < 0) return null; const l = (o.x - W.x[k]) * W.lx[k] + (o.z - W.z[k]) * W.lz[k], sd = l < 0 ? -1 : 1, h = sd > 0 ? W.hwL[k] : W.hwR[k], along = (o.x - W.x[k]) * -W.lz[k] + (o.z - W.z[k]) * W.lx[k];
-    if (Math.abs(o.ux * -W.lz[k] + o.uz * W.lx[k]) < 0.96) return e > o.half + 0.1 && !o.road ? null : false; const t = o.road ? h - o.in : Math.max(Math.abs(l), h + Math.max(o.half, 0.65) + 0.15); if (Math.abs(t - Math.abs(l)) > 2.6) return false; return { k, sd, x: W.x[k] + W.lx[k] * sd * t - W.lz[k] * along, z: W.z[k] + W.lz[k] * sd * t + W.lx[k] * along }; }
+  function atLoop(c, o, road = o.road) { const { W } = c, e = c.edge(o.x, o.z); if (e > 3.2) return null; const k = c.nearest(o.x, o.z, 40); if (k < 0) return null; const l = (o.x - W.x[k]) * W.lx[k] + (o.z - W.z[k]) * W.lz[k], sd = l < 0 ? -1 : 1, h = sd > 0 ? W.hwL[k] : W.hwR[k], along = (o.x - W.x[k]) * -W.lz[k] + (o.z - W.z[k]) * W.lx[k];
+    if (Math.abs(o.ux * -W.lz[k] + o.uz * W.lx[k]) < 0.96) return e > o.half + 0.1 && !road ? null : false; const t = road ? h - o.in : Math.max(Math.abs(l), h + Math.max(o.half, 0.65) + 0.15); if (Math.abs(t - Math.abs(l)) > (road === o.road ? 2.6 : 3.4)) return false; return { k, sd, x: W.x[k] + W.lx[k] * sd * t - W.lz[k] * along, z: W.z[k] + W.lz[k] * sd * t + W.lx[k] * along }; }
 
   function low() { if (LOW) return LOW; const P = [], N = [], C = []; for (const [x0, x1, y0, y1, w, k] of [[-0.8, -0.36, 0, 0.44, 0.05, 0.02], [0.4, 0.84, 0, 0.44, 0.05, 0.02], [-0.86, 0.02, 0.42, 0.76, 0.15, 1], [-0.74, 0, 0.76, 0.84, 0.13, 0.03], [-0.1, 0.42, 0.22, 0.32, 0.13, 0.03], [0.3, 0.54, 0.32, 0.94, 0.16, 1], [0.2, 0.32, 0.94, 1.06, 0.32, 0.03]]) { // the same scooter in seven boxes, for the far ones
       const V = (a, b, c) => [a ? x1 : x0, b ? y1 : y0, c ? w : -w]; for (const [n, q] of [[[1, 0, 0], [V(1, 0, 1), V(1, 0, 0), V(1, 1, 0), V(1, 1, 1)]], [[-1, 0, 0], [V(0, 0, 0), V(0, 0, 1), V(0, 1, 1), V(0, 1, 0)]], [[0, 1, 0], [V(0, 1, 1), V(1, 1, 1), V(1, 1, 0), V(0, 1, 0)]], [[0, 0, 1], [V(0, 0, 1), V(1, 0, 1), V(1, 1, 1), V(0, 1, 1)]], [[0, 0, -1], [V(1, 0, 0), V(0, 0, 0), V(0, 1, 0), V(1, 1, 0)]]]) for (const i of [0, 1, 2, 0, 2, 3]) { P.push(...q[i]); N.push(...n); C.push(k, k, k); } }
@@ -39,20 +39,21 @@ window.TGPPark = (() => {
 
   // c: { W, grp, roam, H, G (terrain, and with the paving on it), edge(x, z), nearest(x, z, R), inBld(x, z), trees, taken, crossings, coarse }; returns the spots taken on the pavements beside the circuit
   function setup(c) {
-    A = null; const P = c.W.M.park; if (!P || !window.TGPKerb) return null; const near = c.coarse ? 24 : 110, far = c.coarse ? 130 : 620, mat = TGPKerb.material(), T1 = new Set(), tk = (x, z) => Math.round(x / 1.2) + ',' + Math.round(z / 1.2);
+    A = null; DONE = c.grp; const P = c.W.M.park; if (!P || !window.TGPKerb) return null; const near = c.coarse ? 24 : 110, far = c.coarse ? 130 : 620, mat = TGPKerb.material(), T1 = new Set(), tk = (x, z) => Math.round(x / 1.2) + ',' + Math.round(z / 1.2);
     const mk = (g, n, sh) => { const im = new T.InstancedMesh(g, mat, n); im.count = 0; im.frustumCulled = false; im.castShadow = sh; im.receiveShadow = true; im.userData.keep = im.userData.life = true; im.instanceColor = new T.InstancedBufferAttribute(new Float32Array(n * 3), 3); c.grp.add(im); return im; };
     for (const t of c.trees || []) T1.add(tk(t[0], t[1])); for (const s of c.taken || []) if (!s.overhead) T1.add(tk(s.x, s.z)); const Z = new Map(); for (const [x, z] of c.crossings || []) { const g = key(cell(x), cell(z)); Z.has(g) ? Z.get(g).push([x, z]) : Z.set(g, [[x, z]]); }
     A = { c, P, T1, tk, Z, near: mk(TGPKerb.scooter(), near, true), far: mk(low(), far, false), R: c.coarse ? 85 : 170, NR: c.coarse ? 22 : 42, at: new Map(), x: 1e9, z: 1e9, list: [], down: [], dirty: false }; const out = [];
-    for (const o of P.scooters) if (c.edge(o.x, o.z) < 8) { const p = put(o); if (p && !o.road) out.push({ kind: 'scooter_row', x: p.x, z: p.z }); } if (c.roam) A.at.clear(); /* asked again once the streets are ready (driven) */ return out;
+    for (const o of P.scooters) if (c.edge(o.x, o.z) < 8) { const p = put(o); if (p && !p.road) out.push({ kind: 'scooter_row', x: p.x, z: p.z }); } if (c.roam) A.at.clear(); /* asked again once the streets are ready (driven) */ return out;
   }
+  const ready = grp => DONE === grp; // setup() has run for this world
   // where a space's scooter stands in this world, or null: an empty space, or one the game's streets leave no room for
-  function put(o) { let p = A.at.get(o.i); if (p !== undefined) return p; p = null; const { c, P } = A; let { x, z } = o, ok = rnd(o.i, 1) < 0.86;
-    if (ok) { const l = atLoop(c, o); if (l === false || l && o.road && !c.roam) ok = false; else if (l) { x = l.x; z = l.z; const w = c.W.walk && c.W.walk[l.sd > 0 ? 0 : 1]; if (!o.road && w && w.y[l.k] > 0.18) ok = false; } } // nobody parks on a circuit that is raced on, nor in a planted belt
-    if (ok && crossing(P, x, z, o.r, o.road ? 0.4 : o.half + 0.1)) ok = false; if (ok && !o.road && c.edge(x, z) < o.half) ok = false;
-    if (ok) for (const f of [-0.85, 0, 0.85]) if (c.inBld(x + o.tx * f, z + o.tz * f)) ok = false; if (ok && !o.road && A.T1.has(A.tk(x, z))) ok = false;
+  function put(o) { if (!A || A.c.W.group !== A.c.grp) return null; /* this world's spaces are not laid out yet */ let p = A.at.get(o.i); if (p !== undefined) return p; p = null; const { c, P } = A; let { x, z, road } = o, ok = rnd(o.i, 1) < 0.86;
+    if (ok) { if (road && !c.roam && c.edge(x, z) < 1) road = false; const l = atLoop(c, o, road); if (l === false || !l && road !== o.road) ok = false; else if (l) { x = l.x; z = l.z; const w = c.W.walk && c.W.walk[l.sd > 0 ? 0 : 1]; if (!road && w && (w.y[l.k] > 0.18 || road !== o.road && !w.y[l.k])) ok = false; } } // on a circuit that is raced on they stand up on the pavement instead; never in a planted belt
+    if (ok && crossing(P, x, z, o.r, road ? 0.4 : o.half + 0.1)) ok = false; if (ok && !road && c.edge(x, z) < o.half) ok = false;
+    if (ok) for (const f of [-0.85, 0, 0.85]) if (c.inBld(x + o.tx * f, z + o.tz * f)) ok = false; if (ok && !road && A.T1.has(A.tk(x, z))) ok = false;
     if (ok) for (let a = -1; a <= 1 && ok; a++) for (let b = -1; b <= 1 && ok; b++) for (const q of A.Z.get(key(cell(x) + a, cell(z) + b)) || []) if (Math.abs((q[0] - x) * o.ux + (q[1] - z) * o.uz) < 3.4 && Math.hypot(q[0] - x, q[1] - z) < 16) { ok = false; break; } // the zebra stays clear
     if (ok && c.roam && TGPRoam.driven(x, z, 1.7)) ok = false; // a lane that shifts or joins from another street, a turn that cuts the corner of an alley
-    if (ok) { const pav = !o.road && c.roam && c.W.M.roads[o.r].c <= 3 && o.t < c.W.M.roads[o.r].w / 2 + 3.2 && c.edge(x, z) > 4 ? 0.17 : 0; p = { o, x, z, y: Math.max(c.G(x, z), c.H(x, z) + pav) + (o.road ? 0.03 : 0), a: Math.atan2(-o.tz, o.tx) + (rnd(o.i, 2) - 0.5) * 0.14 + (rnd(o.i, 3) < 0.1 ? Math.PI : 0), c: Math.floor(rnd(o.i, 4) * 16), roll: 0.09, to: 0.09 }; }
+    if (ok) { const pav = !road && c.roam && c.W.M.roads[o.r].c <= 3 && o.t < c.W.M.roads[o.r].w / 2 + 3.2 && c.edge(x, z) > 4 ? 0.17 : 0; p = { o, x, z, y: Math.max(c.G(x, z), c.H(x, z) + pav) + (road ? 0.03 : 0), a: Math.atan2(-o.tz, o.tx) + (rnd(o.i, 2) - 0.5) * 0.14 + (rnd(o.i, 3) < 0.1 ? Math.PI : 0), c: Math.floor(rnd(o.i, 4) * 16), roll: 0.09, to: 0.09, road }; }
     A.at.set(o.i, p); return p; }
   const m4 = new T.Matrix4(), q4 = new T.Quaternion(), eu = new T.Euler(), ps = new T.Vector3(), one = new T.Vector3(1, 1, 1);
   function update(cam, dt = 0) { const B = A; if (!B || B.c.W.group !== B.c.grp) return; const x = cam.position.x, z = cam.position.z;
@@ -64,8 +65,10 @@ window.TGPPark = (() => {
     B.near.count = n; B.far.count = f; for (const im of [B.near, B.far]) im.instanceMatrix.needsUpdate = im.instanceColor.needsUpdate = true; }
   // a car (three circles along (cp, -sn)) at speed (vx, vz) against the scooters around it: they go down and slide; returns how many
   function hit(x, z, cp, sn, vx, vz) { let n = 0; if (!A) return 0; const v = Math.hypot(vx, vz); if (v < 0.6) return 0; for (const p of A.list) { if (p.fell || Math.abs(p.x - x) > 4 || Math.abs(p.z - z) > 4) continue; for (const a of [1.5, 0, -1.5]) { const dx = p.x - x - cp * a, dz = p.z - z + sn * a, d = Math.hypot(dx, dz); if (d > 1.3) continue; p.fell = true; const s = dx * Math.sin(p.a) + dz * Math.cos(p.a); p.to = (s >= 0 ? 1 : -1) * 1.45; p.roll = 0.05 * Math.sign(p.to); p.vx = vx * 0.45 + dx * 0.6; p.vz = vz * 0.45 + dz * 0.6; A.down.push(p); n++; break; } } return n; }
+  // the cars parked in the streets beside the circuit, for the race (free driving has its own: roam.js); c: { W, edge, inBld }
+  function beside(c, R) { const P = c.W.M.park, out = []; if (!P) return out; P.cars.forEach((o, i) => { const e = c.edge(o.x, o.z); if (e < o.half + 1 || e > R || rnd(i, 7) > 0.86 || crossing(P, o.x + o.tx * 2.4, o.z + o.tz * 2.4, o.r, 0.4) || crossing(P, o.x - o.tx * 2.4, o.z - o.tz * 2.4, o.r, 0.4)) return; for (const a of [-2.4, 0, 2.4]) for (const b of [-1, 1]) if (c.inBld(o.x + o.tx * a - o.tz * b, o.z + o.tz * a + o.tx * b) || c.edge(o.x + o.tx * a, o.z + o.tz * a) < 1.5) return; const g = rnd(i, 8); out.push({ x: o.x, z: o.z, tx: o.tx, tz: o.tz, type: o.k === 2 || g < 0.05 ? 'taxi' : o.k === 3 || g < 0.2 ? 'van' : 'sedan', c: rnd(i, 9) }); }); return out; }
   // a scooter the building tiles bring along stands where one of these does
   const taken = (x, z) => { if (!A) return false; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const o of A.P.cells.get(key(cell(x) + a, cell(z) + b)) || []) if (Math.abs(o.x - x) < 1.3 && Math.abs(o.z - z) < 1.3 && put(o)) return true; return false; };
   function reset() { if (!A) return; for (const [i, p] of A.at) if (p && p.fell) A.at.delete(i); A.down.length = 0; A.dirty = true; }
-  return { load, open, atLoop, setup, update, hit, reset, put, taken, PW, get state() { return A; }, get stats() { return A && { near: A.near.count, far: A.far.count }; } };
+  return { load, open, atLoop, setup, update, hit, reset, put, ready, taken, beside, PW, get state() { return A; }, get stats() { return A && { near: A.near.count, far: A.far.count }; } };
 })();

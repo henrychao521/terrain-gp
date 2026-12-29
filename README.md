@@ -33,7 +33,7 @@ F1 風格的瀏覽器賽車，場景是臺北市：市區環線賽道，或開�
   判讀資料與招牌以 **CC BY-SA 4.0** 釋出，攝影者名單在 `data/street_facts/CREDITS.md`；窗戶與店面圖是 AI 生成（Google Gemini 圖像模型，經 Antigravity），提示詞在 `tools/streetview/cells/`。
 - 補缺樓（2026-12-28）：`data/street_facts/extra_buildings.json` 補上 148 棟臺北市 3D 近似模型沒有的樓（建出 146 棟）。輪廓取自 OpenStreetMap（ODbL，經 Overture Maps），高度依 OSM 樓層、OSM 高度或街景照片量測，逐棟註明來源；沒有可靠高度的不補。
 - 招牌與一樓（2026-12-28）：照片裡讀到的招牌之外，沒有讀到招牌的店面由 `street.js` 補上通用行業名（牛肉麵、五金行、補習班……，`tools/streetview/shop_signs.py`），**這些是推測，不是該處真實商家**；看不清楚的店面，店種也是推測。騎樓下的店面較暗、門口有箱子貨物。
-  沿街成排的機車在 `kerb.js`，停在人行道靠路緣處，`tools/test/clutter_check.py` 逐台確認不在車道或建物內。新增的老街店面圖為 AI 生成（Google Gemini 圖像模型，經 Antigravity），提示詞 `tools/streetview/cells/jobs_shops2.json`。
+  沿街成排的機車由 `parking.js` 依停車格圖資擺放（模型在 `kerb.js`），`tools/test/clutter_check.py` 逐台確認不在車道或建物內。新增的老街店面圖為 AI 生成（Google Gemini 圖像模型，經 Antigravity），提示詞 `tools/streetview/cells/jobs_shops2.json`。
 - 萬華外牆（2026-12-29）：萬華車站兩棟大樓依 2021、2024 年街景照片改成淺灰石板、直條窗與玻璃基座（`tools/streetview/wall_fixes.py`，在 `walls.py` 之後執行）；全部老公寓的窗、鐵窗與陽台加上遮雨棚，冷氣改成有風扇的室外機。**哪一戶有遮雨棚、冷氣是推測**，依屋齡機率決定。
 - 試玩後修正（2026-12-29）：
   - 機車、行人、招牌與路燈不再陷進人行道（人行道鋪面比地形高 0.17 公尺，擺放時改用看得到的地面高度 `Gq`／`Gr`）。檢查：`python3 tools/test/ground_check.py`。少數站在鋪面邊緣的物件仍有約 0.17 公尺的落差。
@@ -45,7 +45,9 @@ F1 風格的瀏覽器賽車，場景是臺北市：市區環線賽道，或開�
 - 實景外牆（2026-12-28）：`models/taipei/street/photo/` 是二樓以上外牆的照片拼貼，取自 Mapillary 貢獻者的照片，拉正、調光、拼接而成，以 **CC BY-SA 4.0** 釋出，攝影者名單在該目錄的 `CREDITS.md`。只用照片裡判定為樓房的部分，招牌與看板以影像分割排除、殘留的文字再以 macOS Vision 模糊（仍有少數商家招牌留在牆上），被擋住的地方以同一面牆的其他樓層補上，所以細節不完全等於實況。製作程式 `tools/streetview/photo_walls.py`、`photo_pages.py`、`photo_credits.py`。
 - 行道樹與路面（2026-12-28）：`trees.js` 在載入時產生樹幹枝條與透明葉片，並現場拍成遠處用的樹卡；葉叢（`models/props/leaves/spray_*.webp`）裁自 Mapillary 貢獻者的街景照片，以 **CC BY-SA 4.0** 釋出，名單在該目錄的 `CREDITS.md`，製作 `tools/trees/photo_leaves.py`；棕櫚葉、樹皮、柏油貼圖為 AI 生成（Google Gemini 圖像模型，經 Antigravity），提示詞 `tools/trees/jobs.json`、後製 `tools/trees/prepare.py`。預設天氣改為晴時多雲，手機「中」畫質也有影子（隔格更新）。
 - 街上活動（2026-12-28）：`life.js` 畫人行道上的行人（走路、滑手機、聊天）與側街停等的車，都不在賽道上、不參與碰撞。
-- 路邊停車（2026-12-29，只在漫步模式）：`roam.js` 在路寬足夠的街道畫停車格並停車，行車路線自動讓開，撞到會有反應。**停在哪裡是推測**（地圖資料沒有路邊停車的位置），約 6.4 公尺以下的窄巷不停。60 公尺內的轎車與休旅車用 `models/cars/parked.bin`（出處見 `models/cars/CREDITS.md`），較遠的用 `life.js` 的簡化車身。檢查：`python3 tools/test/parked_check.py 0`（不壓到斑馬線、側街、建物與行車路線，也不互相重疊）。
+- 停車格與標線（2026-12-29）：路邊汽車與機車停在臺北市公告的停車格上。`data/parking.json` 由 `tools/prep_parking.py` 從「臺北市路邊停車格位」圖資轉出（只取位置、大小與種類），`parking.js` 把每一格貼齊遊戲的路緣，行車路線自動讓開。遊戲沒有畫的巷弄、位置放不下的格子略過；格子裡停什麼車、停不停是隨機的。漫步模式撞到汽車會推開，撞到機車會倒。60 公尺內的轎車與休旅車用 `models/cars/parked.bin`（出處見 `models/cars/CREDITS.md`）。
+  緣石紅黃漆、分隔島旁黃實線、路口前的直行箭頭、實線車道線與「50」標字依《道路交通標誌標線號誌設置規則》的樣式畫；**哪一段是紅線、哪一段是黃線是推測**（找不到可下載的圖資，路口與斑馬線旁一律紅線，其餘依街景照片的大致比例分配），不可當作實際停車依據。
+  檢查：`python3 tools/test/parked_check.py 0`（汽車與機車不壓到斑馬線、側街、建物與行車路線，汽車不互相重疊）。
   人物取自 Microsoft Rocketbox Avatar Library（Copyright (c) Microsoft Corporation，**MIT**），授權全文在 `models/people/LICENSE`；以 `tools/people/` 簡化並烘成頂點動畫，放在 `models/people/`；車輛由程式建模。檢查：`python3 tools/test/life_check.py 0 1 2`。
 - 夜間路燈（2026-12-28）：`lamps.js` 把整條賽道的路燈光烘成一張小圖，路面、樹、人、車、牆都讀同一張，不增加燈光與繪製次數；白天不計算。
 - 休閒逛街模式（2026-12）：在臺北市街道自由兜風，不走賽道。`roam.js`（路網、紅綠燈、車流、自動巡航）、`cockpit.js`（車內儀表與可點的中控螢幕）、`cruise.js`（引擎聲、電台）、`roadcar.js`（車輛材質與燈光）、`models/cars/`（五台真實車款，各 0.2～0.6 MB、含車輪 3～9 萬個三角形）。
@@ -60,4 +62,4 @@ F1 風格的瀏覽器賽車，場景是臺北市：市區環線賽道，或開�
 
 線上對戰使用 claude.ai Artifact 的即時房間功能，只在 claude.ai 上開啟時可用；GitHub Pages 版本支援單人計時與電腦對手。
 
-資料來源：內政部國土測繪中心 2025 年 20 m DEM（政府資料開放授權條款第 1 版）；臺北市 3D 近似建物模型（sheethub/tpe3d）；道路 © OpenStreetMap contributors（ODbL）。外牆照片貼圖（`data/facades/`）：Mapillary 貢獻者，CC BY-SA 4.0（名單見 `data/facades/CREDITS.md`）；實景外牆（`models/taipei/street/photo/`）：Mapillary 貢獻者，CC BY-SA 4.0（名單見該目錄 `CREDITS.md`）。物理引擎 Rapier：Dimforge，Apache-2.0。
+資料來源：內政部國土測繪中心 2025 年 20 m DEM（政府資料開放授權條款第 1 版）；臺北市 3D 近似建物模型（sheethub/tpe3d）；道路 © OpenStreetMap contributors（ODbL）；路邊停車格位：臺北市停車管理工程處（政府資料開放授權條款第 1 版，https://data.gov.tw/dataset/128288，2026-12-18 版）。外牆照片貼圖（`data/facades/`）：Mapillary 貢獻者，CC BY-SA 4.0（名單見 `data/facades/CREDITS.md`）；實景外牆（`models/taipei/street/photo/`）：Mapillary 貢獻者，CC BY-SA 4.0（名單見該目錄 `CREDITS.md`）。物理引擎 Rapier：Dimforge，Apache-2.0。
