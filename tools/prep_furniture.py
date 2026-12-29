@@ -102,7 +102,7 @@ def main(src, dst):
         for s in L(n)['meta']['sources']:
             t = [s['title'], s['org'], s['url'], s.get('metadata_updated', '')]
             if t not in src_: src_.append(t)
-    out = {'meta': {'made by': 'tools/prep_furniture.py', 'frame': 'dm, TWD97 E299000 / N2766400', 'licence': '政府資料開放授權條款-第1版 (https://data.gov.tw/license); cam and fe: © OpenStreetMap contributors, ODbL 1.0; ga: positions read off street photos', 'fetched': '2026-12-29', 'sources (title, office, address, date of the data)': src_},
+    out = {'meta': {'made by': 'tools/prep_furniture.py', 'frame': 'dm, TWD97 E299000 / N2766400', 'licence': '政府資料開放授權條款-第1版 (https://data.gov.tw/license); cam and fe: © OpenStreetMap contributors, ODbL 1.0; ga: positions read off street photos', 'fetched': '2026-12-29', 'sources (title, office, address, date the data.gov.tw entry was last updated)': src_},
            'names': names, 'cabk': ['power', 'telecom', 'signals and lamps', 'battery swap'], 'sh': sh, 'pf': pf, 'bp': bp, 'cab': cab, 'hyd': hyd, 'dk': dk, 'sg': sg, 'sp': sp, 'pl': pl, 'mrt': mrt, 'bo': bo, 'bn': bn, 'be': be, 'pb': pb, 'cam': cam, 'fe': fe,
            'ga': [[d(g[0]), d(g[1])] + g[2:] for g in GANTRY]}
     for k in ('sh', 'pf', 'bp', 'cab', 'hyd', 'sg', 'sp', 'pl', 'mrt', 'bo', 'bn', 'be', 'pb', 'cam'): out[k] = [q for q in out[k] if on(q[0] / 10, q[1] / 10)]

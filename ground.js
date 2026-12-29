@@ -100,6 +100,7 @@
   // p: kerb paint (0, 1 red, 2 yellow); dr: 0..1 how far the kerb is lowered; tc: tactile strip; gs: green strip }, null where the kerb is open. H: ground height
   const TOP = 0.17, LOW = 0.11, RAMP = 1.5; // the kerb's height above the ground, how much of it a lowered kerb loses, and where the ramp has climbed back
   const dropAt = (dr, d) => dr * LOW * (1 - clamp((d - 0.15) / (RAMP - 0.15), 0, 1));
+  const dropIn = (a, b, f, d) => { const u = clamp((d - 0.15) / (RAMP - 0.15), 0, 1); return LOW * (f + u <= 1 ? a * (1 - f - u) + b * f : b * (1 - u)); }; // the same between two rows (lowered by a and b, f: how far from the first to the second), as the two triangles pave() draws there
   function pave(rows, H, grp, worn) {
     const P = [], N = [], G = [], I = []; let prev = null, ps = null;
     const put = (x, y, z, nx, ny, nz, d, s, k, p) => { P.push(x, y, z); N.push(nx, ny, nz); G.push(d, s, k, p); return P.length / 3 - 1; };
@@ -141,7 +142,7 @@
   const pit = (x, z, tx, tz, y) => [x, z, tx, tz, 5, D.j.pit[0] / 2, D.j.pit[1] / 2, y];
   function pits(trees) { C.trees = trees; if (!D) return; const L = []; for (const [x, z] of trees) { const y = C.G(x, z) - C.H(x, z); if (y < 0.1 || y > 0.18) continue; const s = nearest(x, z); if (s) L.push(pit(x, z, s[0].tx, s[0].tz, y + 0.006)); } add('pits', L); }
   const treesIn = (x0, z0, d) => (C.trees || []).filter(([x, z]) => x >= x0 && x < x0 + d && z >= z0 && z < z0 + d);
-  function init(c) { // c: { W, H, G, edge, inBld, roam, coarse, grp }
+  function init(c) { // c: { W, H, G, edge, inBld, deck, roam, coarse, grp }
     C = c; if (!c) return; C.seg = segments(c.W.M); C.at = null; C.extra = new Map(); C.dirty = true; if (!D) return;
     C.cb = D.cov.bin || (D.cov.bin = binned(D.cov.x, D.cov.y, D.j.covers)); C.ang = new Float32Array(D.j.covers).fill(NaN);
     const cap = c.coarse ? 420 : 1500, g = new T.BufferGeometry(); C.cap = cap; C.pos = new Float32Array(cap * 12); C.uv = new Float32Array(cap * 8); const nor = new Float32Array(cap * 12), ix = new Uint16Array(cap * 6);
@@ -187,20 +188,25 @@
   function lampKit() { if (LK) return LK; const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.25, side: T.DoubleSide }); m.onBeforeCompile = sh => { sh.uniforms.uGl = NIGHT; sh.vertexShader = 'attribute float aGlow; varying float vGl;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vGl = aGlow;'); sh.fragmentShader = 'varying float vGl; uniform float uGl;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += vec3(1.0, 0.86, 0.66) * vGl * uGl;'); }; return LK = { m, g: [0, 1, 2, 3, 4, 5].map(lampGeo) }; }
   const TWIN = { '艋舺大道': 1, '仁愛路一段': 2, '凱達格蘭大道': 2 }, ONE = { '信義路二段': 4, '信義路三段': 4 };
   const RL = c => c.coarse ? 190 : 380;
-  function lamps() { // false: no data, the caller sets its own; else C.spots is what they light
-    if (!D) return false; const V = D.lamp, M = C.W.M, n = D.j.lamps, L = [], spots = C.spots = [], bin = C.lb = new Map(); let near6 = 0;
+  function lamps(trees) { // false: no data, the caller sets its own; else C.spots is what they light. trees: [[x, z]], no post stands in a trunk
+    if (!D) return false; const TG = new Map(), tk = (x, z) => Math.floor(x / 4) * 4096 + Math.floor(z / 4); for (const t of trees || C.trees || []) { const k = tk(t[0], t[1]); TG.has(k) ? TG.get(k).push(t) : TG.set(k, [t]); }
+    const trunk = (x, z) => { for (const a of [-0.55, 0.55]) for (const b of [-0.55, 0.55]) for (const t of TG.get(tk(x + a, z + b)) || []) if (Math.hypot(t[0] - x, t[1] - z) < 0.55) return true; return false; };
+    const V = D.lamp, M = C.W.M, n = D.j.lamps, L = [], spots = C.spots = [], bin = C.lb = new Map(); let near6 = 0;
     for (let i = 0; i < n; i++) { let x = V.x[i] / 10 - M.sx / 2, z = M.sz / 2 - V.y[i] / 10; const h = V.h[i] / 10; if (Math.abs(x) > M.sx / 2 - 6 || Math.abs(z) > M.sz / 2 - 6) continue;
       const tall = h >= 6, s = h >= 4.5 && nearest(x, z, tall); if (!s || s[1] > (tall ? 14 : 5)) { spots.push([x, z, h >= 4.5 ? 0.55 : 0.35, h >= 4.5 ? 15 : 11]); continue; }
-      const g = s[0], lat = (x - g.x) * g.tz - (z - g.z) * g.tx, sd = lat > 0 ? 1 : -1; let ox = g.tz * sd, oz = -g.tx * sd, move = 0, best = -1; // out of the carriageway, away from its middle
+      const g = s[0], lat = (x - g.x) * g.tz - (z - g.z) * g.tx, sd = lat > 0 ? 1 : -1; let ox = g.tz * sd, oz = -g.tx * sd, move = 0, slip = 0, best = -1; // out of the carriageway, away from its middle
+      const hh = tall ? h : 5, dk = C.deck && C.deck(x, z), under = (a, b) => { const q = C.deck && C.deck(a, b); return q && hh > q.h - 1.5; }; // a lamp that would reach through a viaduct: the data does not say where its foot is; it stands on the deck, beside the parapet
       // ours is a little wider or lies beside the surveyed kerb: the lamp stands behind the kerb that is drawn, or where a narrow divider leaves the most room
-      const room = (a, b) => C.inBld(a, b) || C.roam && C.onRoad(a, b, -0.15) ? -1 : C.edge(a, b) > 0.3 && C.G(a, b) - C.H(a, b) > 0.1 ? C.edge(a, b) : Math.min(C.edge(a, b), (nearest(a, b) || [0, 9])[1]); // on a drawn pavement or divider only the kerb counts
-      for (let m = 0; m <= (tall ? 4.8 : 3.2) && best < 0.45; m += 0.3) { const r = room(x + ox * m, z + oz * m); if (r > best + 0.02) { best = r; move = m; } }
-      if (best < 0.12) { spots.push([x, z, tall ? 1 : 0.55, tall ? 22 : 15]); continue; } x += ox * move; z += oz * move;
-      const t = !tall ? 5 : V.n[i] > 1 ? TWIN[g.r.n] || 0 : ONE[g.r.n] || 3, o = { x, z, y: C.G(x, z), h: tall ? h : 5, t, a: Math.atan2(oz, -ox), m: 0 }; // local +x towards the street
+      const room = (a, b) => C.inBld(a, b) || trunk(a, b) || under(a, b) || C.roam && C.onRoad(a, b, -0.15) ? -1 : C.edge(a, b) > 0.3 && C.G(a, b) - C.H(a, b) > 0.1 ? C.edge(a, b) : Math.min(C.edge(a, b), (nearest(a, b) || [0, 9])[1]); // on a drawn pavement or divider only the kerb counts
+      let up = dk && hh > dk.h - 1.5 && dk; if (up) { for (let q = 0; q < 4; q++) { ox = up.ox; oz = up.oz; x = up.x + ox * (up.w / 2 - 0.2); z = up.z + oz * (up.w / 2 - 0.2); const v = C.deck(x, z, up.h + 0.4); if (!v || up.h + hh < v.h - 1.5) break; up = v; } /* a second deck above or running into this one */ best = C.W.anyElev && C.edge(x, z) < 0.12 ? -1 : 1; }
+      else for (let m = 0; m <= (tall ? 4.8 : 3.2) && best < 0.45; m += 0.3) { const r = room(x + ox * m, z + oz * m); if (r > best + 0.02) { best = r; move = m; } }
+      if (best < 0.12 && !up) for (const u of [0, 0.9, -0.9, 1.8, -1.8, 2.7, -2.7]) for (let m = 0; m <= (tall ? 7.8 : 3.2) && best < 0.45; m += 0.3) for (const q of m && m < 3.1 ? [m, -m] : [m]) { const r = room(x + ox * q + g.tx * u, z + oz * q + g.tz * u); if (r > best + 0.02) { best = r; move = q; slip = u; } } // a tree, a building or a wider carriageway of ours in the way: along the street, or to the other side of what is there
+      if (best < 0.12) { C.unlit = (C.unlit || 0) + 1; continue; } x += ox * move + g.tx * slip; z += oz * move + g.tz * slip; // nowhere to stand: neither post nor light
+      const t = !tall ? 5 : V.n[i] > 1 ? TWIN[g.r.n] || 0 : ONE[g.r.n] || 3, o = { x, z, y: up ? up.y : C.G(x, z), h: tall ? h : 5, t, a: Math.atan2(oz, -ox), m: 0 }; // local +x towards the street
       const k = Math.floor(x / 100) * 1000 + Math.floor(z / 100); if (!bin.has(k)) bin.set(k, []); bin.get(k).push(o); L.push(o);
       const reach = t === 5 ? 1.2 : 2.1; if (tall && C.edge(x, z) < 6) near6++; for (const q of t < 3 ? [1, -1] : [1]) spots.push([x - ox * reach * q, z - oz * reach * q, tall ? (t < 3 ? 0.85 : 1) : 0.6, tall ? (t < 3 ? 26 : 22) : 15]); }
     C.near6 = near6;
-    const K = lampKit(), cap = C.coarse ? 160 : 420; C.lm = K.g.map((g, t) => { const im = new T.InstancedMesh(g, K.m, cap); im.count = 0; im.instanceMatrix.setUsage(T.DynamicDrawUsage); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; im.userData.keep = true; C.grp.add(im); return im; }); C.lamps = L; return true;
+    const K = lampKit(), cap = C.coarse ? 160 : 420; C.lm = K.g.map((g, t) => { const im = new T.InstancedMesh(g, K.m, cap); im.count = 0; im.instanceMatrix.setUsage(T.DynamicDrawUsage); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; im.userData.keep = im.userData.lamp = true; C.grp.add(im); return im; }); C.lamps = L; return true;
   }
   const mt = new T.Matrix4();
   function lampsShow(cx, cz) { const R = RL(C), q = Math.ceil(R / 100), a = Math.floor(cx / 100), b = Math.floor(cz / 100), cap = C.lm[0].instanceMatrix.count; for (const im of C.lm) im.count = 0;
@@ -210,5 +216,5 @@
   // every frame, with the camera's place: refills the meshes when it has moved on
   function update(x, z) { if (!C || !C.mesh) return; const A = C.at || (C.at = [1e9, 1e9, 1e9, 1e9]); if (C.dirty || Math.hypot(x - A[0], z - A[1]) > (C.coarse ? 12 : 20)) { A[0] = x; A[1] = z; C.dirty = false; covers(x, z); } if (C.lm && Math.hypot(x - A[2], z - A[3]) > 45) { A[2] = x; A[3] = z; lampsShow(x, z); } }
   const setNight = n => { NIGHT.value = n > 0.2 ? 1.2 + 4 * n : 0; };
-  window.TGPGround = { load, init, update, add, pave, grates, pits, pit, treesIn, lamps, kind, tactile, green, road, laneU, dropAt, setNight, nearest: (x, z, m) => C && nearest(x, z, m), get data() { return D; }, get ctx() { return C; }, TOP };
+  window.TGPGround = { load, init, update, add, pave, grates, pits, pit, treesIn, lamps, kind, tactile, green, road, laneU, dropIn, setNight, nearest: (x, z, m) => C && nearest(x, z, m), get data() { return D; }, get ctx() { return C; }, TOP };
 })();
