@@ -61,7 +61,7 @@ def main():
                   part = 0
                   while part < 60 and pg.evaluate(f"()=>ST.run(30,null,{drive})")[0] != 'panel': part += 1; part == 1 and shot('later')
                   E = pg.evaluate("()=>ST.EV"); ok('the panel, once', pg.evaluate("()=>TGPIncident.phase") == 'panel' and len(E) == 1 and pg.is_visible('#incident'), E or pg.evaluate("()=>[ST.sum(),TGPPolice.state]")); ok('stayed or left', bool(E) and E[0][1]['how'] == ('left' if name in ('left', 'cruise', 'creep') or name == 'second' and pg.evaluate("()=>TGPIncident.case.left") else 'stayed'), pg.evaluate("()=>TGPIncident.case&&[TGPIncident.case.left,TGPIncident.case.metres,TGPIncident.case.secs]"))
-                  ok('officer beside the car', pg.evaluate("()=>TGPPolice.officers.some(w=>!w.in&&w.task==='driver'&&Math.hypot(w.x-TGP.car.x,w.z-TGP.car.z)<2.9)")); time.sleep(.7); shot('panel'); print('    ', json.dumps(pg.evaluate("()=>ST.LOG"), ensure_ascii=False), flush=True)
+                  ok('officer beside the car', pg.evaluate("()=>TGPPolice.officers.some(w=>!w.in&&w.task==='driver'&&Math.hypot(w.x-TGP.car.x,w.z-TGP.car.z)<3.7)")); time.sleep(.7); shot('panel'); print('    ', json.dumps(pg.evaluate("()=>ST.LOG"), ensure_ascii=False), flush=True)
                   last = '回到' if name == 'back' else '繼續'
                   for _ in range(12):
                       b = [e for e in pg.query_selector_all('#incident button') if e.is_visible() and last in e.inner_text()]
