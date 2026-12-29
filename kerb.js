@@ -59,5 +59,5 @@ window.TGPKerb = (() => {
     A = { ms: meshes(list, c.H, c.grp, material()), far: c.coarse ? 90 : 190, n: list.length }; return spots;
   }
   function update(cam) { if (!A) return; for (const m of A.ms) { const s = m.geometry.boundingSphere; m.visible = Math.hypot(cam.position.x - s.center.x, cam.position.z - s.center.z) - s.radius < A.far; } }
-  return { build, update, scooter, material, COLORS, get stats() { return A && { n: A.n, pieces: A.ms.length, tris: G.attributes.position.count / 3 }; } };
+  return { build, clear() { A = null; }, update, scooter, material, COLORS, get stats() { return A && { n: A.n, pieces: A.ms.length, tris: G.attributes.position.count / 3 }; } };
 })();
