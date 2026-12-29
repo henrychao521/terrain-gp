@@ -21,25 +21,31 @@ window.TGPStreet = (() => {
 varying vec4 vWall; varying vec4 vKind; varying vec3 vWp; varying vec2 vTn;
 float sH(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float sN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(sH(i), sH(i + vec2(1.0, 0.0)), f.x), mix(sH(i + vec2(0.0, 1.0)), sH(i + vec2(1.0, 1.0)), f.x), f.y); }
+// the last word on a front's colour (before the calibration): greyer and a touch cooler, as soot and a white sky leave the
+// fronts in the street photos, and the darks pulled down (window reveals, glass, stains) while light walls keep their value
+// (a strongly coloured wall - red brick, red tile - keeps most of its colour and its darks; the gain stays within 0.79..1.10 and the result within 0..1)
+vec3 bTone(vec3 c){ float l = dot(c, vec3(0.2126, 0.7152, 0.0722)), mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b)), sat = smoothstep(0.30, 0.70, (mx - mn) / max(mx, 0.001));
+  c = mix(vec3(l), c, 0.80 + 0.15 * sat) * mix(vec3(0.97, 1.0, 1.05), vec3(1.0), sat); return clamp(c * (0.79 + 0.09 * sat + (0.31 - 0.09 * sat) * smoothstep(0.03, 0.55, l)), 0.0, 1.0); }
 // rain and soot on a wall, 1 = clean. p: metres along and up; old: 0..1
 float wear(vec2 p, float old){ float big = sN(p * vec2(0.35, 0.22)), run = sN(vec2(p.x * 2.6, p.y * 0.14)), thin = sN(vec2(p.x * 9.0 + 3.0 * sN(p * 0.7), p.y * 0.32)), far = smoothstep(0.02, 0.12, fwidth(p.x));
   float streak = smoothstep(0.52, 0.95, run * 0.6 + thin * 0.4) * (0.4 + 0.6 * big);
-  return 1.0 - (0.06 + 0.17 * old) * (0.55 * run + 0.45 * big) - (0.10 + 0.42 * old) * streak * (1.0 - 0.5 * far); }
+  return max(0.32, 1.0 - (0.08 + 0.22 * old) * (0.55 * run + 0.45 * big) - (0.14 + 0.50 * old) * streak * (1.0 - 0.5 * far) - 0.09 * sN(p * vec2(2.1, 1.4))); }
 // a drain pipe every so many metres: x < 0 beside it (shadow), x > 0 on it
 vec2 pipe(vec2 p, float old){ float c = floor(p.x / 7.3), h = sH(vec2(c, 17.0)), x = p.x - (c + 0.2 + 0.6 * h) * 7.3, on = step(1.0 - 0.75 * old, sH(vec2(c, 5.0))), w = max(0.055, fwidth(p.x) * 0.7);
   return on * vec2(1.0 - smoothstep(w * 0.8, w * 1.2, abs(x)), (1.0 - smoothstep(0.0, 0.16, x - w)) * step(w, x)); }
 // joints of a w x h pattern (every other course shifted by s), faded out where a pixel covers more than half a unit
 float joints(vec2 p, vec2 sz, float s, float j){ vec2 q = p / sz; q.x += s * floor(mod(q.y, 2.0)); vec2 fw = fwidth(p / sz); vec2 d = min(fract(q), 1.0 - fract(q)) * sz; vec2 a = 1.0 - smoothstep(vec2(j), vec2(j) + fwidth(p) * 1.2, d); return max(a.x * (1.0 - smoothstep(0.25, 0.6, fw.x)), a.y * (1.0 - smoothstep(0.25, 0.6, fw.y))); }
 `;
-  const FRAG_MAP = `vec4 cellT = sRGBToLinear(texture2D(map, vUv)); vec4 cellM = texture2D(tMask, vUv); float sGlass;
+  const FRAG_MAP = `vec4 cellT = sRGBToLinear(texture2D(map, vUv)); vec4 cellM = texture2D(tMask, vUv); float sGlass, sRough;
 { vec2 wp = abs(vTn.x) > 0.999 && abs(vTn.y) < 0.001 && vKind.w > 0.5 ? vWp.xz : vec2(dot(vWp.xz, vTn), vWp.y); float k = floor(vKind.x + 0.5), ln = 0.0, vary = 0.0;
   if (k == 1.0) { ln = joints(wp, vec2(0.235, 0.068), 0.5, 0.004); vary = 0.10; } else if (k == 2.0) { ln = joints(wp, vec2(0.05), 0.0, 0.003); vary = 0.05; }
   else if (k == 3.0) { ln = joints(wp, vec2(0.9, 0.6), 0.0, 0.006); vary = 0.06; } else if (k == 5.0) { ln = joints(wp, vec2(0.24, 0.075), 0.5, 0.007); vary = 0.22; } else if (k == 6.0) { ln = joints(wp, vec2(0.76, 60.0), 0.0, 0.02); }
   float old = vKind.z / 3.0, big = sN(wp * vec2(0.35, 0.22)), run = sN(vec2(wp.x * 2.6, wp.y * 0.14)), fine = sN(wp * vec2(9.0, 7.0));
   float unit = k == 1.0 || k == 5.0 ? sH(floor(vec2(wp.x / 0.235, wp.y / 0.068))) - 0.5 : 0.0; unit *= 1.0 - smoothstep(0.15, 0.5, fwidth(wp.x) / 0.235);
-  float grime = wear(wp, old) - 0.05 * fine * (k == 0.0 || k == 4.0 ? 1.0 : 0.4); vec2 pp = abs(vTn.x) > 0.999 && abs(vTn.y) < 0.001 && vKind.w > 0.5 ? vec2(0.0) : pipe(wp, old);
+  float grime = max(0.28, wear(wp, old) - 0.10 * fine * (k == 0.0 || k == 4.0 ? 1.0 : 0.4)); vec2 pp = abs(vTn.x) > 0.999 && abs(vTn.y) < 0.001 && vKind.w > 0.5 ? vec2(0.0) : pipe(wp, old);
   vec3 wc = vWall.rgb * (1.0 + unit * vary) * grime * (1.0 - ln * (k == 5.0 ? -0.25 : 0.28)); float m = cellM.r; wc = mix(wc * (1.0 - 0.45 * pp.y), vec3(0.42, 0.41, 0.39) * grime, pp.x);
-  diffuseColor.rgb *= uCal * mix(wc * (1.0 - 0.45 * cellM.b * (1.0 - m)), cellT.rgb * (0.93 + 0.1 * big), m) * vWall.a; sGlass = cellM.g * m; }`;
+  float pane = sH(floor(wp / vec2(1.3, 3.2)) + 7.0); // glass: darker than its picture and not two panes alike (the sky comes back as a reflection)
+  diffuseColor.rgb *= uCal * bTone(mix(wc * (1.0 - 0.76 * cellM.b * (1.0 - m)), cellT.rgb * (0.93 + 0.1 * big) * (1.0 - cellM.g * (0.22 + 0.34 * pane)), m)) * vWall.a * (0.45 + 0.55 * vWall.a); sGlass = cellM.g * m; sRough = 1.0 + 0.30 * (big - 0.5) + 0.14 * (1.0 - grime); }`;
 
   function cellMaterial() {
     const m = new T.MeshStandardMaterial({ map: A.tex.cells, roughness: 0.86, metalness: 0, envMapIntensity: 0.9, side: T.DoubleSide }); m.name = 'street_cells';
@@ -47,7 +53,7 @@ float joints(vec2 p, vec2 sz, float s, float j){ vec2 q = p / sz; q.x += s * flo
       Object.assign(sh.uniforms, { tMask: U.tMask, uNight: U.night, uCal: U.cal, uWet: U.wet });
       sh.vertexShader = VERT_HEAD + sh.vertexShader.replace('#include <begin_vertex>', VERT_BODY);
       sh.fragmentShader = FRAG_HEAD + sh.fragmentShader.replace('#include <map_fragment>', FRAG_MAP)
-        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(roughness, 0.14, sGlass);')
+        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(clamp(roughness * sRough, 0.0, 1.0), 0.12, sGlass);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = mix(metalness, 0.3, sGlass);')
         .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += uNight * step(0.5, vKind.y) * sGlass * vec3(1.0, 0.78, 0.5) * (0.25 + 1.4 * dot(cellT.rgb, vec3(0.3333)));');
     };
     return m;
@@ -66,8 +72,9 @@ vec4 pickT(sampler2D t, vec4 r, vec2 q, vec2 gx, vec2 gy){ vec2 s = r.zw - r.xy;
   if (kd < 4.5) { bool own = kd == 0.0 || kd == 3.0; float g = floor(min((own ? rc : rb) * 4.0, 3.99)); int v = int(min((own ? rr : fract(rb * 4.0)) * 4.0, 3.99)); vec4 set = uSet[int(kd * 4.0 + g + 0.5)]; int id = int(set[v] + 0.5);
     if (id > 0) { vec4 r = uCells[id - 1]; cellT = sRGBToLinear(pickT(map, r, q, gx, gy)); cellM = pickT(tMask, r, q, gx, gy); } sLit = step(0.6, sH(cb + sd * 0.37)); }
   else if (kd < 5.5 && vB.y > -1.0) { cellT = sRGBToLinear(pickT(tShops, uShop[int(min(rr * float(NSHOP), float(NSHOP) - 0.5))], q, gx, gy)); cellM.r = 1.0; }
-  vec2 wp = vec2(dot(vWp.xz, vTn), vWp.y); float old = 0.35 + 0.6 * rb, big = sN(wp * vec2(0.35, 0.22)), run = sN(vec2(wp.x * 2.6, wp.y * 0.14)), grime = wear(wp, old) - 0.04 * sN(wp * vec2(9.0, 7.0)), m = cellM.r; vec2 pp = kd < 4.5 && (kd == 0.0 || kd == 3.0) ? pipe(wp, old) : vec2(0.0); vec3 wb = mix(vBack * (1.0 - 0.45 * pp.y), vec3(0.42, 0.41, 0.39), pp.x);
-  diffuseColor.rgb *= uCal * mix(wb * grime * (1.0 - 0.45 * cellM.b * (1.0 - m)), cellT.rgb * (0.93 + 0.1 * big), m) * vAo; sGlass = cellM.g * m; }`;
+  vec2 wp = vec2(dot(vWp.xz, vTn), vWp.y); float old = 0.35 + 0.6 * rb, big = sN(wp * vec2(0.35, 0.22)), run = sN(vec2(wp.x * 2.6, wp.y * 0.14)), grime = max(0.28, wear(wp, old) - 0.04 * sN(wp * vec2(9.0, 7.0))), m = cellM.r; vec2 pp = kd < 4.5 && (kd == 0.0 || kd == 3.0) ? pipe(wp, old) : vec2(0.0); vec3 wb = mix(vBack * (1.0 - 0.45 * pp.y), vec3(0.42, 0.41, 0.39), pp.x);
+  if (kd < 4.5) { float fy = fwidth(vB.y); wb *= 1.0 - 0.15 * (1.0 - smoothstep(0.025, 0.04 + fy, min(q.y, 1.0 - q.y))) * (1.0 - smoothstep(0.12, 0.35, fy)); } // the floor slabs show as a dirty joint at every storey
+  diffuseColor.rgb *= uCal * bTone(mix(wb * grime * (1.0 - 0.76 * cellM.b * (1.0 - m)), cellT.rgb * (0.93 + 0.1 * big) * (1.0 - cellM.g * (0.22 + 0.34 * rr)), m)) * vAo * (0.45 + 0.55 * vAo); sGlass = cellM.g * m; }`;
   function backMaterial() {
     const m = new T.MeshStandardMaterial({ map: A.tex.cells, roughness: 0.88, metalness: 0, envMapIntensity: 0.9 }); m.name = 'street_back';
     const names = {}, rects = [], shops = [], V4 = r => new T.Vector4(...r); for (const k in A.cells) for (const c of A.cells[k]) { rects.push(V4(c.uv)); names[c.n] = rects.length; }
@@ -77,7 +84,7 @@ vec4 pickT(sampler2D t, vec4 r, vec2 q, vec2 gx, vec2 gy){ vec2 s = r.zw - r.xy;
       Object.assign(sh.uniforms, { tMask: U.tMask, uNight: U.night, uCal: U.cal, uWet: U.wet, tShops: { value: A.tex.shops }, uCells: { value: rects }, uShop: { value: shops }, uSet: { value: sets } });
       sh.vertexShader = 'attribute vec3 color; attribute vec2 uv2; varying vec2 vB; flat varying vec2 vS; varying vec3 vBack; varying float vAo; varying vec3 vWp; varying vec2 vTn;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vB = vec2(uv.x, 1.0 - uv.y); vS = uv2; vAo = 1.0 - uv2.y; vBack = color; vWp = (modelMatrix * vec4(transformed, 1.0)).xyz; vTn = vec2(normal.z, -normal.x);');
       sh.fragmentShader = FRAG_HEAD.replace('varying vec4 vWall; varying vec4 vKind; ', '') + BACK_FRAG.replace(/NCELL/g, rects.length).replace(/NSHOP/g, shops.length) + sh.fragmentShader.replace('#include <map_fragment>', BACK_MAP.replace(/NSHOP/g, shops.length))
-        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(roughness, 0.14, sGlass);').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += uNight * sLit * sGlass * vec3(1.0, 0.78, 0.5) * (0.25 + 1.4 * dot(cellT.rgb, vec3(0.3333)));');
+        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(roughness, 0.12, sGlass);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = mix(metalness, 0.3, sGlass);').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += uNight * sLit * sGlass * vec3(1.0, 0.78, 0.5) * (0.25 + 1.4 * dot(cellT.rgb, vec3(0.3333)));');
     };
     return m;
   }
@@ -87,7 +94,7 @@ vec4 pickT(sampler2D t, vec4 r, vec2 q, vec2 gx, vec2 gy){ vec2 s = r.zw - r.xy;
     const m = new T.MeshStandardMaterial({ map: BLANK, roughness: 0.82, metalness: 0, envMapIntensity: 0.8 }); m.name = 'street_photo'; // plain wall until the picture is there (or if it never comes)
     m.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, { uNight: U.night, uCal: U.cal });
-      sh.fragmentShader = 'uniform float uNight; uniform vec3 uCal;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n vec3 pT = diffuseColor.rgb; diffuseColor.rgb *= uCal;')
+      sh.fragmentShader = 'uniform float uNight; uniform vec3 uCal;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n vec3 pT = diffuseColor.rgb; { float l = dot(pT, vec3(0.2126, 0.7152, 0.0722)); diffuseColor.rgb = mix(vec3(l), pT, 0.84) * vec3(0.975, 1.0, 1.04) * (0.76 + 0.46 * smoothstep(0.02, 0.45, l)) * uCal; }') // the photos were taken under a flat sky: darks down, a little greyer and cooler
         .replace('#include <emissivemap_fragment>', `{ vec2 q = vUv * vec2(120.0, 150.0), c = floor(q), f = min(fract(q), 1.0 - fract(q)); float h = fract(sin(dot(c, vec2(127.1, 311.7))) * 43758.5453);
           float dim = 1.0 - smoothstep(0.02, 0.11, dot(mapTexelToLinear(texture2D(map, vUv, 3.0)).rgb, vec3(0.3333))), edge = smoothstep(0.0, 0.22, f.x) * smoothstep(0.0, 0.22, f.y); // judged on a blurred copy: whole panes, not specks
           totalEmissiveRadiance += uNight * step(0.66, h) * dim * edge * vec3(1.0, 0.74, 0.42) * (0.10 + 3.0 * dot(pT, vec3(0.3333))); }`); // at night some of the dark panes are lit

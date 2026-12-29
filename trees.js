@@ -56,15 +56,17 @@
     }
     // each clump: small sprays over a flattened shell. A spray is a point plus a corner offset (aOff) that the shader lays out facing the eye
     const N = new V(), P = new V(), S = new V();
-    for (const c of clumps) for (let i = 0; i < K.n; i++) {
+    let sOld = 0, sNew = 0; for (const c of clumps) for (let i = 0; i < K.n; i++) {
       const u = r() * 1.75 - 0.75, t = r() * Math.PI * 2, q = Math.sqrt(1 - u * u), d = 0.3 + 1.25 * Math.sqrt(r()) * (0.75 + 0.5 * r()); N.set(q * Math.cos(t), u, q * Math.sin(t));
       P.set(c.p.x + N.x * c.s * d, Math.max(K.base - 0.1, c.p.y + N.y * c.s * K.flat * d), c.p.z + N.z * c.s * d);
       const h = T.MathUtils.clamp((P.y - K.base) / (top - K.base), 0, 1), rim = Math.min(1, Math.hypot(P.x, P.z) / R), lit = 0.5 + 0.4 * u; // light falls on the top of a clump and the rim of the crown
-      const sh = (0.8 + 0.2 * lit) * (0.66 + 0.34 * h) * (0.76 + 0.24 * rim), cu = r() < 0.5 ? 0 : 0.5, cv = r() < 0.5 ? 0 : 0.5, v = 0.86 + r() * 0.28, warm = 0.95 + r() * 0.12, s = K.s * 0.75 * (0.36 + r() * 0.26), a = wob(1.7), ca = Math.cos(a) * s, sa = Math.sin(a) * s, flip = r() < 0.5 ? 1 : 0, id = [];
+      // a crown in the street photos is dark inside and underneath, with whole clumps lit at the top and the rim (L* spread 15 to 17, ours had 11)
+      const old = (0.8 + 0.2 * lit) * (0.66 + 0.34 * h) * (0.76 + 0.24 * rim), sh = (0.8 + 0.2 * lit) * (0.45 + 0.55 * h) * (0.66 + 0.34 * rim); sOld += old; sNew += sh; const cu = r() < 0.5 ? 0 : 0.5, cv = r() < 0.5 ? 0 : 0.5, v = 0.86 + r() * 0.28, warm = 0.95 + r() * 0.12, s = K.s * 0.75 * (0.36 + r() * 0.26), a = wob(1.7), ca = Math.cos(a) * s, sa = Math.sin(a) * s, flip = r() < 0.5 ? 1 : 0, id = [];
       S.set(P.x / K.r + N.x * 0.45, 0.5 + N.y * 0.35 + h * 0.4, P.z / K.r + N.z * 0.45).normalize();
       for (const [x, y] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const ox = x * ca - y * sa, oy = x * sa + y * ca, g = sh * v * (1 + 0.22 * oy / s); id.push(leaf.v(P, S, cu + 0.5 * ((x + 1) / 2 * (1 - 2 * flip) + flip), cv + 0.25 * (y + 1), [K.leaf[0] * g * warm, K.leaf[1] * g, K.leaf[2] * g], ox, oy)); }
       leaf.i.push(id[0], id[1], id[2], id[1], id[3], id[2]);
     }
+    { const k = GAIN * sOld / sNew; for (let i = 0; i < leaf.c.length; i++) leaf.c[i] *= k; } // the light overall as before (GAIN: what the eye at street level sees is the darker underside), only the spread grows
     let mx = 0, my = 0; for (let i = 0; i < leaf.p.length; i += 3) { mx = Math.max(mx, Math.hypot(leaf.p[i], leaf.p[i + 2])); my = Math.max(my, leaf.p[i + 1]); } // to the size game.js counts on
     const kx = ((K.w || K.r) - K.s * 0.4) / mx, ky = (K.h - K.s * 0.4) / my; for (const G of [wood, leaf]) for (let i = 0; i < G.p.length; i += 3) { G.p[i] *= kx; G.p[i + 1] *= ky; G.p[i + 2] *= kx; }
     return { wood: wood.done(), leaf: leaf.done(), pad: K.s * 0.6 };
@@ -100,15 +102,23 @@
           worldPosition.xyz += transpose(mat3(viewMatrix)) * vec3(aOff, 0.0); // each corner looks up its own shade
         #endif`);
   }
+  // the leaf sprays go half way to a grey that barely leans blue (1.1 turned the trees slate blue under an overcast, rain and dusk sky; trees in the 66 views: chroma 13.4, a* -7.8, b* 9.5; in the photos 6 to 8.5,
+  // -3 to -4, 3). In the shader, not on a canvas copy of the picture: that loses the colour under the transparent pixels and every
+  // leaf gets a dark fringe (measured: L* 26 -> 21.6, detail 15.9 -> 19.9). uMute: the grey's tint, and how far (0 for the palm, whose picture is muted already)
+  const GAIN = 1.1, MUTE = new T.Vector4(1.0, 1.0, 1.0, 0.5), NONE = new T.Vector4(1, 1, 1, 0);
+  function grade(sh, mute) {
+    sh.uniforms.uMute = { value: mute };
+    sh.fragmentShader = 'uniform vec4 uMute;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb = mix(diffuseColor.rgb, dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)) * uMute.rgb, uMute.a);');
+  }
   // leaves: lit the same from both sides, with some light coming through against the sun
-  function leafMaterial(map) {
+  function leafMaterial(map, mute) {
     const m = new T.MeshLambertMaterial({ map, vertexColors: true, alphaTest: 0.4, side: T.DoubleSide });
     m.onBeforeCompile = sh => {
-      facing(sh);
+      facing(sh); grade(sh, mute);
       sh.fragmentShader = sh.fragmentShader.replace(/\( gl_FrontFacing \) \? vLightFront : vLightBack/g, '(1.35 * vLightFront + 0.7 * vLightBack)').replace(/\( gl_FrontFacing \) \? vIndirectFront : vIndirectBack/g, '2.5 * vIndirectFront')
         .replace(/getShadowMask\(\)/g, '(0.42 + 0.58 * getShadowMask())'); // leaves let light through
     };
-    m.userData.depth = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map, alphaTest: 0.4, side: T.DoubleSide }); m.userData.depth.onBeforeCompile = facing; m.userData.leaf = m.userData.prop = true; return m;
+    m.userData.depth = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map, alphaTest: 0.4, side: T.DoubleSide }); m.userData.depth.onBeforeCompile = facing; m.userData.leaf = m.userData.prop = true; m.userData.mute = mute; return m;
   }
   function photograph(renderer, parts, names) { // side views for the far cards: colour only, the cards are lit in the world
     const S = 256, rt = new T.WebGLRenderTarget(S * names.length, S, { format: T.RGBAFormat, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter, generateMipmaps: true }); rt.texture.encoding = T.sRGBEncoding; rt.texture.anisotropy = 4;
@@ -116,7 +126,7 @@
     renderer.shadowMap.autoUpdate = false; renderer.setRenderTarget(rt); renderer.setClearColor(new T.Color(0.05, 0.08, 0.03), 0); renderer.clear(); renderer.autoClear = false;
     names.forEach((k, i) => {
       const box = new T.Box3(); for (const { g } of parts[k]) { g.computeBoundingBox(); box.union(g.boundingBox); } box.expandByScalar(parts[k].pad); const w = 2 * Math.max(box.max.x, -box.min.x, box.max.z, -box.min.z), s = size[k] = Math.max(w, box.max.y) * 1.02;
-      const cam = new T.OrthographicCamera(-s / 2, s / 2, s, 0, 0.1, 100); cam.position.set(0, 0, 40); const ms = parts[k].map(({ g, m }) => { const b = new T.MeshBasicMaterial({ map: m.map, color: m.color, vertexColors: true, alphaTest: m.alphaTest, side: T.DoubleSide, toneMapped: false, fog: false }), o = new T.Mesh(g, b); if (m.userData.leaf) b.onBeforeCompile = facing; sc.add(o); return o; });
+      const cam = new T.OrthographicCamera(-s / 2, s / 2, s, 0, 0.1, 100); cam.position.set(0, 0, 40); const ms = parts[k].map(({ g, m }) => { const b = new T.MeshBasicMaterial({ map: m.map, color: m.color, vertexColors: true, alphaTest: m.alphaTest, side: T.DoubleSide, toneMapped: false, fog: false }), o = new T.Mesh(g, b); if (m.userData.leaf) b.onBeforeCompile = sh => { facing(sh); grade(sh, m.userData.mute); }; sc.add(o); return o; });
       rt.viewport.set(i * S, 0, S, S); rt.scissor.set(i * S, 0, S, S); rt.scissorTest = true; renderer.setRenderTarget(rt); renderer.render(sc, cam); ms.forEach(o => { sc.remove(o); o.material.dispose(); });
     });
     renderer.setRenderTarget(old.rt); renderer.setClearColor(old.c, old.a); renderer.autoClear = old.ac; renderer.shadowMap.autoUpdate = old.sh; rt.viewport.set(0, 0, S * names.length, S); rt.scissorTest = false;
@@ -132,7 +142,7 @@
       const parts = {};
       names.forEach((k, i) => {
         const K = KINDS[k], G = K.palm ? palm(K) : broadleaf(K), wm = new T.MeshLambertMaterial({ map: K.palm ? null : bark, color: K.palm ? new T.Color(...K.bark).convertSRGBToLinear() : new T.Color(K.bark[0] * 1.5, K.bark[1] * 1.7, K.bark[2] * 1.9), vertexColors: true }); wm.userData.prop = true;
-        parts[k] = [{ g: G.leaf, m: leafMaterial(tx[i]) }, { g: G.wood, m: wm }]; parts[k].pad = G.pad || 0;
+        parts[k] = [{ g: G.leaf, m: leafMaterial(tx[i], K.palm ? NONE : MUTE) }, { g: G.wood, m: wm }]; parts[k].pad = G.pad || 0;
       });
       return { parts, atlas: photograph(renderer, parts, names) };
     });

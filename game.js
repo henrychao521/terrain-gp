@@ -692,13 +692,13 @@ const RAIN = (() => { // streaks fall and wrap around the camera in the vertex s
     fragmentShader: 'void main(){ gl_FragColor = vec4(0.72, 0.77, 0.84, 0.32); }' });
   const mesh = new THREE.LineSegments(g, mat); mesh.frustumCulled = false; mesh.visible = false; return { mesh, u };
 })();
-const SKY_U = { sunDir: { value: SUN_DIR }, time: { value: 0 }, horizon: { value: SKY.horizon }, zenith: { value: new THREE.Color(0.07, 0.2, 0.55) }, cover: { value: 0 }, cloudLit: { value: 1 }, sunGlow: { value: 1 }, gain: { value: 1 } };
+const SKY_U = { sunDir: { value: SUN_DIR }, time: { value: 0 }, horizon: { value: SKY.horizon }, zenith: { value: new THREE.Color(0.07, 0.2, 0.55) }, cover: { value: 0 }, cloudLit: { value: 1 }, sunGlow: { value: 1 }, gain: { value: 1 }, veil: { value: new THREE.Vector4(0.84, 0.87, 0.92, 0) } };
 function skyMaterial() {
   // single-scattering style gradient, Mie glow around the sun and fbm cumulus projected on a cloud plane
   return new THREE.ShaderMaterial({
     uniforms: SKY_U,
     vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize(position); vec4 p = projectionMatrix * modelViewMatrix * vec4(position,1.0); gl_Position = p.xyww; }',
-    fragmentShader: `uniform vec3 sunDir, horizon, zenith; uniform float time, cover, cloudLit, sunGlow, gain; varying vec3 vDir;
+    fragmentShader: `uniform vec3 sunDir, horizon, zenith; uniform vec4 veil; uniform float time, cover, cloudLit, sunGlow, gain; varying vec3 vDir;
       float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
         return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y); }
@@ -706,14 +706,16 @@ function skyMaterial() {
       void main(){ vec3 d = normalize(vDir); float h = max(d.y, 0.0), mu = max(dot(d, sunDir), 0.0);
         vec3 zen = zenith;
         vec3 c = mix(horizon, zen, pow(h, 0.42));
-        c += vec3(1.0, 0.82, 0.58) * (pow(mu, 6.0) * 0.18 + pow(mu, 48.0) * 0.55) * sunGlow;
-        c += vec3(1.0, 0.95, 0.85) * smoothstep(0.99935, 0.99968, mu) * 22.0 * sunGlow;
+        c = mix(c, veil.rgb, veil.a * (1.0 - 0.6 * h)); // a clear Taipei day: thin high haze, a pale grey-blue sky that is whitest near the horizon
+        float sg = sunGlow / gain * (1.0 - 0.15 * veil.a); // the glow and the disc are not lifted by the sky gain, and are trimmed for the veil's brighter base: the clipped white around the sun stays the size it was
+        c += vec3(1.0, 0.82, 0.58) * (pow(mu, 6.0) * 0.18 + pow(mu, 48.0) * 0.55) * sg;
+        c += vec3(1.0, 0.95, 0.85) * smoothstep(0.99935, 0.99968, mu) * 22.0 * sg;
         if (d.y > 0.0) {
           vec2 uv = d.xz / (d.y + 0.1) * 1.4 + vec2(time * 0.0035, time * 0.0012);
           float n = fbm(uv), cov = mix(smoothstep(0.5, 0.74, n), 0.75 + 0.25 * smoothstep(0.2, 0.6, n), cover);
           float lit = fbm(uv + sunDir.xz * 0.06);
           vec3 cc = mix(vec3(1.0, 0.99, 0.97), vec3(0.55, 0.6, 0.68), clamp((n - lit) * 4.0 + 0.35, 0.0, 1.0));
-          cc += vec3(1.0, 0.88, 0.7) * pow(mu, 10.0) * 0.45 * sunGlow; cc *= cloudLit;
+          cc += vec3(1.0, 0.88, 0.7) * pow(mu, 10.0) * 0.45 * sg; cc *= cloudLit;
           c = mix(c, cc, cov * smoothstep(0.0, 0.2, d.y) * 0.95);
         }
         c = mix(c, horizon * 0.82, smoothstep(0.02, -0.06, d.y));
@@ -727,9 +729,9 @@ function skyMaterial() {
 const sky = new THREE.Mesh(new THREE.SphereGeometry(9000, 32, 16), skyMaterial()); sky.frustumCulled = false; sky.renderOrder = -1; scene.add(sky);
 const ENV_SCENE = new THREE.Scene(); ENV_SCENE.add(new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), skyMaterial()));
 function envRefresh() { // image-based light for paint, carbon and wet asphalt reflections, from the current sky
-  const g = SKY_U.gain.value; SKY_U.gain.value = 1; // the calibration's sky gain is for the eye (a clipped photo sky), not for the light it casts
+  const g = SKY_U.gain.value, v = SKY_U.veil.value.w; SKY_U.gain.value = 1; SKY_U.veil.value.w = 0; // the sky gain and the haze veil are for the eye (a camera's bright sky), not for the light the sky casts
   const pm = new THREE.PMREMGenerator(renderer), old = scene.environment; scene.environment = pm.fromScene(ENV_SCENE, 0.02).texture; pm.dispose(); if (old) old.dispose();
-  SKY_U.gain.value = g;
+  SKY_U.gain.value = g; SKY_U.veil.value.w = v;
 }
 envRefresh();
 const hemi = new THREE.HemisphereLight(lin(0xbcd6f5), lin(0x5f5b4c), 0.62); scene.add(hemi);
@@ -749,12 +751,12 @@ function farShadow(x, y, z) {
 // time of day and weather: sun, sky, fog, exposure, street-lamp pools, headlight, rain, wet asphalt and grip
 const ATMO = { tod: 'day', rain: false, cloud: false, grip: 1 }; // cloud: overcast
 const ATMO_P = {
-  day: { dir: [-0.45, 0.62, 0.38], sun: 0xffeccf, si: 3.0, hs: 0xdadfe4, hg: 0x968e80, hi: 1.12, hor: [0.78, 0.84, 0.9], zen: [0.13, 0.29, 0.62], fog: 0.00042, exp: 0.95, cl: 1, glow: 1, bloom: 0.2, lum: 1, night: 0 },
+  day: { dir: [-0.45, 0.62, 0.38], sun: 0xffeccf, si: 3.0, hs: 0xdadfe4, hg: 0x968e80, hi: 1.12, hor: [0.78, 0.84, 0.9], zen: [0.13, 0.29, 0.62], fog: 0.00042, exp: 0.95, cl: 1, glow: 1, bloom: 0.2, lum: 1, night: 0, veil: 0.75, sg: 1.45 }, // veil, sg: the dry day sky as a camera sees it (measured against Taipei street photos: L* 85, chroma 5.5; ours was 69, 14.9)
   dusk: { dir: [-0.8, 0.11, 0.45], sun: 0xffa463, si: 1.8, hs: 0xa3a5c0, hg: 0x7a6250, hi: 1.6, hor: [0.98, 0.6, 0.4], zen: [0.12, 0.15, 0.36], fog: 0.00022, exp: 1.0, cl: 0.8, glow: 1, bloom: 0.32, lum: 0.75, night: 0.4 },
   night: { dir: [0.3, 0.72, -0.25], sun: 0x9fb4e6, si: 0.3, hs: 0x34435f, hg: 0x5a4a3a, hi: 1.5, hor: [0.05, 0.07, 0.12], zen: [0.008, 0.012, 0.035], fog: 0.0002, exp: 1.15, cl: 0.1, glow: 0.12, bloom: 0.45, lum: 0.12, night: 1 },
 };
 const headlight = new THREE.SpotLight(0xfff4e0, 0, 90, 0.45, 0.6, 1.2); headlight.position.set(1.6, 0.7, 0); headlight.target.position.set(40, -2, 0);
-const SKY_R = 8500, SKYLINE_U = { lum: { value: 1 } }; // far skyline impostors (skylineImpostors)
+const SKY_R = 8500, SKYLINE_U = { lum: { value: 1 }, haze: { value: new THREE.Color(1, 1, 1) } }; // far skyline impostors (skylineImpostors)
 function applyAtmo() {
   const P = ATMO_P[ATMO.tod] || ATMO_P.day, r = ATMO.rain, grey = new THREE.Color(0.5, 0.53, 0.56).multiplyScalar(P.lum);
   SUN_DIR.set(...P.dir).normalize(); sun.color.copy(lin(P.sun)); sun.intensity = P.si * (r ? 0.3 : 1);
@@ -765,8 +767,9 @@ function applyAtmo() {
   const oc = ATMO.cloud && !r, ocGrey = new THREE.Color(...CAL.sky).multiplyScalar(P.lum);
   if (oc) { SKY.horizon.lerp(ocGrey, 0.85); SKY_U.zenith.value.lerp(ocGrey.clone().multiplyScalar(0.92), 0.9); sun.intensity = P.si * 0.38; sun.color.lerp(new THREE.Color(1, 1, 1), 0.7); hemi.intensity = P.hi * 1.55; hemi.color.copy(lin(0xd9dee6)); }
   if (r) { SKY.horizon.lerp(grey, 0.75); SKY_U.zenith.value.lerp(grey.multiplyScalar(0.75), 0.8); }
-  SKY_U.cover.value = r ? 1 : oc ? 0.92 : 0; SKY_U.cloudLit.value = P.cl * (r ? 0.75 : oc ? 0.92 * CAL.sky[1] : 1); SKY_U.gain.value = oc ? CAL.skyGain : 1; /* overcast: the cloud deck is the sky, brightened by the calibration */ SKY_U.sunGlow.value = r || oc ? 0 : P.glow;
+  SKY_U.cover.value = r ? 1 : oc ? 0.92 : 0; SKY_U.cloudLit.value = P.cl * (r ? 0.75 : oc ? 0.92 * CAL.sky[1] : 1); SKY_U.gain.value = oc ? CAL.skyGain : r ? 1 : P.sg || 1; SKY_U.veil.value.w = oc || r ? 0 : P.veil || 0; /* overcast: the cloud deck is the sky, brightened by the calibration */ SKY_U.sunGlow.value = r || oc ? 0 : P.glow;
   scene.fog.color.copy(SKY.horizon).multiplyScalar(oc ? 0.95 / CAL.sky[1] : 0.95); /* haze keeps its old tone: a brighter sky must not lift the far façades */ scene.fog.density = P.fog * (r ? 5 : oc ? 2.2 : 1);
+  { const v = SKY_U.veil.value, h = SKYLINE_U.haze.value; if (v.w > 0) h.copy(SKY.horizon).lerp(new THREE.Color(v.x, v.y, v.z), v.w).multiplyScalar(SKY_U.gain.value); else h.copy(scene.fog.color); } // far ridges and the skyline fade into the sky as it is drawn at the horizon (veil and gain included); the scene fog keeps its own tone
   sun.shadow.radius = oc || r ? 7 : 2; const st = oc || r ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap; // PCF with a wide radius: soft overcast shadows (PCFSoft ignores radius in r128)
   farAt = null; sunFar.shadow.radius = 1.5;
   if (renderer.shadowMap.type !== st) { renderer.shadowMap.type = st; if (sunFar.shadow.map) { sunFar.shadow.map.dispose(); sunFar.shadow.map = null; } if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { m.needsUpdate = true; }); }); }
@@ -833,6 +836,17 @@ function gridTri(arr, x, z) {
     : d + (d - c) * (a - 1) + (d - q) * (b - 1);        // triangle (i+1, j), (i, j+1), (i+1, j+1)
 }
 const Hq = (x, z) => gridTri(W.H, x, z);
+// the surface that is drawn at (x, z), for things that stand beside the road: the circuit's sidewalks lie 0.17 m and its planted belts 0.2 m above
+// the terrain of the height grid (W.walk, per side and sample, from buildTaipeiStreet). For placing once, not for every frame: it looks for the nearest sample
+function Gq(x, z) {
+  const h = Hq(x, z), L = W.real && W.walk; if (!L || !W.dist) return h;
+  if (gridSample(W.dist, x, z) > 30) return h; // not within reach of a kerb
+  const k = nearestSample(x, z, 32); if (k < 0) return h;
+  const n = W.n, dx = x - W.x[k], dz = z - W.z[k], lat = dx * W.lx[k] + dz * W.lz[k], r = dx * -W.lz[k] + dz * W.lx[k] >= 0 ? k : (k - 1 + n) % n, S = L[lat > 0 ? 0 : 1], t = Math.abs(lat) - (lat > 0 ? W.hwL[k] : W.hwR[k]);
+  return S && S.y.length === n && S.y[r] && t >= 0.05 && t <= S.w[r] - 0.1 ? h + S.y[r] : h; // at the very edge it stays down: a foot in the paving shows less than one in the air
+}
+// the same for a thing with a base of radius r (a standing sign, a crate, a pair of feet): it rests on the highest surface its base reaches, so one that straddles the outer edge of the paving stands on the paving
+function Gr(x, z, r) { return Math.max(Gq(x, z), Gq(x + r, z), Gq(x - r, z), Gq(x, z + r), Gq(x, z - r)); }
 // the slope of the drawn triangles over the car's footprint (±1.5 m). Not the plane of the single triangle under the
 // car: that normal jumps at every crease (up to 8° per frame on 丘陵, measured), which the car's attitude and grade force follow
 function normalAt(x, z, out) { const e = 1.5; out.set(-(Hq(x + e, z) - Hq(x - e, z)) / (2 * e), 1, -(Hq(x, z + e) - Hq(x, z - e)) / (2 * e)).normalize(); return out; }
@@ -1430,17 +1444,19 @@ function buildTaipeiStreet(grp, ribbon, S) {
   // metres beyond the kerb means a divider island lies between: planted, with a clipped hedge, not a paved sidewalk
   const median = sd => { const m = new Float32Array(n), G = W.roadGrid; if (!G) return m;
     for (let k = 0; k < n; k++) { if (onDeck(k)) continue; const hs = sd > 0 ? W.hwL[k] : W.hwR[k], tx = -W.lz[k], tz = W.lx[k];
-      for (let t = hs + 1.5; t <= hs + 14 && !m[k]; t += 0.5) { const x = X[k] + W.lx[k] * t * sd, z = Z[k] + W.lz[k] * t * sd, lst = G.grid.get(Math.floor(x / G.cs) + ',' + Math.floor(z / G.cs)); if (!lst) continue;
+      for (let t = hs + 1.5; t <= hs + 14 && !m[k]; t += 0.5) { const x = X[k] + W.lx[k] * t * sd, z = Z[k] + W.lz[k] * t * sd, cx0 = Math.floor(x / G.cs), cz0 = Math.floor(z / G.cs); let hit = false;
+        // a segment is filed under the cell of its midpoint only: look in the 3×3 neighbourhood (as realWidths does), or a segment longer than a cell is missed
+        for (let ca = -1; ca <= 1 && !hit; ca++) for (let cb = -1; cb <= 1 && !hit; cb++) { const lst = G.grid.get((cx0 + ca) + ',' + (cz0 + cb)); if (!lst) continue;
         for (let e = 0; e < lst.length; e += 2) { const r = W.M.roads[lst[e]], i = lst[e + 1], x0 = r.p[i], z0 = r.p[i + 1], dx = r.p[i + 2] - x0, dz = r.p[i + 3] - z0, l2 = dx * dx + dz * dz || 1, l = Math.sqrt(l2);
           if (Math.abs(dx * tx + dz * tz) / l < 0.94) continue; // not parallel
           const nb = nm => (nm || '').replace(/[一二三四五六七八九十]+段$/, ''); if (r.n && W.rname[k] && nb(r.n) !== nb(W.rname[k])) continue; // the other half of our own road only
           const f = clamp(((x - x0) * dx + (z - z0) * dz) / l2, 0, 1), d = Math.hypot(x - x0 - dx * f, z - z0 - dz * f);
           const f0 = clamp(((X[k] - x0) * dx + (Z[k] - z0) * dz) / l2, 0, 1); if (Math.hypot(X[k] - x0 - dx * f0, Z[k] - z0 - dz * f0) < hs + 1) continue; // our own street
           if (d < (r.w || 6) / 2) { let clear = true; for (let u = hs + 0.5; u < t && clear; u += 1) { const ux = X[k] + W.lx[k] * u * sd, uz = Z[k] + W.lz[k] * u * sd; if (inBuilding(ux, uz, 0)) clear = false; }
-            if (clear) { m[k] = t - hs; (W.medHits ||= []).push([sd, k, r.n || '', r.w, +(t - hs).toFixed(1)]); } else t = 1e9; break; } } } } // a building in between: a street behind a block, not a divider
-    for (let k = 0; k < n; ) { if (!m[k]) { k++; continue; } let e = k; while (e < n && m[e]) e++; if ((e - k) * W.ds < 25 || (e - k) && m.slice(k, e).reduce((a, b) => a + b, 0) / (e - k) < 1.8) m.fill(0, k, e); k = e; } // no scraps, no slivers
+            if (clear) { m[k] = t - hs; (W.medHits ||= []).push([sd, k, r.n || '', r.w, +(t - hs).toFixed(1)]); } else t = 1e9; hit = true; break; } } } } } // a building in between: a street behind a block, not a divider
+    for (let k = 0; k < n; ) { if (!m[k]) { k++; continue; } let e = k; while (e < n && m[e]) e++; if ((e - k) * W.ds < 25) m.fill(0, k, e); else if (m.slice(k, e).reduce((a, b) => a + b, 0) / (e - k) < 1.8) m.fill(1.5, k, e); k = e; } // no scraps; a narrow divider is a 1.2 m strip: a 3.5 m sidewalk would lie on the other carriageway
     return m; };
-  W.medHits = []; W.hedgeTris = 0; W.medL = median(1); W.medR = median(-1);
+  W.medHits = []; W.hedgeTris = 0; W.walk = [null, null]; W.medL = median(1); W.medR = median(-1);
   const hedgeM = new THREE.MeshStandardMaterial({ map: TEX.hedge, color: calTint(new THREE.Color(0.86, 0.6, 0.86), 'vegModel'), roughness: 0.95, side: THREE.DoubleSide });
   const beltM = new THREE.MeshStandardMaterial({ map: TEX.grass, color: lin(0x978f83), roughness: 0.95, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
   W.beltN = [0, 0];
@@ -1448,6 +1464,7 @@ function buildTaipeiStreet(grp, ribbon, S) {
     const op = open(sd), gb = belt(sd), md = sd > 0 ? W.medL : W.medR, keep = r => !op[r] && !op[(r + 1) % n], hs = k => sd > 0 ? W.hwL[k] : -W.hwR[k];
     for (let k = 0; k < n; k++) if (md[k]) gb[k] = 1;
     const isG = r => gb[r] && gb[(r + 1) % n], wide = k => md[k] ? Math.max(1.2, md[k] - 0.3) : 3.5; W.beltN[sd > 0 ? 0 : 1] = gb.reduce((a, b) => a + b, 0);
+    { const y = new Float32Array(n), w = new Float32Array(n); for (let r = 0; r < n; r++) if (keep(r)) { y[r] = isG(r) ? 0.2 : 0.17; w[r] = isG(r) ? Math.min(wide(r), wide((r + 1) % n)) : 3.5; } W.walk[sd > 0 ? 0 : 1] = { y, w }; } // what Gq() answers with
     ribbon(k => hs(k), k => hs(k) + sd * 3.5, 2, () => lin(0xffffff), 0.17, r => keep(r) && !isG(r), false, walkM, 2);
     if (W.beltN[sd > 0 ? 0 : 1]) ribbon(k => hs(k), k => hs(k) + sd * wide(k), 2, () => lin(0xffffff), 0.2, r => keep(r) && isG(r), false, beltM, 2);
     // clipped hedge on the planted belts and dividers: 0.95 m tall, 1.1 m in from the kerb (clear of the water barriers)
@@ -1501,14 +1518,14 @@ function skylineImpostors(grp, S) {
       void main(){ vec4 wp = modelMatrix * vec4(position, 1.0); vec3 d = wp.xyz - cameraPosition; float L = length(d); vL = L;
         if (L > R) wp.xyz = cameraPosition + d * (R / L);
         vCol = color; vSun = max(dot(normalize(mat3(modelMatrix) * normal), normalize(sunDir)), 0.0); gl_Position = projectionMatrix * viewMatrix * wp; }`,
-    fragmentShader: `uniform vec3 fogColor; uniform float fogDensity; uniform float lum; varying vec3 vCol; varying float vL; varying float vSun;
+    fragmentShader: `uniform vec3 hazeCol; uniform float fogDensity; uniform float lum; varying vec3 vCol; varying float vL; varying float vSun;
       void main(){ float haze = 1.0 - exp(-vL * fogDensity * 0.36); vec3 c = vCol * (0.45 + 0.55 * vSun) * lum;
-        gl_FragColor = vec4(mix(c, fogColor, clamp(haze, 0.0, 0.92)), 1.0);
+        gl_FragColor = vec4(mix(c, hazeCol, clamp(haze, 0.0, 0.92)), 1.0);
         #include <tonemapping_fragment>
         #include <encodings_fragment>
       }`,
   });
-  mat.uniforms.lum = SKYLINE_U.lum; mat.uniforms.sunDir = { value: SUN_DIR }; // merge() clones: keep the live objects
+  mat.uniforms.lum = SKYLINE_U.lum; mat.uniforms.hazeCol = SKYLINE_U.haze; mat.uniforms.sunDir = { value: SUN_DIR }; // merge() clones: keep the live objects
   const mesh = new THREE.Mesh(g, mat); mesh.name = 'skyline'; mesh.frustumCulled = false; grp.add(mesh);
 }
 // ---- C: street clutter where a driver looks, at the crossings: scooters parked on the corner, standing lightbox signs,
@@ -1605,9 +1622,9 @@ function buildClutter(grp, trees = []) {
     }
   }
   const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), eu = new THREE.Euler(), ps = new THREE.Vector3(), sc = new THREE.Vector3(1, 1, 1);
-  const place = (im, i, x, z, yaw, y = 0) => { ps.set(x, Hq(x, z) + y, z); eu.set(0, yaw, 0); q4.setFromEuler(eu); m4.compose(ps, q4, sc); im.setMatrixAt(i, m4); };
+  const place = (im, i, x, z, yaw, y = 0) => { ps.set(x, Gr(x, z, 0.3) + y, z); eu.set(0, yaw, 0); q4.setFromEuler(eu); m4.compose(ps, q4, sc); im.setMatrixAt(i, m4); };
   const add = im => { im.userData.detail = true; im.receiveShadow = true; im.frustumCulled = false; grp.add(im); return im; }; // r128 culls an InstancedMesh by its base geometry at the origin
-  if (window.TGPKerb) { const rows = TGPKerb.build({ W, grp, extra: scoot, taken: S, trees, onDeck, H: Hq, coarse: COARSE || qLevel === 'low', free: clutterFree, shop: (x, z, ox, oz) => buildingBehind(x, z, ox, oz, 1, 8) }); S.push(...rows); }
+  if (window.TGPKerb) { const rows = TGPKerb.build({ W, grp, extra: scoot, taken: S, trees, onDeck, H: Gq, coarse: COARSE || qLevel === 'low', free: clutterFree, shop: (x, z, ox, oz) => buildingBehind(x, z, ox, oz, 1, 8) }); S.push(...rows); }
   else if (scoot.length && PROPS && PROPS.scooter) PROPS.scooter.forEach((part, pi) => {
     const im = new THREE.InstancedMesh(part.g, part.m, scoot.length); scoot.forEach(([x, z, yaw], i) => { place(im, i, x, z, yaw); if (pi === 0) im.setColorAt(i, SCOOTER_COLORS[(i * 5 + ((x * 3) | 0)) & 7]); }); add(im).castShadow = pi === 0;
   });
@@ -1719,7 +1736,7 @@ function taipeiScenery(grp) {
       const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), sc = new THREE.Vector3();
       const lampCol = [lin(0x401010), lin(0x40300a), lin(0x30ff80)], m4h = new THREE.Matrix4();
       sig.forEach((o, i) => {
-        const k = o.k, hr = W.hwR[k], reach = Math.min(hr + W.hwL[k] * (W.two[k] ? 0 : 1), 9), bx = X_(k) - W.lx[k] * (hr + 1.3), bz = W.z[k] - W.lz[k] * (hr + 1.3), by = Hq(bx, bz);
+        const k = o.k, hr = W.hwR[k], reach = Math.min(hr + W.hwL[k] * (W.two[k] ? 0 : 1), 9), bx = X_(k) - W.lx[k] * (hr + 1.3), bz = W.z[k] - W.lz[k] * (hr + 1.3), by = Gq(bx, bz);
         const yaw = Math.atan2(W.lx[k], W.lz[k]) - Math.PI / 2, fx = -W.lz[k], fz = W.lx[k]; // arm points left (+lateral), signals face oncoming (-forward)
         e.set(0, 0, 0); q.setFromEuler(e); p.set(bx, by, bz); sc.set(1, 1, 1); m.compose(p, q, sc); poles.setMatrixAt(i, m);
         e.set(0, yaw, 0); q.setFromEuler(e); p.set(bx, by + 5.9, bz); sc.set(reach + 1.3, 1, 1); m.compose(p, q, sc); arms.setMatrixAt(i, m);
@@ -1846,7 +1863,7 @@ function tileInstances(js, M) {
     const n = a.length / 4; if (!n) continue;
     (Array.isArray(parts[k]) ? parts[k] : [parts[k]]).forEach((part, pi) => {
       const im = new THREE.InstancedMesh(part.g, part.m, n);
-      for (let i = 0; i < n; i++) { p.set(ox + a[i * 4] / 10, a[i * 4 + 2] / 10, oz - a[i * 4 + 1] / 10); e.set(0, a[i * 4 + 3] / 10000, 0); q.setFromEuler(e); m.compose(p, q, sc); im.setMatrixAt(i, m); }
+      for (let i = 0; i < n; i++) { p.set(ox + a[i * 4] / 10, a[i * 4 + 2] / 10, oz - a[i * 4 + 1] / 10); if (k === 'scooter') { const g = Gq(p.x, p.z); if (Math.abs(p.y - g) < 0.4) p.y = g; } e.set(0, a[i * 4 + 3] / 10000, 0); q.setFromEuler(e); m.compose(p, q, sc); im.setMatrixAt(i, m); }
       if (k === 'scooter' && pi === 0) for (let i = 0; i < n; i++) { const h = a[i * 4] * 7 + a[i * 4 + 1] * 13; im.setColorAt(i, window.TGPKerb ? TGPKerb.COLORS[h & 15] : SCOOTER_COLORS[h & 7]); }
       im.castShadow = k !== 'cage' && k !== 'scooter'; im.receiveShadow = true; im.userData.tile = true; im.userData.detail = true; grp.add(window.TGPStreet ? TGPStreet.bound(im) : im); /* bound: r128 culls an InstancedMesh by one copy at the origin, which hid the arcade columns and parked scooters almost everywhere */
     });
@@ -1944,7 +1961,7 @@ function loadOldAtlas() {
   }, undefined, () => ok(null)))).catch(() => null);
 }
 // each tree a little lighter, darker, yellower. The old models keep the tint they were calibrated with
-const treeTint = (c, r) => { if (!NEW_TREES) return calTint(c.setHSL(0.25, 0.1, 0.45 + r() * 0.1).multiplyScalar(2.1), 'veg'); const v = 0.82 + r() * 0.3; return c.setRGB(v * (0.94 + r() * 0.14), v, v * (0.88 + r() * 0.14)); };
+const treeTint = (c, r) => { if (!NEW_TREES) return calTint(c.setHSL(0.25, 0.1, 0.45 + r() * 0.1).multiplyScalar(2.1), 'veg'); const v = 0.82 + r() * 0.3; return c.setRGB(v * (0.94 + r() * 0.12), v, v * (0.905 + r() * 0.14)); };
 // near the camera an instanced item shows its Blender model; the cheap stand-in (far mesh) keeps the rest
 const LODS = [];
 let lodK = 1, detailR = 450; // set by applyQuality: share of the near-model budget, range of the tiles' street detail (m)
@@ -2338,7 +2355,7 @@ function buildMeshes() {
     taipeiScenery(grp);
     if (window.TGPFootbridge && W.M.foot) TGPFootbridge.build({ grp, data: W.M.foot, sx: W.sx, sz: W.sz, H: Hq, blocked: (x, z) => !clutterFree(x, z, 0.3) });
     if (W.M.occ && W.M.env) buildClutter(grp, street); // C: clutter at the crossings
-    if (W.M.occ && W.M.env && window.TGPLife) TGPLife.build({ noCars: W.roam, W, grp, spots: CLUTTER.spots, free: clutterFree, onDeck, edge: (x, z) => Math.abs(x) > W.sx / 2 - 5 || Math.abs(z) > W.sz / 2 - 5 ? -99 : gridSample(W.dist, x, z) - gridSample(W.hwGrid, x, z), H: Hq, coarse: COARSE || qLevel === 'low' }); // people and side-street cars
+    if (W.M.occ && W.M.env && window.TGPLife) TGPLife.build({ noCars: W.roam, W, grp, spots: CLUTTER.spots, free: clutterFree, onDeck, edge: (x, z) => Math.abs(x) > W.sx / 2 - 5 || Math.abs(z) > W.sz / 2 - 5 ? -99 : gridSample(W.dist, x, z) - gridSample(W.hwGrid, x, z), H: Hq, G: Gq, Gr, coarse: COARSE || qLevel === 'low' }); // people and side-street cars
     if (W.M.skyline) skylineImpostors(grp, W.M.skyline);
     FACADE.promise = loadFacadePhotos(grp);
   }
@@ -2367,7 +2384,7 @@ function buildMeshes() {
     const poles = new THREE.InstancedMesh(lampG, new THREE.MeshStandardMaterial({ color: lin(0x5d6166), roughness: 0.5, metalness: 0.7 }), lamps.length);
     const heads = new THREE.InstancedMesh(headG, new THREE.MeshStandardMaterial({ color: lin(0x4a4d52), roughness: 0.5, metalness: 0.5, emissive: lin(0x333020) }), lamps.length);
     const e = new THREE.Euler();
-    lamps.forEach(([k, sd], i) => { const off = W.real ? (sd > 0 ? W.hwL[k] : W.hwR[k]) + 2.4 : (isFinite(W.wall) ? W.wall : (sd > 0 ? W.hwL[k] : W.hwR[k])) + 1.6, x = X[k] + W.lx[k] * off * sd, z = Z[k] + W.lz[k] * off * sd; ps.set(x, Hq(x, z), z); e.set(0, Math.atan2(W.lz[k] * sd, -W.lx[k] * sd), 0); q4.setFromEuler(e); sc.set(1, 1, 1); m4.compose(ps, q4, sc); poles.setMatrixAt(i, m4); heads.setMatrixAt(i, m4); });
+    lamps.forEach(([k, sd], i) => { const off = W.real ? (sd > 0 ? W.hwL[k] : W.hwR[k]) + 2.4 : (isFinite(W.wall) ? W.wall : (sd > 0 ? W.hwL[k] : W.hwR[k])) + 1.6, x = X[k] + W.lx[k] * off * sd, z = Z[k] + W.lz[k] * off * sd; ps.set(x, Gq(x, z), z); e.set(0, Math.atan2(W.lz[k] * sd, -W.lx[k] * sd), 0); q4.setFromEuler(e); sc.set(1, 1, 1); m4.compose(ps, q4, sc); poles.setMatrixAt(i, m4); heads.setMatrixAt(i, m4); });
     poles.castShadow = heads.castShadow = true; q4.identity();
     if (window.TGPLamps) { // lamp light after dark (lamps.js): under each lamp head, and dimmer along the streets around the circuit
       const spots = lamps.map(([k, sd]) => { const h = sd > 0 ? W.hwL[k] : W.hwR[k], off = (W.real ? h + 2.4 : (isFinite(W.wall) ? W.wall : h) + 1.6) - 2.3; return [X[k] + W.lx[k] * off * sd, Z[k] + W.lz[k] * off * sd, 1, 22]; });
@@ -2390,7 +2407,7 @@ function buildMeshes() {
   }
   applyAtmo(); // the lamps exist now
   });
-  if (W.roam) TGPRoam.init({ W, H: Hq, edge: (x, z) => gridSample(W.dist, x, z) - gridSample(W.hwGrid, x, z), free: clutterFree, inBld: (x, z) => inBuilding(x, z, 0), wall: buildingPush, tex: TEX, tint: calTint, worn: wornPaint, props: PROPS, coarse: COARSE || qLevel === 'low', grp, asphalt: W.asphalt, bound: im => window.TGPStreet ? TGPStreet.bound(im) : im }, defer);
+  if (W.roam) TGPRoam.init({ W, H: Hq, G: Gq, edge: (x, z) => gridSample(W.dist, x, z) - gridSample(W.hwGrid, x, z), free: clutterFree, inBld: (x, z) => inBuilding(x, z, 0), wall: buildingPush, tex: TEX, tint: calTint, worn: wornPaint, props: PROPS, coarse: COARSE || qLevel === 'low', grp, asphalt: W.asphalt, bound: im => window.TGPStreet ? TGPStreet.bound(im) : im }, defer);
   // --- start gantry
   if (!W.roam) {
   const gm = new THREE.MeshStandardMaterial({ color: lin(0x2b3038), roughness: 0.5, metalness: 0.6 }), fx = -W.lz[0], fz = W.lx[0], gw = (isFinite(W.wall) ? W.wall : hw + 3);
@@ -2681,6 +2698,7 @@ function physicsStep(dt, inp) {
   // the barrier points of consecutive samples (wallContact), measured where the car is now: at a sharp junction corner the
   // nearest sample's own sideways offset used to jump between the two legs and shove the car 2-4 m in one step
   // On the inside of a bend that line folds back on itself, so there the nearest sample's sideways offset is used as before.
+  if (!W.roam) colCars(c, sp);
   if (W.roam) { c.now = state.t; TGPRoam.hit(c, sp); } else if (W.col) colResolve(c, sp); else {
   const wc = wallContact(c.x, c.z, loc.k, loc.lat + dx * W.lx[loc.k] + dz * W.lz[loc.k]);
   if (wc && wc.d < 1.0) {
@@ -2856,6 +2874,18 @@ function colResolve(c, sp) {
     c.vx = nVx * fx + nVz * fz; c.vy = nVx * lx + nVz * lz;
     c.hit = Math.max(c.hit, -vn); c.wallT = state.t; // raceUpdate clears hit every frame; autoRecover reads the time
   }
+}
+// Without Rapier (its CDN did not answer) the computer cars answer a blow all the same: circles at both ends of the two cars, one impulse
+// between equal masses. The player is moved clear; the rival takes its share in track coordinates, as oppKnock gives it (v, kLat).
+function colCars(c, sp) {
+  const L = RACE.cars; if (!L || !L.length) return; const cp = Math.cos(c.psi), sn = Math.sin(c.psi);
+  for (let i = 0; i < L.length; i++) { const o = L[i]; if (o.x === undefined || !(o.psi === o.psi) || state.t < o.delay) continue; const ex = o.x - c.x, ez = o.z - c.z; if (ex * ex + ez * ez > 49) continue;
+    const k = (o.k | 0) % W.n, lx = W.lx[k], lz = W.lz[k], op = Math.cos(o.psi), os = Math.sin(o.psi);
+    for (let p = 0; p < 4; p++) { const a = p & 1 ? 1.25 : -1.25, b = p & 2 ? 1.25 : -1.25, dx = c.x + cp * a - o.x - op * b, dz = c.z - sn * a - o.z + os * b, d = Math.hypot(dx, dz); if (d >= 1.85 || d < 0.01) continue;
+      const nx = dx / d, nz = dz / d, Vx = c.vx * cp - c.vy * sn, Vz = -c.vx * sn - c.vy * cp, vn = (Vx + o.v * lz) * nx + (Vz - o.v * lx) * nz; c.x += nx * (1.85 - d); c.z += nz * (1.85 - d); if (!(vn < 0)) continue;
+      const j = -0.625 * vn, nVx = Vx + j * nx, nVz = Vz + j * nz, dvx = -j * nx, dvz = -j * nz; // (1 + 0.25) / 2 of the closing speed to each
+      c.vx = nVx * cp - nVz * sn; c.vy = -nVx * sn - nVz * cp; c.r = clamp(c.r + j * sp.m * a * (-sn * nx - cp * nz) / sp.Iz * 0.5, -1.6, 1.6);
+      o.v = Math.max(0, o.v + dvx * -lz + dvz * lx); o.kLat = (o.kLat || 0) + dvx * lx + dvz * lz; c.hit = Math.max(c.hit || 0, j / 1.25); c.wallT = state.t; if (PHYS.stat) PHYS.stat.hits++; } }
 }
 const COL_YAW = 0.85; // share of the yaw rate kept through a contact (the tyres scrub sideways against the barrier)
 
