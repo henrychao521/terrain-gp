@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+"""Cars that are hit answer the blow. Leisure mode: the player's car is driven into parked cars and into moving traffic, off centre from behind
+at 30 and 60 km/h and glancing along the side; the car that is hit must move, turn when hit off centre, stay out of buildings and other cars,
+and traffic must drive on some seconds later. The player must lose speed without bouncing back as from a wall. Then one hit on a rival in a race.
+
+  python3 tools/test/npc_hit_check.py [start 0-2] [shots_dir|-] [roam|race|all]      exit 1 on a failure
+"""
+import json, os, sys, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import harness as H, instrument
+LIB = """()=>{const T=TGP,c=T.car,R=TGPRoam,raf=()=>new Promise(r=>requestAnimationFrame(r)),X={};window.NH=X;
+ X.circ=(o)=>{const cp=Math.cos(c.psi),sn=Math.sin(c.psi);let m=9;for(const a of [1.3,0,-1.3])for(const b of [1.35,0,-1.35])m=Math.min(m,Math.hypot(c.x+cp*a-o.x-o.tx*b,c.z-sn*a-o.z-o.tz*b));return m;};
+ X.inB=o=>[[0,0],[2.1,.8],[2.1,-.8],[-2.1,.8],[-2.1,-.8]].some(([f,t])=>{const a=o.x+o.tx*f-o.tz*t,q=o.z+o.tz*f+o.tx*t;for(const b of T.W.M.blds){const p=b.p;if(Math.abs(p[0]-a)>150||Math.abs(p[1]-q)>150)continue;let c=false;for(let i=0,j=p.length/2-1;i<p.length/2;j=i++){const xi=p[i*2],zi=p[i*2+1],xj=p[j*2],zj=p[j*2+1];if((zi>q)!==(zj>q)&&a<(xj-xi)*(q-zi)/(zj-zi)+xi)c=!c;}if(c)return true;}return false;});
+ X.fin=o=>[o.x,o.z,o.tx,o.tz,o.v,o.wp||0,o.wr||0,o.kx||0,o.kz||0,o.kw||0,c.x,c.z,c.vx,c.vy,c.r,c.psi].every(Number.isFinite);
+ X.parked=()=>{const L=[];for(const k of R.net.sm.runs.keys())for(const b of R.bays(k))if(b.o&&!b.o.home&&!b.o.used)L.push(b.o);const o=L.filter(o=>Math.hypot(o.x-c.x,o.z-c.z)<900).find(o=>!L.some(q=>{const f=(q.x-o.x)*o.tx+(q.z-o.z)*o.tz;return q!==o&&Math.abs(f)<22&&Math.abs((o.x-q.x)*o.tz-(o.z-q.z)*o.tx)<4})&&[6,12,18].every(d=>!X.inB({x:o.x+o.tx*d,z:o.z+o.tz*d,tx:o.tx,tz:o.tz})));if(o)o.used=1;return o;};
+ X.clear=o=>{for(const q of R.traffic.cars)if(q!==o&&q.on&&Math.hypot(q.x-o.x,q.z-o.z)<45){q.on=false;q.wait=30;}};
+ // the player d metres behind o, t metres to its side, turned by yaw, closing at dv m/s
+ X.put=(o,d,t,dv,yaw)=>{c.x=o.x-o.tx*d-o.tz*t;c.z=o.z-o.tz*d+o.tx*t;c.psi=Math.atan2(-o.tz,o.tx)+(yaw||0);c.vx=(o.v||0)+dv;c.vy=0;c.r=0;c.hitBy=null;c.hitO=null;};
+ X.near=async o=>{X.clear(o);X.put(o,26,0,0);for(let i=0;i<50;i++){c.vx=o.v||0;await raf();if(o.idx>=0)X.put(o,26,0,0);}return R.parked.near.includes(o)||o.idx>=0;};
+ // run until the first blow (or 3 s); then on for secs; what happened
+ X.go=async(o,d,t,dv,yaw)=>{const o0={x:o.x,z:o.z,a:Math.atan2(o.tx,o.tz),v:o.v||0,tx:o.tx,tz:o.tz};X.clear(o);X.put(o,d,t,dv,yaw);const v0=c.vx,t0=performance.now(),B=R.body;let hitT=0,fin=true,pm=null;
+  while(performance.now()-t0<3000&&!hitT){await raf();fin=fin&&X.fin(o);if(c.hitO===o){hitT=performance.now();const pvx=c.vx*Math.cos(c.psi)-c.vy*Math.sin(c.psi),pvz=-c.vx*Math.sin(c.psi)-c.vy*Math.cos(c.psi);pm={mp:B.m,mo:o.m,p_before:+(B.m*v0+o.m*o0.v).toFixed(0),p_after:+(B.m*(pvx*o0.tx+pvz*o0.tz)+o.m*((o.kx||0)*o0.tx+(o.kz||0)*o0.tz)).toFixed(0)};}}
+  return {hitT,v0,o0,pm,fin};};
+ X.after=async(o,g,secs,park)=>{const t0=performance.now();let oMax=0,kwMax=0,rock=0,fin=g.fin,vAft=null,yawMax=0,trail=[];while(performance.now()-t0<secs*1000){await raf();const el=performance.now()-t0;fin=fin&&X.fin(o);oMax=Math.max(oMax,Math.hypot(o.kx||0,o.kz||0));kwMax=Math.max(kwMax,Math.abs(o.kw||0));rock=Math.max(rock,Math.abs(o.wp||0)+Math.abs(o.wr||0));let d=Math.atan2(o.tx,o.tz)-g.o0.a;d-=Math.round(d/6.2832)*6.2832;yawMax=Math.max(yawMax,Math.abs(d));if(vAft===null&&el>120)vAft=c.vx;if(trail.length<12&&el>trail.length*150)trail.push(c.hitBy);if(park&&el>1200){c.vx*=.8;c.vy=0;}}
+  let da=Math.atan2(o.tx,o.tz)-g.o0.a;da-=Math.round(da/6.2832)*6.2832;const others=[...R.traffic.cars,...R.parked.near].filter(q=>q!==o&&q.on);let gap=9;for(const q of others)for(const a of [1.35,0,-1.35])for(const b of [1.35,0,-1.35])gap=Math.min(gap,Math.hypot(o.x+o.tx*a-q.x-q.tx*b,o.z+o.tz*a-q.z-q.tz*b));
+  return {hit:!!g.hitT,by:trail[0],trail:trail.join(','),type:o.type,m:o.m,v0_kmh:+(g.v0*3.6).toFixed(0),o_v0:+g.o0.v.toFixed(1),moved:+Math.hypot(o.x-g.o0.x,o.z-g.o0.z).toFixed(2),oMax:+oMax.toFixed(2),kwMax:+kwMax.toFixed(2),yaw_deg:+(da*57.3).toFixed(1),yawMax_deg:+(yawMax*57.3).toFixed(1),rock:+rock.toFixed(3),player_v_after:+(vAft||0).toFixed(2),mom:g.pm,circ:+X.circ(o).toFixed(2),gap_other:+gap.toFixed(2),inBld:X.inB(o),onMap:Math.abs(o.x)<T.W.M.sx/2&&Math.abs(o.z)<T.W.M.sz/2,fin,kin:o.kin,kinN:R.kin.length,home:o.home?+Math.hypot(o.x-o.home[0],o.z-o.home[1]).toFixed(2):null};};
+ X.run=(o,d,t,dv,yaw,secs)=>{X.hit=0;X.res=X.go(o,d,t,dv,yaw).then(g=>{X.hit=1;return X.after(o,g,secs,true);});};
+ X.resume=async(o,secs)=>{const t0=performance.now();c.vx=0;c.vy=0;c.x=o.x-o.tx*14;c.z=o.z-o.tz*14;let ok=false;while(performance.now()-t0<secs*1000){await raf();c.vx=0;c.vy=0;if(!o.on)return {gone:true,s:+((performance.now()-t0)/1000).toFixed(1)};if(!o.kin&&o.v>1.5){ok=true;break;}}return {resumed:ok,s:+((performance.now()-t0)/1000).toFixed(1),kin:o.kin,v:+(o.v||0).toFixed(1),tries:o.tries,onRoad:R.onRoad(o.x,o.z,0)};};
+ X.moving=async()=>{const t0=performance.now();while(performance.now()-t0<40000){const o=R.traffic.cars.filter(o=>o.on&&!o.kin&&!o.used&&o.v>5&&Math.hypot(o.x-c.x,o.z-c.z)<260).find(o=>{for(let d=-30;d<=45;d+=5)if(!R.onRoad(o.x+o.tx*d,o.z+o.tz*d,0))return false;return true;});if(o){o.used=1;return o;}await raf();}return null;};
+ return true;}"""
+arg = sys.argv[1:] + [None] * 3; frm = arg[0] or '0'; D = None if arg[1] in (None, '-') else arg[1]; part = arg[2] or 'all'
+src = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..')); root = instrument.DEFAULT_OUT_ROOT; dst = os.path.join(root, f'npchit-{os.getpid()}'); instrument.instrument(src, dst, root); bad = []
+def need(ok, what):
+    if not ok: bad.append(what)
+def judge(tag, r, moved, yaw):
+    print(tag, json.dumps(r, ensure_ascii=False), flush=True); v0 = r['v0_kmh'] / 3.6
+    need(r['hit'] and r['by'] == 'car', f'{tag}: hit'); need(r['moved'] > moved and r['oMax'] - r['o_v0'] > moved, f'{tag}: the car that was hit moves and gains speed'); need(r['fin'], f'{tag}: no NaN'); need(not r['inBld'] and r['onMap'], f'{tag}: not in a building')
+    need(r['circ'] > 1.7 and r['gap_other'] > 1.7, f'{tag}: no cars in each other'); need(r['rock'] > 0.005, f'{tag}: body rocks')
+    if yaw: need(r['yawMax_deg'] > yaw and r['kwMax'] > 0.1, f'{tag}: turns when hit off centre')
+    if moved > 0.2: need(r['player_v_after'] < v0 - 0.15 * (v0 - r['o_v0']), f'{tag}: player slows'); need(r['player_v_after'] > r['o_v0'] - 0.25 * (v0 - r['o_v0']), f'{tag}: player does not bounce back as from a wall')
+    if r.get('mom') and moved > 0.2: need(0.6 < r['mom']['p_after'] / max(1, r['mom']['p_before']) < 1.1, f'{tag}: momentum kept')
+try:
+    with H.serve(dst) as url, H.chrome(headless=True) as br:
+        if part in ('all', 'roam'):
+            g = H.Game(br, url, ['CZ', 'W', 'czAuto'], viewport=(1280, 720), dpr=1); g.open('high'); pg = g.pg; shot = lambda n: D and (os.makedirs(D, exist_ok=True), pg.screenshot(path=f'{D}/npc{frm}_{n}.jpg', type='jpeg', quality=88))
+            pg.click('.step[data-pane="map"]'); pg.click('#cityMode button[data-w="walk"]'); pg.click(f'#czFrom button[data-v="{frm}"]'); g.start(until=('race',), timeout=120000); time.sleep(4); pg.evaluate(LIB); pg.keyboard.press('KeyC')
+            pg.evaluate("()=>TGP.czAuto(false,true)")
+            for tag, kmh, off, yaw, moved, dyaw in [('parked 30 offset', 30, 0.7, 0, 0.3, 1.5), ('parked 60 offset', 60, 0.7, 0, 1.0, 3), ('parked 30 glance', 30, None, 0.12, 0.03, 0)]:
+                ok = pg.evaluate("async()=>{const o=NH.parked();if(!o)return false;NH.o=o;return await NH.near(o);}"); need(ok, f'{tag}: a parked car to hit')
+                if not ok: continue
+                if off is None: pg.evaluate("()=>{const o=NH.o;NH.side=TGPRoam.onRoad(o.x-o.tz*2.6,o.z+o.tx*2.6,0)?1:-1;}")
+                if kmh == 60: pg.evaluate("()=>NH.put(NH.o,9,.7,0)"); time.sleep(.05); shot('1_before')
+                pg.evaluate("([v,off,yaw])=>{NH.run(NH.o,off===null?7:9,off===null?NH.side*1.95:off,v,off===null?NH.side*yaw:0,2.6)}", [kmh / 3.6, off, yaw])
+                if kmh == 60: pg.wait_for_function('NH.hit', timeout=5000); shot('2_impact'); time.sleep(1); shot('3_one_second_later')
+                r = pg.evaluate("()=>NH.res"); judge(tag, r, moved, dyaw); need((r['home'] or 0) > moved, f'{tag}: stays where it was pushed')
+            home = pg.evaluate("()=>{const M=TGPRoam.parked.moved,n=M.length,L=M.slice();TGPRoam.reset();return [n,TGPRoam.parked.moved.length,TGPRoam.kin.filter(o=>o.pk).length,L.filter(o=>o.home||o.kin).length]}"); print('reset', home, flush=True); need(home[0] >= 2 and home[1] == 0 and home[2] == 0 and home[3] == 0, 'parked cars back in their bays on reset')
+            for tag, kmh, off, moved, dyaw in [('traffic +30 offset', 30, 0.7, 0.3, 0.5), ('traffic +60 offset', 60, 0.7, 1.0, 1.5), ('traffic +30 glance', 30, None, 0.03, 0)]:
+                ok = pg.evaluate("async()=>{const o=await NH.moving();if(!o)return false;NH.o=o;return true;}"); need(ok, f'{tag}: a moving car to hit')
+                if not ok: continue
+                pg.evaluate("([v,off])=>{NH.run(NH.o,off===null?4:8,off===null?1.95:off,off===null?5:v,off===null?0.14:0,2.2)}", [kmh / 3.6, off]); r = pg.evaluate("()=>NH.res"); judge(tag, r, moved, dyaw)
+                need(r['kin'] in (1, 2), f'{tag}: the car stops after the blow'); s = pg.evaluate("()=>NH.resume(NH.o,16)"); print(tag, 'resume', s, flush=True); need(s.get('resumed'), f'{tag}: drives on')
+            idle = pg.evaluate("()=>TGPRoam.kin.length"); print('bodies left', idle, 'errors', g.errors[:4], flush=True); need(not g.errors, 'no page errors (roam)'); pg.close()
+        print(json.dumps({'start': frm, 'ok': not bad, 'bad': bad}, ensure_ascii=False), flush=True)
+        import threading; threading.Timer(8, lambda: (instrument.remove_copy(dst, root, src), os._exit(bool(bad)))).start() # Chrome sometimes never closes
+finally: instrument.remove_copy(dst, root, src)
+os._exit(bool(bad))
