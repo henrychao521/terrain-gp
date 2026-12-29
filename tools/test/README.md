@@ -223,3 +223,12 @@ node tools/test/node/recover_test.js [game.js]                   # P2 自動油�
 - 原本是 iOS 移植 CampusRacer 的 `tools/physaudit/`。`js/physaudit.js` 在 `node/world.js` 建好的世界裡照遊戲的 `frame()` 步驟開車（輸入 → 換檔 → 1/240 秒物理 → 計圈 → 電腦車），不畫畫面。
 - 亂數固定（每個情境開頭用種子重設 `Math.random`，預設 1），同一個版本每次數字相同；「電腦車9台故意撞 種子8」排第一個，重現中正紀念堂起跑格頂牆卡住。
 - `--set quick` 是 `run.py quick --no-browser` 用的短版。
+
+### rider_check：機車與騎士
+
+- `python3 tools/test/rider_check.py --headless`：在網頁裡把 60 種騎士（騎行、停等、後座載人；近、中、遠三級）逐一擺出來量：三角形數、有沒有 NaN、車長車寬、安全帽頂高度、最低點離路面、手離握把、腳的位置、頭髮有沒有穿出安全帽、朝向與側傾方向。約 20 秒，有不符就以 1 結束。
+- 加 `--shots 目錄` 另外拍特寫（5、25、60 公尺，前後左右）；`--k` 換地點，`--tod night` 看夜間車燈，`--only rear5,front5` 只拍幾張。
+- 撞車之後人車分開（`part: 'rider'`、`part: 'scooter'`）也在同一次檢查：60 種騎士從還坐著（`down` 0）到躺平（1），照頂點著色器的算法把頂點算出來，量最低點離路面（-2～+3 公分）、躺下的高度（0.55 公尺以下）、頭（8 公分內，側躺的人頭枕在手臂上）與軀幹、手、腳有沒有碰地、`down` 每走 0.01 頂點移動多少（6 公分內，不可跳動）、有沒有 NaN；機車單獨側倒到 ±1.45 的最低點；沒有人倒地時不多畫。
+- `--shots 目錄 --only fall` 只拍摔車：`f_side`、`f_back`、`f_front` 是三種摔法各五個階段，`f_lie_*`、`f_top_*` 是躺著的特寫，`f_drive8`、`f_drive8b`、`f_air8` 是後方 8 公尺駕駛座看到的樣子。路人是遊戲自己的，偶爾會走過鏡頭前。
+- 摔法由 `tools/people/riders_fall.py` 用 MuJoCo 算（有關節活動範圍的人體落在路面），`riders_pack.py` 打包成 `models/riders/fall.bin`、`fall.json`。
+- 模型由 `tools/people/scooter.py`（機車，全部由程式建模）、`riders.py`、`riders_pack.py` 產生，放在 `models/riders/`；重做的指令寫在各檔開頭。
