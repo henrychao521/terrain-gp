@@ -178,6 +178,10 @@ class Game:
         cond = ' || '.join(f"TGP.state.mode === '{m}'" for m in until)
         self.pg.wait_for_function(cond, timeout=timeout)
 
+    def settle(self, quiet=1.5, timeout=90000):
+        """Wait until what is built in slices after the start (W.later: street, furniture, people, parked cars) stands and nothing has been added for `quiet` seconds."""
+        self.pg.wait_for_function('''q => { const W = TGP.W, n = (W.later ? W.later.length : 0) + (W.tileBusy | 0), k = n + ':' + (W.tiles ? W.tiles.length : 0) + ':' + (window.TGPLife && TGPLife.state ? (TGPLife.state.extra || []).length : 0); if (window.TGP_SET_K !== k) { window.TGP_SET_K = k; window.TGP_SET_T = performance.now(); } return !n && performance.now() - window.TGP_SET_T > q * 1000; }''', arg=quiet, timeout=timeout)
+
     def run(self, name, arg=None):
         return self.pg.evaluate(js(name), arg)
 
