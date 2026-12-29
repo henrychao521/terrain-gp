@@ -47,6 +47,13 @@ F1 風格的瀏覽器賽車，場景是臺北市：市區環線賽道，或開�
 - 實景外牆（2026-12-28）：`models/taipei/street/photo/` 是二樓以上外牆的照片拼貼，取自 Mapillary 貢獻者的照片，拉正、調光、拼接而成，以 **CC BY-SA 4.0** 釋出，攝影者名單在該目錄的 `CREDITS.md`。只用照片裡判定為樓房的部分，招牌與看板以影像分割排除、殘留的文字再以 macOS Vision 模糊（仍有少數商家招牌留在牆上），被擋住的地方以同一面牆的其他樓層補上，所以細節不完全等於實況。製作程式 `tools/streetview/photo_walls.py`、`photo_pages.py`、`photo_credits.py`。
 - 行道樹與路面（2026-12-28）：`trees.js` 在載入時產生樹幹枝條與透明葉片，並現場拍成遠處用的樹卡；葉叢（`models/props/leaves/spray_*.webp`）裁自 Mapillary 貢獻者的街景照片，以 **CC BY-SA 4.0** 釋出，名單在該目錄的 `CREDITS.md`，製作 `tools/trees/photo_leaves.py`；棕櫚葉、樹皮、柏油貼圖為 AI 生成（Google Gemini 圖像模型，經 Antigravity），提示詞 `tools/trees/jobs.json`、後製 `tools/trees/prepare.py`。預設天氣改為晴時多雲，手機「中」畫質也有影子（隔格更新）。
 - 街上活動（2026-12-28）：`life.js` 畫人行道上的行人（走路、滑手機、聊天）與側街停等的車，都不在賽道上、不參與碰撞。
+- 機車騎士與事故後果（2026-12-30）：
+  - 模型：`rider.js` 畫騎機車的人（騎行、停等時左腳踩地、後座載人、摔車與倒地），依距離分三級精細度；停放的機車用同一個車體（`kerb.js`、`parking.js`）。機車由 `tools/people/scooter.py` 以程式建模，是沒有廠牌的一般 125 cc 踏板車，車牌空白。騎士取自 Microsoft Rocketbox Avatar Library（Copyright (c) Microsoft Corporation，MIT，授權全文在 `models/riders/LICENSE`），由 `tools/people/riders.py` 擺姿勢、加安全帽並簡化。
+  - 車流：漫步模式的車道上與賽道旁的街道有行駛、停等的騎士（`roam.js`、`life.js`）。
+  - 撞擊：漫步模式以時速 8 公里以上撞到騎士，人與車會分開倒地、滑行並躺在路上，後方車輛停下。不畫血、不計分。機車滑行的摩擦係數 0.45 取自實測文獻，人體 0.66 取自文獻摘要（SAE 2014-01-0470）；體重、彈起與碰撞係數是假設值。
+  - 說明：接著打開「事故後果」面板（`incident.js`），七頁：發生了什麼、為什麼來不及停、對騎士的後果、現在該做什麼、法律責任、討論題、資料來源。供課堂在老師帶領下討論；每一句事實的出處在 `docs/incident_sources.md`。撞擊是簡化的模擬，不是事故重建，也不能用來判斷真實事故的傷勢或責任。
+  - **推測**：騎士的位置、數量、長相、衣著、安全帽與車色，以及騎車的行為。數量對照 66 張街景照片裡的 57 位騎士調整，不是實際交通量。
+  - 檢查：`tools/test/rider_check.py`、`rider_traffic_check.py`、`incident_check.py`。
 - 街道設施（2026-12-29）：`furniture.js` 依 `data/furniture.json` 擺放公車候車亭與站牌、公車專用道的長候車亭、YouBike 停車柱與車、變電箱與電信箱、消防栓、交通標誌、行人號誌、捷運出入口標示、郵筒、長椅、垃圾桶、車阻、圍欄、測速照相與門架式標誌牌，賽道兩旁與漫步模式的街道都有。
   **種類與位置**由 `tools/prep_furniture.py` 從臺北市與臺北自來水事業處的公開圖資轉出（政府資料開放授權條款第 1 版，2026-12-29 下載；每一份的名稱、機關、網址、資料日期都寫在該檔的 `meta`）；測速照相與圍欄取自 OpenStreetMap（ODbL 1.0，© OpenStreetMap contributors）；5 座門架式標誌牌、羅斯福路一段的 1 座候車亭與 1 支捷運標示是從街景照片讀出的位置，沿道路方向可能差幾公尺。
   每一件都從圖資位置移到遊戲畫的路緣旁（最多約 6.5 公尺，測速照相 9 公尺），放在遊戲實際畫出的人行道面上；會壓到車道、側街、斑馬線、建物、樹、停放機車的就略過並依原因計數（`TGPFurniture.stats()`）。
