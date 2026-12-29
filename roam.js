@@ -281,7 +281,7 @@
       for (const im of [pole, arm]) { im.castShadow = true; im.userData.keep = true; G.add(C.bound(im)); } lamp.userData.keep = true; G.add(C.bound(lamp)); made(Q, M.sign, G); o.heads = { H, lamp, was: new Int8Array(n).fill(-1) };
     }, () => { // people on the pavements
       if (!window.TGPLife || !TGPLife.data) return; const w = { x: [], z: [], lx: [], lz: [], hwL: [], hwR: [], ds: STEP, medL: null, medR: null }, okL = [], okR = []; runs.forEach((run, ri) => { if (run.r.c > 3) return; for (let i = run.a; i <= run.e; i++) { const e = i === run.e, q = i - run.a; w.x.push(S.x[i]); w.z.push(S.z[i]); w.lx.push(S.tz[i]); w.lz.push(-S.tx[i]); w.hwL.push(run.r.hw); w.hwR.push(run.r.hw); okL.push(!e && walkOk[ri][1] && walkOk[ri][1][q] ? 1 : 0); okR.push(!e && walkOk[ri][-1] && walkOk[ri][-1][q] ? 1 : 0); } });
-      w.n = w.x.length; if (w.n < 4) return; o.people = TGPLife.place({ W: w, spots: [], free: (x, z, m) => C.free(x, z, m), onDeck: () => false, offs: [1.7, 2.3], can: (k, sd) => (sd > 0 ? okL : okR)[k], den: 0.55, seed: k });
+      w.n = w.x.length; if (w.n < 4) return; o.people = TGPLife.place({ W: w, spots: [], free: (x, z, m) => C.free(x, z, m), onDeck: () => false, offs: [1.7, 2.3], can: (k, sd) => (sd > 0 ? okL : okR)[k], den: 0.55, seed: k }); for (const p of o.people) { p.g = 0.17; p.gt = Infinity; } /* they stand and walk on these pavements only (life.js) */
     }];
     return { o, jobs };
   }
