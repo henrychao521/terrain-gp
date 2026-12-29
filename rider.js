@@ -2,7 +2,7 @@
    R.begin(camX, camZ), R.put(o) for each scooter, R.end(). o: { x, y (road surface), z, yaw (atan2(tx, tz)), lean (rad, + to the right of travel),
    pitch (rad, + nose up), kind (int), col (THREE.Color of the body), stop (0 riding .. 1 standing, the left foot on the road; no lean then),
    brake, pillion (somebody on the back seat) }. Nothing here moves by itself or collides.
-   After a crash the two are put on their own; o.y is then the height of the lowest point, whatever the attitude:
+   After a crash (loadFalls() beforehand, or the body only tips over as it sits) the two are put on their own; o.y is then the height of the lowest point, whatever the attitude:
    part: 'scooter': nobody on it. lean up to +-1.45, not faded by stop; from REST on it lies on bar end, side panel and footboard.
    part: 'rider': the person alone. down 0 (seated as he sat, when put 0.10 m behind the scooter's x, z) .. FALLING (about 0.6) in the air, arms out .. 1 (lying);
    x, z the centre of the body, yaw the way he was going, which the lying body lies along; lean and pitch turn it further. kind says who, and which of
@@ -12,7 +12,7 @@
    Which one is drawn in full, light or plain is a matter of the distance to the camera: the nearest first, as far as the pools go. */
 window.TGPRider = (() => {
   'use strict';
-  const T = THREE, DIR = 'models/riders/', lin = h => new T.Color(h).convertSRGBToLinear(); let DATA = null, FALL = null;
+  const T = THREE, DIR = 'models/riders/', lin = h => new T.Color(h).convertSRGBToLinear(); let DATA = null, FALL = null, RJ = null;
   const HELM = [0xe9e9e4, 0x17181b, 0xe9e9e4, 0x8d9398, 0x2b3a56, 0x9c1f24, 0x1d1f22, 0xcfc4ae, 0x4f7f86, 0xd9a9a6].map(lin), CLOTH = [0x1d2430, 0x5d6166, 0x24262a, 0xa9bccb, 0xc9c2b2, 0x7c2a2c, 0x4c5a45, 0xb9b9b4, 0x2f4a68, 0x8a7f96, 0x3b3f46].map(lin);
   const N = 6, KINDS = 60, rnd = (i, q) => { let t = Math.imul(i * 7 + q * 131 + 11 ^ 0x5bd1e995, 0x6D2B79F5); t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   // kind: whose body (six of them), the helmet, and what is worn: their own top, the same in another colour, or a jacket pulled over the arms as well. A guess, all of it
@@ -35,10 +35,11 @@ window.TGPRider = (() => {
       for (const r of j.riders) { const n = r.nv, P = r.pos.map(at => { const a = new Int16Array(b, at, n * 3), f = new Float32Array(n * 3); for (let i = 0; i < f.length; i++) f[i] = a[i] * j.q; return new T.BufferAttribute(f, 3); }), Q = r.nor.map(at => new T.InterleavedBufferAttribute(new T.InterleavedBuffer(new Int8Array(b, at, n * 4), 4), 3, 0, true));
         const k = new Uint8Array(b, r.k, n * 4), K = new Float32Array(n * 4), gain = 1 / Math.pow(r.lum, 2.2); for (let i = 0; i < n; i++) { K[i * 4] = Math.round(k[i * 4] / 40); K[i * 4 + 1] = k[i * 4 + 1] ? gain : 0; K[i * 4 + 2] = k[i * 4 + 2] / 255; K[i * 4 + 3] = k[i * 4 + 3] / 255; }
         const g = geo({ position: P[0], normal: Q[0], uv: new T.BufferAttribute(new Uint16Array(b, r.uv, n * 2), 2, true), aS: P[1], aP: P[2], aNS: Q[1], aNP: Q[2], aK: new T.BufferAttribute(K, 4) }, new T.BufferAttribute(new Uint16Array(b, r.idx, r.ni), 1)); g.userData.girl = r.girl; D[r.lod].push(g); }
-      DATA = D; falls(j); return D; }).catch(e => { console.warn('riders', e); return null; }));
+      DATA = D; RJ = j; return D; }).catch(e => { console.warn('riders', e); return null; }));
   }
   // what a fall needs, fetched after the rest: the same vertices in the rest pose with their bones, and the stills. Without it a body tips over as it sits
-  function falls(j) { Promise.all([['json', 'json'], ['bin', 'arrayBuffer']].map(([f, k]) => fetch(DIR + 'fall.' + f).then(r => { if (!r.ok) throw new Error('fall.' + f); return r[k](); }))).then(([f, b]) => { const K = f.keys, D = { K, n: f.falls.length, av: [], near: [], mid: [], far: [] };
+  const loadFalls = () => loadFalls.p || (loadFalls.p = load().then(D => { if (D) return falls(RJ); })); // how they fall: only where somebody can (the open streets), once the start is over
+  function falls(j) { return Promise.all([['json', 'json'], ['bin', 'arrayBuffer']].map(([f, k]) => fetch(DIR + 'fall.' + f).then(r => { if (!r.ok) throw new Error('fall.' + f); return r[k](); }))).then(([f, b]) => { const K = f.keys, D = { K, n: f.falls.length, av: [], near: [], mid: [], far: [] };
       j.riders.forEach((r, i) => { const n = r.nv, at = f.riders[i], q = at + Math.ceil(n * 6 / 4) * 4, a = new Int16Array(b, at, n * 3), P = new Float32Array(n * 3), B = new Uint8Array(b, q + n * 4, n * 4), W = new Uint8Array(b, q + n * 8, n * 4); for (let k = 0; k < P.length; k++) P[k] = a[k] * f.q; const l = D[r.lod], w = DATA[r.lod][l.length].attributes;
         const g = geo({ position: new T.BufferAttribute(P, 3), normal: new T.InterleavedBufferAttribute(new T.InterleavedBuffer(new Int8Array(b, q, n * 4), 4), 3, 0, true), uv: w.uv, aK: w.aK, aB: new T.BufferAttribute(B, 4), aW: new T.BufferAttribute(W, 4, true) }, DATA[r.lod][l.length].index); g.userData.girl = r.girl; l.push(g);
         const S = ends(P, n, k => B[k * 4]), o = g.userData.low = { n: S.length, P: new Float32Array(S.length * 3), B: new Uint8Array(S.length * 4), W: new Float32Array(S.length * 4) }; S.forEach((v, k) => { for (let c = 0; c < 4; c++) { if (c < 3) o.P[k * 3 + c] = P[v * 3 + c]; o.B[k * 4 + c] = B[v * 4 + c]; o.W[k * 4 + c] = W[v * 4 + c] / 255; } }); });
@@ -121,5 +122,5 @@ window.TGPRider = (() => {
     };
   }
   const go = () => load().then(() => { load.done = true; });
-  return { load: go, make(grp, o) { go(); return make(grp, o); }, KINDS, COLORS, REST, FALLS, fallOf, pillion: kind => (kind * 7 + 13) % KINDS, FALLING: 0.6, get data() { return DATA; }, get falls() { return FALL; } };
+  return { load: go, loadFalls, make(grp, o) { go(); return make(grp, o); }, KINDS, COLORS, REST, FALLS, fallOf, pillion: kind => (kind * 7 + 13) % KINDS, FALLING: 0.6, get data() { return DATA; }, get falls() { return FALL; } };
 })();
