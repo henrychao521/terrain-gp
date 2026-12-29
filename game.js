@@ -692,13 +692,13 @@ const RAIN = (() => { // streaks fall and wrap around the camera in the vertex s
     fragmentShader: 'void main(){ gl_FragColor = vec4(0.72, 0.77, 0.84, 0.32); }' });
   const mesh = new THREE.LineSegments(g, mat); mesh.frustumCulled = false; mesh.visible = false; return { mesh, u };
 })();
-const SKY_U = { sunDir: { value: SUN_DIR }, time: { value: 0 }, horizon: { value: SKY.horizon }, zenith: { value: new THREE.Color(0.07, 0.2, 0.55) }, cover: { value: 0 }, cloudLit: { value: 1 }, sunGlow: { value: 1 }, gain: { value: 1 } };
+const SKY_U = { sunDir: { value: SUN_DIR }, time: { value: 0 }, horizon: { value: SKY.horizon }, zenith: { value: new THREE.Color(0.07, 0.2, 0.55) }, cover: { value: 0 }, cloudLit: { value: 1 }, sunGlow: { value: 1 }, gain: { value: 1 }, veil: { value: new THREE.Vector4(0.84, 0.87, 0.92, 0) } };
 function skyMaterial() {
   // single-scattering style gradient, Mie glow around the sun and fbm cumulus projected on a cloud plane
   return new THREE.ShaderMaterial({
     uniforms: SKY_U,
     vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize(position); vec4 p = projectionMatrix * modelViewMatrix * vec4(position,1.0); gl_Position = p.xyww; }',
-    fragmentShader: `uniform vec3 sunDir, horizon, zenith; uniform float time, cover, cloudLit, sunGlow, gain; varying vec3 vDir;
+    fragmentShader: `uniform vec3 sunDir, horizon, zenith; uniform vec4 veil; uniform float time, cover, cloudLit, sunGlow, gain; varying vec3 vDir;
       float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
         return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y); }
@@ -706,14 +706,16 @@ function skyMaterial() {
       void main(){ vec3 d = normalize(vDir); float h = max(d.y, 0.0), mu = max(dot(d, sunDir), 0.0);
         vec3 zen = zenith;
         vec3 c = mix(horizon, zen, pow(h, 0.42));
-        c += vec3(1.0, 0.82, 0.58) * (pow(mu, 6.0) * 0.18 + pow(mu, 48.0) * 0.55) * sunGlow;
-        c += vec3(1.0, 0.95, 0.85) * smoothstep(0.99935, 0.99968, mu) * 22.0 * sunGlow;
+        c = mix(c, veil.rgb, veil.a * (1.0 - 0.6 * h)); // a clear Taipei day: thin high haze, a pale grey-blue sky that is whitest near the horizon
+        float sg = sunGlow / gain * (1.0 - 0.15 * veil.a); // the glow and the disc are not lifted by the sky gain, and are trimmed for the veil's brighter base: the clipped white around the sun stays the size it was
+        c += vec3(1.0, 0.82, 0.58) * (pow(mu, 6.0) * 0.18 + pow(mu, 48.0) * 0.55) * sg;
+        c += vec3(1.0, 0.95, 0.85) * smoothstep(0.99935, 0.99968, mu) * 22.0 * sg;
         if (d.y > 0.0) {
           vec2 uv = d.xz / (d.y + 0.1) * 1.4 + vec2(time * 0.0035, time * 0.0012);
           float n = fbm(uv), cov = mix(smoothstep(0.5, 0.74, n), 0.75 + 0.25 * smoothstep(0.2, 0.6, n), cover);
           float lit = fbm(uv + sunDir.xz * 0.06);
           vec3 cc = mix(vec3(1.0, 0.99, 0.97), vec3(0.55, 0.6, 0.68), clamp((n - lit) * 4.0 + 0.35, 0.0, 1.0));
-          cc += vec3(1.0, 0.88, 0.7) * pow(mu, 10.0) * 0.45 * sunGlow; cc *= cloudLit;
+          cc += vec3(1.0, 0.88, 0.7) * pow(mu, 10.0) * 0.45 * sg; cc *= cloudLit;
           c = mix(c, cc, cov * smoothstep(0.0, 0.2, d.y) * 0.95);
         }
         c = mix(c, horizon * 0.82, smoothstep(0.02, -0.06, d.y));
@@ -727,9 +729,9 @@ function skyMaterial() {
 const sky = new THREE.Mesh(new THREE.SphereGeometry(9000, 32, 16), skyMaterial()); sky.frustumCulled = false; sky.renderOrder = -1; scene.add(sky);
 const ENV_SCENE = new THREE.Scene(); ENV_SCENE.add(new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), skyMaterial()));
 function envRefresh() { // image-based light for paint, carbon and wet asphalt reflections, from the current sky
-  const g = SKY_U.gain.value; SKY_U.gain.value = 1; // the calibration's sky gain is for the eye (a clipped photo sky), not for the light it casts
+  const g = SKY_U.gain.value, v = SKY_U.veil.value.w; SKY_U.gain.value = 1; SKY_U.veil.value.w = 0; // the sky gain and the haze veil are for the eye (a camera's bright sky), not for the light the sky casts
   const pm = new THREE.PMREMGenerator(renderer), old = scene.environment; scene.environment = pm.fromScene(ENV_SCENE, 0.02).texture; pm.dispose(); if (old) old.dispose();
-  SKY_U.gain.value = g;
+  SKY_U.gain.value = g; SKY_U.veil.value.w = v;
 }
 envRefresh();
 const hemi = new THREE.HemisphereLight(lin(0xbcd6f5), lin(0x5f5b4c), 0.62); scene.add(hemi);
@@ -749,12 +751,12 @@ function farShadow(x, y, z) {
 // time of day and weather: sun, sky, fog, exposure, street-lamp pools, headlight, rain, wet asphalt and grip
 const ATMO = { tod: 'day', rain: false, cloud: false, grip: 1 }; // cloud: overcast
 const ATMO_P = {
-  day: { dir: [-0.45, 0.62, 0.38], sun: 0xffeccf, si: 3.0, hs: 0xdadfe4, hg: 0x968e80, hi: 1.12, hor: [0.78, 0.84, 0.9], zen: [0.13, 0.29, 0.62], fog: 0.00042, exp: 0.95, cl: 1, glow: 1, bloom: 0.2, lum: 1, night: 0 },
+  day: { dir: [-0.45, 0.62, 0.38], sun: 0xffeccf, si: 3.0, hs: 0xdadfe4, hg: 0x968e80, hi: 1.12, hor: [0.78, 0.84, 0.9], zen: [0.13, 0.29, 0.62], fog: 0.00042, exp: 0.95, cl: 1, glow: 1, bloom: 0.2, lum: 1, night: 0, veil: 0.75, sg: 1.45 }, // veil, sg: the dry day sky as a camera sees it (measured against Taipei street photos: L* 85, chroma 5.5; ours was 69, 14.9)
   dusk: { dir: [-0.8, 0.11, 0.45], sun: 0xffa463, si: 1.8, hs: 0xa3a5c0, hg: 0x7a6250, hi: 1.6, hor: [0.98, 0.6, 0.4], zen: [0.12, 0.15, 0.36], fog: 0.00022, exp: 1.0, cl: 0.8, glow: 1, bloom: 0.32, lum: 0.75, night: 0.4 },
   night: { dir: [0.3, 0.72, -0.25], sun: 0x9fb4e6, si: 0.3, hs: 0x34435f, hg: 0x5a4a3a, hi: 1.5, hor: [0.05, 0.07, 0.12], zen: [0.008, 0.012, 0.035], fog: 0.0002, exp: 1.15, cl: 0.1, glow: 0.12, bloom: 0.45, lum: 0.12, night: 1 },
 };
 const headlight = new THREE.SpotLight(0xfff4e0, 0, 90, 0.45, 0.6, 1.2); headlight.position.set(1.6, 0.7, 0); headlight.target.position.set(40, -2, 0);
-const SKY_R = 8500, SKYLINE_U = { lum: { value: 1 } }; // far skyline impostors (skylineImpostors)
+const SKY_R = 8500, SKYLINE_U = { lum: { value: 1 }, haze: { value: new THREE.Color(1, 1, 1) } }; // far skyline impostors (skylineImpostors)
 function applyAtmo() {
   const P = ATMO_P[ATMO.tod] || ATMO_P.day, r = ATMO.rain, grey = new THREE.Color(0.5, 0.53, 0.56).multiplyScalar(P.lum);
   SUN_DIR.set(...P.dir).normalize(); sun.color.copy(lin(P.sun)); sun.intensity = P.si * (r ? 0.3 : 1);
@@ -765,8 +767,9 @@ function applyAtmo() {
   const oc = ATMO.cloud && !r, ocGrey = new THREE.Color(...CAL.sky).multiplyScalar(P.lum);
   if (oc) { SKY.horizon.lerp(ocGrey, 0.85); SKY_U.zenith.value.lerp(ocGrey.clone().multiplyScalar(0.92), 0.9); sun.intensity = P.si * 0.38; sun.color.lerp(new THREE.Color(1, 1, 1), 0.7); hemi.intensity = P.hi * 1.55; hemi.color.copy(lin(0xd9dee6)); }
   if (r) { SKY.horizon.lerp(grey, 0.75); SKY_U.zenith.value.lerp(grey.multiplyScalar(0.75), 0.8); }
-  SKY_U.cover.value = r ? 1 : oc ? 0.92 : 0; SKY_U.cloudLit.value = P.cl * (r ? 0.75 : oc ? 0.92 * CAL.sky[1] : 1); SKY_U.gain.value = oc ? CAL.skyGain : 1; /* overcast: the cloud deck is the sky, brightened by the calibration */ SKY_U.sunGlow.value = r || oc ? 0 : P.glow;
+  SKY_U.cover.value = r ? 1 : oc ? 0.92 : 0; SKY_U.cloudLit.value = P.cl * (r ? 0.75 : oc ? 0.92 * CAL.sky[1] : 1); SKY_U.gain.value = oc ? CAL.skyGain : r ? 1 : P.sg || 1; SKY_U.veil.value.w = oc || r ? 0 : P.veil || 0; /* overcast: the cloud deck is the sky, brightened by the calibration */ SKY_U.sunGlow.value = r || oc ? 0 : P.glow;
   scene.fog.color.copy(SKY.horizon).multiplyScalar(oc ? 0.95 / CAL.sky[1] : 0.95); /* haze keeps its old tone: a brighter sky must not lift the far façades */ scene.fog.density = P.fog * (r ? 5 : oc ? 2.2 : 1);
+  { const v = SKY_U.veil.value, h = SKYLINE_U.haze.value; if (v.w > 0) h.copy(SKY.horizon).lerp(new THREE.Color(v.x, v.y, v.z), v.w).multiplyScalar(SKY_U.gain.value); else h.copy(scene.fog.color); } // far ridges and the skyline fade into the sky as it is drawn at the horizon (veil and gain included); the scene fog keeps its own tone
   sun.shadow.radius = oc || r ? 7 : 2; const st = oc || r ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap; // PCF with a wide radius: soft overcast shadows (PCFSoft ignores radius in r128)
   farAt = null; sunFar.shadow.radius = 1.5;
   if (renderer.shadowMap.type !== st) { renderer.shadowMap.type = st; if (sunFar.shadow.map) { sunFar.shadow.map.dispose(); sunFar.shadow.map = null; } if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { m.needsUpdate = true; }); }); }
@@ -1513,14 +1516,14 @@ function skylineImpostors(grp, S) {
       void main(){ vec4 wp = modelMatrix * vec4(position, 1.0); vec3 d = wp.xyz - cameraPosition; float L = length(d); vL = L;
         if (L > R) wp.xyz = cameraPosition + d * (R / L);
         vCol = color; vSun = max(dot(normalize(mat3(modelMatrix) * normal), normalize(sunDir)), 0.0); gl_Position = projectionMatrix * viewMatrix * wp; }`,
-    fragmentShader: `uniform vec3 fogColor; uniform float fogDensity; uniform float lum; varying vec3 vCol; varying float vL; varying float vSun;
+    fragmentShader: `uniform vec3 hazeCol; uniform float fogDensity; uniform float lum; varying vec3 vCol; varying float vL; varying float vSun;
       void main(){ float haze = 1.0 - exp(-vL * fogDensity * 0.36); vec3 c = vCol * (0.45 + 0.55 * vSun) * lum;
-        gl_FragColor = vec4(mix(c, fogColor, clamp(haze, 0.0, 0.92)), 1.0);
+        gl_FragColor = vec4(mix(c, hazeCol, clamp(haze, 0.0, 0.92)), 1.0);
         #include <tonemapping_fragment>
         #include <encodings_fragment>
       }`,
   });
-  mat.uniforms.lum = SKYLINE_U.lum; mat.uniforms.sunDir = { value: SUN_DIR }; // merge() clones: keep the live objects
+  mat.uniforms.lum = SKYLINE_U.lum; mat.uniforms.hazeCol = SKYLINE_U.haze; mat.uniforms.sunDir = { value: SUN_DIR }; // merge() clones: keep the live objects
   const mesh = new THREE.Mesh(g, mat); mesh.name = 'skyline'; mesh.frustumCulled = false; grp.add(mesh);
 }
 // ---- C: street clutter where a driver looks, at the crossings: scooters parked on the corner, standing lightbox signs,
