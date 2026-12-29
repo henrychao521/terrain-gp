@@ -3467,8 +3467,9 @@ function updateCamera(dt) {
     if (slot !== tvCam.k) { tvCam.k = slot; const sd = (slot / gap) & 1 ? 1 : -1, off = ((sd > 0 ? W.hwL : W.hwR)[slot] || 6) + 6, x = W.x[slot] + W.lx[slot] * off * sd, z = W.z[slot] + W.lz[slot] * off * sd; tvCam.pos.set(x, Sq(x, z, slot) + 5.5, z); }
     camPos.copy(tvCam.pos); camLook.copy(root.position); camLook.y += 0.6;
   } else if (camMode === 0 || camMode === 1) {
-    const back = (camMode === 0 ? 7.2 : 13) - (CZ.on ? 0.9 : 0), up = camMode === 0 ? (CZ.on ? 2.15 : 2.5) : 5.2;
+    let back = (camMode === 0 ? 7.2 : 13) - (CZ.on ? 0.9 : 0); const up = camMode === 0 ? (CZ.on ? 2.15 : 2.5) : 5.2;
     if (!camInit) camFwd.copy(fwd); else camFwd.lerp(fwd, 1 - Math.exp(-dt * 6)).normalize();
+    if (W.roam && TGPRoam.covered) for (let d = 3; d < back + 1; d++) if (TGPRoam.covered(root.position.x - camFwd.x * d, root.position.z - camFwd.z * d)) { back = Math.max(2.6, Math.min(back, d - 1)); break; } // not into a house or a bus behind the car
     const want = new THREE.Vector3().copy(root.position).addScaledVector(camFwd, -back); want.y += up;
     const gh = Sq(want.x, want.z, c.k) + 1.2; if (want.y < gh) want.y = gh;
     if (!camInit) camPos.copy(want); else camPos.lerp(want, 1 - Math.exp(-dt * 12));

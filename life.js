@@ -20,17 +20,54 @@
         g.setAttribute('position', new T.BufferAttribute(new Float32Array(P.length / F / 4 * 3).map((_, i) => P[(i / 3 | 0) * 4 + i % 3]), 3)); g.setAttribute('normal', new T.BufferAttribute(new Float32Array(p.nv * 3).map((_, i) => nor[i] / 127), 3));
         g.setAttribute('uv', new T.BufferAttribute(new Uint16Array(b, p.uv, p.nv * 2), 2, true)); g.setAttribute('aV', new T.BufferAttribute(id, 1)); g.setIndex(new T.BufferAttribute(new Uint16Array(b, p.idx, p.ni), 1));
         const map = tl.load(DIR + p.name + '.webp'); map.encoding = T.sRGBEncoding; map.flipY = false; map.anisotropy = 4;
-        return { g, map, P: tex(P, T.FloatType), N: tex(N, T.UnsignedByteType), p };
+        return { g, map, P: tex(P, T.FloatType), N: tex(N, T.UnsignedByteType), uQ: { value: null }, uM: { value: null }, p };
       }) }; return DATA;
     }));
   }
-  function personMaterial(D, F, W) { // aPose: x < 0 → walking at cycle phase -x - 1, else a still frame
-    const u = { uP: { value: D.P }, uN: { value: D.N } };
+  /* Stills and falls beyond the 19 baked frames, for the open streets (p.pose 'phone', 'look'; p.down 0..1): pose.bin of tools/people/people_pose.py gives the people bones. Fetched when
+     people of the open streets are there. What is needed is worked out here, a row per person of a small second texture (EXTRA rows: STILLS that stay, SLOTS that change): no more draws. */
+  const NB = 28, UP = [-1, 0, 1, 2, 3, 4, ...[0, 1].flatMap(c => [3, 6, 7, 8, 9, 9, 11, 1, 13, 14, 15].map(b => b < 6 ? b : b + c * 11))], STILLS = 4, SLOTS = 4, EXTRA = STILLS + SLOTS; let BEND = null;
+  const qa = new Float32Array(NB * 4), qb = new Float32Array(NB * 4), qc = new Float32Array(NB * 4), JP = new Float32Array(NB * 3), RB = new Float32Array(NB * 9), ease = x => (x = Math.min(1, Math.max(0, x))) * x * (3 - 2 * x), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+  function bones() { return bones.p || (bones.p = Promise.all([load(), fetch(DIR + 'pose.json').then(r => { if (!r.ok) throw new Error('pose.json'); return r.json(); }), fetch(DIR + 'pose.bin').then(r => { if (!r.ok) throw new Error('pose.bin'); return r.arrayBuffer(); })]).then(([D, j, b]) => {
+      const turns = (at, n) => { const a = new Int16Array(b, at, n * NB * 3), Q = new Float32Array(n * NB * 4); for (let i = 0; i < n * NB; i++) { let w = 1; for (let k = 0; k < 3; k++) { const v = a[i * 3 + k] / 32767; Q[i * 4 + k] = v; w -= v * v; } Q[i * 4 + 3] = Math.sqrt(Math.max(0, w)); } return Q; }, met = (at, n) => Float32Array.from(new Int16Array(b, at, n), v => v * j.q);
+      const S = {}; for (const k in j.turns) S[k] = turns(j.turns[k], j.rows);
+      D.people.forEach((d, i) => { const q = j.people[i], nv = d.p.nv, tex = (a, t) => { const x = new T.DataTexture(a, nv, EXTRA, T.RGBAFormat, t); x.minFilter = x.magFilter = T.NearestFilter; x.generateMipmaps = false; return x; };
+        d.B = { S: S[q.sex], H: met(q.heads, NB * 3), root: met(q.root, 3), skin: new Uint8Array(b, q.skin, nv * 5), falls: q.falls.map(o => ({ Q: turns(o, j.keys), P: met(o + j.keys * NB * 6, j.keys * 2) })), K: j.keys, slot: Array.from({ length: SLOTS }, () => ({ p: null, key: '', t: -9 })) };
+        d.uQ.value = tex(new Float32Array(nv * EXTRA * 4), T.FloatType); d.uM.value = tex(new Uint8Array(nv * EXTRA * 4), T.UnsignedByteType); qa.set(d.B.S.subarray(16 * NB * 4, 17 * NB * 4)); joints(d.B, qa, d.B.root[0], d.B.root[1], d.B.root[2]); d.B.J = JP.slice(); d.B.R = RB.slice(); }); // frame 16 is what the skin hangs on
+      BEND = j; for (const d of D.people) for (let k = 0; k < STILLS; k++) { qa.set(d.B.S.subarray((D.j.frames + k) * NB * 4, (D.j.frames + k + 1) * NB * 4)); bend(d, qa, d.B.root[0], d.B.root[2], k); } return j; }).catch(e => { console.warn('pose', e); return null; })); }
+  function joints(B, Q, x, y, z) { const H = B.H; for (let b = 0; b < NB; b++) { const s = b * 4, r = b * 9, c = b * 3, X = Q[s], Y = Q[s + 1], Z = Q[s + 2], W = Q[s + 3]; RB[r] = 1 - 2 * (Y * Y + Z * Z); RB[r + 1] = 2 * (X * Y - W * Z); RB[r + 2] = 2 * (X * Z + W * Y); RB[r + 3] = 2 * (X * Y + W * Z); RB[r + 4] = 1 - 2 * (X * X + Z * Z); RB[r + 5] = 2 * (Y * Z - W * X); RB[r + 6] = 2 * (X * Z - W * Y); RB[r + 7] = 2 * (Y * Z + W * X); RB[r + 8] = 1 - 2 * (X * X + Y * Y);
+      const p = UP[b]; if (p < 0) { JP[0] = x; JP[1] = y; JP[2] = z; } else for (let k = 0; k < 3; k++) JP[c + k] = JP[p * 3 + k] + RB[p * 9 + k * 3] * (H[c] - H[p * 3]) + RB[p * 9 + k * 3 + 1] * (H[c + 1] - H[p * 3 + 1]) + RB[p * 9 + k * 3 + 2] * (H[c + 2] - H[p * 3 + 2]); } }
+  function bend(d, Q, x, z, row) { // the person with these turns of the bones, lowest point at 0, into a row of the second texture
+    const B = d.B, n = d.p.nv, P = d.P.image.data, N = d.N.image.data, o0 = n * 16 * 4, oP = d.uQ.value.image.data, oN = d.uM.value.image.data, S = B.skin, M = bend.M; joints(B, Q, x, 1, z); for (let b = 0; b < NB; b++) { const r = b * 9, m = b * 12, c = b * 3; for (let i = 0; i < 3; i++) { for (let k = 0; k < 3; k++) M[m + i * 4 + k] = RB[r + i * 3] * B.R[r + k * 3] + RB[r + i * 3 + 1] * B.R[r + k * 3 + 1] + RB[r + i * 3 + 2] * B.R[r + k * 3 + 2]; M[m + i * 4 + 3] = JP[c + i] - M[m + i * 4] * B.J[c] - M[m + i * 4 + 1] * B.J[c + 1] - M[m + i * 4 + 2] * B.J[c + 2]; } }
+    let low = 1e9; for (let v = 0; v < n; v++) { const a = o0 + v * 4, o = (row * n + v) * 4, s = v * 5, w1 = S[s + 3] / 255, w2 = S[s + 4] / 255, w0 = 1 - w1 - w2, A0 = S[s] * 12, A1 = S[s + 1] * 12, A2 = S[s + 2] * 12, X = P[a], Y = P[a + 1], Z = P[a + 2], nx = N[a] - 128, ny = N[a + 1] - 128, nz = N[a + 2] - 128;
+      for (let i = 0, k = 0; i < 3; i++, k += 4) { const e = w0 * M[A0 + k] + w1 * M[A1 + k] + w2 * M[A2 + k], f = w0 * M[A0 + k + 1] + w1 * M[A1 + k + 1] + w2 * M[A2 + k + 1], g = w0 * M[A0 + k + 2] + w1 * M[A1 + k + 2] + w2 * M[A2 + k + 2]; oP[o + i] = e * X + f * Y + g * Z + w0 * M[A0 + k + 3] + w1 * M[A1 + k + 3] + w2 * M[A2 + k + 3]; oN[o + i] = Math.round(e * nx + f * ny + g * nz) + 128; } if (oP[o + 1] < low) low = oP[o + 1]; }
+    for (let v = 0; v < n; v++) oP[(row * n + v) * 4 + 1] -= low; d.uQ.value.needsUpdate = d.uM.value.needsUpdate = true; }
+  bend.M = new Float32Array(NB * 12);
+  const blendQ = (o, a, i, b, j, t) => { for (let k = 0; k < NB * 4; k += 4) { const s = a[i + k] * b[j + k] + a[i + k + 1] * b[j + k + 1] + a[i + k + 2] * b[j + k + 2] + a[i + k + 3] * b[j + k + 3] < 0 ? -t : t; let l = 0; for (let e = 0; e < 4; e++) { const v = a[i + k + e] * (1 - t) + b[j + k + e] * s; o[k + e] = v; l += v * v; } l = 1 / Math.sqrt(l); for (let e = 0; e < 4; e++) o[k + e] *= l; } };
+  const stood = (d, f, o) => { const W = DATA.j.walk, i = Math.floor(f), t = f - i; blendQ(o, d.B.S, i * NB * 4, d.B.S, (i < W ? (i + 1) % W : i) * NB * 4, t); }; // the turns of a still, or of a moment of the walk
+  function slot(d, p) { const L = d.B.slot; let o = L.find(s => s.p === p) || L.find(s => s.t < A.t - 0.5 || s.t > A.t); if (!o) return -1; if (o.p !== p) { o.p = p; o.key = ''; } o.t = A.t; return L.indexOf(o); }
+  // the row of somebody who stands: 0..18 baked, 100.. worked out. From one still to the next, or out of the walk, in half a second. p.act: somebody busy with something else than p.pose
+  function still(p) { const d = DATA.people[p.kind], f = DATA.j.frames, w = p.pose === 'phone' ? BEND ? f : 17 : p.pose === 'look' ? BEND ? f + 1 + Math.floor(p.h * 9973) % 3 : 16 : typeof p.pose === 'number' && !p.act ? p.pose : 16; if (p.sw !== w) { p.sf = p.sn === undefined ? w : p.sn; p.sw = w; p.st = A.t; } p.sn = w; p.sy = p.yaw;
+    const u = (A.t - p.st) / 0.5; if (BEND && u < 1 && u >= 0 && p.sf !== w) { const i = slot(d, p); if (i >= 0) { stood(d, p.sf, qa); stood(d, w, qb); blendQ(qc, qa, 0, qb, 0, ease(u)); bend(d, qc, d.B.root[0], d.B.root[2], STILLS + i); d.B.slot[i].key = ''; return 100 + STILLS + i; } } return w < f ? w : 100 + w - f; }
+  const walks = (p, ph) => { ph -= Math.floor(ph); p.sn = ph * DATA.j.walk; p.sw = -1; p.sy = p.yaw; return -(1 + ph); }; // the pose of somebody who walks
+  // Somebody falls: p.yaw and p.side say where to (p.side 1: to the right of p.yaw, -1: to the left), p.x, p.z is the middle of the body, p.lie the ground under it. Pushed from behind they go down
+  // over the front, from ahead onto the back, else onto the side (FALLS of people_fall.py), out of the pose they were in. Leaves ps and q4 for the shade: along the body.
+  function fallen(p, M, i) { const d = DATA.people[p.kind], u = Math.min(1, p.down), sd = p.side < 0 ? -1 : 1, px = -Math.cos(p.yaw) * sd, pz = Math.sin(p.yaw) * sd, y = p.lie === undefined ? A.c.H(p.x, p.z) + (p.g || 0) : p.lie, sy = p.sy === undefined ? p.yaw : p.sy, r = -Math.cos(sy) * px + Math.sin(sy) * pz < 0 ? -1 : 1, yaw = Math.atan2(pz * r, -px * r), along = Math.sin(sy) * px + Math.cos(sy) * pz, k = BEND ? slot(d, p) : -1;
+    if (k < 0) { const a = u * Math.PI / 2, P = d.P.image.data, n = d.p.nv; let m = 9; for (let v = n * 16; v < n * 17; v++) m = Math.min(m, P[v * 4 + 1] * Math.cos(a) + P[v * 4] * r * Math.sin(a)); fallen.q.setFromAxisAngle(fallen.v.set(pz, 0, -px), a).multiply(q4.setFromAxisAngle(up, yaw)); ps.set(p.x - px * Math.sin(a) * 0.85 * p.h, y - m * p.h, p.z - pz * Math.sin(a) * 0.85 * p.h); m4.compose(ps, fallen.q, sc); M.pose.setX(i, 16); } // before pose.bin is there: the standing figure tilts over
+    else { const F = d.B.falls[along > 0.5 ? 2 : along < -0.5 ? 1 : 0], K = d.B.K, key = r + '/' + u + '/' + along.toFixed(2);
+      if (d.B.slot[k].key !== key) { d.B.slot[k].key = key; const t = u * (K - 1), a = Math.min(K - 2, Math.floor(t)), f = t - a; blendQ(qa, F.Q, a * NB * 4, F.Q, (a + 1) * NB * 4, f); let x = F.P[a * 2] * (1 - f) + F.P[a * 2 + 2] * f; const z = F.P[a * 2 + 1] * (1 - f) + F.P[a * 2 + 3] * f;
+        if (r > 0) { x = -x; qb.set(qa); for (let b = 0; b < NB; b++) { const s = (b < 6 ? b : b < 17 ? b + 11 : b - 11) * 4; qa[b * 4] = qb[s]; qa[b * 4 + 1] = -qb[s + 1]; qa[b * 4 + 2] = -qb[s + 2]; qa[b * 4 + 3] = qb[s + 3]; } } // the file has them falling to the left
+        const w = 1 - ease(u / 0.22); if (w > 0) { stood(d, p.sn || 16, qb); blendQ(qc, qa, 0, qb, 0, w); bend(d, qc, x * (1 - w) + d.B.root[0] * w, z * (1 - w) + d.B.root[2] * w, STILLS + k); } else bend(d, qa, x, z, STILLS + k); }
+      ps.set(p.x, y, p.z); m4.compose(ps, q4.setFromAxisAngle(up, yaw + wrap(sy - yaw) * (1 - ease(u / 0.45))), sc); M.pose.setX(i, 100 + STILLS + k); }
+    M.im.setMatrixAt(i, m4); ps.set(p.x, y, p.z); q4.setFromAxisAngle(up, Math.atan2(px, pz)); }
+  fallen.q = new T.Quaternion(); fallen.v = new T.Vector3();
+  function personMaterial(D, F, W) { // aPose: x < 0 → walking at cycle phase -x - 1, else a still frame, from 100 on a row that BEND worked out
+    const u = { uP: { value: D.P }, uN: { value: D.N }, uQ: D.uQ, uM: D.uM };
     const hook = sh => { Object.assign(sh.uniforms, u);
-      sh.vertexShader = `attribute float aV; attribute float aPose; uniform sampler2D uP, uN;
+      sh.vertexShader = `attribute float aV; attribute float aPose; uniform sampler2D uP, uN, uQ, uM;
         vec4 vat(sampler2D t, float f){ return texture2D(t, vec2((aV + 0.5) / ${D.p.nv.toFixed(1)}, (f + 0.5) / ${F.toFixed(1)})); }
-        vec4 pose(sampler2D t){ if (aPose >= 0.0) return vat(t, aPose); float c = fract(-aPose) * ${W.toFixed(1)}, a = floor(c); return mix(vat(t, a), vat(t, mod(a + 1.0, ${W.toFixed(1)})), c - a); }
-        ` + sh.vertexShader.replace('#include <beginnormal_vertex>', 'vec3 objectNormal = normalize(pose(uN).xyz * 255.0 - 128.0);').replace('#include <begin_vertex>', 'vec3 transformed = pose(uP).xyz;'); };
+        vec4 pose(sampler2D t, sampler2D b){ if (aPose > 99.0) return texture2D(b, vec2((aV + 0.5) / ${D.p.nv.toFixed(1)}, (aPose - 99.5) / ${EXTRA.toFixed(1)})); if (aPose >= 0.0) return vat(t, aPose); float c = fract(-aPose) * ${W.toFixed(1)}, a = floor(c); return mix(vat(t, a), vat(t, mod(a + 1.0, ${W.toFixed(1)})), c - a); }
+        ` + sh.vertexShader.replace('#include <beginnormal_vertex>', 'vec3 objectNormal = normalize(pose(uN, uM).xyz * 255.0 - 128.0);').replace('#include <begin_vertex>', 'vec3 transformed = pose(uP, uQ).xyz;'); };
     const m = new T.MeshLambertMaterial({ map: D.map, alphaTest: 0.45, side: T.DoubleSide }); m.onBeforeCompile = hook; m.customProgramCacheKey = () => 'person' + D.p.nv;
     const d = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map: D.map, alphaTest: 0.45 }); d.onBeforeCompile = hook; d.customProgramCacheKey = () => 'personD' + D.p.nv; return [m, d];
   }
@@ -226,7 +263,6 @@
   // p.pose 'look' or 'phone' and p.at { x, z }. p.go: walking speed now. p.home: place and pose from before.
   // Guesses: 0.45 s until somebody who faces the car moves, 0.9 s with the back to it, 0.25 s more with a telephone in the hand; 3.6 m/s at most, reached at 5 m/s².
   const SEE = 0.45, HEAR = 0.9, BUSY = 0.25, RUN = 3.6, STEP = 1.5, MEET = { x: 0, z: 0, hx: 1, hz: 0 };
-  const still = p => p.pose === 'phone' ? 17 : typeof p.pose === 'number' && !p.act ? p.pose : 16;
   const face = (p, x, z, dt) => { let d = Math.atan2(x - p.x, z - p.z) - p.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); p.yaw += Math.sign(d) * Math.min(Math.abs(d), dt * 5); };
   const each = f => { if (A) for (const L of [A.people, A.extra || []]) for (const p of L) f(p); };
   function begin(p) { if (!p.home) p.home = { x: p.x, z: p.z, yaw: p.yaw, pose: p.pose, g: p.g, gt: p.gt }; p.gt = Infinity; if (p.ph === undefined) p.ph = Math.abs(p.x * 7.3 + p.z * 3.1) % 1; }
@@ -269,22 +305,17 @@
   const around = (x, z, r) => { const l = []; each(p => { if (p.x === undefined || p.gone || p.down) return; const d = Math.hypot(p.x - x, p.z - z); if (d < r) l.push([d, p]); }); return l.sort((a, b) => a[0] - b[0]).map(q => q[1]); };
   function hold(p, pose, at) { if (p.down || p.gone) return false; begin(p); p.stop = true; p.pose = pose; p.at = at; return true; }
   function release(p) { if (!p.stop) return; p.stop = false; if (p.home) p.pose = p.home.pose; if (!p.down && (!p.act || p.act === 'watch')) { p.act = 'watch'; p.t = 0.5 + p.ph * 2 || 1; } }
-  // Stand-in for a fall with bones: the standing figure tilts over to its side p.side, its middle over p.x, p.z, its lowest point on the ground p.lie
-  const QT = new T.Quaternion(), AX = new T.Vector3();
-  function fallen(p, M, i) {
-    const a = Math.min(1, p.down) * Math.PI / 2, s = Math.sin(a), c = Math.cos(a), ux = -Math.cos(p.yaw) * p.side, uz = Math.sin(p.yaw) * p.side; if (p.lk !== a) { const d = DATA.people[p.kind], P = d.P.image.data, n = d.p.nv; let m = 9; for (let v = n * 16; v < n * 17; v++) m = Math.min(m, P[v * 4 + 1] * c + P[v * 4] * p.side * s); p.lk = a; p.low = m * p.h; }
-    QT.setFromAxisAngle(AX.set(uz, 0, -ux), a).multiply(q4); ps.set(p.x - ux * s * 0.85 * p.h, (p.lie === undefined ? A.c.H(p.x, p.z) : p.lie) - p.low, p.z - uz * s * 0.85 * p.h); m4.compose(ps, QT, sc); M.im.setMatrixAt(i, m4); M.pose.setX(i, 16); ps.set(p.x, p.lie || ps.y, p.z); q4.setFromAxisAngle(up, Math.atan2(ux, uz));
-  }
   function dispose() { if (!A) return; for (const o of A.pm) { o.im.material.dispose(); o.im.customDepthMaterial.dispose(); o.im.dispose(); } if (A.set) A.set.dispose(); A = null; }
   const m4 = new T.Matrix4(), q4 = new T.Quaternion(), up = new T.Vector3(0, 1, 0), ps = new T.Vector3(), sc = new T.Vector3(), RO = { x: 0, y: 0, z: 0, yaw: 0, lean: 0, pitch: 0, kind: 0, col: null, stop: 0, brake: false, pillion: false };
   function update(dt, cam) {
     const B = A; if (!B || B.W.group !== B.grp) return; const { W, H, coarse } = B.c, G = B.c.G || H, n = W.n; let nb = 0; const blob = (w, l) => { if (nb >= B.blob.instanceMatrix.count) return; sc.set(w, 1, l); ps.y += 0.05; m4.compose(ps, q4, sc); B.blob.setMatrixAt(nb++, m4); }; const cx = cam.position.x, cz = cam.position.z, R = coarse ? 85 : 130, R2 = R * R; B.t += dt;
+    if (B.extra && !bones.p) bones(); // people of the open streets: they may have to telephone, or fall
     if (B.pm.length) { const cnt = B.pm.map(() => 0), near = [];
       for (const L of [B.people, B.extra || []]) for (const p of L) { if (p.gone) continue; if (p.L && !p.act && !p.stop) { const W = p.W, n = W.n; p.s += p.dir * p.v * dt; if (p.s < 0) { p.s = 0; p.dir = 1; } else if (p.s > p.L) { p.s = p.L; p.dir = -1; } const f = p.a + p.s / W.ds, k = Math.floor(f), t = f - k, i = k % n, j = (k + 1) % n, l = q => p.sd * (p.H[q] + (p.ok[q] || p.ok[i]) + p.off), a = l(i), b = l(j);
           const x0 = W.x[i] + W.lx[i] * a, z0 = W.z[i] + W.lz[i] * a, x1 = W.x[j] + W.lx[j] * b, z1 = W.z[j] + W.lz[j] * b; p.x = x0 + (x1 - x0) * t; p.z = z0 + (z1 - z0) * t; const y = Math.atan2(-W.lz[i] * p.dir, W.lx[i] * p.dir); let d = y - (p.yaw === undefined ? y : p.yaw); d = Math.atan2(Math.sin(d), Math.cos(d)); p.yaw = p.yaw === undefined ? y : p.yaw + d * Math.min(1, dt * 4); } // turns round on the spot
         const d = (p.x - cx) ** 2 + (p.z - cz) ** 2; if (d < R2) near.push([p.act || p.stop ? d * 0.2 : d, p]); } // whoever has to do with an accident is drawn first
       near.sort((a, b) => a[0] - b[0]);
-      for (const [, p] of near) { const M = B.pm[p.kind], i = cnt[p.kind]; if (i >= M.cap) continue; cnt[p.kind]++; if (!(p.gt > B.t)) { p.g = (B.c.Gr ? B.c.Gr(p.x, p.z, 0.25) : G(p.x, p.z)) - H(p.x, p.z); p.gt = p.L ? B.t + 0.4 + p.ph * 0.2 : Infinity; } ps.set(p.x, H(p.x, p.z) + p.g, p.z); q4.setFromAxisAngle(up, p.yaw); /* p.g: the sidewalk under the feet above the terrain, looked up when the person comes near and now and then while walking */ sc.setScalar(p.h); if (p.down) { fallen(p, M, i); blob(0.95, 0.95 + 1.1 * Math.min(1, p.down)); continue; } m4.compose(ps, q4, sc); M.im.setMatrixAt(i, m4); blob(0.95, 0.95); M.pose.setX(i, p.act || p.stop ? p.go ? -(1 + (p.ph = (p.ph + dt * p.go / (M.sp * p.h * M.cyc)) % 1)) : still(p) : p.L ? -(1 + (B.t * p.v / (M.sp * p.h * M.cyc) + p.ph) % 1) : p.pose); }
+      for (const [, p] of near) { const M = B.pm[p.kind], i = cnt[p.kind]; if (i >= M.cap) continue; cnt[p.kind]++; if (!(p.gt > B.t)) { p.g = (B.c.Gr ? B.c.Gr(p.x, p.z, 0.25) : G(p.x, p.z)) - H(p.x, p.z); p.gt = p.L ? B.t + 0.4 + p.ph * 0.2 : Infinity; } ps.set(p.x, H(p.x, p.z) + p.g, p.z); q4.setFromAxisAngle(up, p.yaw); /* p.g: the sidewalk under the feet above the terrain, looked up when the person comes near and now and then while walking */ sc.setScalar(p.h); if (p.down) { fallen(p, M, i); blob(0.95, 0.95 + 1.1 * Math.min(1, p.down)); continue; } m4.compose(ps, q4, sc); M.im.setMatrixAt(i, m4); blob(0.95, 0.95); const pace = M.sp * p.h * M.cyc; M.pose.setX(i, p.act || p.stop ? p.go ? walks(p, p.ph = (p.ph + dt * p.go / pace) % 1) : still(p) : p.L ? walks(p, B.t * p.v / pace + p.ph) : still(p)); }
       B.pm.forEach((M, k) => { M.im.count = cnt[k]; M.im.instanceMatrix.needsUpdate = true; M.pose.needsUpdate = true; });
     }
     const S = B.set, Q = B.rid; if (S) S.begin(); if (Q) Q.begin(cx, cz); const CR2 = (R * 1.5) ** 2, draw = (l, o, v0) => { let i = o.i || 0; if (i + 2 > l.cum.length || l.cum[i] > o.s) i = 0; while (i + 2 < l.cum.length && l.cum[i + 1] < o.s) i++; o.i = i; const t = (o.s - l.cum[i]) / (l.cum[i + 1] - l.cum[i] || 1), a = l.p[i], b = l.p[i + 1], x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t; if ((x - cx) ** 2 + (z - cz) ** 2 > CR2) return;
@@ -304,5 +335,5 @@
     B.blob.count = nb; B.blob.instanceMatrix.needsUpdate = true;
     if (S) S.end(); if (Q) Q.end();
   }
-  window.TGPLife = { close: [], out: [], hitPeople, around, hold, release, shove, fell, clear, NIGHT, load, build, update, place: c => placePeople(c).map(p => { p.far = true; return p; }), extra(l) { if (A) A.extra = l; }, carParts, parkedKit, carSet, vehicle, moto, HALF, get state() { return A; }, get data() { return DATA; }, personMaterial };
+  window.TGPLife = { close: [], out: [], hitPeople, around, hold, release, shove, fell, clear, NIGHT, load, bones, build, update, place: c => placePeople(c).map(p => { p.far = true; return p; }), extra(l) { if (A) A.extra = l; }, carParts, parkedKit, carSet, vehicle, moto, HALF, get state() { return A; }, get data() { return DATA; }, personMaterial };
 })();
