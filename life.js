@@ -218,16 +218,73 @@
       B.pm = DATA.people.map(D => { const g = new T.BufferGeometry(); for (const k in D.g.attributes) g.setAttribute(k, D.g.attributes[k]); g.setIndex(D.g.index); const pose = new T.InstancedBufferAttribute(new Float32Array(pc), 1); pose.setUsage(T.DynamicDrawUsage); g.setAttribute('aPose', pose);
         const [m, d] = personMaterial(D, DATA.j.frames, DATA.j.walk), im = own(new T.InstancedMesh(g, m, pc)); im.customDepthMaterial = d; im.instanceMatrix.setUsage(T.DynamicDrawUsage); im.userData.keep = true; return { im, pose, cap: pc, cyc: D.p.cycle, sp: D.p.speed }; }); }).catch(e => console.warn('people', e));
   }
+
+  /* ================= people and cars, on the open streets ================= */
+  // Whoever sees or hears a car come at them steps or jumps aside if there is time for it, looks after it and goes back to where they were. roam.js finds the
+  // blow (bump) and lets the body fall and slide; the scene of an accident is set by incident.js (hold, release). In a race nobody calls this: they stand behind the fence.
+  // p.act: 'dodge' (on the way to p.to), 'stumble' (pushed), 'watch' (looks at p.at for p.t s), 'back' (walks home), 'down'. p.stop: held by the scene, with
+  // p.pose 'look' or 'phone' and p.at { x, z }. p.go: walking speed now. p.home: place and pose from before.
+  // Guesses: 0.45 s until somebody who faces the car moves, 0.9 s with the back to it, 0.25 s more with a telephone in the hand; 3.6 m/s at most, reached at 5 m/s².
+  const SEE = 0.45, HEAR = 0.9, BUSY = 0.25, RUN = 3.6, STEP = 1.5, MEET = { x: 0, z: 0, hx: 1, hz: 0 };
+  const still = p => p.pose === 'phone' ? 17 : typeof p.pose === 'number' && !p.act ? p.pose : 16;
+  const face = (p, x, z, dt) => { let d = Math.atan2(x - p.x, z - p.z) - p.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); p.yaw += Math.sign(d) * Math.min(Math.abs(d), dt * 5); };
+  const each = f => { if (A) for (const L of [A.people, A.extra || []]) for (const p of L) f(p); };
+  function begin(p) { if (!p.home) p.home = { x: p.x, z: p.z, yaw: p.yaw, pose: p.pose, g: p.g, gt: p.gt }; p.gt = Infinity; if (p.ph === undefined) p.ph = Math.abs(p.x * 7.3 + p.z * 3.1) % 1; }
+  function end(p) { const h = p.home; if (h) { p.x = h.x; p.z = h.z; p.yaw = p.L ? p.yaw : h.yaw; p.pose = h.pose; p.g = h.g; p.gt = h.gt; } p.home = p.act = p.at = p.to = undefined; p.stop = p.gone = false; p.down = p.go = p.kx = p.kz = p.fear = 0; }
+  function put(p, x, z) { // one step, if there is room: not into a wall, furniture or another car
+    const R = window.TGPRoam, w = R.wall(x, z, 0.28); if (w) { x += w[0] * w[2]; z += w[1] * w[2]; } const s = R.solid(x, z, 0.2); if (s) { const o = R.solid(p.x, p.z, 0.2); if (!o || o[2] < s[2]) { x += s[0] * s[2]; z += s[1] * s[2]; if (R.solid(x, z, 0.17) || R.wall(x, z, 0.25)) return false; } }
+    if (R.busy(x, z, 0.15, true) && !R.busy(p.x, p.z, 0.15, true)) return false; p.x = x; p.z = z; p.g = R.floor(x, z) - A.c.H(x, z); return true;
+  }
+  function way(p, x, z) { const R = window.TGPRoam, d = Math.hypot(x - p.x, z - p.z), n = Math.ceil(d / 0.3); for (let i = 1; i <= n; i++) { const a = p.x + (x - p.x) * i / n, b = p.z + (z - p.z) * i / n; if (R.wall(a, b, 0.28) || i * d / n > 0.35 && R.solid(a, b, 0.18) || R.busy(a, b, 0.2, true)) return false; } return true; }
+  // seconds until car q, on the arc it drives now, reaches p; MEET is where it is then. 99: it does not
+  function meets(p, q) {
+    const v = Math.hypot(q.kx, q.kz), dx = p.x - q.x, dz = p.z - q.z, far = Math.max(1.6, Math.min(3, 5 / v)); if (v < 0.3 || dx * dx + dz * dz > (v * far + 4) ** 2 || dx * q.kx + dz * q.kz < -0.5 * v) return 99; let a = Math.atan2(q.kz, q.kx), h = -q.psi, x = q.x, z = q.z; const w = p.L && !p.act && !p.stop ? p.v : 0, wx = Math.sin(p.yaw) * w, wz = Math.cos(p.yaw) * w;
+    for (let t = 0; t <= far; t += 0.1) { const hx = Math.cos(h), hz = Math.sin(h), ex = p.x + wx * t - x, ez = p.z + wz * t - z; if (Math.abs(ex * hx + ez * hz) < q.h + 0.3 && Math.abs(ez * hx - ex * hz) < q.w + 0.4) { MEET.x = x; MEET.z = z; MEET.hx = hx; MEET.hz = hz; return t; } a -= q.r * 0.1; h -= q.r * 0.1; x += Math.cos(a) * v * 0.1; z += Math.sin(a) * v * 0.1; } return 99;
+  }
+  function dodge(p, q, t) { // to the side of its way that is nearer and free, rather not onto the road
+    const R = window.TGPRoam, v = Math.hypot(q.kx, q.kz), nx = -MEET.hz, nz = MEET.hx, l = (p.x - MEET.x) * nx + (p.z - MEET.z) * nz, road = R.onRoad(p.x, p.z, 0); let best = null, bc = 1e9; for (const s of [1, -1]) { const need = Math.max(0.3, q.w + 0.75 - s * l), x = p.x + nx * s * need, z = p.z + nz * s * need, c = need + (!road && R.onRoad(x, z, 0) ? 1.2 : 0); if (c < bc && way(p, x, z)) { bc = c; best = { x, z }; } }
+    if (!best && v < 3.5) { const x = p.x + MEET.hx * 3, z = p.z + MEET.hz * 3; if (way(p, x, z)) best = { x, z }; } begin(p); p.at = q; p.re = 0.3; if (!best) { if (p.act !== 'dodge') { p.act = 'watch'; p.t = 1.5; } return; } p.to = best; p.vm = v > 4 || t < 1 ? RUN : STEP; p.sp = p.act === 'dodge' ? p.sp : 0; p.act = 'dodge';
+  }
+  function hitPeople(c, dt, T) { // T: the cars that move, [{ x, z, psi, kx, kz, r, h, w }], the player's first
+    const B = A; if (!B || !(dt > 0) || !window.TGPRoam) return; if (!T) { const a = Math.cos(c.psi), b = Math.sin(c.psi); T = [{ x: c.x, z: c.z, psi: c.psi, kx: c.vx * a - c.vy * b, kz: -c.vx * b - c.vy * a, r: c.r || 0, h: 2.35, w: 0.95, me: true }]; } const O = window.TGPLife; O.close.length = O.out.length = 0;
+    if ((B.nt = (B.nt || 0) - dt) <= 0 || Math.hypot(c.x - B.hx, c.z - B.hz) > 8) { B.nt = 0.2; B.hx = c.x; B.hz = c.z; B.hot = []; each(p => { if (p.x !== undefined && !p.gone && !p.down && (p.act || p.stop || T.some(q => Math.abs(p.x - q.x) < 60 && Math.abs(p.z - q.z) < 60))) B.hot.push(p); }); }
+    for (const p of B.hot) { if (p.down || p.gone) continue; mind(p, T, dt, B.t); if (p.act && TGPRoam.onRoad(p.x, p.z, 0)) O.out.push(p); for (const q of T) if (Math.abs(p.x - q.x) < q.h + 5 && Math.abs(p.z - q.z) < q.h + 5) { O.close.push(p); break; } }
+  }
+  function mind(p, T, dt, now) {
+    const R = window.TGPRoam; let b = null, tt = 90, m = null; for (const q of T) { const t = meets(p, q); if (t < tt) { tt = t; b = q; m = { ...MEET }; } }
+    if (b && p.act !== 'stumble') { p.fear = (p.fear || 0) + dt; const sees = (b.x - p.x) * Math.sin(p.yaw) + (b.z - p.z) * Math.cos(p.yaw) > 0; if (p.fear >= (p.act === 'dodge' ? 0.15 : (sees ? SEE : HEAR) + (p.pose === 17 || p.pose === 'phone' ? BUSY : 0)) && (p.act !== 'dodge' || (p.re -= dt) <= 0)) { Object.assign(MEET, m); dodge(p, b, tt); } } else if (p.fear) p.fear = Math.max(0, p.fear - dt);
+    if (!p.act) { if (p.stop) { p.go = 0; if (p.at) face(p, p.at.x, p.at.z, dt); return; }
+      if (p.L && !(now < p.tn)) { p.tn = now + 0.2 + p.ph * 0.1; const s = p.yaw, x = p.x + Math.sin(s) * 0.9, z = p.z + Math.cos(s) * 0.9; if (R.busy(x, z, 0.25)) { if (now < p.tb) { begin(p); p.act = 'watch'; p.t = 2; p.at = { x, z }; } else { p.dir *= -1; p.tn = now + 1.2; p.tb = now + 6; } } } return; } // somebody lies there, or a car stands there: they turn round
+    p.kx = p.kz = 0; p.go = 0;
+    if (p.act === 'dodge') { const dx = p.to.x - p.x, dz = p.to.z - p.z, d = Math.hypot(dx, dz); p.sp = Math.min(p.vm, p.sp + 5 * dt, Math.sqrt(10 * d) + 0.2); const s = Math.min(d, p.sp * dt), x = p.x, z = p.z; if (d < 0.06 || !put(p, x + dx / d * s, z + dz / d * s)) { p.act = 'watch'; p.t = 1.5 + p.ph * 2; p.sp = 0; } else { p.kx = dx / d * p.sp; p.kz = dz / d * p.sp; p.go = p.sp; if (p.sp > 1) face(p, p.to.x, p.to.z, d > 0.3 ? dt * 1.6 : 0); } }
+    else if (p.act === 'stumble') { const v = Math.max(0, p.sp - 3 * dt); p.sp = v; p.kx = p.nx * v; p.kz = p.nz * v; if (v < 0.1 || !put(p, p.x + p.kx * dt, p.z + p.kz * dt)) { p.act = 'watch'; p.t = 2; p.kx = p.kz = 0; } }
+    else if (p.act === 'watch') { if (p.at) face(p, p.at.x, p.at.z, dt); if (!p.stop && (p.t -= dt) <= 0) { const h = p.home; if (Math.hypot(h.x - p.x, h.z - p.z) < 0.05 || !R.busy(h.x, h.z, 0.4) && way(p, h.x, h.z)) p.act = 'back'; else p.t = 1.5; } }
+    else if (p.act === 'back') { const h = p.home, dx = h.x - p.x, dz = h.z - p.z, d = Math.hypot(dx, dz), s = Math.min(d, 1.1 * dt); if (p.stop) { p.act = 'watch'; return; } if (d < 0.05) { let w = h.yaw - p.yaw; w = Math.atan2(Math.sin(w), Math.cos(w)); if (p.L || Math.abs(w) < 0.05) end(p); else p.yaw += Math.sign(w) * Math.min(Math.abs(w), 3 * dt); return; } if (R.busy(p.x + dx / d * 0.5, p.z + dz / d * 0.5, 0.2) || !put(p, p.x + dx / d * s, p.z + dz / d * s)) { p.act = 'watch'; p.t = 2; return; } p.go = 1.1; face(p, h.x, h.z, dt); }
+  }
+  // a car pushes slower than a fall takes: back by d along (nx, nz); returns what there was no room for
+  function shove(p, nx, nz, d, v) { begin(p); if (p.act !== 'stumble') { p.act = 'stumble'; p.sp = 0; } p.nx = nx; p.nz = nz; p.sp = Math.max(p.sp, Math.min(2, v * 1.15 + 0.2)); const x = p.x, z = p.z; if (!put(p, x + nx * d, z + nz * d)) return d; return Math.max(0, d - (p.x - x) * nx - (p.z - z) * nz); }
+  function fell(p) { begin(p); p.act = 'down'; p.down = 0.001; /* at once: the next physics step must not knock them down again */ p.lie = undefined; p.stop = false; p.go = 0; if (A && !A.hurt) A.hurt = []; if (A) A.hurt.push(p); }
+  // the scene is over: whoever lay there is gone, or back on their feet where they were (all)
+  function clear(all) { if (!A) return; for (const p of A.hurt || []) { if (all) end(p); else if (p.down) { p.down = 0; p.gone = true; } } if (all) { A.hurt = []; each(p => { if (p.home || p.stop || p.gone) end(p); }); } }
+  const around = (x, z, r) => { const l = []; each(p => { if (p.x === undefined || p.gone || p.down) return; const d = Math.hypot(p.x - x, p.z - z); if (d < r) l.push([d, p]); }); return l.sort((a, b) => a[0] - b[0]).map(q => q[1]); };
+  function hold(p, pose, at) { if (p.down || p.gone) return false; begin(p); p.stop = true; p.pose = pose; p.at = at; return true; }
+  function release(p) { if (!p.stop) return; p.stop = false; if (p.home) p.pose = p.home.pose; if (!p.down && (!p.act || p.act === 'watch')) { p.act = 'watch'; p.t = 0.5 + p.ph * 2 || 1; } }
+  // Stand-in for a fall with bones: the standing figure tilts over to its side p.side, its middle over p.x, p.z, its lowest point on the ground p.lie
+  const QT = new T.Quaternion(), AX = new T.Vector3();
+  function fallen(p, M, i) {
+    const a = Math.min(1, p.down) * Math.PI / 2, s = Math.sin(a), c = Math.cos(a), ux = -Math.cos(p.yaw) * p.side, uz = Math.sin(p.yaw) * p.side; if (p.lk !== a) { const d = DATA.people[p.kind], P = d.P.image.data, n = d.p.nv; let m = 9; for (let v = n * 16; v < n * 17; v++) m = Math.min(m, P[v * 4 + 1] * c + P[v * 4] * p.side * s); p.lk = a; p.low = m * p.h; }
+    QT.setFromAxisAngle(AX.set(uz, 0, -ux), a).multiply(q4); ps.set(p.x - ux * s * 0.85 * p.h, (p.lie === undefined ? A.c.H(p.x, p.z) : p.lie) - p.low, p.z - uz * s * 0.85 * p.h); m4.compose(ps, QT, sc); M.im.setMatrixAt(i, m4); M.pose.setX(i, 16); ps.set(p.x, p.lie || ps.y, p.z); q4.setFromAxisAngle(up, Math.atan2(ux, uz));
+  }
   function dispose() { if (!A) return; for (const o of A.pm) { o.im.material.dispose(); o.im.customDepthMaterial.dispose(); o.im.dispose(); } if (A.set) A.set.dispose(); A = null; }
   const m4 = new T.Matrix4(), q4 = new T.Quaternion(), up = new T.Vector3(0, 1, 0), ps = new T.Vector3(), sc = new T.Vector3(), RO = { x: 0, y: 0, z: 0, yaw: 0, lean: 0, pitch: 0, kind: 0, col: null, stop: 0, brake: false, pillion: false };
   function update(dt, cam) {
     const B = A; if (!B || B.W.group !== B.grp) return; const { W, H, coarse } = B.c, G = B.c.G || H, n = W.n; let nb = 0; const blob = (w, l) => { if (nb >= B.blob.instanceMatrix.count) return; sc.set(w, 1, l); ps.y += 0.05; m4.compose(ps, q4, sc); B.blob.setMatrixAt(nb++, m4); }; const cx = cam.position.x, cz = cam.position.z, R = coarse ? 85 : 130, R2 = R * R; B.t += dt;
     if (B.pm.length) { const cnt = B.pm.map(() => 0), near = [];
-      for (const L of [B.people, B.extra || []]) for (const p of L) { if (p.L) { const W = p.W, n = W.n; p.s += p.dir * p.v * dt; if (p.s < 0) { p.s = 0; p.dir = 1; } else if (p.s > p.L) { p.s = p.L; p.dir = -1; } const f = p.a + p.s / W.ds, k = Math.floor(f), t = f - k, i = k % n, j = (k + 1) % n, l = q => p.sd * (p.H[q] + (p.ok[q] || p.ok[i]) + p.off), a = l(i), b = l(j);
+      for (const L of [B.people, B.extra || []]) for (const p of L) { if (p.gone) continue; if (p.L && !p.act && !p.stop) { const W = p.W, n = W.n; p.s += p.dir * p.v * dt; if (p.s < 0) { p.s = 0; p.dir = 1; } else if (p.s > p.L) { p.s = p.L; p.dir = -1; } const f = p.a + p.s / W.ds, k = Math.floor(f), t = f - k, i = k % n, j = (k + 1) % n, l = q => p.sd * (p.H[q] + (p.ok[q] || p.ok[i]) + p.off), a = l(i), b = l(j);
           const x0 = W.x[i] + W.lx[i] * a, z0 = W.z[i] + W.lz[i] * a, x1 = W.x[j] + W.lx[j] * b, z1 = W.z[j] + W.lz[j] * b; p.x = x0 + (x1 - x0) * t; p.z = z0 + (z1 - z0) * t; const y = Math.atan2(-W.lz[i] * p.dir, W.lx[i] * p.dir); let d = y - (p.yaw === undefined ? y : p.yaw); d = Math.atan2(Math.sin(d), Math.cos(d)); p.yaw = p.yaw === undefined ? y : p.yaw + d * Math.min(1, dt * 4); } // turns round on the spot
-        const d = (p.x - cx) ** 2 + (p.z - cz) ** 2; if (d < R2) near.push([d, p]); }
+        const d = (p.x - cx) ** 2 + (p.z - cz) ** 2; if (d < R2) near.push([p.act || p.stop ? d * 0.2 : d, p]); } // whoever has to do with an accident is drawn first
       near.sort((a, b) => a[0] - b[0]);
-      for (const [, p] of near) { const M = B.pm[p.kind], i = cnt[p.kind]; if (i >= M.cap) continue; cnt[p.kind]++; if (!(p.gt > B.t)) { p.g = (B.c.Gr ? B.c.Gr(p.x, p.z, 0.25) : G(p.x, p.z)) - H(p.x, p.z); p.gt = p.L ? B.t + 0.4 + p.ph * 0.2 : Infinity; } ps.set(p.x, H(p.x, p.z) + p.g, p.z); q4.setFromAxisAngle(up, p.yaw); /* p.g: the sidewalk under the feet above the terrain, looked up when the person comes near and now and then while walking */ sc.setScalar(p.h); m4.compose(ps, q4, sc); M.im.setMatrixAt(i, m4); blob(0.95, 0.95); M.pose.setX(i, p.L ? -(1 + (B.t * p.v / (M.sp * p.h * M.cyc) + p.ph) % 1) : p.pose); }
+      for (const [, p] of near) { const M = B.pm[p.kind], i = cnt[p.kind]; if (i >= M.cap) continue; cnt[p.kind]++; if (!(p.gt > B.t)) { p.g = (B.c.Gr ? B.c.Gr(p.x, p.z, 0.25) : G(p.x, p.z)) - H(p.x, p.z); p.gt = p.L ? B.t + 0.4 + p.ph * 0.2 : Infinity; } ps.set(p.x, H(p.x, p.z) + p.g, p.z); q4.setFromAxisAngle(up, p.yaw); /* p.g: the sidewalk under the feet above the terrain, looked up when the person comes near and now and then while walking */ sc.setScalar(p.h); if (p.down) { fallen(p, M, i); blob(0.95, 0.95 + 1.1 * Math.min(1, p.down)); continue; } m4.compose(ps, q4, sc); M.im.setMatrixAt(i, m4); blob(0.95, 0.95); M.pose.setX(i, p.act || p.stop ? p.go ? -(1 + (p.ph = (p.ph + dt * p.go / (M.sp * p.h * M.cyc)) % 1)) : still(p) : p.L ? -(1 + (B.t * p.v / (M.sp * p.h * M.cyc) + p.ph) % 1) : p.pose); }
       B.pm.forEach((M, k) => { M.im.count = cnt[k]; M.im.instanceMatrix.needsUpdate = true; M.pose.needsUpdate = true; });
     }
     const S = B.set, Q = B.rid; if (S) S.begin(); if (Q) Q.begin(cx, cz); const CR2 = (R * 1.5) ** 2, draw = (l, o, v0) => { let i = o.i || 0; if (i + 2 > l.cum.length || l.cum[i] > o.s) i = 0; while (i + 2 < l.cum.length && l.cum[i + 1] < o.s) i++; o.i = i; const t = (o.s - l.cum[i]) / (l.cum[i + 1] - l.cum[i] || 1), a = l.p[i], b = l.p[i + 1], x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t; if ((x - cx) ** 2 + (z - cz) ** 2 > CR2) return;
@@ -247,5 +304,5 @@
     B.blob.count = nb; B.blob.instanceMatrix.needsUpdate = true;
     if (S) S.end(); if (Q) Q.end();
   }
-  window.TGPLife = { NIGHT, load, build, update, place: c => placePeople(c).map(p => { p.far = true; return p; }), extra(l) { if (A) A.extra = l; }, carParts, parkedKit, carSet, vehicle, moto, HALF, get state() { return A; }, get data() { return DATA; }, personMaterial };
+  window.TGPLife = { close: [], out: [], hitPeople, around, hold, release, shove, fell, clear, NIGHT, load, build, update, place: c => placePeople(c).map(p => { p.far = true; return p; }), extra(l) { if (A) A.extra = l; }, carParts, parkedKit, carSet, vehicle, moto, HALF, get state() { return A; }, get data() { return DATA; }, personMaterial };
 })();
