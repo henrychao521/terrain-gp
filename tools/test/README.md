@@ -241,3 +241,11 @@ node tools/test/node/recover_test.js [game.js]                   # P2 自動油�
 - `--shots 目錄 --only fall` 只拍摔車：`f_side`、`f_back`、`f_front` 是三種摔法各五個階段，`f_lie_*`、`f_top_*` 是躺著的特寫，`f_drive8`、`f_drive8b`、`f_air8` 是後方 8 公尺駕駛座看到的樣子。路人是遊戲自己的，偶爾會走過鏡頭前。
 - 摔法由 `tools/people/riders_fall.py` 用 MuJoCo 算（有關節活動範圍的人體落在路面），`riders_pack.py` 打包成 `models/riders/fall.bin`、`fall.json`。
 - 模型由 `tools/people/scooter.py`（機車，全部由程式建模）、`riders.py`、`riders_pack.py` 產生，放在 `models/riders/`；重做的指令寫在各檔開頭。
+
+### cop_check：警車、警察，以及路人的新姿勢
+
+- `python3 tools/test/cop_check.py --headless`：在網頁裡量警車（近、中、遠三級）的三角形數、長寬高、最低點、朝向與俯仰側傾方向、警示燈只在 `light` 為 1 時發光；10 位警察每一格姿勢（走路、站、彎腰問話、舉手攔停、警戒、無線電）的身高、最低點、有沒有 NaN、腳會不會滑、格與格之間會不會跳動，舉手與無線電的手有沒有到位；沒有人要畫時不多畫。
+- 用量：5 輛警車加 10 位警察擠在鏡頭前，連同陰影圖（電腦兩張、手機一張）一起算，電腦 60,000、手機 20,000 個三角形以內；下載量 500 KB 以內。
+- 路人：10 種人 × 三種跌法 × 左右兩側，`down` 0～1 每 0.01 一步，量最低點（-2～+3 公分）、每步最大位移（8 公分內）、`down` 0 是不是原來的姿勢、躺下的高度（0.6 公尺以下）與位置、頭、軀幹、腿有沒有著地；打電話（`phone`）的手離頭多遠、張望（`look`）有沒有站穩。
+- 加 `--shots 目錄` 拍街上的樣子（5、25、60 公尺，跌倒的六個階段）；`--tod night` 看夜間，`--only scene8,car5` 只拍幾張，`--no-check` 只拍不量。
+- 警察由 `tools/people/cops_extract.py`、`cops_pack.py` 產生，路人的姿勢與跌法由 `people_fall.py`（MuJoCo）、`people_pose.py` 產生；重做的指令寫在各檔開頭。

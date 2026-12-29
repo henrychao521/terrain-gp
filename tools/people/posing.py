@@ -42,4 +42,4 @@ class Body:
 
 
 def cycle(B, D, fps): # one cycle of the walking clip: how many frames, metres (a foot stands for 60 % of it)
-    x = A([(lambda J: J[IX['L Foot'], 0] - J[0, 0])(B.joints(d)) for d in D]); s = x - x.mean(); n = min(range(18, min(len(s) - 1, 60)), key=lambda k: np.abs(s[k:] - s[:-k]).mean() + .0002 * k); return n, float(np.ptp(x) / .6)
+    x = A([(lambda J: J[IX['L Foot'], 0] - J[0, 0])(B.joints(d)) for d in D]); s = x - x.mean(); n = min(range(18, min(len(s), 61)), key=lambda k: np.abs(s[k:] - s[:-k]).mean() + .0002 * k); return n, float(np.ptp(x) / .6)

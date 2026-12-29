@@ -41,7 +41,7 @@ for p in J['people']:
         for f in range(NF): E[f] = blend(Dr[f], JT[f], JT[16] + off, i, w, P0) + off - V[f]
         E[:, :, 2] -= np.median(E[:, :, 2], 1)[:, None]; er = np.sqrt((E ** 2).sum(2).mean(0)) + .15 * np.linalg.norm(0 * P0, axis=1); k = er < best; best[k] = er[k]; BI[k] = i[k]; BW[k] = w[k]
     worst.append(best); print(n, 'offset', off.round(3), 'rms mm: middle', round(1000 * np.median(best), 1), '95 %', round(1000 * np.percentile(best, 95), 1), 'most', round(1000 * best.max(), 1), flush=True)
-    i16 = lambda a: np.round(mir(a) / Q).astype('<i2').tobytes(); r = dict(sex=sx, heads=add(i16(H)), root=add(i16(JT[16][0] + off)), skin=add(np.c_[BI, np.round(BW[:, 1:] * 255)].astype('u1').tobytes()), falls=[])
+    i16 = lambda a: np.round(mir(a) / Q).astype('<i2').tobytes(); r = dict(sex=sx, heads=add(i16(H)), root=add(i16(JT[16][0] + off)), skin=add(np.c_[BI, np.round(BW[:, 1:] * 255)].astype('u1').tobytes()), falls=[], skirt=int(n == 'Female_Adult_02'))
     for f in FALLS: t = F[f'{f}/{n}/T']; m = A([[(1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y)), (2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x)), (2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y))] for w, x, y, z in t.reshape(-1, 4)]).reshape(*t.shape[:2], 3, 3); P = F[f'{f}/{n}/P'].copy(); r['falls'].append(add(q3(m) + np.round(mir(P)[:, (0, 2)] / Q).astype('<i2').tobytes()))
     R['people'].append(r)
 open(OUT + '/pose.bin', 'wb').write(O); json.dump(R, open(OUT + '/pose.json', 'w'), separators=(',', ':')); print(len(O), 'bytes', os.path.getsize(OUT + '/pose.json'))

@@ -60,15 +60,16 @@ for lod in ('near', 'mid'):
 WALK = 16; J['poses'] = {}; rows = None
 def stills(B, sx):
     R, where = [], {}; clip = lambda c: B.turns(C[f'{sx}/{c}/rot']); put = lambda n, D, s: (where.__setitem__(n, [len(R), len(D), s]), R.extend(D))
-    D = clip('walk_neutral_01'); n, st = cycle(B, D, 30); D = B.level(D[:n + 1]); q = quats(D); i = np.arange(WALK) * n / WALK; pick = [D[int(round(k))] for k in i]; pick = [B.bend(d, HEAD, (0, 1, 0), 2) for d in pick]; put('walk', pick, round(n / 30, 3))
+    D = clip('walk_neutral_01'); n, st = cycle(B, D, 30); D = B.level(D[:n + 1]); i = np.arange(WALK) * n / WALK; mix = lambda a, b, t: (lambda u, _, v: u @ v)(*np.linalg.svd(a * (1 - t) + b * t)); pick = [mix(D[int(k)], D[int(k) + 1], k % 1) for k in i]; # between two frames of the clip: the mean, made a turn again
+    pick = [B.bend(d, HEAD, (0, 1, 0), 2) for d in pick]; put('walk', pick, round(n / 30, 3))
     idle = B.level(clip('idle_neutral_01')); idle = idle[[10, 20, 30, 40, 50]]; put('stand', list(idle), 8)
     wide = lambda d, g: B.bend(B.bend(d, [IX['L Thigh'], IX['L Calf']], (1, 0, 0), g), [IX['R Thigh'], IX['R Calf']], (1, 0, 0), -g)
     t = B.level(clip('gestic_talk_neutral_01')); a = 60; O = [] # at the window of a car: hips and back bent, the head up
-    for d in t[[a + 5 * k for k in range(6)]]:
+    for d in t[[a + 3 * k for k in range(6)]]:
         d = wide(d, 3); d = B.bend(d, [0, 1], (0, 1, 0), 20); d = B.bend(d, [2], (0, 1, 0), 27); d = B.bend(d, [3] + [IX[f'{c} Clavicle'] for c in 'LR'], (0, 1, 0), 33); d = B.bend(d, HEAD, (0, 1, 0), 10)
         for c in 'LR': d = B.bend(d, [IX[f'{c} {b}'] for b in ('UpperArm', 'Forearm', 'Hand', 'Finger0', 'Finger2', 'Finger21')], (0, 1, 0), -6)
         O.append(d)
-    put('talk', O, 5)
+    put('talk', O, 4)
     o3 = idle[[0, 2, 4]]; O = []
     for k, d in enumerate(o3): S = B.joints(d)[IX['R UpperArm']]; O.append(B.arm(d, 'R', S + .47 * unit((.86, -.10, .36 + .02 * k)), (.1, -.5, -1), (.12, .05, 1), (-1, 0, .12), (3, 4), thumb=0))
     put('stop', O, 5); O = []
