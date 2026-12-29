@@ -356,9 +356,10 @@
         const uv = h.n && N.sign.uv.get(h.n); if (uv) { const sx = h.x + lx * (h.w * 0.3 + 0.9) - h.tx * 0.12, sz = h.z + lz * (h.w * 0.3 + 0.9) - h.tz * 0.12, p = (a, b) => [sx + lx * a, y + 6.45 + b, sz + lz * a]; quad(Q, [p(1.2, -0.3), p(-1.2, -0.3), p(1.2, 0.3), p(-1.2, 0.3)], null, [[uv[0], uv[3]], [uv[2], uv[3]], [uv[0], uv[1]], [uv[2], uv[1]]]); } });
       for (const p of C.props && C.props.signal_head || [{ g: kit.box, m: M.head }]) { const im = new T.InstancedMesh(p.g, p.m, n); hs.forEach((m, i) => im.setMatrixAt(i, m)); im.castShadow = true; G.add(C.bound(im)); im.userData.keep = true; }
       for (const im of [pole, arm]) { im.castShadow = true; im.userData.keep = true; G.add(C.bound(im)); } lamp.userData.keep = true; G.add(C.bound(lamp)); made(Q, M.sign, G); o.heads = { H, lamp, was: new Int8Array(n).fill(-1) };
+    }, () => { if (window.TGPFurniture) o.furn = TGPFurniture.block(k, G, o.heads); // shelters, cabinets, signs, docks on them
     }, () => { // people on the pavements
       if (!window.TGPLife || !TGPLife.data) return; const w = { x: [], z: [], lx: [], lz: [], hwL: [], hwR: [], ds: STEP, medL: null, medR: null }, okL = [], okR = []; runs.forEach((run, ri) => { if (run.r.c > 3) return; for (let i = run.a; i <= run.e; i++) { const e = i === run.e, q = i - run.a; w.x.push(S.x[i]); w.z.push(S.z[i]); w.lx.push(S.tz[i]); w.lz.push(-S.tx[i]); w.hwL.push(run.r.hw); w.hwR.push(run.r.hw); okL.push(!e && walkOk[ri][1] && walkOk[ri][1][q] ? 1 : 0); okR.push(!e && walkOk[ri][-1] && walkOk[ri][-1][q] ? 1 : 0); } });
-      w.n = w.x.length; if (w.n < 4) return; o.people = TGPLife.place({ W: w, spots: [], free: (x, z, m) => C.free(x, z, m), onDeck: () => false, offs: [1.7, 2.3], can: (k, sd) => (sd > 0 ? okL : okR)[k], den: 0.55, seed: k }); for (const p of o.people) { p.g = 0.17; p.gt = Infinity; } /* they stand and walk on these pavements only (life.js) */
+      w.n = w.x.length; if (w.n < 4) return; o.people = TGPLife.place({ W: w, spots: o.furn || [], free: (x, z, m) => C.free(x, z, m), onDeck: () => false, offs: [1.7, 2.3], can: (k, sd) => (sd > 0 ? okL : okR)[k], den: 0.55, seed: k }); for (const p of o.people) { p.g = 0.17; p.gt = Infinity; } /* they stand and walk on these pavements only (life.js) */
     }];
     return { o, jobs };
   }
