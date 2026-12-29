@@ -33,7 +33,7 @@ import instrument  # noqa: E402
 
 # the kinds whose placement has been put right: more than this many sunk or floating instances in any run fails the check, with or without --strict
 # (limits = the most measured on 2026-12-29 over both modes and the three presets, not zero: what is left straddles the edge of the paving)
-GATE = {'scooter_row': 17, 'lightbox_sign': 2, 'person': 6, 'plant_pot': 0} # person: 4 until the scooters moved to the city's spaces and the crowd stood elsewhere (6 of 38 at the edge of the paving, up to 0.17 m)
+GATE = {'scooter_row': 6, 'lightbox_sign': 2, 'person': 6, 'plant_pot': 0} # person: 4 until the scooters moved to the city's spaces and the crowd stood elsewhere (6 of 38 at the edge of the paving, up to 0.17 m)
 
 CHECK_JS = r"""([SUNK, FLOAT]) => { const T = THREE, scene = TGP.scene; scene.updateMatrixWorld(true);
   const v = new T.Vector3(), m4 = new T.Matrix4(), flags = im => { let f = ''; for (let o = im; o && !f; o = o.parent) { const u = o.userData || {}; f = u.kerb ? 'kerb' : u.life ? 'life' : u.tile ? 'tile' : ''; } return f; };
@@ -110,6 +110,7 @@ def main():
                     if r['sunk'] or r['floating'] or not r['judged']: ok = False
                     for k, lim in GATE.items():
                         K = r['kinds'].get(k)
+                        if k == 'scooter_row' and not (K and K['n']): gate.append(f'{mode}{p} {k}: none found, so nothing was checked')
                         if K and K['sunk'] + K['floating'] > lim: gate.append(f'{mode}{p} {k}: {K["sunk"]} sunk, {K["floating"]} floating (limit {lim})')
                     if a.shots and r.get('row'):
                         os.makedirs(a.shots, exist_ok=True); pg.add_style_tag(content='body > *:not(canvas){visibility:hidden !important}'); pg.evaluate(CAM_JS, r['row']); f0 = pg.evaluate('TGP.renderer.info.render.frame'); time.sleep(3); t0 = time.time()

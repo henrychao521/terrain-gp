@@ -4071,6 +4071,7 @@ function buildProfile() {
 const accelAt = v => clamp(SPEC.Pmax * 0.82 / (SPEC.m * Math.max(v, 4)), 0, 12.5) - 0.5 * 1.2 * aeroOf(0.5).CdA * v * v / SPEC.m;
 function clearOpponents() { RACE.cars.forEach(c => disposeModel(c.model)); RACE.cars = []; }
 function setupGrid() {
+  if (window.TGPPark) TGPPark.reset(); // scooters knocked over stand again
   clearOpponents(); $('#results').hidden = true;
   RACE.on = setup.mode === 'ai' || setup.mode === 'online'; RACE.done = false; RACE.finT = NaN;
   if (!RACE.on) { placeCar(3, 0); if (W.roam) { roamPlace(W.x[3], W.z[3], -W.lz[3], W.lx[3]); TGPRoam.reset(); } else if (CZ.on) { TGPCruise.reset(); car.psi = Math.atan2(-W.lx[3], -W.lz[3]); } return; }
