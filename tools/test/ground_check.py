@@ -33,7 +33,7 @@ import instrument  # noqa: E402
 
 # the kinds whose placement has been put right: more than this many sunk or floating instances in any run fails the check, with or without --strict
 # (limits = the most measured on 2026-12-29 over both modes and the three presets, not zero: what is left straddles the edge of the paving)
-GATE = {'scooter_row': 17, 'lightbox_sign': 2, 'person': 4, 'plant_pot': 0}
+GATE = {'scooter_row': 17, 'lightbox_sign': 2, 'person': 6, 'plant_pot': 0} # person: 4 until the scooters moved to the city's spaces and the crowd stood elsewhere (6 of 38 at the edge of the paving, up to 0.17 m)
 
 CHECK_JS = r"""([SUNK, FLOAT]) => { const T = THREE, scene = TGP.scene; scene.updateMatrixWorld(true);
   const v = new T.Vector3(), m4 = new T.Matrix4(), flags = im => { let f = ''; for (let o = im; o && !f; o = o.parent) { const u = o.userData || {}; f = u.kerb ? 'kerb' : u.life ? 'life' : u.tile ? 'tile' : ''; } return f; };
