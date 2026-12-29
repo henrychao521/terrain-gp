@@ -18,10 +18,16 @@ class Part(RD.Av): # one material of an avatar, thinned out
         import bmesh
         me = s.me; bpy.context.view_layer.objects.active = me; co = s.verts(); s.eye = (s.rest['LEye'].translation + s.rest['REye'].translation) / 2; bm = bmesh.new(); bm.from_mesh(me.data); keep = [i for i, m in enumerate(s.mats) if m == s.want]
         kill = [f for f in bm.faces if f.material_index not in keep]
+        if s.want == 'body' and s.name == 'Security_Female_01': # the holster at the thigh looks like something in the hand
+            uv = bm.loops.layers.uv.active; kill += [f for f in bm.faces if f.material_index in keep and all(.36 < l[uv].uv[0] < .575 and l[uv].uv[1] < .19 for l in f.loops)]
         if s.want == 'head': # what the cap hides goes: everything above its rim (rim())
             for f in bm.faces:
                 if f.material_index in keep and min(co[v.index][2] - rim(co[v.index][0] - s.eye.x, s.eye.z) for v in f.verts) > .012: kill.append(f)
-        bmesh.ops.delete(bm, geom=kill, context='FACES'); bmesh.ops.triangulate(bm, faces=bm.faces[:]); bm.to_mesh(me.data); bm.free(); n = len(me.data.polygons)
+            uv = bm.loops.layers.uv.active # the inside of the mouth is never seen, the eyeballs only from near
+            for f in bm.faces:
+                u, v = [sum(l[uv].uv[k] for l in f.loops) / len(f.loops) for k in (0, 1)]
+                if f.material_index in keep and v < .38 and (u < .19 or tris < 200 and u < .37): kill.append(f)
+        bmesh.ops.delete(bm, geom=list(set(kill)), context='FACES'); bmesh.ops.triangulate(bm, faces=bm.faces[:]); bm.to_mesh(me.data); bm.free(); n = len(me.data.polygons)
         if tris and tris < n:
             W = s.weights(); g = me.vertex_groups.new(name='thin')
             for i, q in enumerate(W): hand = sum(w for b, w in q.items() if 'Finger' in b or b.endswith('Hand')); g.add([i], 1 - (.4 if tris > 400 else 0) * min(1, hand), 'REPLACE')
