@@ -160,21 +160,24 @@
       if (!o.on) { if ((o.wait -= dt) > 0) continue; o.wait = 0.4; const first = time < 3, a = r() * 6.283, d = (first ? 35 : FAR * 0.55) + r() * (FAR * (first ? 0.6 : 0.3)), l = N.eg.get(key(Math.floor((m.x + Math.cos(a) * d) / 60) + 2048, Math.floor((m.z + Math.sin(a) * d) / 60) + 2048)); if (!l) continue;
         const E = [...l].filter(e => e.r.c <= 3 || r() < 0.25); if (!E.length) continue; const e = E[Math.floor(r() * E.length)]; o.R = route(e, r() < 0.55 ? 0 : 1, r, null); o.R.s = Math.min(e.l, 60) * r(); o.R.i = 0; const p = at(o.R.P, o.R.s, 0); if (Math.hypot(p.x - m.x, p.z - m.z) < 28 || TR.cars.some(q => q.on && Math.hypot(q.x - p.x, q.z - p.z) < 9)) continue;
         const g = r(); o.type = g < 0.28 ? 'taxi' : g < 0.86 ? 'sedan' : 'van'; o.col = lin(o.type === 'taxi' ? 0xf2b705 : o.type === 'van' ? 0xe9eaec : [0xe8e9ea, 0xb4b8bc, 0x2a2c30, 0x5a5f66, 0x7a1f22, 0x24395e, 0xd9d6cf][Math.floor(r() * 7)]); Object.assign(o, { on: true, x: p.x, z: p.z, tx: p.tx, tz: p.tz, v: CLASS_V[e.r.c] * 0.6, f: 0.85 + r() * 0.25, jam: 0 }); }
+      if (o.kin) { o.stop = true; if (Math.hypot(o.x - m.x, o.z - m.z) > FAR) { o.on = false; o.wait = r(); } continue; } // hit: kinStep moves it until it drives on
       const R = o.R; if (R.P.L - R.s < 120) grow(R); const P = R.P; let q = R.i; let cls = 3; { let s = 0; for (const e of R.list) { s += e.l; if (s > R.s) { cls = e.r.c; break; } } }
       let vt = pace(P, R.s, q, CLASS_V[cls] * o.f, o.v, 2.2); { const soft = o.jam > 4 + o.idx % 5, g = gap(P, R.s, q, o.x, o.z, o.tx, o.tz, o.v, o, 36, soft); if (g < 36) vt = Math.min(vt, soft && blk < 0.8 ? (g > 0.9 ? 2.2 : 0) : Math.sqrt(Math.max(0, 2 * 2 * (g - 2.4)))); if (g < 6 && o.v < 2.4 && blk < 0.8) { o.jam += dt; if (o.jam > 14) { o.on = false; o.wait = 1; } } else o.jam = 0; o.still = o.v < 0.4 ? (o.still || 0) + dt : 0; if (o.still > 34) { o.on = false; o.wait = 1; o.still = 0; } } // a knot nobody can undo: the car that waited longest leaves
       o.v = Math.max(0, o.v + clamp(vt - o.v, -5 * dt, 1.8 * dt)); R.s += o.v * dt; const p = at(P, R.s, q); R.i = p.i; o.x = p.x; o.z = p.z; o.tx = p.tx; o.tz = p.tz; o.stop = vt < o.v - 0.2 || o.v < 0.3; o.why = [vt, blk, blkO ? blkO.idx : -1];
+      if (o.ek > 0) { o.ek = Math.max(0, o.ek - o.v * dt / 9); const f = o.ek * o.ek * (3 - 2 * o.ek), a = o.oa * f, ca = Math.cos(a), sa = Math.sin(a), tx = o.tx; o.x += o.ox * f; o.z += o.oz * f; o.tx = tx * ca + o.tz * sa; o.tz = o.tz * ca - tx * sa; } // back into its lane from where the hit left it
       if (Math.hypot(o.x - m.x, o.z - m.z) > FAR) { o.on = false; o.wait = r(); }
     }
-    const n = { taxi: 0, sedan: 0, van: 0 }; for (const o of TR.cars) if (o.on) { const im = TR.im[o.type], i = n[o.type]++; ps.set(o.x, C.H(o.x, o.z) + 0.05, o.z); q4.setFromAxisAngle(UP, Math.atan2(o.tx, o.tz)); sc.set(1, 1, 1); m4.compose(ps, q4, sc); im.forEach(x => x.setMatrixAt(i, m4)); im[0].setColorAt(i, o.col); }
+    const n = { taxi: 0, sedan: 0, van: 0 }; for (const o of TR.cars) if (o.on) { const im = TR.im[o.type], i = n[o.type]++; ps.set(o.x, C.H(o.x, o.z) + 0.05, o.z); q4.setFromAxisAngle(UP, Math.atan2(o.tx, o.tz)); if (o.wp || o.wr) tilt(o); sc.set(1, 1, 1); m4.compose(ps, q4, sc); im.forEach(x => x.setMatrixAt(i, m4)); im[0].setColorAt(i, o.col); }
     for (const t in n) TR.im[t].forEach((im, i) => { im.count = n[t]; im.instanceMatrix.needsUpdate = true; if (!i) im.instanceColor.needsUpdate = true; });
   }
-  const m4 = new T.Matrix4(), q4 = new T.Quaternion(), ps = new T.Vector3(), sc = new T.Vector3(1, 1, 1), UP = new T.Vector3(0, 1, 0);
+  const m4 = new T.Matrix4(), q4 = new T.Quaternion(), ps = new T.Vector3(), sc = new T.Vector3(1, 1, 1), UP = new T.Vector3(0, 1, 0), q5 = new T.Quaternion(), e5 = new T.Euler();
+  const tilt = o => { ps.y += Math.abs(o.wr) * 0.8 + Math.abs(o.wp) * 1.2; q4.multiply(q5.setFromEuler(e5.set(o.wp, 0, o.wr))); }; // a body rocking on its springs after a hit, its wheels kept out of the road
 
   /* ================= parked cars ================= */
   // Bays of one block: { x, z, tx, tz (the way the car faces), o: its car or null }. Never within 11 m of a street that crosses, a zebra
   // or a junction with lights, never over a side street, and on the finely dressed streets only where their kerb is where the map has it.
   const BL = 5.7, KIND = [['sedan', 0.46], ['suv', 0.86], ['van', 0.94], ['taxi', 1]], PAINT = [0xe8e9ea, 0xe8e9ea, 0xdcdcd8, 0xb4b8bc, 0xa3a8ad, 0x6b7076, 0x4a4e53, 0x1b1d20, 0x1b1d20, 0x24262a, 0x24395e, 0x6d1b20, 0x8b8272].map(lin);
-  const PK = { near: [], im: null, grp: null, x: 1e9, z: 1e9, t: 0 };
+  const PK = { near: [], im: null, grp: null, x: 1e9, z: 1e9, t: 0, moved: [] };
   function bays(k) {
     const all = N.bays || (N.bays = new Map()); if (all.has(k)) return all.get(k); const out = []; all.set(k, out); const S = samples(), bi = Math.floor(k / 4096) - 2048, bj = k % 4096 - 2048;
     for (const run of S.runs.get(k) || []) { const R = run.r; if (!R.pl && !R.pr) continue; let a = run.a, e = run.e; while (a > 0 && S.r[a - 1] === R.i) a--; while (e + 1 < S.r.length && S.r[e + 1] === R.i) e++;
@@ -208,16 +211,61 @@
     if (Math.hypot(m.x - PK.x, m.z - PK.z) < 6 && !PK.dirty) return; PK.x = m.x; PK.z = m.z; PK.dirty = false; const q = Math.ceil(FAR / BLOCK), a = Math.floor(m.x / BLOCK), b = Math.floor(m.z / BLOCK), L = []; let made1 = 0;
     for (const [i, j] of [[0, 0], ...Array.from({ length: (2 * q + 1) ** 2 }, (_, i) => [i % (2 * q + 1) - q, Math.floor(i / (2 * q + 1)) - q])]) { const k = key(a + i + 2048, b + j + 2048); if (Math.hypot(Math.max((a + i) * BLOCK - m.x, 0, m.x - (a + i + 1) * BLOCK), Math.max((b + j) * BLOCK - m.z, 0, m.z - (b + j + 1) * BLOCK)) > FAR) continue; if (!(N.bays && N.bays.has(k)) && made1++) { PK.dirty = true; continue; } if (i || j || !L.done) for (const y of bays(k)) if (y.o && y.o.on) { const d = Math.hypot(y.o.x - m.x, y.o.z - m.z); if (d < FAR) L.push([d, y.o]); } if (!i && !j) L.done = true; } // one new block a frame
     L.sort((x, y) => x[0] - y[0]); PK.near = L.filter(x => x[0] < 30).map(x => x[1]); const n = {}, NEAR = C.coarse ? 30 : 60; for (const t in PK.im) n[t] = 0;
-    for (const [d, o] of L) { let t = 'n_' + (o.type === 'taxi' ? 'sedan' : o.type); if (d > NEAR || !PK.im[t] || n[t] >= PK.im[t].instanceMatrix.count) t = o.type; const im = PK.im[t], i = n[t]; if (i >= im.instanceMatrix.count) continue; n[t]++; ps.set(o.x, C.H(o.x, o.z) + 0.04, o.z); q4.setFromAxisAngle(UP, Math.atan2(o.tx, o.tz)); sc.set(1, 1, o.k); m4.compose(ps, q4, sc); im.setMatrixAt(i, m4); im.setColorAt(i, o.col); }
+    for (const [d, o] of L) { let t = 'n_' + (o.type === 'taxi' ? 'sedan' : o.type); if (d > NEAR || !PK.im[t] || n[t] >= PK.im[t].instanceMatrix.count) t = o.type; const im = PK.im[t], i = n[t]; if (i >= im.instanceMatrix.count) continue; n[t]++; ps.set(o.x, C.H(o.x, o.z) + 0.04, o.z); q4.setFromAxisAngle(UP, Math.atan2(o.tx, o.tz)); if (o.wp || o.wr) tilt(o); sc.set(1, 1, o.k); m4.compose(ps, q4, sc); im.setMatrixAt(i, m4); im.setColorAt(i, o.col); }
     for (const t in n) { PK.im[t].count = n[t]; PK.im[t].instanceMatrix.needsUpdate = PK.im[t].instanceColor.needsUpdate = true; } PK.n = n;
   }
 
   /* ================= what the car runs into: buildings and other cars ================= */
+  // A car that is hit becomes a body of its own: o.kx, o.kz (m/s over the ground) and o.kw (rad/s about the vertical, the way atan2(tx, tz) turns),
+  // slowed by its tyres. o.kin 1: sliding, 2: standing where it stopped. KIN holds the cars that were hit, so nothing runs while it is empty.
+  const KIN = [], MASS = { sedan: 1400, taxi: 1450, suv: 1750, van: 1900 }, PB = { x: 0, z: 0, tx: 1, tz: 0, kx: 0, kz: 0, kw: 0, m: 1500, I: 2800, me: true }, RAD = [1.35, 0, -1.35];
+  function wake(o, parked) {
+    if (o.kin) { if (o.kin === 2) { o.kin = 1; o.kt = 0.4; } return; } if (o.m === undefined) { o.m = MASS[o.type] || 1400; o.I = o.m * 1.96; o.wp = o.wr = o.vp = o.vr = 0; }
+    if (parked && !o.home) { o.home = [o.x, o.z, o.tx, o.tz]; PK.moved.push(o); } o.pk = !!parked; o.kin = 1; o.kx = o.tx * (o.v || 0); o.kz = o.tz * (o.v || 0); o.kw = 0; o.kt = 0; o.tries = 0; KIN.push(o);
+  }
+  // the blow between two bodies at (px, pz), n from b towards a: restitution e along n, friction of the panels across it; returns the impulse, N s
+  function impulse(a, b, px, pz, nx, nz, e) {
+    const ax = px - a.x, az = pz - a.z, bx = px - b.x, bz = pz - b.z, rx = a.kx + a.kw * az - b.kx - b.kw * bz, rz = a.kz - a.kw * ax - b.kz + b.kw * bx, vn = rx * nx + rz * nz; if (!(vn < 0)) return 0;
+    const ca = az * nx - ax * nz, cb = bz * nx - bx * nz, j = -(1 + e) * vn / (1 / a.m + 1 / b.m + ca * ca / a.I + cb * cb / b.I), tx = -nz, tz = nx, da = az * tx - ax * tz, db = bz * tx - bx * tz, jt = clamp(-(rx * tx + rz * tz) / (1 / a.m + 1 / b.m + da * da / a.I + db * db / b.I), -0.3 * j, 0.3 * j), fx = j * nx + jt * tx, fz = j * nz + jt * tz;
+    a.kx += fx / a.m; a.kz += fz / a.m; a.kw += (az * fx - ax * fz) / a.I; b.kx -= fx / b.m; b.kz -= fz / b.m; b.kw -= (bz * fx - bx * fz) / b.I; if (!a.me) rock(a, fx / a.m, fz / a.m); if (!b.me) rock(b, -fx / b.m, -fz / b.m); return j;
+  }
+  const rock = (o, dx, dz) => { o.vp = clamp(o.vp - (dx * o.tx + dz * o.tz) * 0.09, -0.5, 0.5); o.vr = clamp(o.vr + (dx * o.tz - dz * o.tx) * 0.14, -0.7, 0.7); }; // the body stays behind on its springs
+  const slow = (v, d) => Math.abs(v) <= d ? 0 : v - Math.sign(v) * d;
+  function shove(o, L, parked) { // a car that slides into another one passes the blow on
+    for (const q of L) if (q !== o && q.on && Math.abs(q.x - o.x) < 7 && Math.abs(q.z - o.z) < 7) for (const a of RAD) for (const b of RAD) { const ax = o.x + o.tx * a, az = o.z + o.tz * a, bx = q.x + q.tx * b, bz = q.z + q.tz * b, dx = ax - bx, dz = az - bz, d = Math.hypot(dx, dz);
+      if (d < (q.kin === 1 ? 1.8 : 1.77) && d > 0.01) { wake(q, parked); const nx = dx / d, nz = dz / d, pen = (1.8 - d) * 0.6, w = q.m / (o.m + q.m); impulse(o, q, (ax + bx) / 2, (az + bz) / 2, nx, nz, 0.2); o.x += nx * pen * w; o.z += nz * pen * w; q.x -= nx * pen * (1 - w); q.z -= nz * pen * (1 - w); } }
+  }
+  function kinStep(dt) {
+    const bx = N.M.sx / 2 - 6, bz = N.M.sz / 2 - 6;
+    for (let i = KIN.length - 1; i >= 0; i--) { const o = KIN[i]; if (!o.on) { o.kin = 0; o.wp = o.wr = o.vp = o.vr = 0; KIN.splice(i, 1); continue; }
+      o.vp += (-81 * o.wp - 4.2 * o.vp) * dt; o.wp = clamp(o.wp + o.vp * dt, -0.06, 0.06); o.vr += (-81 * o.wr - 4.2 * o.vr) * dt; o.wr = clamp(o.wr + o.vr * dt, -0.08, 0.08); const calm = Math.abs(o.wp) + Math.abs(o.wr) < 0.002 && Math.abs(o.vp) + Math.abs(o.vr) < 0.02; if (calm) o.wp = o.wr = o.vp = o.vr = 0; if (o.pk) PK.dirty = true;
+      if (o.kin === 1) { o.kt += dt; // tyres: they grip sideways; along the car they roll until the driver brakes, and a parked car stands on its brake
+        const g = onRoad(o.x, o.z, -0.4) ? 1 : 6; // over the kerb the wheels dig in: it stops at the edge of the road, not among the people on the pavement
+        let vl = slow(o.kx * o.tx + o.kz * o.tz, (o.pk ? 5.4 : o.kt < 0.35 ? 0.8 : 6.5) * g * dt), vs = slow(o.kx * o.tz - o.kz * o.tx, 7.8 * g * dt); const sp = Math.hypot(vl, vs); if (sp > 45) { vl *= 45 / sp; vs *= 45 / sp; } o.kw = clamp(slow(o.kw, 2.6 * g * dt), -6, 6);
+        if (!(vl === vl && vs === vs && o.kw === o.kw)) vl = vs = o.kw = 0; o.kx = vl * o.tx + vs * o.tz; o.kz = vl * o.tz - vs * o.tx; o.x += o.kx * dt; o.z += o.kz * dt; const a = o.kw * dt, ca = Math.cos(a), sa = Math.sin(a), tx = o.tx * ca + o.tz * sa, tz = o.tz * ca - o.tx * sa, l = Math.hypot(tx, tz) || 1; o.tx = tx / l; o.tz = tz / l; o.v = Math.max(0, vl);
+        for (const a of RAD) { const px = o.x + o.tx * a, pz = o.z + o.tz * a, w = C.wall(px, pz, 0.92); if (w && !onRoad(px, pz, 1.2)) { o.x += w[0] * w[2]; o.z += w[1] * w[2]; const vn = o.kx * w[0] + o.kz * w[1]; if (vn < 0) { o.kx -= 1.15 * vn * w[0]; o.kz -= 1.15 * vn * w[1]; o.kw += (o.tz * w[0] - o.tx * w[1]) * a * Math.min(3, -vn) * 0.25; } } } // never into a building
+        if (Math.abs(o.x) > bx) { o.x = clamp(o.x, -bx, bx); o.kx = 0; } if (Math.abs(o.z) > bz) { o.z = clamp(o.z, -bz, bz); o.kz = 0; }
+        shove(o, TR.cars, false); shove(o, PK.near, true);
+        if (o.kx === 0 && o.kz === 0 && o.kw === 0 && o.kt > 0.1) { o.kin = 2; o.v = 0; o.kt = 2.6 + (o.idx % 3) * 0.7; } }
+      else if (o.pk) { if (calm) { o.kin = 0; KIN.splice(i, 1); } } // a parked car stays where it was pushed, until reset()
+      else if ((o.kt -= dt) <= 0) { if (recover(o)) { o.kin = 0; KIN.splice(i, 1); } else { o.kt = 3; if (++o.tries > 4 && Math.hypot(o.x - TR.me.x, o.z - TR.me.z) > 60) { o.on = false; o.wait = 1; } } } }
+  }
+  // the driver of a car that was hit finds the lane again from where it stands, if it stands near enough and more or less along it
+  function recover(o) {
+    const m = TR.me; if (Math.hypot(o.x - m.x, o.z - m.z) < 6.5) return false; const e = nearestEdge(o.x, o.z, o.tx, o.tz, 30); if (!e) return false; let R = null, bd = 30, bi = 0;
+    for (const k of [0, 1]) { const Q = route(e, k, TR.rnd, null), P = Q.P; for (let i = 0; i < P.n - 2 && P.S[i] < e.l + 30; i++) { const d = (P.x[i] - o.x) ** 2 + (P.z[i] - o.z) ** 2; if (d < bd) { bd = d; R = Q; bi = i; } } } if (!R) return false;
+    const p = at(R.P, R.P.S[bi], bi); if (p.tx * o.tx + p.tz * o.tz < 0.25) return false; let a = Math.atan2(o.tx, o.tz) - Math.atan2(p.tx, p.tz); a -= Math.round(a / 6.2832) * 6.2832;
+    o.R = R; R.s = R.P.S[bi]; R.i = p.i; o.ox = o.x - p.x; o.oz = o.z - p.z; o.oa = a; o.ek = 1; o.v = 0; o.jam = 0; o.still = 0; return true;
+  }
+  function unhit() { for (const o of PK.moved) { [o.x, o.z, o.tx, o.tz] = o.home; o.home = null; o.kin = 0; o.wp = o.wr = o.vp = o.vr = 0; const i = KIN.indexOf(o); if (i >= 0) KIN.splice(i, 1); } if (PK.moved.length) PK.dirty = true; PK.moved.length = 0; } // parked cars back in their bays
   function hit(c, sp) {
     let hard = 0; const cp = Math.cos(c.psi), sn = Math.sin(c.psi), push = (nx, nz, d, arm, by, ob) => { // n: away from the obstacle
       c.x += nx * d; c.z += nz * d; let vx = c.vx * cp - c.vy * sn, vz = -c.vx * sn - c.vy * cp; const vn = vx * nx + vz * nz; if (vn < 0) { vx -= 1.1 * vn * nx; vz -= 1.1 * vn * nz; const k = 1 - Math.min(0.25, 0.02 * -vn); vx *= k; vz *= k; c.vx = vx * cp - vz * sn; c.vy = -vx * sn - vz * cp; hard = Math.max(hard, -vn); const side = -nx * sn - nz * cp; c.r = clamp(c.r + side * arm * Math.min(3, -vn) * 0.25, -1.2, 1.2); c.wallT = c.now; c.hitBy = by; c.hitO = ob; } };
     for (const a of [1.25, 0, -1.25]) { const px = c.x + cp * a, pz = c.z - sn * a, w = C.wall(px, pz, 0.92); if (w && !onRoad(px, pz, 1.2)) push(w[0], w[1], w[2], a, 'wall'); }
-    for (const L of [TR.cars, PK.near]) for (const o of L) if (o.on && Math.abs(o.x - c.x) < 7 && Math.abs(o.z - c.z) < 7) for (const a of [1.3, 0, -1.3]) for (const b of [1.35, 0, -1.35]) { const dx = c.x + cp * a - o.x - o.tx * b, dz = c.z - sn * a - o.z - o.tz * b, d = Math.hypot(dx, dz); if (d < 1.8 && d > 0.01) { push(dx / d, dz / d, (1.8 - d) * 0.6, a, 'car', o); o.v *= 0.5; } }
+    const me = PB; me.x = c.x; me.z = c.z; me.kx = c.vx * cp - c.vy * sn; me.kz = -c.vx * sn - c.vy * cp; me.kw = c.r; me.m = sp.m || 1500; me.I = sp.Iz || me.m * 1.9; let got = false;
+    for (const L of [TR.cars, PK.near]) for (const o of L) if (o.on && Math.abs(o.x - me.x) < 7 && Math.abs(o.z - me.z) < 7) for (const a of [1.3, 0, -1.3]) for (const b of [1.35, 0, -1.35]) { const ax = me.x + cp * a, az = me.z - sn * a, bx = o.x + o.tx * b, bz = o.z + o.tz * b, dx = ax - bx, dz = az - bz, d = Math.hypot(dx, dz);
+      if (d < 1.8 && d > 0.01) { wake(o, L === PK.near); const nx = dx / d, nz = dz / d, pen = (1.8 - d) * 0.6, w = o.m / (me.m + o.m), j = impulse(me, o, (ax + bx) / 2, (az + bz) / 2, nx, nz, 0.25); me.x += nx * pen * w; me.z += nz * pen * w; o.x -= nx * pen * (1 - w); o.z -= nz * pen * (1 - w); got = true; if (j > 0) { hard = Math.max(hard, j / me.m); c.wallT = c.now; c.hitBy = 'car'; c.hitO = o; } } }
+    if (got && me.x === me.x && me.z === me.z && me.kx === me.kx && me.kz === me.kz && me.kw === me.kw) { c.x = me.x; c.z = me.z; c.vx = me.kx * cp - me.kz * sn; c.vy = -me.kx * sn - me.kz * cp; c.r = clamp(me.kw, -1.6, 1.6); }
     return hard;
   }
 
@@ -307,8 +355,8 @@
     const na = c.psi - Math.PI / 2, nx = w - 14 * dpr, ny = 14 * dpr; g.save(); g.translate(nx, ny); g.rotate(na); g.fillStyle = '#e9edf3'; g.font = `700 ${10 * dpr}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.beginPath(); g.moveTo(0, -9 * dpr); g.lineTo(4 * dpr, 2 * dpr); g.lineTo(-4 * dpr, 2 * dpr); g.closePath(); g.fill(); g.restore(); }
 
   function open(M) { N = network(M); findZebras(); samples(); return N; } // before the world is built: trees keep off the streets
-  function init(ctx, later) { C = ctx; B = { map: new Map(), t: 0, want: [], job: null }; D.R = null; D.seen = null; MT = null; N.bays = null; PK.grp = null; PK.near = []; surfaces(later); }
-  function tick(dt, c) { if (!C || !B) return; time += dt; const m = TR.me; m.x = c.x; m.z = c.z; m.hx = Math.cos(c.psi); m.hz = -Math.sin(c.psi); m.v = c.vx; traffic(Math.min(dt, 0.1), C.grp); parked(dt, C.grp); }
+  function init(ctx, later) { C = ctx; B = { map: new Map(), t: 0, want: [], job: null }; D.R = null; D.seen = null; MT = null; N.bays = null; PK.grp = null; PK.near = []; PK.moved.length = 0; KIN.length = 0; surfaces(later); }
+  function tick(dt, c) { if (!C || !B) return; time += dt; const m = TR.me; m.x = c.x; m.z = c.z; m.hx = Math.cos(c.psi); m.hz = -Math.sin(c.psi); m.v = c.vx; if (KIN.length) kinStep(Math.min(dt, 0.05)); traffic(Math.min(dt, 0.1), C.grp); parked(dt, C.grp); }
   function update(dt, c, show) { if (!C || !B) return; tick(dt, c); D.show = show; dress(dt); }
-  window.TGPRoam = { open, init, update, tick, gap, onRoad: (x, z, m) => { if (N && C) return onRoad(x, z, m); return false; }, near: (x, z, m) => near(N, x, z).some(s => off(s, x, z)[0] < s.r.hw + m), street, drive, spot, hit, drawMap, light, route, line, band, bays, parked: PK, get net() { return N; }, get blocks() { return B; }, traffic: TR, D, reset() { D.R = null; D.stuck = 0; D.delta = 0; }, get time() { return time; } };
+  window.TGPRoam = { open, init, update, tick, gap, onRoad: (x, z, m) => { if (N && C) return onRoad(x, z, m); return false; }, near: (x, z, m) => near(N, x, z).some(s => off(s, x, z)[0] < s.r.hw + m), street, drive, spot, hit, drawMap, light, route, line, band, bays, parked: PK, get net() { return N; }, get blocks() { return B; }, traffic: TR, D, kin: KIN, body: PB, reset() { D.R = null; D.stuck = 0; D.delta = 0; unhit(); }, get time() { return time; } };
 })();
