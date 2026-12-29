@@ -180,7 +180,7 @@
           if (window.TGPRider && r() < RIDE.flow * (outer ? 1 : 0.25)) for (let q = 1 + Math.floor(r() * 2.4); q > 0 && s > 6; q--) { l.cars.push(Object.assign(moto(r, Math.min(right, 0.2 + r() * 1.4)), { s, v: 8, v0: 8.5 + r() * 3.5 })); s -= 3.4 + r() * 6; } } if (l.cars.length) lanes.push(l); } }
     return { lanes, used };
   }
-  const RIDE = { flow: 0.65, wait: 0.66 }; // scooters: chance of some behind each car, and of some in front at a side street's line. A guess fitted to the number seen in 66 street photos
+  const RIDE = { flow: 0.8, wait: 0.8 }; // scooters: chance of some behind each car, and of some in front at a side street's line. A guess fitted to the number seen in 66 street photos
   function placeCars(c) {
     const { W, edge, onDeck, near } = c, r = rng(W.n + 77), lanes = [], cars = [], ends = [], flowing = flow(c, r);
     for (const R of W.M.roads) { if (R.lay || !(R.w >= 5) || R.c > 5 || flowing.used.has(R)) continue; const D = []; // densify
