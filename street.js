@@ -23,11 +23,13 @@ float sH(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float sN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(sH(i), sH(i + vec2(1.0, 0.0)), f.x), mix(sH(i + vec2(0.0, 1.0)), sH(i + vec2(1.0, 1.0)), f.x), f.y); }
 // the last word on a front's colour (before the calibration): greyer and a touch cooler, as soot and a white sky leave the
 // fronts in the street photos, and the darks pulled down (window reveals, glass, stains) while light walls keep their value
-vec3 bTone(vec3 c){ float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = mix(vec3(l), c, 0.80) * vec3(0.97, 1.0, 1.05); return c * (0.76 + 0.48 * smoothstep(0.03, 0.55, l)); }
+// (a strongly coloured wall - red brick, red tile - keeps most of its colour and its darks; the gain stays within 0.79..1.10 and the result within 0..1)
+vec3 bTone(vec3 c){ float l = dot(c, vec3(0.2126, 0.7152, 0.0722)), mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b)), sat = smoothstep(0.30, 0.70, (mx - mn) / max(mx, 0.001));
+  c = mix(vec3(l), c, 0.80 + 0.15 * sat) * mix(vec3(0.97, 1.0, 1.05), vec3(1.0), sat); return clamp(c * (0.79 + 0.09 * sat + (0.31 - 0.09 * sat) * smoothstep(0.03, 0.55, l)), 0.0, 1.0); }
 // rain and soot on a wall, 1 = clean. p: metres along and up; old: 0..1
 float wear(vec2 p, float old){ float big = sN(p * vec2(0.35, 0.22)), run = sN(vec2(p.x * 2.6, p.y * 0.14)), thin = sN(vec2(p.x * 9.0 + 3.0 * sN(p * 0.7), p.y * 0.32)), far = smoothstep(0.02, 0.12, fwidth(p.x));
   float streak = smoothstep(0.52, 0.95, run * 0.6 + thin * 0.4) * (0.4 + 0.6 * big);
-  return 1.0 - (0.08 + 0.22 * old) * (0.55 * run + 0.45 * big) - (0.14 + 0.50 * old) * streak * (1.0 - 0.5 * far) - 0.09 * sN(p * vec2(2.1, 1.4)); }
+  return max(0.32, 1.0 - (0.08 + 0.22 * old) * (0.55 * run + 0.45 * big) - (0.14 + 0.50 * old) * streak * (1.0 - 0.5 * far) - 0.09 * sN(p * vec2(2.1, 1.4))); }
 // a drain pipe every so many metres: x < 0 beside it (shadow), x > 0 on it
 vec2 pipe(vec2 p, float old){ float c = floor(p.x / 7.3), h = sH(vec2(c, 17.0)), x = p.x - (c + 0.2 + 0.6 * h) * 7.3, on = step(1.0 - 0.75 * old, sH(vec2(c, 5.0))), w = max(0.055, fwidth(p.x) * 0.7);
   return on * vec2(1.0 - smoothstep(w * 0.8, w * 1.2, abs(x)), (1.0 - smoothstep(0.0, 0.16, x - w)) * step(w, x)); }
@@ -40,10 +42,10 @@ float joints(vec2 p, vec2 sz, float s, float j){ vec2 q = p / sz; q.x += s * flo
   else if (k == 3.0) { ln = joints(wp, vec2(0.9, 0.6), 0.0, 0.006); vary = 0.06; } else if (k == 5.0) { ln = joints(wp, vec2(0.24, 0.075), 0.5, 0.007); vary = 0.22; } else if (k == 6.0) { ln = joints(wp, vec2(0.76, 60.0), 0.0, 0.02); }
   float old = vKind.z / 3.0, big = sN(wp * vec2(0.35, 0.22)), run = sN(vec2(wp.x * 2.6, wp.y * 0.14)), fine = sN(wp * vec2(9.0, 7.0));
   float unit = k == 1.0 || k == 5.0 ? sH(floor(vec2(wp.x / 0.235, wp.y / 0.068))) - 0.5 : 0.0; unit *= 1.0 - smoothstep(0.15, 0.5, fwidth(wp.x) / 0.235);
-  float grime = wear(wp, old) - 0.10 * fine * (k == 0.0 || k == 4.0 ? 1.0 : 0.4); vec2 pp = abs(vTn.x) > 0.999 && abs(vTn.y) < 0.001 && vKind.w > 0.5 ? vec2(0.0) : pipe(wp, old);
+  float grime = max(0.28, wear(wp, old) - 0.10 * fine * (k == 0.0 || k == 4.0 ? 1.0 : 0.4)); vec2 pp = abs(vTn.x) > 0.999 && abs(vTn.y) < 0.001 && vKind.w > 0.5 ? vec2(0.0) : pipe(wp, old);
   vec3 wc = vWall.rgb * (1.0 + unit * vary) * grime * (1.0 - ln * (k == 5.0 ? -0.25 : 0.28)); float m = cellM.r; wc = mix(wc * (1.0 - 0.45 * pp.y), vec3(0.42, 0.41, 0.39) * grime, pp.x);
   float pane = sH(floor(wp / vec2(1.3, 3.2)) + 7.0); // glass: darker than its picture and not two panes alike (the sky comes back as a reflection)
-  diffuseColor.rgb *= uCal * bTone(mix(wc * (1.0 - 0.70 * cellM.b * (1.0 - m)), cellT.rgb * (0.93 + 0.1 * big) * (1.0 - cellM.g * (0.22 + 0.34 * pane)), m)) * vWall.a * (0.45 + 0.55 * vWall.a); sGlass = cellM.g * m; sRough = 0.86 + 0.28 * (big - 0.5) - 0.10 * (1.0 - grime); }`;
+  diffuseColor.rgb *= uCal * bTone(mix(wc * (1.0 - 0.76 * cellM.b * (1.0 - m)), cellT.rgb * (0.93 + 0.1 * big) * (1.0 - cellM.g * (0.22 + 0.34 * pane)), m)) * vWall.a * (0.45 + 0.55 * vWall.a); sGlass = cellM.g * m; sRough = 1.0 + 0.30 * (big - 0.5) + 0.14 * (1.0 - grime); }`;
 
   function cellMaterial() {
     const m = new T.MeshStandardMaterial({ map: A.tex.cells, roughness: 0.86, metalness: 0, envMapIntensity: 0.9, side: T.DoubleSide }); m.name = 'street_cells';
@@ -51,7 +53,7 @@ float joints(vec2 p, vec2 sz, float s, float j){ vec2 q = p / sz; q.x += s * flo
       Object.assign(sh.uniforms, { tMask: U.tMask, uNight: U.night, uCal: U.cal, uWet: U.wet });
       sh.vertexShader = VERT_HEAD + sh.vertexShader.replace('#include <begin_vertex>', VERT_BODY);
       sh.fragmentShader = FRAG_HEAD + sh.fragmentShader.replace('#include <map_fragment>', FRAG_MAP)
-        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(roughness * sRough, 0.12, sGlass);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = mix(metalness, 0.3, sGlass);')
+        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(clamp(roughness * sRough, 0.0, 1.0), 0.12, sGlass);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = mix(metalness, 0.3, sGlass);')
         .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += uNight * step(0.5, vKind.y) * sGlass * vec3(1.0, 0.78, 0.5) * (0.25 + 1.4 * dot(cellT.rgb, vec3(0.3333)));');
     };
     return m;
@@ -70,9 +72,9 @@ vec4 pickT(sampler2D t, vec4 r, vec2 q, vec2 gx, vec2 gy){ vec2 s = r.zw - r.xy;
   if (kd < 4.5) { bool own = kd == 0.0 || kd == 3.0; float g = floor(min((own ? rc : rb) * 4.0, 3.99)); int v = int(min((own ? rr : fract(rb * 4.0)) * 4.0, 3.99)); vec4 set = uSet[int(kd * 4.0 + g + 0.5)]; int id = int(set[v] + 0.5);
     if (id > 0) { vec4 r = uCells[id - 1]; cellT = sRGBToLinear(pickT(map, r, q, gx, gy)); cellM = pickT(tMask, r, q, gx, gy); } sLit = step(0.6, sH(cb + sd * 0.37)); }
   else if (kd < 5.5 && vB.y > -1.0) { cellT = sRGBToLinear(pickT(tShops, uShop[int(min(rr * float(NSHOP), float(NSHOP) - 0.5))], q, gx, gy)); cellM.r = 1.0; }
-  vec2 wp = vec2(dot(vWp.xz, vTn), vWp.y); float old = 0.35 + 0.6 * rb, big = sN(wp * vec2(0.35, 0.22)), run = sN(vec2(wp.x * 2.6, wp.y * 0.14)), grime = wear(wp, old) - 0.04 * sN(wp * vec2(9.0, 7.0)), m = cellM.r; vec2 pp = kd < 4.5 && (kd == 0.0 || kd == 3.0) ? pipe(wp, old) : vec2(0.0); vec3 wb = mix(vBack * (1.0 - 0.45 * pp.y), vec3(0.42, 0.41, 0.39), pp.x);
+  vec2 wp = vec2(dot(vWp.xz, vTn), vWp.y); float old = 0.35 + 0.6 * rb, big = sN(wp * vec2(0.35, 0.22)), run = sN(vec2(wp.x * 2.6, wp.y * 0.14)), grime = max(0.28, wear(wp, old) - 0.04 * sN(wp * vec2(9.0, 7.0))), m = cellM.r; vec2 pp = kd < 4.5 && (kd == 0.0 || kd == 3.0) ? pipe(wp, old) : vec2(0.0); vec3 wb = mix(vBack * (1.0 - 0.45 * pp.y), vec3(0.42, 0.41, 0.39), pp.x);
   if (kd < 4.5) { float fy = fwidth(vB.y); wb *= 1.0 - 0.15 * (1.0 - smoothstep(0.025, 0.04 + fy, min(q.y, 1.0 - q.y))) * (1.0 - smoothstep(0.12, 0.35, fy)); } // the floor slabs show as a dirty joint at every storey
-  diffuseColor.rgb *= uCal * bTone(mix(wb * grime * (1.0 - 0.70 * cellM.b * (1.0 - m)), cellT.rgb * (0.93 + 0.1 * big) * (1.0 - cellM.g * (0.22 + 0.34 * rr)), m)) * vAo * (0.45 + 0.55 * vAo); sGlass = cellM.g * m; }`;
+  diffuseColor.rgb *= uCal * bTone(mix(wb * grime * (1.0 - 0.76 * cellM.b * (1.0 - m)), cellT.rgb * (0.93 + 0.1 * big) * (1.0 - cellM.g * (0.22 + 0.34 * rr)), m)) * vAo * (0.45 + 0.55 * vAo); sGlass = cellM.g * m; }`;
   function backMaterial() {
     const m = new T.MeshStandardMaterial({ map: A.tex.cells, roughness: 0.88, metalness: 0, envMapIntensity: 0.9 }); m.name = 'street_back';
     const names = {}, rects = [], shops = [], V4 = r => new T.Vector4(...r); for (const k in A.cells) for (const c of A.cells[k]) { rects.push(V4(c.uv)); names[c.n] = rects.length; }
