@@ -728,7 +728,7 @@
 		},
 		{
 			"componentType":5126,
-			"count":6596,
+			"count":6608,
 			"max":[
 				-2062,
 				49.677581787109375,
@@ -743,28 +743,28 @@
 		},
 		{
 			"componentType":5126,
-			"count":6596,
+			"count":6608,
 			"type":"VEC3"
 		},
 		{
 			"componentType":5126,
-			"count":6596,
+			"count":6608,
 			"type":"VEC2"
 		},
 		{
 			"componentType":5126,
-			"count":6596,
+			"count":6608,
 			"type":"VEC2"
 		},
 		{
 			"componentType":5123,
-			"count":6596,
+			"count":6608,
 			"normalized":true,
 			"type":"VEC4"
 		},
 		{
 			"componentType":5123,
-			"count":9894,
+			"count":9912,
 			"type":"SCALAR"
 		},
 		{
@@ -873,18 +873,18 @@
 		},
 		{
 			"buffer":0,
-			"byteLength":59039,
+			"byteLength":59210,
 			"byteOffset":25684
 		},
 		{
 			"buffer":0,
 			"byteLength":12816,
-			"byteOffset":84724
+			"byteOffset":84896
 		},
 		{
 			"buffer":0,
 			"byteLength":116952,
-			"byteOffset":97540
+			"byteOffset":97712
 		}
 	],
 	"samplers":[
@@ -895,7 +895,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":214492,
+			"byteLength":214664,
 			"uri":"t_0_3.bin"
 		}
 	]

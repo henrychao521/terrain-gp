@@ -35,6 +35,8 @@ F1 風格的瀏覽器賽車，場景是臺北市：市區環線賽道，或開�
 - 招牌與一樓（2026-12-28）：照片裡讀到的招牌之外，沒有讀到招牌的店面由 `street.js` 補上通用行業名（牛肉麵、五金行、補習班……，`tools/streetview/shop_signs.py`），**這些是推測，不是該處真實商家**；看不清楚的店面，店種也是推測。騎樓下的店面較暗、門口有箱子貨物。
   沿街成排的機車由 `parking.js` 依停車格圖資擺放（模型在 `kerb.js`），`tools/test/clutter_check.py` 確認賽道旁人行道上的機車不在車道或建物內，其餘由 `parked_check.py` 在漫步模式檢查。新增的老街店面圖為 AI 生成（Google Gemini 圖像模型，經 Antigravity），提示詞 `tools/streetview/cells/jobs_shops2.json`。
 - 萬華外牆（2026-12-29）：萬華車站兩棟大樓依 2021、2024 年街景照片改成淺灰石板、直條窗與玻璃基座（`tools/streetview/wall_fixes.py`，在 `walls.py` 之後執行）；全部老公寓的窗、鐵窗與陽台加上遮雨棚，冷氣改成有風扇的室外機。**哪一戶有遮雨棚、冷氣是推測**，依屋齡機率決定。
+- 騎樓（2026-12-29）：有沒有騎樓改以街景照片的判讀為準，逐面牆決定（`data/street_facts/arcades.json`，由 `tools/streetview/arcades.py` 產生；人工複查的例外在 `tools/streetview/arcade_review.json`）。照片看不清楚的維持原樣。
+  店面線由 `tools/blender/arcade.py` 計算，深度 3 m，放不下改 2.4 m；**深度是統一值，不是該棟實測**。輪廓太窄、照片正面比樓房輪廓後退 2.5 m 以上、或樓高不到 7 m 的沒有做。
 - 試玩後修正（2026-12-29）：
   - 機車、行人、招牌與路燈不再陷進人行道（人行道鋪面比地形高 0.17 公尺，擺放時改用看得到的地面高度 `Gq`／`Gr`）。檢查：`python3 tools/test/ground_check.py`。少數站在鋪面邊緣的物件仍有約 0.17 公尺的落差。
   - 漫步模式的車被撞會動：依質量交換動量、偏心會轉向、輪胎摩擦減速，不會穿進建物；行駛中的車停幾秒後回到車道，回不去的留在原地。賽道模式在 Rapier 沒載入時也有同樣反應。檢查：`python3 tools/test/npc_hit_check.py 0`。
