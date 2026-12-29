@@ -341,9 +341,10 @@ function finishCity(M) {
 function loadTaipei() {
   if (CITY.taipei) return Promise.resolve(CITY.taipei);
   const get = u => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
-  return Promise.all([get('data/taipei.json'), get('data/taipei_osm.json').catch(() => null), get('models/taipei/tiles.json').catch(() => null), loadProps(), loadTreeAtlas(), get('data/skyline.json').catch(() => null), loadPacks(), get('models/taipei/footprints.json').catch(() => null), get('data/street_facts/xsec.json').catch(() => null), get('data/street_facts/canopy.json').catch(() => null)]).then(([d, o, tl, , , sky, packs, fp, xsec, canopy]) => {
+  return Promise.all([get('data/taipei.json'), get('data/taipei_osm.json').catch(() => null), get('models/taipei/tiles.json').catch(() => null), loadProps(), loadTreeAtlas(), get('data/skyline.json').catch(() => null), loadPacks(), get('models/taipei/footprints.json').catch(() => null), get('data/street_facts/xsec.json').catch(() => null), get('data/street_facts/canopy.json').catch(() => null), get('data/street_facts/footbridges.json').catch(() => null)]).then(([d, o, tl, , , sky, packs, fp, xsec, canopy, foot]) => {
     if (o && canopy) { const cr = new Map(canopy.crown.map(c => [c[0] + ',' + c[1], c])); // crowns measured in the street photos, and trees the survey does not list
       o.trees = o.trees.map(t => { const c = cr.get(t[0] + ',' + t[1]); return c ? [t[0], t[1], t[2], t[3] || 0, c[2], c[3]] : t; }).concat(canopy.add.map(a => [a[0], a[1], 0, a[2], a[3], a[4]])); }
+    if (o && foot && foot.trees) o.trees = o.trees.concat(foot.trees.map(a => [a[0], a[1], 0, a[2], a[3], a[4]])); // the row in front of the roofed walkway, as the photos show it
     if (NEW_TREES && PROPS) Object.assign(PROPS, NEW_TREES);
     const sx = d.nx * d.d, sz = d.ny * d.d, cell = 10, nx = sx / cell + 1, nz = sz / cell + 1;
     const zr = atob(d.z), mr = atob(d.mask), dz = new Float32Array(d.nx * d.ny), dm = new Uint8Array(d.nx * d.ny);
@@ -383,7 +384,7 @@ function loadTaipei() {
     // Blender-built scenery tiles replace the generated buildings and landmarks inside their bounds
     const tiles = tl && window.THREE.GLTFLoader ? tl.tiles.map(t => ({ file: 'models/taipei/' + t.file, x0: t.x0 - sx / 2, x1: t.x1 - sx / 2, z0: sz / 2 - t.y1, z1: sz / 2 - t.y0 })) : [];
     addPackTracks(packs);
-    return (CITY.taipei = finishCity({ kind: 'city', id: 'taipei', name: d.name, sx, sz, nx, nz, raw, mask, base: 0, water: 0.35, roads, blds, env, tiles, xsec, skyline: sky, credits: d.credits + (o ? '；' + o.credits : '') + (sky ? '；' + sky.note : '') }));
+    return (CITY.taipei = finishCity({ kind: 'city', id: 'taipei', name: d.name, sx, sz, nx, nz, raw, mask, base: 0, water: 0.35, roads, blds, env, tiles, xsec, foot, skyline: sky, credits: d.credits + (o ? '；' + o.credits : '') + (sky ? '；' + sky.note : '') }));
   });
 }
 // lat/lon → metres east (x) / south (z) of (lat0, lon0): local equirectangular with WGS84 metres per degree at lat0
@@ -2306,9 +2307,10 @@ function buildMeshes() {
       if (gridSample(D, x, z) < gridSample(HWg, x, z) + 1.4) { const q = kerb(x, z); if (!q || !free(q[0], q[1]) || gridSample(D, q[0], q[1]) < gridSample(HWg, q[0], q[1]) + 1.3) continue; [x, z] = q; } // keep the carriageway and barrier line clear
       if (W.roam && TGPRoam.near(x, z, 0.35)) continue; (pk ? park : street).push([x, z, h / 9, kind, r]); // surveyed height; the stand-in card is 8.5 m at scale 1
     }
-    // street-tree volume from the photos (work/calib masks): real kerb trees are pruned high and narrow, the canopy starting
-    // above the traffic; the models' crowns are low and wide. Street trees only, parks keep their natural shape.
-    const TSH = NEW_TREES ? { w: 1.0, h: 1.08 } : { w: 0.8, h: 1.12 };
+    // street trees against the photos: the crowns carved from the photos (canopy.json) come out too small, the carving only keeps
+    // what every photo agrees on. Likeness score of the 66 photo pairs by (w, h): (1, 1.08) 44.6, (1.1, 1.25) 46.1, (1.2, 1.4) 46.3,
+    // (1.3, 1.4) 46.0, (1.2, 1.55) 45.5, (1.45, 1.75) 42.1 (2026-12-29). Street trees only, parks keep their natural shape.
+    const TSH = NEW_TREES ? { w: 1.2, h: 1.4 } : { w: 0.8, h: 1.12 };
     const MODEL = ['tree_camphor', 'tree_banyan', 'tree_luan', 'tree_palm', 'tree_tall'], NATIVE_H = [9.5, 8.5, 9.0, 9.8, 10.5], NATIVE_R = [4.9, 5.3, 4.3, 3, 3.9], wide = (r, s, kind, w) => r && kind !== 3 ? clamp(0.92 * r * NATIVE_H[kind] / (s * 9 * NATIVE_R[kind]), 0.5, 1.7) : w; // crown as measured, else the model's own
     const placeCards = (spots, shape = null) => { // side views of the same models on crossed cards; the near range swaps in the models
       const cnt = spots.length; if (!cnt) return;
@@ -2334,6 +2336,7 @@ function buildMeshes() {
       q4.identity();
     }
     taipeiScenery(grp);
+    if (window.TGPFootbridge && W.M.foot) TGPFootbridge.build({ grp, data: W.M.foot, sx: W.sx, sz: W.sz, H: Hq, blocked: (x, z) => !clutterFree(x, z, 0.3) });
     if (W.M.occ && W.M.env) buildClutter(grp, street); // C: clutter at the crossings
     if (W.M.occ && W.M.env && window.TGPLife) TGPLife.build({ noCars: W.roam, W, grp, spots: CLUTTER.spots, free: clutterFree, onDeck, edge: (x, z) => Math.abs(x) > W.sx / 2 - 5 || Math.abs(z) > W.sz / 2 - 5 ? -99 : gridSample(W.dist, x, z) - gridSample(W.hwGrid, x, z), H: Hq, coarse: COARSE || qLevel === 'low' }); // people and side-street cars
     if (W.M.skyline) skylineImpostors(grp, W.M.skyline);
