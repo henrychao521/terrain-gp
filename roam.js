@@ -202,6 +202,7 @@
       if (o.v > 0 && squeeze(o, x0, z0, tx0, tz0)) { R.s = s0; o.x = x0; o.z = z0; o.tx = tx0; o.tz = tz0; o.ek = e0; o.v = 0; o.stop = true; o.jam += dt * 0.5; }
       if (Math.hypot(o.x - m.x, o.z - m.z) > FAR) { o.on = false; o.wait = r(); }
     }
+    if (TR.R && !TR.fall && !(C.W.later || []).length) TR.fall = TGPRider.loadFalls(); // not while the start is still at work
     if (window.TGPRider) riders(dt, FAR); const S = TR.set, c = camAt(); S.begin(); for (const o of TR.cars) if (o.on) { ps.set(o.x, C.H(o.x, o.z) + 0.05, o.z); q4.setFromAxisAngle(UP, Math.atan2(o.tx, o.tz)); if (o.wp || o.wr) tilt(o); S.put(o.type, ps.x, ps.y, ps.z, q4, o.col, o.stop ? 1 : 0, Math.hypot(o.x - c.x, o.z - c.z)); } S.end();
   }
   const WIDE = { truck: 0.95, bus: 1.22 };
@@ -516,7 +517,7 @@
         const uv = h.n && N.sign.uv.get(h.n); if (uv) { const sx = h.x + lx * (h.w * 0.3 + 0.9) - h.tx * 0.12, sz = h.z + lz * (h.w * 0.3 + 0.9) - h.tz * 0.12, p = (a, b) => [sx + lx * a, y + 6.45 + b, sz + lz * a]; quad(Q, [p(1.2, -0.3), p(-1.2, -0.3), p(1.2, 0.3), p(-1.2, 0.3)], null, [[uv[0], uv[3]], [uv[2], uv[3]], [uv[0], uv[1]], [uv[2], uv[1]]]); const e = 0.03, b = (a, c) => { const v = p(a, c); return [v[0] + h.tx * e, v[1], v[2] + h.tz * e]; }; quad(Q, [b(-1.2, -0.3), b(1.2, -0.3), b(-1.2, 0.3), b(1.2, 0.3)], null, [[uv[0], uv[3]], [uv[2], uv[3]], [uv[0], uv[1]], [uv[2], uv[1]]]); } }); // the name reads the right way round from behind as well
       for (const p of C.props && C.props.signal_head || [{ g: kit.box, m: M.head }]) { const im = new T.InstancedMesh(p.g, p.m, n); hs.forEach((m, i) => im.setMatrixAt(i, m)); im.castShadow = true; G.add(C.bound(im)); im.userData.keep = true; }
       for (const im of [pole, arm]) { im.castShadow = true; im.userData.keep = true; G.add(C.bound(im)); } lamp.userData.keep = true; G.add(C.bound(lamp)); made(Q, M.sign, G); o.heads = { H, lamp, was: new Int8Array(n).fill(-1) };
-    }, () => { if (window.TGPFurniture) o.furn = TGPFurniture.block(k, G, o.heads); // shelters, cabinets, signs, docks on them
+    }, () => { o.furn = null; // shelters, cabinets, signs, docks on them: furnish()
       o.folk = () => { // people on the pavements, once what stands there and the figures are known (dress)
       const w = { x: [], z: [], lx: [], lz: [], hwL: [], hwR: [], ds: STEP, medL: null, medR: null }, okL = [], okR = []; runs.forEach((run, ri) => { if (run.r.c > 3) return; for (let i = run.a; i <= run.e; i++) { const e = i === run.e, q = i - run.a; w.x.push(S.x[i]); w.z.push(S.z[i]); w.lx.push(S.tz[i]); w.lz.push(-S.tx[i]); w.hwL.push(run.r.hw); w.hwR.push(run.r.hw); okL.push(!e && walkOk[ri][1] && walkOk[ri][1][q] ? 1 : 0); okR.push(!e && walkOk[ri][-1] && walkOk[ri][-1][q] ? 1 : 0); } });
       w.n = w.x.length; if (w.n < 4) return; o.people = TGPLife.place({ W: w, spots: o.furn || [], free: (x, z, m) => C.free(x, z, m), onDeck: () => false, offs: [1.7, 2.3], can: (k, sd) => (sd > 0 ? okL : okR)[k], den: 0.55, seed: k }); for (const p of o.people) { p.g = 0.17; p.gt = Infinity; } /* they stand and walk on these pavements only (life.js) */ };
@@ -526,6 +527,8 @@
   function nearAll(x, z, R) { const s = new Set(); for (let a = -R; a <= R; a += CS) for (let b = -R; b <= R; b += CS) for (const q of near(N, x + a, z + b)) s.add(q); return s; }
   let KIT = null; function sigKit() { if (KIT) return KIT; const pole = new T.CylinderGeometry(0.13, 0.16, 6.2, 8); pole.translate(0, 3.1, 0); const arm = new T.CylinderGeometry(0.08, 0.1, 1, 6); arm.rotateZ(Math.PI / 2); arm.translate(0.5, 0, 0); return KIT = { pole, arm, box: new T.BoxGeometry(1.25, 0.42, 0.32), lamp: new T.CircleGeometry(0.14, 12) }; }
   const RED = lin(0xff2a1c), YEL = lin(0xffb21a), GRN = lin(0x2cff86), DIM = [lin(0x3a0f0f), lin(0x35280a), lin(0x0c3018)];
+  // what stands on the pavements of the first dressed block that has none yet, as many jobs as it takes; null when there is none, or before the furniture of the circuit is done
+  function furnish() { if (window.TGPFurniture) for (const o of B.map.values()) if (o.done && !o.furn) { const it = TGPFurniture.block(o.k, o.G, o.heads), jobs = []; if (!it) return null; const go = () => { const r = it.next(); if (r.done) o.furn = r.value; else jobs.unshift(go); }; jobs.push(go); return { o, jobs }; } return null; }
   function dress(dt) {
     const m = TR.me, R = C.coarse ? 300 : 460; if ((B.t -= dt) <= 0) { B.t = 0.4; const a = Math.floor(m.x / BLOCK), b = Math.floor(m.z / BLOCK), q = Math.ceil(R / BLOCK), want = []; const dist = (i, j) => Math.hypot(Math.max(i * BLOCK - m.x, 0, m.x - (i + 1) * BLOCK), Math.max(j * BLOCK - m.z, 0, m.z - (j + 1) * BLOCK));
       for (let i = a - q; i <= a + q; i++) for (let j = b - q; j <= b + q; j++) { const k = key(i + 2048, j + 2048), d = dist(i, j); if (d < R && !B.map.has(k) && samples().runs.has(k)) want.push([d - ((i + 0.5) * BLOCK - m.x) * m.hx * 0.2 - ((j + 0.5) * BLOCK - m.z) * m.hz * 0.2, k]); } want.sort((x, y) => x[0] - y[0]); B.want = want.map(x => x[1]);
@@ -534,7 +537,7 @@
       if (window.TGPLife) { const l = []; for (const o of B.map.values()) if (o.people) l.push(...o.people); TGPLife.extra(l); }
       for (const o of B.map.values()) if (o.heads) { const h = o.heads; let ch = false; h.H.forEach((q2, i) => { const s = light(q2.j, q2.tx, q2.tz); if (s === h.was[i]) return; h.was[i] = s; ch = true; [RED, YEL, GRN].forEach((c, z) => h.lamp.setColorAt(i * 3 + z, 2 - z === (s === 0 ? 2 : s === 1 ? 1 : 0) ? c : DIM[z])); }); if (ch) h.lamp.instanceColor.needsUpdate = true; } }
     if (N.M.park && window.TGPPark && !TGPPark.ready(C.grp) && (B.hold = (B.hold || 0) + dt) < 10) return; // the blocks draw the lines of the scooter spaces: those are laid out first
-    const t0 = performance.now(), ms = B.map.size < 6 ? 30 : C.coarse ? 3 : 5; while (performance.now() - t0 < ms) { if (!B.job) { const k = (B.want || []).find(x => !B.map.has(x)); if (k === undefined) break; B.job = block(k); B.map.set(k, B.job.o); } B.job.jobs.shift()(); if (!B.job.jobs.length) { B.job.o.done = true; C.grp.add(B.job.o.G); B.job = null; } }
+    const t0 = performance.now(), ms = B.map.size < 6 ? 30 : C.coarse ? 3 : 5; while (performance.now() - t0 < ms) { if (!B.job && !(B.job = furnish())) { const k = (B.want || []).find(x => !B.map.has(x)); if (k === undefined) break; B.job = block(k); B.map.set(k, B.job.o); } B.job.jobs.shift()(); if (!B.job.jobs.length) { if (!B.job.o.done) { B.job.o.done = true; C.grp.add(B.job.o.G); } B.job = null; } }
   }
 
   /* ================= map of the streets around the car ================= */
