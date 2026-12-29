@@ -4513,7 +4513,7 @@ function czApply(on) {
   if (W.n) { buildProfile(); analyzeCorners(); if (W.lineMesh) W.lineMesh.visible = !on && !W.roam && setup.lineGuide !== false; for (const e of W.edgeLines || []) e.material.opacity = on ? 0.3 : 0.95; if (PHYS.R && was !== key) physWorld(); }
 }
 function czAuto(b, quiet) {
-  CZ.auto = b; CZ.wantAuto = b; TGPCruise.reset(); if (W.roam) TGPRoam.reset(); ROAM.wait = false; if (!quiet) { banner(b ? '自動巡航' : '手動駕駛', 'info'); savePrefs(); }
+  CZ.auto = b; CZ.wantAuto = b; TGPCruise.reset(); if (W.roam) TGPRoam.reset(true); ROAM.wait = false; if (!quiet) { banner(b ? '自動巡航' : '手動駕駛', 'info'); savePrefs(); }
   document.body.classList.toggle('cz-auto', b); czUi();
 }
 function czLimit(d) { CZ.lim = clamp(CZ.lim + d, 20, 90); czUi(); savePrefs(); }
