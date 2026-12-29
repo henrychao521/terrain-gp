@@ -840,8 +840,9 @@ function Gq(x, z) {
   const h = Hq(x, z), L = W.real && W.walk; if (!L || !W.dist) return h;
   if (gridSample(W.dist, x, z) > 30) return h; // not within reach of a kerb
   const k = nearestSample(x, z, 32); if (k < 0) return h;
-  const n = W.n, dx = x - W.x[k], dz = z - W.z[k], lat = dx * W.lx[k] + dz * W.lz[k], r = dx * -W.lz[k] + dz * W.lx[k] >= 0 ? k : (k - 1 + n) % n, S = L[lat > 0 ? 0 : 1], t = Math.abs(lat) - (lat > 0 ? W.hwL[k] : W.hwR[k]);
-  return S && S.y.length === n && S.y[r] && t >= 0.05 && t <= S.w[r] - 0.1 ? h + S.y[r] - TGPGround.dropAt(S.dr[r], t) : h; // at the very edge it stays down: a foot in the paving shows less than one in the air
+  const n = W.n, dx = x - W.x[k], dz = z - W.z[k], lat = dx * W.lx[k] + dz * W.lz[k], r = dx * -W.lz[k] + dz * W.lx[k] >= 0 ? k : (k - 1 + n) % n, q = (r + 1) % n, S = L[lat > 0 ? 0 : 1], t = Math.abs(lat) - (lat > 0 ? W.hwL[k] : W.hwR[k]);
+  if (!(S && S.y.length === n && S.y[r] && t >= 0.05 && t <= S.w[r] - 0.1)) return h; if (!S.dr[r] && !S.dr[q]) return h + S.y[r];
+  const a = Math.max(0, (x - W.x[r]) * -W.lz[r] + (z - W.z[r]) * W.lx[r]), b = Math.max(0, (W.x[q] - x) * -W.lz[q] + (W.z[q] - z) * W.lx[q]); return h + S.y[r] - TGPGround.dropIn(S.dr[r], S.dr[q], a / (a + b || 1), t); // at the very edge it stays down: a foot in the paving shows less than one in the air
 }
 // the same for a thing with a base of radius r (a standing sign, a crate, a pair of feet): it rests on the highest surface its base reaches, so one that straddles the outer edge of the paving stands on the paving
 function Gr(x, z, r) { return Math.max(Gq(x, z), Gq(x + r, z), Gq(x - r, z), Gq(x, z + r), Gq(x, z - r)); }
@@ -1004,10 +1005,20 @@ function previewStep(dt) {
 $('#pvSkip').onclick = () => endPreview();
 for (const id of ['#tod', '#weather']) $(id).addEventListener('change', () => { ATMO.tod = $('#tod').value; ATMO.rain = $('#weather').value === 'rain'; ATMO.cloud = $('#weather').value === 'overcast'; applyAtmo(); savePrefs(); });
 $('#photoFacades').addEventListener('change', () => { setup.photoFacades = $('#photoFacades').checked; savePrefs();
-  if (!setup.photoFacades) { for (const m of FACADE.mats) { if (m.map) m.map.dispose(); m.map = null; } FACADE.grp && FACADE.grp.children.filter(o => FACADE.mats.includes(o.material)).forEach(o => { FACADE.grp.remove(o); o.geometry.dispose(); }); FACADE.mats = []; FACADE.n = 0; FACADE.gen = (FACADE.gen || 0) + 1; const hc = $('#hudCredit'); hc.textContent = hc.textContent.replace(' · 外牆照片：Mapillary 貢獻者（CC BY-SA 4.0）', ''); }
+  if (!setup.photoFacades) { for (const m of FACADE.mats) { if (m.map) m.map.dispose(); m.map = null; } FACADE.grp && FACADE.grp.children.filter(o => FACADE.mats.includes(o.material)).forEach(o => { FACADE.grp.remove(o); o.geometry.dispose(); }); FACADE.mats = []; FACADE.n = 0; FACADE.gen = (FACADE.gen || 0) + 1; }
   else if (W.real && W.group) FACADE.promise = loadFacadePhotos(W.group); });
 $('#lineGuide').addEventListener('change', () => { setup.lineGuide = $('#lineGuide').checked; if (W.lineMesh) W.lineMesh.visible = setup.lineGuide; savePrefs(); });
 $('#elevated').addEventListener('change', () => { setup.elevated = $('#elevated').checked; mapDirty = true; refreshRoute(); drawEditor(); updateStartBtn(); });
+// the viaduct or bridge over a place: { h height above the ground, y its level, x, z on its middle line, ox, oz outwards on the side of the place, w }, or null. above: only decks higher than this
+function deckAt(x, z, above = 0.3) {
+  const br = W.real && W.M.env && W.M.env.bridges; let hit = null, bd = 1e9; if (!br) return null;
+  for (const b of br) { const p = b.p, B = b.box || (b.box = (() => { const xs = p.filter((_, i) => !(i & 1)), zs = p.filter((_, i) => i & 1), m = b.w / 2; return [Math.min(...xs) - m, Math.max(...xs) + m, Math.min(...zs) - m, Math.max(...zs) + m]; })());
+    if (x < B[0] || x > B[1] || z < B[2] || z > B[3]) continue;
+    for (let i = 0; i + 3 < p.length; i += 2) { const x0 = p[i], z0 = p[i + 1], dx = p[i + 2] - x0, dz = p[i + 3] - z0, l2 = dx * dx + dz * dz || 1, f = clamp(((x - x0) * dx + (z - z0) * dz) / l2, 0, 1), qx = x0 + dx * f, qz = z0 + dz * f, d = Math.hypot(x - qx, z - qz);
+      if (d > b.w / 2 || d >= bd) continue; const h = b.hv[i / 2] + (b.hv[i / 2 + 1] - b.hv[i / 2]) * f; if (h < above) continue;
+      const l = Math.sqrt(l2), s = (x - x0) * dz - (z - z0) * dx < 0 ? -1 : 1, za = gridSample(W.M.raw, x0, z0) + b.hv[i / 2], zb = gridSample(W.M.raw, p[i + 2], p[i + 3]) + b.hv[i / 2 + 1]; bd = d; hit = { h, y: za + (zb - za) * f, x: qx, z: qz, ox: dz / l * s, oz: -dx / l * s, w: b.w }; } }
+  return hit;
+}
 // deck height above the ground for each sample on an elevated road (0 elsewhere); W.deck is the surface height there
 function trackElevation(M) {
   const n = W.n, E = W.elev = new Float32Array(n), D = W.deck = new Float32Array(n), br = W.real && M.env && setup.elevated && !W.roam ? M.env.bridges : null;
@@ -1172,7 +1183,7 @@ function buildWorld() {
   applyAtmo(); // wet asphalt, lamp pools and fog for the new world
   drawMinimapBase();
   $('#trkLen').textContent = (len / 1000).toFixed(3) + ' km';
-  W.credit = W.city ? '© OpenStreetMap contributors' + (M.id === 'taipei' ? ' · 內政部 DEM · 臺北市 3D 建物' + (W.activeTiles && W.activeTiles.length ? ' · 建物貼圖 AI 生成 · 沿街立面、招牌與部分外牆貼圖取自 Mapillary 貢獻者照片（CC BY-SA 4.0，名單見 models/taipei/street/photo/CREDITS.md）' : '') + (/公園路燈/.test(M.credits || '') ? ' · 行道樹：臺北市公園處' : '') + (W.M.park ? ' · 停車格位：臺北市停車管理工程處' : '') + (TREE_ATLAS ? ' · 樹葉取自 Mapillary 貢獻者照片（CC BY-SA 4.0，名單見 models/props/leaves/CREDITS.md） · 柏油貼圖 AI 生成' : '') : '') : ''; hudCredit();
+  W.credit = W.city ? '© OpenStreetMap contributors' : ''; hudCredit();
 }
 
 // 「初階：較寬的轉彎區域」 (setup.wideCorners): at every sharp corner (radius under 45 m) the barrier on the outside moves out
@@ -1456,8 +1467,9 @@ function buildTaipeiStreet(grp, ribbon, S, roadG, AC) {
   const lanesAt = k => { const hl = W.hwL[k], hr = W.hwR[k], two = W.two[k], ln = Math.max(1, W.lanes[k] || Math.round((hl + hr) / 3.4)), main = hl + hr >= 11, [pl, pr] = W.roam ? TGPRoam.band(X[k], Z[k], -W.lz[k], W.lx[k]) : [0, 0], cc = (pr - pl) / 2;
     const a = -hr + (pr || (main ? 1.6 : 0)), b = two ? cc - 0.2 : hl - pl, m = two ? Math.max(1, Math.round(ln / 2)) : ln; return Array.from({ length: m }, (_, j) => [a + (b - a) * (j + 0.5) / m, (b - a) / m]); };
   const NOMOTO = /^(和平東路一段|新生南路|羅斯福路|艋舺大道|西園路一段|西藏路|重慶南路|金山南路)/, noMoto = []; // streets whose photos show 禁行機車 on the inner lane
+  const at50 = k => { let b = null, bd = 1e9; for (const r of W.M.roads) { if (r.lay > 0 || r.c > 4) continue; const p = r.p; for (let i = 0; i + 3 < p.length; i += 2) { const dx = p[i + 2] - p[i], dz = p[i + 3] - p[i + 1], l = Math.hypot(dx, dz) || 1; if (Math.abs(dz * W.lx[k] - dx * W.lz[k]) / l < 0.9) continue; const f = clamp(((X[k] - p[i]) * dx + (Z[k] - p[i + 1]) * dz) / l / l, 0, 1), d = Math.hypot(X[k] - p[i] - dx * f, Z[k] - p[i + 1] - dz * f); if (d < bd) { bd = d; b = r; } } } return !b || TGPRoam.limit({ one: !!b.one, ln: b.ln || 1, c: b.c, w: b.w || 6 }) === 50; }; // the limit the open streets have here
   const limits = [], atX = k => crossList.some(v => { const d = Math.abs(v - k); return Math.min(d, n - d) * ds < 2.2; }), over = [0, 0]; for (let k = 0; k < n; k++) if (solid[k] && atX(k)) over[0]++; for (const ks of ahead) for (const [back, what] of [[7, 0], [38, 0], [52, 1]]) { const k = (ks - Math.round(back / ds) + n) % n; if (onDeck(k) || (near[k] || near[(k - Math.round(5 / ds) + n) % n]) && back > 10 || back < 10 && clearBack[ks] < 13.5 || turns.some(t => (k - t.entry + n) % n <= (t.exit - t.entry + n) % n) || W.hwL[k] + W.hwR[k] < 7) continue;
-    const L = lanesAt(k); for (let o = 0; o * ds < 5; o++) if (atX((k - o + n) % n)) { over[1]++; break; } if (what) { if (L.length > 1) for (const [t] of L) limits.push([k, t]); continue; }
+    const L = lanesAt(k); for (let o = 0; o * ds < 5; o++) if (atX((k - o + n) % n)) { over[1]++; break; } if (what) { if (L.length > 1 && at50(k)) for (const [t] of L) limits.push([k, t]); continue; }
     for (const [j, [t, w]] of L.entries()) { if (w < 2.2) continue; const fx = -W.lz[k], fz = W.lx[k], b = pos.length / 3; // 5 m long, as wide as 指向線 are painted
       for (const [f, l] of [[-5, -0.08], [-5, 0.08], [-1.9, 0.08], [-1.9, -0.08], [-2.1, -0.42], [-2.1, 0.42], [0, 0]]) { const x = X[k] + W.lx[k] * (t + l) + fx * f, z = Z[k] + W.lz[k] * (t + l) + fz * f; pos.push(x, Sq(x, z, k) + 0.075, z); col.push(P.white.r, P.white.g, P.white.b); }
       idx.push(b, b + 1, b + 2, b, b + 2, b + 3, b + 4, b + 5, b + 6);
@@ -1712,7 +1724,7 @@ function loadFacadePhotos(grp) {
       L.load('data/facades/' + f.tex, t => { if (gen !== FACADE.gen) { t.dispose(); return; } t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; m.map = t; m.needsUpdate = true; mesh.visible = true; FACADE.loaded = (FACADE.loaded || 0) + 1; });
       mesh.userData.detail = true; mesh.renderOrder = 1; grp.add(mesh); FACADE.mats.push(m); FACADE.n++;
     }
-    facadeLight(); const cr = ' · 外牆照片：Mapillary 貢獻者（CC BY-SA 4.0）', hc = $('#hudCredit'); if (FACADE.n && !hc.textContent.includes(cr)) hc.textContent += cr;
+    facadeLight();
     return FACADE.n;
   });
 }
@@ -2064,8 +2076,10 @@ function updateTiles(dt) {
   }
 }
 function buildMeshes() {
-  W.lampPools = null;
-  if (W.group) { scene.remove(W.group); W.group.traverse(o => { if (o.userData.tile || o.userData.keep) return; if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach(m => m.dispose()); }); }
+  W.lampPools = null; W.lit = false;
+  if (W.group) { scene.remove(W.group); W.group.traverse(o => { if (o.userData.tile) return;
+    if (o.userData.keep) { // its shape and pictures may be shared with the next world: what they hold on the graphics card goes, three.js sends it again if it is drawn again. The compiled materials stay
+      if (o.isInstancedMesh) o.dispose(); if (o.geometry) o.geometry.dispose(); for (const m of [].concat(o.material || [])) for (const k of ['map', 'alphaMap', 'normalMap', 'roughnessMap']) if (m[k]) m[k].dispose(); return; } if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach(m => { if (m.map && m.map.isCanvasTexture && !Object.values(TEX).includes(m.map)) m.map.dispose(); /* drawn for that world only: letters, names, arrows */ m.dispose(); }); }); }
   const grp = W.group = new THREE.Group(); scene.add(grp);
   const later = W.later = [], defer = f => later.push(() => { if (W.group === grp) f(); }); // built a few frames later, during the countdown (runLater)
   W.activeTiles = W.roam ? W.M.tiles : W.real ? pickTiles(W.M) : [];
@@ -2200,7 +2214,7 @@ function buildMeshes() {
   }
   const gravM = new THREE.MeshStandardMaterial({ map: TEX.gravel, roughness: 1, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
   for (const sd of [1, -1]) { const keepG = r => W.grav[r] === sd && W.grav[(r + 1) % n] === sd; ribbon(sd > 0 ? hw + 1.5 : -hw - 17, sd > 0 ? hw + 17 : -hw - 1.5, 4, () => white, 0.035, keepG, false, gravM, 5); }
-  TGPGround.init(!W.real ? null : { W, H: Hq, G: Gq, edge: (x, z) => gridSample(W.dist, x, z) - gridSample(W.hwGrid, x, z), inBld: (x, z) => inBuilding(x, z, 0), onRoad: TGPRoam.onRoad, roam: !!W.roam, coarse: COARSE || qLevel === 'low', grp });
+  TGPGround.init(!W.real ? null : { W, H: Hq, G: Gq, edge: (x, z) => gridSample(W.dist, x, z) - gridSample(W.hwGrid, x, z), inBld: (x, z) => inBuilding(x, z, 0), deck: deckAt, onRoad: TGPRoam.onRoad, roam: !!W.roam, coarse: COARSE || qLevel === 'low', grp });
   if (W.real) buildTaipeiStreet(grp, ribbon, S, road.geometry, AC); // Taiwanese road markings, kerbs, sidewalks, water barriers
   else {
     ribbon(k => W.hwL[k] - 0.45, k => W.hwL[k] - 0.15, 1, () => white, 0.07, null, false);
@@ -2391,9 +2405,10 @@ function buildMeshes() {
     }
     taipeiScenery(grp);
     if (window.TGPFootbridge && W.M.foot) TGPFootbridge.build({ grp, data: W.M.foot, sx: W.sx, sz: W.sz, H: Hq, blocked: (x, z) => !clutterFree(x, z, 0.3) });
+    W.lit = TGPGround.lamps(street.concat(park)); // the city's own lamps, before what has to stand clear of them
     if (W.M.occ && W.M.env) buildClutter(grp, street); // C: clutter at the crossings
     if (W.M.occ && W.M.env && window.TGPFurniture) CLUTTER.spots.push(...TGPFurniture.build({ W, grp, roam: W.roam, H: Hq, G: Gq, edge: (x, z) => gridSample(W.dist, x, z) - gridSample(W.hwGrid, x, z), nearest: nearestSample, inBld: inBuilding, trees: street.concat(park), taken: CLUTTER.spots, crossings: W.M.env.crossings, masts: W.masts, green: W.green, coarse: COARSE || qLevel === 'low' })); // shelters, cabinets, signs, YouBike docks at their real places
-    if (W.M.occ && W.M.env && window.TGPLife) TGPLife.build({ noCars: W.roam, inBld: (x, z) => inBuilding(x, z, 0), W, grp, spots: CLUTTER.spots, free: clutterFree, onDeck, edge: (x, z) => Math.abs(x) > W.sx / 2 - 5 || Math.abs(z) > W.sz / 2 - 5 ? -99 : gridSample(W.dist, x, z) - gridSample(W.hwGrid, x, z), H: Hq, G: Gq, Gr, coarse: COARSE || qLevel === 'low' }); // people and side-street cars
+    if (W.M.occ && W.M.env && window.TGPLife) TGPLife.build({ noCars: W.roam, open: !setup.walls, inBld: (x, z) => inBuilding(x, z, 0), W, grp, spots: CLUTTER.spots, free: clutterFree, onDeck, edge: (x, z) => Math.abs(x) > W.sx / 2 - 5 || Math.abs(z) > W.sz / 2 - 5 ? -99 : gridSample(W.dist, x, z) - gridSample(W.hwGrid, x, z), H: Hq, G: Gq, Gr, coarse: COARSE || qLevel === 'low' }); // people and side-street cars
     if (W.M.skyline) skylineImpostors(grp, W.M.skyline);
     FACADE.promise = loadFacadePhotos(grp);
   }
@@ -2415,7 +2430,7 @@ function buildMeshes() {
     placeTrees(spots, true);
   }
   if (W.city) {
-    if (W.real && TGPGround.lamps()) TGPLamps.build(W.sx, W.sz, TGPGround.ctx.spots, Hq); // the city's own lamps, where they stand
+    if (W.real && (W.lit || TGPGround.lamps())) TGPLamps.build(W.sx, W.sz, TGPGround.ctx.spots, Hq); // the city's own lamps, where they stand
     else {
     // street lights along the circuit
     const lamps = [], lampG = new THREE.CylinderGeometry(0.09, 0.12, 9, 6); lampG.translate(0, 4.5, 0);
@@ -2739,7 +2754,7 @@ function physicsStep(dt, inp) {
   // the barrier points of consecutive samples (wallContact), measured where the car is now: at a sharp junction corner the
   // nearest sample's own sideways offset used to jump between the two legs and shove the car 2-4 m in one step
   // On the inside of a bend that line folds back on itself, so there the nearest sample's sideways offset is used as before.
-  if (!W.roam) colCars(c, sp);
+  if (!W.roam) { colCars(c, sp); if (!setup.walls && window.TGPLife && TGPLife.hit(c, sp)) c.wallT = state.t; }
   if (W.roam) { c.now = state.t; TGPRoam.hit(c, sp); } else if (W.col) colResolve(c, sp); else {
   const wc = wallContact(c.x, c.z, loc.k, loc.lat + dx * W.lx[loc.k] + dz * W.lz[loc.k]);
   if (wc && wc.d < 1.0) {
@@ -3151,6 +3166,7 @@ function shift(d) {
 const keys = {}, touch = { l: 0, r: 0, gas: 0, brake: 0, steer: 0, sActive: false }, inp = { thr: 0, brk: 0, steer: 0 };
 let drsReq = false; const padPrev = {};
 addEventListener('keydown', e => {
+  if (!$('#credits').hidden) { if (e.code === 'Escape') $('#credits').hidden = true; return; }
   if (!$('#setup').hidden || !$('#pause').hidden) { if (e.code === 'Escape' && state.mode !== 'menu0') resume(); return; }
   if (state.mode === 'preview' && (e.code === 'Space' || e.code === 'Enter' || e.code === 'Escape')) { endPreview(); e.preventDefault(); return; }
   keys[e.code] = true;
@@ -3467,8 +3483,9 @@ function updateCamera(dt) {
     if (slot !== tvCam.k) { tvCam.k = slot; const sd = (slot / gap) & 1 ? 1 : -1, off = ((sd > 0 ? W.hwL : W.hwR)[slot] || 6) + 6, x = W.x[slot] + W.lx[slot] * off * sd, z = W.z[slot] + W.lz[slot] * off * sd; tvCam.pos.set(x, Sq(x, z, slot) + 5.5, z); }
     camPos.copy(tvCam.pos); camLook.copy(root.position); camLook.y += 0.6;
   } else if (camMode === 0 || camMode === 1) {
-    const back = (camMode === 0 ? 7.2 : 13) - (CZ.on ? 0.9 : 0), up = camMode === 0 ? (CZ.on ? 2.15 : 2.5) : 5.2;
+    let back = (camMode === 0 ? 7.2 : 13) - (CZ.on ? 0.9 : 0); const up = camMode === 0 ? (CZ.on ? 2.15 : 2.5) : 5.2;
     if (!camInit) camFwd.copy(fwd); else camFwd.lerp(fwd, 1 - Math.exp(-dt * 6)).normalize();
+    if (W.roam && TGPRoam.covered) for (let d = 3; d < back + 1; d++) if (TGPRoam.covered(root.position.x - camFwd.x * d, root.position.z - camFwd.z * d)) { back = Math.max(2.6, Math.min(back, d - 1)); break; } // not into a house or a bus behind the car
     const want = new THREE.Vector3().copy(root.position).addScaledVector(camFwd, -back); want.y += up;
     const gh = Sq(want.x, want.z, c.k) + 1.2; if (want.y < gh) want.y = gh;
     if (!camInit) camPos.copy(want); else camPos.lerp(want, 1 - Math.exp(-dt * 12));
@@ -4505,7 +4522,18 @@ document.querySelectorAll('#raceMode button').forEach(b => b.onclick = () => { s
 // a road car on the same streets: no laps, no start lights, the car's own radio, and a cruise driver that hands over as soon as
 // the player steers or brakes. The road car's figures replace SPEC while it is out (TGPCruise.spec); the racing car's come back after.
 const F1_SPEC = Object.assign({}, SPEC), setSpec = s => { for (const k in SPEC) delete SPEC[k]; Object.assign(SPEC, s); };
-function hudCredit() { $('#hudCredit').textContent = (CZ.on ? '車輛模型：' + TGPRoadCar.CARS[CZ.car].by + ' · 電台音樂 AI 生成 · ' : '') + (W.credit || ''); }
+// one short line while driving; everything that has to be named, and under which licence, is behind the button (also in the pause and the map menus)
+function hudCredit() { $('#hudCredit').innerHTML = (W.credit ? W.credit + ' · ' : '') + '<button type="button" tabindex="-1">資料來源</button>'; $('#hudCredit').firstElementChild.onclick = e => { e.currentTarget.blur(); showCredits(); }; }
+const CREDITS = () => { const gov = '政府資料開放授權條款第 1 版', by = f => `<a href="${f}" target="_blank" rel="noopener">名單</a>`, esc = v => String(v).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';'), rows = [...(TGPGround.data && TGPGround.data.j.sources || []), ...(window.TGPFurniture && TGPFurniture.sources || [])];
+  return [['地圖', ['道路、號誌、公園、地標、測速照相與圍欄：© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>（ODbL 1.0）', `地形：內政部國土測繪中心 2025 年 20 m DEM（${gov}）`, '建物：臺北市 3D 近似建物模型（sheethub/tpe3d）', '遠景：Copernicus DEM GLO-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; © OpenStreetMap contributors / Overture Maps Foundation（ODbL）']],
+    [`臺北市的公開圖資（${gov}）`, ['行道樹、公園樹木、路燈：臺北市政府工務局公園路燈工程管理處', '人手孔、樹穴、人行道桿類與箱類設施、公共管線設施：臺北市政府工務局、工務局新建工程處', '站牌、候車亭、計程車招呼站：臺北市公共運輸處', '標誌與號誌：臺北市交通管制工程處；YouBike 站點：臺北市政府交通局', '路邊停車格位：臺北市停車管理工程處', '行人專用清潔箱：臺北市政府環境保護局', '消防栓：臺北自來水事業處；捷運出入口：臺北大眾捷運股份有限公司；郵筒：中華郵政股份有限公司',
+      ...(rows.length ? [`<details><summary>逐份清單（${rows.length} 份）</summary><ul>${rows.map(r => `<li>${esc(r[0])}，${esc(r[1])}：<a href="${esc(r[2])}" target="_blank" rel="noopener">${esc(r[2])}</a></li>`).join('')}</ul></details>`] : [])]],
+    ['照片（CC BY-SA 4.0）', [`沿街立面、招牌與外牆貼圖：Mapillary 貢獻者（${by('models/taipei/street/photo/CREDITS.md')}）`, `照片外牆（實驗功能）：Mapillary 貢獻者（${by('data/facades/CREDITS.md')}）`, `樹葉：Mapillary 貢獻者（${by('models/props/leaves/CREDITS.md')}）`, '人行道鋪面、標線與路旁設施的樣式：判讀自 Mapillary 貢獻者的街景照片']],
+    ['模型', [`車輛：${Object.values(TGPRoadCar.CARS).map(c => esc(c.name + '，' + c.by)).join('；')}（${by('models/cars/CREDITS.md')}，已修改；與各車廠無關）`, '行人與騎士：Microsoft Rocketbox Avatar Library，Copyright (c) Microsoft Corporation（<a href="models/people/LICENSE" target="_blank" rel="noopener">MIT</a>）']],
+    ['AI 生成', ['部分公寓立面、屋頂、柏油、樹皮與棕櫚葉貼圖', `電台音樂（Google Flow Music，${by('audio/radio/CREDITS.md')}）`]],
+    ['程式', ['three.js（MIT）、Rapier，Dimforge（Apache-2.0）']], ['請注意', ['設施的外觀、牌面、朝向，以及人、車的位置有許多是推測，不能當作實際交通管制或停車的依據。']]]; };
+function showCredits() { if (state.mode === 'race' || state.mode === 'lights') openMenu(); $('#credList').innerHTML = CREDITS().map(([h, L]) => `<h3>${h}</h3><ul>${L.map(l => `<li>${l}</li>`).join('')}</ul>`).join(''); $('#credits').hidden = false; $('#credList').scrollTop = 0; $('#credClose').focus(); }
+$('#pCredits').onclick = $('#mCredits').onclick = showCredits; $('#credClose').onclick = () => { $('#credits').hidden = true; };
 function czApply(on) {
   const key = on ? CZ.car + (CZ.col || '') : ''; if (key === CZ.key) return; const was = CZ.key; CZ.key = key; CZ.on = on; if (CZ.pit) { CZ.pit.dispose(); CZ.pit = null; }
   setSpec(on ? TGPCruise.spec(CZ.car) : F1_SPEC); recolor(); CZ.model = carModel; if (on) { CZ.pit = TGPCockpit.build(CZ.car, CZ.col || TGPRoadCar.CARS[CZ.car].colour); carModel.root.add(CZ.pit.root); czCam(CZ.cam); } else { camMode = 0; document.body.classList.remove('cz-in'); } hudCredit(); document.body.classList.toggle('cruise', on);
@@ -4570,9 +4598,10 @@ function czPress(id) {
   for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (ROAM.drag && e.pointerId === ROAM.drag.id) ROAM.drag = null; });
 }
 
-// after a crash with a rider (incident.js): it brakes the car through inp, holds the game as the pause does, and can put the car back
+// after a crash with somebody on a scooter or on foot (incident.js): it brakes the car through inp, holds the game as the pause does while the panel is open, and can put the car back
 if (window.TGPIncident) TGPIncident.init({
   car, inp, auto: () => CZ.auto, manual: () => czAuto(false, true), say: banner, autogas: () => setup.autogas,
+  colour: () => CZ.on ? CZ.col || TGPRoadCar.CARS[CZ.car].colour : setup.color,
   want: () => CZ.auto || Math.abs(inp.steer) > 0.12 || !!(keys.ArrowUp || keys.KeyW || touch.gas) || !setup.autogas && (inp.thr > 0.02 || inp.uB > 0.1), // the player wants to drive on, or to back away
   hold(b) { if (b) { prevMode = state.mode; state.mode = 'menu'; for (const k in keys) keys[k] = false; } else { state.mode = 'race'; startAudio(); keepAwake(); } },
   back(p, at) { // p: where the car was before the crash; what was hit there is cleared away

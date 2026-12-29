@@ -7,7 +7,7 @@ import json, os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import harness as H, instrument
 JS = """async()=>{ const W=TGP.W; for(let i=0;i<60&&!(TGPLife.state&&TGPLife.state.people.length);i++) await new Promise(r=>setTimeout(r,250));
- const A=TGPLife.state, cam={position:new THREE.Vector3()}, R={people:A.people.length,walkers:0,cars:A.cars.length,lanes:A.lanes.length,onTrack:[],carOnTrack:[],inBuilding:0,backwards:0,overlap:0};
+ const A=TGPLife.state, cam=new THREE.PerspectiveCamera(), R={people:A.people.length,walkers:0,cars:A.cars.length,lanes:A.lanes.length,onTrack:[],carOnTrack:[],inBuilding:0,backwards:0,overlap:0};
  const c=A.c, edge=(x,z)=>{let b=1e9;for(let k=0;k<W.n;k++){const dx=x-W.x[k],dz=z-W.z[k],a=dx*(-W.lz[k])+dz*W.lx[k];if(Math.abs(a)>W.ds)continue;const l=dx*W.lx[k]+dz*W.lz[k];b=Math.min(b,l>0?l-W.hwL[k]:-l-W.hwR[k]);}return b;};
  for(let step=0;step<3;step++){ const before=A.people.map(p=>[p.x,p.z]); TGPLife.update(step?0.5:0.0001,cam);
   A.people.forEach((p,i)=>{ if(p.L&&!step)R.walkers++; const e=edge(p.x,p.z); if(e<1)R.onTrack.push([+p.x.toFixed(1),+p.z.toFixed(1),+e.toFixed(2)]); if(!c.free(p.x,p.z,0))R.inBuilding++;
