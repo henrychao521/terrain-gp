@@ -842,6 +842,8 @@ function Gq(x, z) {
   const n = W.n, dx = x - W.x[k], dz = z - W.z[k], lat = dx * W.lx[k] + dz * W.lz[k], r = dx * -W.lz[k] + dz * W.lx[k] >= 0 ? k : (k - 1 + n) % n, S = L[lat > 0 ? 0 : 1], t = Math.abs(lat) - (lat > 0 ? W.hwL[k] : W.hwR[k]);
   return S && S.y.length === n && S.y[r] && t >= 0.05 && t <= S.w[r] - 0.1 ? h + S.y[r] : h; // at the very edge it stays down: a foot in the paving shows less than one in the air
 }
+// the same for a thing with a base of radius r (a standing sign, a crate, a pair of feet): it rests on the highest surface its base reaches, so one that straddles the outer edge of the paving stands on the paving
+function Gr(x, z, r) { return Math.max(Gq(x, z), Gq(x + r, z), Gq(x - r, z), Gq(x, z + r), Gq(x, z - r)); }
 // the slope of the drawn triangles over the car's footprint (±1.5 m). Not the plane of the single triangle under the
 // car: that normal jumps at every crease (up to 8° per frame on 丘陵, measured), which the car's attitude and grade force follow
 function normalAt(x, z, out) { const e = 1.5; out.set(-(Hq(x + e, z) - Hq(x - e, z)) / (2 * e), 1, -(Hq(x, z + e) - Hq(x, z - e)) / (2 * e)).normalize(); return out; }
@@ -1615,7 +1617,7 @@ function buildClutter(grp, trees = []) {
     }
   }
   const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), eu = new THREE.Euler(), ps = new THREE.Vector3(), sc = new THREE.Vector3(1, 1, 1);
-  const place = (im, i, x, z, yaw, y = 0) => { ps.set(x, Gq(x, z) + y, z); eu.set(0, yaw, 0); q4.setFromEuler(eu); m4.compose(ps, q4, sc); im.setMatrixAt(i, m4); };
+  const place = (im, i, x, z, yaw, y = 0) => { ps.set(x, Gr(x, z, 0.3) + y, z); eu.set(0, yaw, 0); q4.setFromEuler(eu); m4.compose(ps, q4, sc); im.setMatrixAt(i, m4); };
   const add = im => { im.userData.detail = true; im.receiveShadow = true; im.frustumCulled = false; grp.add(im); return im; }; // r128 culls an InstancedMesh by its base geometry at the origin
   if (window.TGPKerb) { const rows = TGPKerb.build({ W, grp, extra: scoot, taken: S, trees, onDeck, H: Gq, coarse: COARSE || qLevel === 'low', free: clutterFree, shop: (x, z, ox, oz) => buildingBehind(x, z, ox, oz, 1, 8) }); S.push(...rows); }
   else if (scoot.length && PROPS && PROPS.scooter) PROPS.scooter.forEach((part, pi) => {
@@ -2348,7 +2350,7 @@ function buildMeshes() {
     taipeiScenery(grp);
     if (window.TGPFootbridge && W.M.foot) TGPFootbridge.build({ grp, data: W.M.foot, sx: W.sx, sz: W.sz, H: Hq, blocked: (x, z) => !clutterFree(x, z, 0.3) });
     if (W.M.occ && W.M.env) buildClutter(grp, street); // C: clutter at the crossings
-    if (W.M.occ && W.M.env && window.TGPLife) TGPLife.build({ noCars: W.roam, W, grp, spots: CLUTTER.spots, free: clutterFree, onDeck, edge: (x, z) => Math.abs(x) > W.sx / 2 - 5 || Math.abs(z) > W.sz / 2 - 5 ? -99 : gridSample(W.dist, x, z) - gridSample(W.hwGrid, x, z), H: Hq, G: Gq, coarse: COARSE || qLevel === 'low' }); // people and side-street cars
+    if (W.M.occ && W.M.env && window.TGPLife) TGPLife.build({ noCars: W.roam, W, grp, spots: CLUTTER.spots, free: clutterFree, onDeck, edge: (x, z) => Math.abs(x) > W.sx / 2 - 5 || Math.abs(z) > W.sz / 2 - 5 ? -99 : gridSample(W.dist, x, z) - gridSample(W.hwGrid, x, z), H: Hq, G: Gq, Gr, coarse: COARSE || qLevel === 'low' }); // people and side-street cars
     if (W.M.skyline) skylineImpostors(grp, W.M.skyline);
     FACADE.promise = loadFacadePhotos(grp);
   }
