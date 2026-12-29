@@ -28,6 +28,10 @@ LIB = """()=>{const T=TGP,c=T.car,R=TGPRoam,raf=()=>new Promise(r=>requestAnimat
  X.resume=async(o,secs)=>{const t0=performance.now();c.vx=0;c.vy=0;c.x=o.x-o.tx*14;c.z=o.z-o.tz*14;let ok=false;while(performance.now()-t0<secs*1000){await raf();c.vx=0;c.vy=0;if(!o.on)return {gone:true,s:+((performance.now()-t0)/1000).toFixed(1)};if(!o.kin&&o.v>1.5){ok=true;break;}}return {resumed:ok,s:+((performance.now()-t0)/1000).toFixed(1),kin:o.kin,v:+(o.v||0).toFixed(1),tries:o.tries,onRoad:R.onRoad(o.x,o.z,0)};};
  X.moving=async()=>{const t0=performance.now();while(performance.now()-t0<40000){const o=R.traffic.cars.filter(o=>o.on&&!o.kin&&!o.used&&o.v>5&&Math.hypot(o.x-c.x,o.z-c.z)<260).find(o=>{for(let d=-30;d<=45;d+=5)if(!R.onRoad(o.x+o.tx*d,o.z+o.tz*d,0))return false;return true;});if(o){o.used=1;return o;}await raf();}return null;};
  return true;}"""
+RACE = """async()=>{const T=TGP,c=T.car,W=T.W,live=T.RACE.cars.filter(o=>o.x!==undefined&&T.state.t>=o.delay&&o.v>8);if(!live.length)return {err:'no computer car moving'};const o=live[0],cp=Math.cos(o.psi),sp=Math.sin(o.psi),x=o.x-cp*9+sp*.5,z=o.z+sp*9+cp*.5;let b=0,d=1e18;for(let k=0;k<W.n;k++){const e=(W.x[k]-x)**2+(W.z[k]-z)**2;if(e<d){d=e;b=k;}}
+ T.placeCar(b,0);Object.assign(c,{x,z,psi:o.psi,vx:o.v+15,vy:0,r:0});T.PHYS.stat.hits=0;const v0=o.v;let pv0=c.vx,jump=0,kl=0,ky=0,pAfter=null,fin=true,last=o.v,hitF=-1,gap0=9,gapMin=9;
+ for(let i=0;i<150&&(hitF<0||i<hitF+30);i++){if(hitF<0){c.vx=o.v+15;c.vy=0;pv0=c.vx;}await new Promise(r=>requestAnimationFrame(r));const g=Math.hypot(c.x-o.x,c.z-o.z);gapMin=Math.min(gapMin,g);if(hitF<0&&T.PHYS.stat.hits>0)hitF=i;jump=Math.max(jump,o.v-last);last=o.v;kl=Math.max(kl,Math.abs(o.kLat||0));ky=Math.max(ky,Math.abs(o.kYaw||0));if(hitF>=0&&i===hitF+3)pAfter=c.vx;fin=fin&&[o.x,o.z,o.v,o.lat,c.x,c.z,c.vx,c.vy,c.r].every(Number.isFinite);}
+ return {phys:T.PHYS.on,hits:T.PHYS.stat.hits,hitFrame:hitF,gapMin:+gapMin.toFixed(2),oppV0:+v0.toFixed(1),oppJump:+jump.toFixed(2),oppShove:+kl.toFixed(2),oppYaw:+ky.toFixed(3),pv0:+pv0.toFixed(1),pv_after:pAfter===null?null:+pAfter.toFixed(1),fin};}"""
 arg = sys.argv[1:] + [None] * 3; frm = arg[0] or '0'; D = None if arg[1] in (None, '-') else arg[1]; part = arg[2] or 'all'
 src = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..')); root = instrument.DEFAULT_OUT_ROOT; dst = os.path.join(root, f'npchit-{os.getpid()}'); instrument.instrument(src, dst, root); bad = []
 def need(ok, what):
@@ -60,6 +64,13 @@ try:
                 pg.evaluate("([v,off])=>{NH.run(NH.o,off===null?4:8,off===null?1.95:off,off===null?5:v,off===null?0.14:0,2.2)}", [kmh / 3.6, off]); r = pg.evaluate("()=>NH.res"); judge(tag, r, moved, dyaw)
                 need(r['kin'] in (1, 2), f'{tag}: the car stops after the blow'); s = pg.evaluate("()=>NH.resume(NH.o,16)"); print(tag, 'resume', s, flush=True); need(s.get('resumed'), f'{tag}: drives on')
             idle = pg.evaluate("()=>TGPRoam.kin.length"); print('bodies left', idle, 'errors', g.errors[:4], flush=True); need(not g.errors, 'no page errors (roam)'); pg.close()
+        if part in ('all', 'race'): # a race (Rapier): the rival that is hit from behind gains speed or is shoved aside, and the player loses speed
+            g = H.Game(br, url, ['PHYS', 'car', 'RACE', 'placeCar', 'state'], viewport=(1280, 720)).open('high'); g.taipei(int(frm)); g.race_mode('ai'); g.controls(aiCount=3, previewOn=False); g.start(until=('race',)); pg = g.pg
+            try: pg.wait_for_function('TGP.PHYS.on', timeout=60000)
+            except Exception: pass
+            time.sleep(6); r = pg.evaluate(RACE); print('race rear', json.dumps(r, ensure_ascii=False), flush=True)
+            need(not r.get('err'), 'race: a rival to hit'); need(r.get('phys'), 'race: Rapier on')
+            if not r.get('err'): need(r['hits'] > 0, 'race: contact'); need(r['oppJump'] > 1 or r['oppShove'] > 0.3, 'race: the rival reacts (speed jumps in one frame, or it is shoved aside)'); need(r['pv_after'] is not None and r['pv_after'] < r['pv0'] - 1, 'race: player slows'); need(r['fin'], 'race: no NaN'); need(not g.errors, 'no page errors (race)')
         print(json.dumps({'start': frm, 'ok': not bad, 'bad': bad}, ensure_ascii=False), flush=True)
         import threading; threading.Timer(8, lambda: (instrument.remove_copy(dst, root, src), os._exit(bool(bad)))).start() # Chrome sometimes never closes
 finally: instrument.remove_copy(dst, root, src)
