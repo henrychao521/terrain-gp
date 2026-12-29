@@ -6,6 +6,7 @@
 Per Taipei preset n forward views spread over the lap. twin: another Mapillary photo within 4 m and 8 degrees, taken on
 another run at least 30 days apart, brought to the same heading and field of view. Photos stay in DIR (never in git);
 the token comes from the environment variable MLY_T and is not printed. Writes DIR/pairs.json, DIR/photo, DIR/twin.
+The pitch comes from Mapillary's computed_rotation and is wrong for some runs: check it with ruler/pitch_fix.py afterwards.
 """
 import argparse, glob, json, math, os, sys
 from concurrent.futures import ThreadPoolExecutor
