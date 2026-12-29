@@ -11,6 +11,8 @@ P, OUT = sys.argv[sys.argv.index('--') + 1:][:2]
 CAST = [('Male_Adult_08', .955, .885, 'visor', 0), ('Female_Adult_08', .965, .895, 'peak', 1), ('Male_Adult_09', .955, .875, 'peak', 1), ('Female_Adult_12', .965, .900, 'visor', 0), ('Male_Adult_01', .955, .895, 'peak', 0), ('Female_Adult_14', .965, .900, 'visor', 1)]
 LODS = [('near', 1130, CAST), ('mid', 300, CAST[:2]), ('far', 78, CAST[:1])]
 V = Vector; Ry = lambda d: Matrix.Rotation(math.radians(d), 3, 'Y'); Rz = lambda d: Matrix.Rotation(math.radians(d), 3, 'Z'); Rx = lambda d: Matrix.Rotation(math.radians(d), 3, 'X'); A = np.array
+# the bones that a falling body keeps (riders_fall.py): the face goes with the head, four fingers bend as one, in two joints
+BONES = ['Pelvis', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head'] + [f'{c} {n}' for c in 'LR' for n in ('Clavicle', 'UpperArm', 'Forearm', 'Hand', 'Finger0', 'Finger2', 'Finger21', 'Thigh', 'Calf', 'Foot', 'Toe0')]
 SOLID = dict(shell=1, dark=2, visor=3, mask=4)
 
 
@@ -153,10 +155,21 @@ def pose1(a, k, q=0):
     return miss
 
 
+def skin(a, W, nh): # per vertex four bones of BONES and their weights; the helmet belongs to the head
+    def own(n):
+        if n in BONES: return n
+        if a.isa(n, 'Head'): return 'Head'
+        c, f = n.split(' '); return f'{c} Finger0' if f[:7] == 'Finger0' else f'{c} Finger2' if len(f) == 7 else f'{c} Finger21'
+    M = np.zeros((len(W) + nh, len(BONES))); M[len(W):, BONES.index('Head')] = 1
+    for i, q in enumerate(W):
+        for n, w in q.items(): M[i, BONES.index(own(n))] += w
+    ix = np.argsort(-M, 1)[:, :4]; w = np.take_along_axis(M, ix, 1); return ix, w / w.sum(1, keepdims=True)
+
+
 def run(name, size, hem, kind, mask, tris, lod):
-    a = Av(name, size, hem, tris); me = a.me.data; W = a.weights(); rest = a.verts(); HP, HF, HK = helmet(a, kind, mask, lod); HR = a.rest['Head']; F, HN, info = [], [], []
+    a = Av(name, size, hem, tris); me = a.me.data; W = a.weights(); rest = a.verts(); HP, HF, HK = helmet(a, kind, mask, lod); HR = a.rest['Head']; F, HN, info, TURN, ROOT = [], [], [], [], []; bi, bw = skin(a, W, len(HP))
     for k in range(3):
-        m = pose(a, k); co = a.verts(); H = (a.arm.matrix_world @ a.B['Head'].matrix) @ HR.inverted(); hp = HP @ A(H)[:3, :3].T + A(H)[:3, 3]; F.append(np.concatenate([co, hp])); info.append({q: round(v, 3) for q, v in m.items()})
+        m = pose(a, k); TURN.append([list(((a.arm.matrix_world @ a.B[n].matrix).to_3x3().normalized() @ a.rest[n].to_3x3().normalized().inverted()).to_quaternion()) for n in BONES]); ROOT.append(list(a.h('Pelvis'))); co = a.verts(); H = (a.arm.matrix_world @ a.B['Head'].matrix) @ HR.inverted(); hp = HP @ A(H)[:3, :3].T + A(H)[:3, 3]; F.append(np.concatenate([co, hp])); info.append({q: round(v, 3) for q, v in m.items()})
     lv = np.empty(len(me.loops), int); me.loops.foreach_get('vertex_index', lv); uv = np.empty(len(me.loops) * 2); me.uv_layers[0].data.foreach_get('uv', uv); mi = A([p.material_index for p in me.polygons]); assert all(p.loop_total == 3 for p in me.polygons)
     T = lv.reshape(-1, 3); n = len(me.vertices); HT = []; HC = []
     for f, k in zip(HF, HK):
@@ -167,7 +180,7 @@ def run(name, size, hem, kind, mask, tris, lod):
     for k in range(3):
         c = F[k]; b = c[:n]; ft = lambda sd: c[(pt == 4) & (c[:, 1] * sd > .05)][:, 2].min(); hv = [c[(pt == 2) & (c[:, 1] * sd > 0)] for sd in (1, -1)]; gp = [np.linalg.norm((h - A([SC.GRIP[0], SC.GRIP[1] * sd, SC.GRIP[2]]))[:, (0, 2)], axis=1).min() for h, sd in zip(hv, (1, -1))]
         rump = c[(pt == 0) | (pt == 4)]; rump = rump[(np.abs(rump[:, 0] - (SC.SEAT if k < 2 else SC.PSEAT)[0]) < .10) & (np.abs(rump[:, 1]) < .10)]; print('  pose', k, 'top', c[:, 2].max().round(3), 'sole L/R', ft(1).round(3), ft(-1).round(3), 'grip gap', A(gp).round(3), 'hand mean', [h.mean(0).round(3).tolist() for h in hv], 'seat', rump[:, 2].min().round(3) if len(rump) else None)
-    uvh = np.zeros((len(HT) * 3, 2)); return dict(name=name, lod=lod, co=A(F), tri=np.concatenate([T, A(HT)]), uv=np.concatenate([uv.reshape(-1, 2), uvh]), mi=np.concatenate([mi, -np.ones(len(HT), int)]), solid=np.concatenate([np.zeros(len(T), int), A(HC)]), part=pt, restz=np.concatenate([rest[:, 2], np.zeros(len(HP))]) / size, hem=hem, mats=a.mats, mask=mask, eye=A(a.eye), jaw=A(a.jaw), rest=rest)
+    uvh = np.zeros((len(HT) * 3, 2)); return dict(name=name, lod=lod, co=A(F), tri=np.concatenate([T, A(HT)]), uv=np.concatenate([uv.reshape(-1, 2), uvh]), mi=np.concatenate([mi, -np.ones(len(HT), int)]), solid=np.concatenate([np.zeros(len(T), int), A(HC)]), part=pt, restz=np.concatenate([rest[:, 2], np.zeros(len(HP))]) / size, hem=hem, mats=a.mats, mask=mask, eye=A(a.eye), jaw=A(a.jaw), rest=np.concatenate([rest, HP]), bi=bi, bw=bw, heads=A([a.rest[n].translation for n in BONES]), turn=A(TURN), root=A(ROOT))
 
 
 if __name__ == '__main__':
