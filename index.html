@@ -131,6 +131,14 @@ body.previewing #tower,body.previewing #rightCol,body.previewing #tele,body.prev
 #lights i.on{background:#ff2a2a;box-shadow:0 0 16px #ff2a2a}
 #turnHint:not([hidden]) ~ #lights{top:calc(var(--st) + 140px)} /* start lights drop below a turn hint instead of covering it */
 #hudCredit{bottom:calc(var(--sb) + 2px);left:50%;transform:translateX(-50%);font-family:var(--f-body);font-size:9px;color:rgba(233,237,243,.55);white-space:nowrap;text-shadow:0 1px 2px #000}
+#hudCredit button{pointer-events:auto;position:relative;font:inherit;color:rgba(233,237,243,.85);background:none;border:0;padding:0 4px;margin:0;text-decoration:underline;text-shadow:inherit;cursor:pointer;touch-action:manipulation}
+@media (orientation:portrait){#hudCredit{line-height:11px}#hudCredit button{line-height:11px}} /* ends below the pedals */
+@media (orientation:landscape){#hudCredit button::before{content:"";position:absolute;inset:-24px -8px -4px}} /* a larger target where the middle of the screen's edge is free; in portrait the pedals begin right above the line */
+#credits{position:fixed;inset:0;z-index:40;background:rgba(5,7,10,.7);display:grid;grid-template-rows:minmax(0,1fr);place-items:center;padding:calc(var(--st) + 12px) max(12px,var(--sr)) calc(var(--sb) + 12px) max(12px,var(--sl))}
+#credits .pcard{width:min(720px,100%);max-height:100%;box-sizing:border-box;min-height:0}
+#credList{overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;font-size:14px;line-height:1.65;min-height:0;-webkit-user-select:text;user-select:text}
+#credList h3{margin:12px 0 2px;font-size:14px;color:var(--accent)}#credList h3:first-child{margin-top:0}
+#credList ul{margin:0;padding-left:1.2em}#credList li{overflow-wrap:anywhere}#credList a{color:var(--accent)}#credList summary{cursor:pointer;min-height:32px}
 
 /* ---------- touch controls ---------- */
 #touch{position:fixed;inset:0;z-index:2}
@@ -189,6 +197,8 @@ body.autogas #shiftBtns{right:calc(var(--sr) + 108px)}
 .pcard h2{margin:0 0 4px;font-family:var(--f-display);font-size:26px;letter-spacing:.08em}
 .pcard .stats{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-family:var(--f-display);font-size:15px;margin:0 0 6px}
 .pcard .stats dt{color:var(--muted)}.pcard .stats dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.pcard h2 .src{float:right;min-height:36px;padding:0 4px;background:none;border:0;color:var(--muted);font:13px var(--f-body);letter-spacing:0;text-decoration:underline;cursor:pointer;touch-action:manipulation}
+@media (max-height:420px){#pause .pcard{padding:8px 18px;gap:5px;max-height:100%;box-sizing:border-box;overflow-y:auto;touch-action:pan-y}#pause .pcard h2,#pause .pcard .stats{margin:0}} /* a phone lying down: every button on the screen */
 .pcard .btn.quiet{min-height:44px;font-size:13px;color:var(--muted)}
 
 /* ---------- larger screens: full broadcast graphics ---------- */
@@ -455,13 +465,21 @@ body.tut-on .zhint{display:none} /* the card says the same, and needs the room o
 <!-- ============ Pause ============ -->
 <div id="pause" hidden>
   <div class="pcard" role="dialog" aria-label="暫停">
-    <h2>暫停</h2>
+    <h2>暫停<button class="src" id="pCredits" type="button">資料來源與授權</button></h2>
     <dl class="stats"><dt>圈數</dt><dd id="pLap">–</dd><dt>最快圈</dt><dd id="pBest">–</dd><dt>上一圈</dt><dd id="pLast">–</dd></dl>
     <div class="field"><label for="pVol">音量</label><input type="range" id="pVol" min="0" max="100" step="5" value="70"><output id="oPVol"></output></div>
     <button class="primary" id="pResume" type="button">繼續</button>
     <button class="btn" id="pRestart" type="button">重新起跑</button>
     <button class="btn" id="pSetup" type="button">賽道與車輛設定</button>
     <button class="btn quiet" id="pClearBest" type="button" hidden>清除此賽道紀錄</button>
+  </div>
+</div>
+<!-- ============ Sources and licences ============ -->
+<div id="credits" hidden>
+  <div class="pcard" role="dialog" aria-label="資料來源與授權">
+    <h2>資料來源與授權</h2>
+    <div id="credList" tabindex="0"></div>
+    <button class="primary" id="credClose" type="button">關閉</button>
   </div>
 </div>
 
@@ -573,6 +591,7 @@ body.tut-on .zhint{display:none} /* the card says the same, and needs the room o
           <div class="field" id="baseField"><label for="base">基準海拔</label><input type="range" id="base" min="0" max="4000" step="10" value="150"><output id="oBase"></output></div>
           </div>
           <p class="hint credit" id="mapCredit" hidden></p>
+          <button class="btn" id="mCredits" type="button">資料來源與授權</button>
         </div>
 
         <div class="pane" data-pane="track" hidden>
