@@ -161,7 +161,7 @@
   function spot(x, z, hx, hz) { const e = nearestEdge(x, z, hx, hz), P = line([e, ...(N.next[e.id].slice(0, 1))], 0); let b = 0, bd = 1e9; for (let i = 0; i < P.n; i++) { const d = (P.x[i] - x) ** 2 + (P.z[i] - z) ** 2; if (d < bd) { bd = d; b = i; } } const K = COPS(); let p = at(P, P.S[b], b, {}); if (DN.length || K.some(q => Math.hypot(q.x - p.x, q.z - p.z) < 90)) for (let u = 0; u < 60 && P.S[b] + u < P.L - 4; u += 2) { p = at(P, P.S[b] + u, b, {}); if (![...DN, ...(DN.length ? TR.cars || [] : []), ...K].some(q => q.on && Math.hypot(q.x - p.x, q.z - p.z) < (q.fell ? 6.5 : q.cop && !q.stand ? 18 : 4 + q.h))) break; } /* never onto somebody lying there */ D.R = null; for (const L of [TR.cars, TR.rid]) for (const o of L) if (o.on && !o.cop && Math.hypot(o.x - p.x, o.z - p.z) < 18) { o.on = false; o.wait = 1; } /* at once: the car is there before the traffic moves again, and nobody could stop for it */ return { x: p.x, z: p.z, psi: Math.atan2(-p.tz, p.tx) }; }
 
   /* ================= other traffic ================= */
-  const POL = () => window.TGPPolice, COPS = () => window.TGPPolice ? TGPPolice.cars : [], WALK = []; // WALK: officers on foot
+  const POL = () => window.TGPPolice && TGPPolice.update ? TGPPolice : null, COPS = () => POL() ? TGPPolice.cars : [], WALK = []; // WALK: officers on foot
   const TR = { cars: [], cops: 0, rid: [], set: null, R: null, jump: 0, rnd: rng(20261228), me: { x: 0, z: 0, hx: 1, hz: 0, v: 0 } };
   // clear road along a car's own route, metres from its nose: cars standing or driving there now, and cars about to cross it
   const NB = []; let nb = 0, blk = 1, blkO = null; // NB: what is near, one list used over and over
@@ -192,7 +192,7 @@
   function traffic(dt, grp) {
     if (!window.TGPLife || !TGPLife.carSet) return; const cap = C.coarse ? 18 : 56, m = TR.me, FAR = C.coarse ? 220 : 330;
     if (!TR.set || TR.grp !== grp) { TR.grp = grp; TR.cars = []; TR.cops = 0; TR.rid = []; DN.length = 0; TR.set = TGPLife.carSet(grp, cap, C.coarse ? 5 : 16, C.coarse); if (TR.R) TR.R.dispose(); TR.R = null; if (window.TGPRider) TGPRider.load().then(() => { if (TR.grp === grp) TR.R = TGPRider.make(grp, { coarse: C.coarse, cap: C.coarse ? 16 : 60 }); }); }
-    if (POL()) TGPPolice.update(dt); while (TR.cars.length < cap + TR.cops) TR.cars.push({ idx: TR.cars.length, on: false, wait: TR.cars.length * 0.05, h: 2.3, w: 0.9 }); const r = TR.rnd;
+    if (POL()) TGPPolice.update(dt); else if (TR.cops) { TR.cars = TR.cars.filter(o => !o.cop); TR.cops = WALK.length = 0; } while (TR.cars.length < cap + TR.cops) TR.cars.push({ idx: TR.cars.length, on: false, wait: TR.cars.length * 0.05, h: 2.3, w: 0.9 }); const r = TR.rnd;
     for (const o of TR.cars) {
       if (!o.on) { if ((o.wait -= dt) > 0) continue; o.wait = 0.4; const kind = TGPLife.vehicle(r, true), bus = kind.type === 'bus', R = enter(FAR, bus || r() < 0.55 ? 0 : 1, bus, bus ? { wide: true } : null, kind.h + 4.5, 0); if (!R) continue;
         Object.assign(o, kind, { w: WIDE[kind.type] || 0.9, R, on: true, x: R.x, z: R.z, tx: R.tx, tz: R.tz, v: CLASS_V[R.e.r.c] * 0.6, f: (bus || kind.type === 'truck' ? 0.75 : 0.85) + r() * 0.25, jam: 0, m: undefined }); }

@@ -4091,7 +4091,7 @@ function setupGrid() {
   if (window.TGPIncident) TGPIncident.reset();
   clearOpponents(); $('#results').hidden = true;
   RACE.on = setup.mode === 'ai' || setup.mode === 'online'; RACE.done = false; RACE.finT = NaN;
-  if (!RACE.on) { placeCar(3, 0); if (W.roam) { roamPlace(W.x[3], W.z[3], -W.lz[3], W.lx[3]); TGPRoam.reset(); if (window.TGPPolice) TGPPolice.reset(); } else if (CZ.on) { TGPCruise.reset(); car.psi = Math.atan2(-W.lx[3], -W.lz[3]); } return; }
+  if (!RACE.on) { placeCar(3, 0); if (W.roam) { roamPlace(W.x[3], W.z[3], -W.lz[3], W.lx[3]); TGPRoam.reset(); if (window.TGPPolice && TGPPolice.reset) TGPPolice.reset(); } else if (CZ.on) { TGPCruise.reset(); car.psi = Math.atan2(-W.lx[3], -W.lz[3]); } return; }
   buildProfile();
   let mySlot = 0;
   if (setup.mode === 'ai') {
@@ -4606,7 +4606,7 @@ if (window.TGPIncident) TGPIncident.init({
   hold(b) { if (b) { prevMode = state.mode; state.mode = 'menu'; for (const k in keys) keys[k] = false; } else { state.mode = 'race'; startAudio(); keepAwake(); } },
   back(p, at) { // p: where the car was before the crash; what was hit there is cleared away
     p = p || { x: car.x, z: car.z, psi: car.psi }; placeCar(0, 0, true); car.x = p.x; car.z = p.z; car.psi = p.psi; car.y = Hq(p.x, p.z) + 0.05; camInit = false; inp.thr = inp.brk = 0;
-    TGPRoam.reset(); if (window.TGPPark) TGPPark.reset(); if (TGPRoam.clearCrash) TGPRoam.clearCrash(at.x, at.z); if (window.TGPPolice) TGPPolice.reset(p); // clearCrash: the riders that lie there (roam.js)
+    TGPRoam.reset(); if (window.TGPPark) TGPPark.reset(); if (TGPRoam.clearCrash) TGPRoam.clearCrash(at.x, at.z); if (window.TGPPolice && TGPPolice.reset) TGPPolice.reset(p); // clearCrash: the riders that lie there (roam.js)
     for (const L of [TGPRoam.traffic.cars, TGPRoam.traffic.rid || []]) for (const o of L) if (o.on && !o.cop && (o.kin && Math.hypot(o.x - at.x, o.z - at.z) < 60 || Math.hypot(o.x - p.x, o.z - p.z) < 18)) { o.on = false; o.wait = 1; }
   },
 });
