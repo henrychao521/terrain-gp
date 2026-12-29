@@ -51,6 +51,7 @@ F1 風格的瀏覽器賽車，場景是臺北市：市區環線賽道，或開�
   緣石紅黃漆、分隔島旁黃實線、路口前的直行箭頭、實線車道線與「50」標字依《道路交通標誌標線號誌設置規則》的樣式畫；**哪一段是紅線、哪一段是黃線是推測**（找不到可下載的圖資，斑馬線旁除停車格與分隔島外一律紅線，其餘依街景照片的大致比例分配），不可當作實際停車依據。
   檢查：`python3 tools/test/parked_check.py 0`（汽車與機車不壓到斑馬線、側街、建物與行車路線，汽車不互相重疊）、`python3 tools/test/road_life_check.py 0 race`（標線、賽道旁的車）與 `… 0 walk`（漫步的車流）。
   人物取自 Microsoft Rocketbox Avatar Library（Copyright (c) Microsoft Corporation，**MIT**），授權全文在 `models/people/LICENSE`；以 `tools/people/` 簡化並烘成頂點動畫，放在 `models/people/`；車輛由程式建模。檢查：`python3 tools/test/life_check.py 0 1 2`。
+- 路面、人行道與路燈（2026-12-29）：`ground.js`，資料 `data/ground.json`、`data/ground.bin`（由 `tools/prep_ground.py` 轉出）。**實際資料**：車道上的人手孔與閥盒蓋 12,563 個、路燈 20,594 盞的位置、高度與燈數（臺北市政府工務局，政府資料開放授權條款第 1 版；人手孔 https://data.gov.tw/dataset/146013 等、路燈 https://data.gov.tw/dataset/128270），樹穴用同局樹穴圖資的中位尺寸。**照片判讀**：22 條街的人行道鋪面（74 處，Mapillary 街景照片，只記判讀結果），以及機車停等區的騎士圖形、內側車道「禁行機車」（只畫在照片看得到的街道）、信義路二段的綠色自行車道、行人穿越處的黃色導盲磚。**推測**：其他街道的鋪面依同一區照片的比例抽選；柏油的切割修補、裂縫、輪跡與油漬，緣石旁的水溝蓋板（約每 8 公尺一個）與混凝土溝緣，路緣斜坡（一律畫在斑馬線兩端），最右車道的直行加右轉箭頭，路燈燈臂的方向，以及照片沒拍到的街道的燈桿樣式。路燈落在遊戲車道上時會往外移（最多 4.8 公尺），移不開的與圖資沒有高度的（4,347 盞）只留燈光。照片裡沒有看到「慢」字，所以沒有畫。
 - 夜間路燈（2026-12-28）：`lamps.js` 把整條賽道的路燈光烘成一張小圖，路面、樹、人、車、牆都讀同一張，不增加燈光與繪製次數；白天不計算。
 - 休閒逛街模式（2026-12）：在臺北市街道自由兜風，不走賽道。`roam.js`（路網、紅綠燈、車流、自動巡航）、`cockpit.js`（車內儀表與可點的中控螢幕）、`cruise.js`（引擎聲、電台）、`roadcar.js`（車輛材質與燈光）、`models/cars/`（五台真實車款，各 0.2～0.6 MB、含車輪 3～9 萬個三角形）。
   車款改自 Sketchfab 作者以 CC BY／CC BY-SA 公開的模型，出處見 `models/cars/CREDITS.md`，由 `tools/cars/convert.py`（Blender）轉換；與各車廠無關。
@@ -64,4 +65,4 @@ F1 風格的瀏覽器賽車，場景是臺北市：市區環線賽道，或開�
 
 線上對戰使用 claude.ai Artifact 的即時房間功能，只在 claude.ai 上開啟時可用；GitHub Pages 版本支援單人計時與電腦對手。
 
-資料來源：內政部國土測繪中心 2025 年 20 m DEM（政府資料開放授權條款第 1 版）；臺北市 3D 近似建物模型（sheethub/tpe3d）；道路 © OpenStreetMap contributors（ODbL）；路邊停車格位：臺北市停車管理工程處（政府資料開放授權條款第 1 版，https://data.gov.tw/dataset/128288，2026-12-18 版）。外牆照片貼圖（`data/facades/`）：Mapillary 貢獻者，CC BY-SA 4.0（名單見 `data/facades/CREDITS.md`）；實景外牆（`models/taipei/street/photo/`）：Mapillary 貢獻者，CC BY-SA 4.0（名單見該目錄 `CREDITS.md`）。物理引擎 Rapier：Dimforge，Apache-2.0。
+資料來源：內政部國土測繪中心 2025 年 20 m DEM（政府資料開放授權條款第 1 版）；臺北市 3D 近似建物模型（sheethub/tpe3d）；道路 © OpenStreetMap contributors（ODbL）；人手孔、路燈與樹穴：臺北市政府工務局（政府資料開放授權條款第 1 版，2026-12-29 取得）；路邊停車格位：臺北市停車管理工程處（政府資料開放授權條款第 1 版，https://data.gov.tw/dataset/128288，2026-12-18 版）。外牆照片貼圖（`data/facades/`）：Mapillary 貢獻者，CC BY-SA 4.0（名單見 `data/facades/CREDITS.md`）；實景外牆（`models/taipei/street/photo/`）：Mapillary 貢獻者，CC BY-SA 4.0（名單見該目錄 `CREDITS.md`）。物理引擎 Rapier：Dimforge，Apache-2.0。
