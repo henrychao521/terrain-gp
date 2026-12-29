@@ -82,7 +82,8 @@ def main():
             if not pg.evaluate("()=>!!window.TGPRider"): print(json.dumps({'preset': p, 'mode': mode, 'ok': False, 'error': 'no rider.js'})); return
             pg.evaluate(LIB); t = time.time(); r = pg.evaluate({'walk': WALK, 'race': RACE, 'hit': HIT}[mode], sec); ok = not g.errors and not any(r[k] for k in r if k.startswith('n_')) and r.get('player_stuck', 0) < 60
             print(json.dumps({'preset': p, 'mode': mode, 'coarse': coarse, 'ok': ok, **r, 'errors': g.errors[:4], 'wall': round(time.time() - t)}, ensure_ascii=False), flush=True)
+            instrument.remove_copy(dst, root, src); os._exit(not ok)  # closing Chrome can hang for minutes; it goes when this process does
     except BaseException as e: traceback.print_exc(); print(json.dumps({'preset': p, 'mode': mode, 'ok': False, 'error': str(e)[:300]}), flush=True)
     finally:
-        instrument.remove_copy(dst, root, src); os._exit(not ok)  # Chrome sometimes never closes
+        instrument.remove_copy(dst, root, src); os._exit(not ok)
 main()
