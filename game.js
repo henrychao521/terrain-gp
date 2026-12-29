@@ -1944,7 +1944,7 @@ function loadOldAtlas() {
   }, undefined, () => ok(null)))).catch(() => null);
 }
 // each tree a little lighter, darker, yellower. The old models keep the tint they were calibrated with
-const treeTint = (c, r) => { if (!NEW_TREES) return calTint(c.setHSL(0.25, 0.1, 0.45 + r() * 0.1).multiplyScalar(2.1), 'veg'); const v = 0.82 + r() * 0.3; return c.setRGB(v * (0.94 + r() * 0.12), v, v * (0.93 + r() * 0.14)); };
+const treeTint = (c, r) => { if (!NEW_TREES) return calTint(c.setHSL(0.25, 0.1, 0.45 + r() * 0.1).multiplyScalar(2.1), 'veg'); const v = 0.82 + r() * 0.3; return c.setRGB(v * (0.94 + r() * 0.12), v, v * (0.905 + r() * 0.14)); };
 // near the camera an instanced item shows its Blender model; the cheap stand-in (far mesh) keeps the rest
 const LODS = [];
 let lodK = 1, detailR = 450; // set by applyQuality: share of the near-model budget, range of the tiles' street detail (m)

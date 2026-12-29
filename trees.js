@@ -105,7 +105,7 @@
   // the leaf sprays go half way to a grey that barely leans blue (1.1 turned the trees slate blue under an overcast, rain and dusk sky; trees in the 66 views: chroma 13.4, a* -7.8, b* 9.5; in the photos 6 to 8.5,
   // -3 to -4, 3). In the shader, not on a canvas copy of the picture: that loses the colour under the transparent pixels and every
   // leaf gets a dark fringe (measured: L* 26 -> 21.6, detail 15.9 -> 19.9). uMute: the grey's tint, and how far (0 for the palm, whose picture is muted already)
-  const GAIN = 1.1, MUTE = new T.Vector4(1.0, 1.0, 1.03, 0.5), NONE = new T.Vector4(1, 1, 1, 0);
+  const GAIN = 1.1, MUTE = new T.Vector4(1.0, 1.0, 1.0, 0.5), NONE = new T.Vector4(1, 1, 1, 0);
   function grade(sh, mute) {
     sh.uniforms.uMute = { value: mute };
     sh.fragmentShader = 'uniform vec4 uMute;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb = mix(diffuseColor.rgb, dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)) * uMute.rgb, uMute.a);');
