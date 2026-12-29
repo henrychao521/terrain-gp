@@ -2681,6 +2681,7 @@ function physicsStep(dt, inp) {
   // the barrier points of consecutive samples (wallContact), measured where the car is now: at a sharp junction corner the
   // nearest sample's own sideways offset used to jump between the two legs and shove the car 2-4 m in one step
   // On the inside of a bend that line folds back on itself, so there the nearest sample's sideways offset is used as before.
+  if (!W.roam) colCars(c, sp);
   if (W.roam) { c.now = state.t; TGPRoam.hit(c, sp); } else if (W.col) colResolve(c, sp); else {
   const wc = wallContact(c.x, c.z, loc.k, loc.lat + dx * W.lx[loc.k] + dz * W.lz[loc.k]);
   if (wc && wc.d < 1.0) {
@@ -2856,6 +2857,18 @@ function colResolve(c, sp) {
     c.vx = nVx * fx + nVz * fz; c.vy = nVx * lx + nVz * lz;
     c.hit = Math.max(c.hit, -vn); c.wallT = state.t; // raceUpdate clears hit every frame; autoRecover reads the time
   }
+}
+// Without Rapier (its CDN did not answer) the computer cars answer a blow all the same: circles at both ends of the two cars, one impulse
+// between equal masses. The player is moved clear; the rival takes its share in track coordinates, as oppKnock gives it (v, kLat).
+function colCars(c, sp) {
+  const L = RACE.cars; if (!L || !L.length) return; const cp = Math.cos(c.psi), sn = Math.sin(c.psi);
+  for (let i = 0; i < L.length; i++) { const o = L[i]; if (o.x === undefined || !(o.psi === o.psi) || state.t < o.delay) continue; const ex = o.x - c.x, ez = o.z - c.z; if (ex * ex + ez * ez > 49) continue;
+    const k = (o.k | 0) % W.n, lx = W.lx[k], lz = W.lz[k], op = Math.cos(o.psi), os = Math.sin(o.psi);
+    for (let p = 0; p < 4; p++) { const a = p & 1 ? 1.25 : -1.25, b = p & 2 ? 1.25 : -1.25, dx = c.x + cp * a - o.x - op * b, dz = c.z - sn * a - o.z + os * b, d = Math.hypot(dx, dz); if (d >= 1.85 || d < 0.01) continue;
+      const nx = dx / d, nz = dz / d, Vx = c.vx * cp - c.vy * sn, Vz = -c.vx * sn - c.vy * cp, vn = (Vx + o.v * lz) * nx + (Vz - o.v * lx) * nz; c.x += nx * (1.85 - d); c.z += nz * (1.85 - d); if (!(vn < 0)) continue;
+      const j = -0.625 * vn, nVx = Vx + j * nx, nVz = Vz + j * nz, dvx = -j * nx, dvz = -j * nz; // (1 + 0.25) / 2 of the closing speed to each
+      c.vx = nVx * cp - nVz * sn; c.vy = -nVx * sn - nVz * cp; c.r = clamp(c.r + j * sp.m * a * (-sn * nx - cp * nz) / sp.Iz * 0.5, -1.6, 1.6);
+      o.v = Math.max(0, o.v + dvx * -lz + dvz * lx); o.kLat = (o.kLat || 0) + dvx * lx + dvz * lz; c.hit = Math.max(c.hit || 0, j / 1.25); c.wallT = state.t; if (PHYS.stat) PHYS.stat.hits++; } }
 }
 const COL_YAW = 0.85; // share of the yaw rate kept through a contact (the tyres scrub sideways against the barrier)
 

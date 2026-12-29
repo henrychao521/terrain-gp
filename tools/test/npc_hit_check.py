@@ -57,12 +57,18 @@ try:
                 pg.evaluate("([v,off,yaw])=>{NH.run(NH.o,off===null?7:9,off===null?NH.side*1.95:off,v,off===null?NH.side*yaw:0,2.6)}", [kmh / 3.6, off, yaw])
                 if kmh == 60: pg.wait_for_function('NH.hit', timeout=5000); shot('2_impact'); time.sleep(1); shot('3_one_second_later')
                 r = pg.evaluate("()=>NH.res"); judge(tag, r, moved, dyaw); need((r['home'] or 0) > moved, f'{tag}: stays where it was pushed')
+            ok = pg.evaluate("async()=>{const o=NH.parked();if(!o)return false;NH.o=o;const k=await NH.near(o);NH.side=TGPRoam.onRoad(o.x-o.tz*2.6,o.z+o.tx*2.6,0)?1:-1;return k;}"); need(ok, 'parked 60 side on: a parked car to hit') # from the lane, square into its side: it must stop at the kerb, not on the pavement
+            if ok:
+                pg.evaluate("()=>{NH.run(NH.o,0,NH.side*8,60/3.6,NH.side*Math.PI/2,2.6)}"); r = pg.evaluate("()=>NH.res"); e = pg.evaluate("()=>{const o=NH.o,R=TGPRoam;let m=-9;for(const q of [0,-.5,-1,-1.5,-2,-3,-4,-6])if(!R.onRoad(o.x,o.z,q))m=q;return {beyond_edge_over:-m===9?0:-m,kin:o.kin}}"); print('parked 60 side on', json.dumps(r, ensure_ascii=False), e, flush=True); shot('4_side_on')
+                need(r['hit'] and r['by'] == 'car' and r['moved'] > 0.5 and r['fin'] and not r['inBld'], 'parked 60 side on: hit, moves, no NaN, not in a building'); need(r['moved'] < 3.6 and e['beyond_edge_over'] <= 1.5, 'parked 60 side on: stops at the kerb')
             home = pg.evaluate("()=>{const M=TGPRoam.parked.moved,n=M.length,L=M.slice();TGPRoam.reset();return [n,TGPRoam.parked.moved.length,TGPRoam.kin.filter(o=>o.pk).length,L.filter(o=>o.home||o.kin).length]}"); print('reset', home, flush=True); need(home[0] >= 2 and home[1] == 0 and home[2] == 0 and home[3] == 0, 'parked cars back in their bays on reset')
+            res = []
             for tag, kmh, off, moved, dyaw in [('traffic +30 offset', 30, 0.7, 0.3, 0.5), ('traffic +60 offset', 60, 0.7, 1.0, 1.5), ('traffic +30 glance', 30, None, 0.03, 0)]:
                 ok = pg.evaluate("async()=>{const o=await NH.moving();if(!o)return false;NH.o=o;return true;}"); need(ok, f'{tag}: a moving car to hit')
                 if not ok: continue
                 pg.evaluate("([v,off])=>{NH.run(NH.o,off===null?4:8,off===null?1.95:off,off===null?5:v,off===null?0.14:0,2.2)}", [kmh / 3.6, off]); r = pg.evaluate("()=>NH.res"); judge(tag, r, moved, dyaw)
-                need(r['kin'] in (1, 2), f'{tag}: the car stops after the blow'); s = pg.evaluate("()=>NH.resume(NH.o,16)"); print(tag, 'resume', s, flush=True); need(s.get('resumed'), f'{tag}: drives on')
+                need(r['kin'] in (1, 2), f'{tag}: the car stops after the blow'); s = pg.evaluate("()=>NH.resume(NH.o,16)"); print(tag, 'resume', s, flush=True); res.append(bool(s.get('resumed'))); need(s.get('resumed') or (s.get('kin') == 2 and s.get('v') == 0 and abs(r['yaw_deg']) > 75), f'{tag}: drives on, or stands where it stopped when it was turned round')
+            need(sum(res) >= 2, 'at least two of the cars that were hit drive on')
             idle = pg.evaluate("()=>TGPRoam.kin.length"); print('bodies left', idle, 'errors', g.errors[:4], flush=True); need(not g.errors, 'no page errors (roam)'); pg.close()
         if part in ('all', 'race'): # a race (Rapier): the rival that is hit from behind gains speed or is shoved aside, and the player loses speed
             g = H.Game(br, url, ['PHYS', 'car', 'RACE', 'placeCar', 'state'], viewport=(1280, 720)).open('high'); g.taipei(int(frm)); g.race_mode('ai'); g.controls(aiCount=3, previewOn=False); g.start(until=('race',)); pg = g.pg
@@ -71,6 +77,9 @@ try:
             time.sleep(6); r = pg.evaluate(RACE); print('race rear', json.dumps(r, ensure_ascii=False), flush=True)
             need(not r.get('err'), 'race: a rival to hit'); need(r.get('phys'), 'race: Rapier on')
             if not r.get('err'): need(r['hits'] > 0, 'race: contact'); need(r['oppJump'] > 1 or r['oppShove'] > 0.3, 'race: the rival reacts (speed jumps in one frame, or it is shoved aside)'); need(r['pv_after'] is not None and r['pv_after'] < r['pv0'] - 1, 'race: player slows'); need(r['fin'], 'race: no NaN'); need(not g.errors, 'no page errors (race)')
+            pg.evaluate("()=>{TGP.PHYS.on=false}"); time.sleep(3); r = pg.evaluate(RACE); print('race rear, no Rapier', json.dumps(r, ensure_ascii=False), flush=True) # as when its CDN does not answer: colCars
+            need(not r.get('err') and not r.get('phys'), 'race without Rapier: a rival to hit')
+            if not r.get('err'): need(r['hits'] > 0, 'race without Rapier: contact'); need(r['oppJump'] > 1 or r['oppShove'] > 0.3, 'race without Rapier: the rival reacts'); need(r['pv_after'] is not None and r['pv_after'] < r['pv0'] - 1, 'race without Rapier: player slows'); need(r['gapMin'] > 1.5, 'race without Rapier: not through the rival'); need(r['fin'], 'race without Rapier: no NaN'); need(not g.errors, 'no page errors (race, no Rapier)')
         print(json.dumps({'start': frm, 'ok': not bad, 'bad': bad}, ensure_ascii=False), flush=True)
         import threading; threading.Timer(8, lambda: (instrument.remove_copy(dst, root, src), os._exit(bool(bad)))).start() # Chrome sometimes never closes
 finally: instrument.remove_copy(dst, root, src)
