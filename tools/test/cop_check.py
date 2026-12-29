@@ -9,7 +9,7 @@ whoever stands does not slide on the feet, no vertex leaps from one still to the
 Budget: 5 cars and 10 officers side by side in front of the camera, with what they add to the shadow map: at most 60,000 triangles, 20,000 on a phone; download.
 People on foot: each of the ten in each fall to both sides, out of the walk, at down 0..1: lowest point -2 to +3 cm, no NaN, no leap over 8 cm in a hundredth, down 0 is the pose they had, lying
 under 0.6 m high, the body along the push with its middle over p.x, p.z, head, trunk and feet on the ground; 'phone' and 'look' stand on the ground, a hand at the head; no more meshes than before.
---shots: pictures in the street of start 0 at 5 m and 25 m; for night --tod night.
+--shots: pictures in the street of start 0 at 5 m and 25 m; for night --tod night, as a phone draws it --phone.
 """
 import argparse, json, os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -72,12 +72,17 @@ SHOTS = {
     'lie3': ([LIE(0, 1.5, 1, sy=0), LIE(0.6, -0.4, 6, sy=1.57), LIE(1.9, 1.2, 8, sy=-1.57)], [4.6, 0.6, 1.6, 48, 0, 0.6, .1])}
 
 
+class Phone:  # a browser whose pages have a touch screen
+    def __init__(self, b): self.b = b
+    def new_page(self, **k): return self.b.new_page(**k, has_touch=True, is_mobile=True)
+
+
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('--headless', action='store_true'); ap.add_argument('--shots'); ap.add_argument('--only', default=''); ap.add_argument('--k', type=int, default=150); ap.add_argument('--tod', default='day'); ap.add_argument('--weather', default='dry'); ap.add_argument('--no-check', action='store_true'); ap.add_argument('--src', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument('--headless', action='store_true'); ap.add_argument('--shots'); ap.add_argument('--only', default=''); ap.add_argument('--k', type=int, default=150); ap.add_argument('--tod', default='day'); ap.add_argument('--weather', default='dry'); ap.add_argument('--phone', action='store_true'); ap.add_argument('--no-check', action='store_true'); ap.add_argument('--src', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')); a = ap.parse_args()
     src = os.path.realpath(a.src); root = instrument.DEFAULT_OUT_ROOT; dst = os.path.join(root, f'cop-{os.getpid()}'); instrument.instrument(src, dst, root); ok = True
     try:
         with H.serve(dst) as url, H.chrome(headless=a.headless) as br:
-            g = H.Game(br, url, ['W', 'Sq'], viewport=(1024, 640)); g.open('high'); g.pg.wait_for_function("!!TGP.CITY.taipei", timeout=90000)
+            g = H.Game(Phone(br) if a.phone else br, url, ['W', 'Sq'], viewport=(844, 390) if a.phone else (1024, 640)); g.open('mid' if a.phone else 'high'); g.pg.evaluate("window.RCOARSE = matchMedia('(pointer:coarse)').matches"); assert g.pg.evaluate('RCOARSE') == a.phone, 'pointer'; g.pg.wait_for_function("!!TGP.CITY.taipei", timeout=90000)
             if not a.no_check:
                 for js in (COPS, PEOPLE): r = g.pg.evaluate(js); print(json.dumps(r, ensure_ascii=False)); ok = ok and not r['bad']
             if a.shots:
