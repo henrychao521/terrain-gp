@@ -52,9 +52,9 @@
     ['發生了什麼', () => {
       const i = info, slower = i.top > i.kmh, over = i.limit && i.top > i.limit, on = walker() ? '行人' : '機車', row = (a, b, s) => `<div><dt>${a}</dt><dd>${b}${s ? `<small>${s}</small>` : ''}</dd></div>`;
       const off = walker() && !i.road, speed = !i.limit ? '' : off ? row('旁邊車道的速限', `${i.limit} km/h`, `${over ? `${slower ? '撞擊前' : ''}超過 ${i.top - i.limit} km/h。` : ''}撞擊地點不在車道上，問題不只是車速`) : row('這條路的速限', `${i.limit} km/h`, over ? `${slower ? '撞擊前' : ''}超過 ${i.top - i.limit} km/h` : '沒有超過');
-      return `<dl class="inc-facts">${off ? row('撞擊地點', '不在車道上', i.via ? '人行道或廣場' : '你的車開上了人行道或廣場') : ''}${slower ? row('撞擊前的車速', `${i.top} km/h`, `撞擊前 ${PAST} 秒內最快的時候`) : ''}${row(i.via ? '撞上那輛車時的車速' : '撞擊時的車速', `${i.kmh} km/h`, i.kmh < 3 ? '幾乎停著' : '')}${speed}${i.rel === null ? '' : row(i.via ? `那輛車與${on}的相對速度` : `與${on}的相對速度`, `${i.rel} km/h`)}${i.light === null || off ? '' : row('你這個方向的號誌', LIGHT[i.light])}${row('撞擊前的煞車', i.brake ? '有踩' : '沒有踩')}${row('駕駛方式', i.auto ? '自動巡航' : '手動駕駛')}${row('被撞的人', `${people()} 人`, cs.hits.length > 1 ? `共 ${cs.hits.length} 次碰撞，這裡的數字是第一次的` : '')}${cs.left ? row('撞擊之後', '離開現場', `從撞擊算起：${span(cs.secs)}後${cs.roll ? '警察找到你' : '停車'}，開了 ${far(cs.metres)}${cs.back ? '，最後回到現場' : ''}`) : cs.met ? row('撞擊之後', '去找警察', `警察到不了現場，你到警車旁邊，離現場 ${far(dist(C.car, info))}`) : row('撞擊之後', '留在現場', cs.halt === null ? '' : `撞擊後 ${span(cs.halt)}停車`)}${cs.called !== null ? row('誰報案', cs.by, `撞擊後 ${span(cs.called)}講完電話`) : cs.took === null ? row('報案', '還沒有人報案') : ''}${cs.took === null ? '' : cs.took < 1 ? row('警察到場', '已經在現場', '撞擊時，警察就在附近') : row('警察到場', span(cs.took), cs.met ? '從報案後算起，到最近的街道' : '從報案後算起')}</dl>
+      return `<dl class="inc-facts">${off ? row('撞擊地點', '不在車道上', i.via ? '人行道或廣場' : '你的車開上了人行道或廣場') : ''}${slower ? row('撞擊前的車速', `${i.top} km/h`, `撞擊前 ${PAST} 秒內最快的時候`) : ''}${row(i.via ? '撞上那輛車時的車速' : '撞擊時的車速', `${i.kmh} km/h`, i.kmh < 3 ? '幾乎停著' : '')}${speed}${i.rel === null ? '' : row(i.via ? `那輛車與${on}的相對速度` : `與${on}的相對速度`, `${i.rel} km/h`)}${i.light === null || off ? '' : row('你這個方向的號誌', LIGHT[i.light])}${row('撞擊前的煞車', i.brake ? '有踩' : '沒有踩')}${row('駕駛方式', i.auto ? '自動巡航' : '手動駕駛')}${row('被撞的人', `${people()} 人`, cs.hits.length > 1 ? `共 ${cs.hits.length} 次碰撞，這裡的數字是第一次的` : '')}${cs.left ? row('撞擊之後', '離開現場', `從撞擊算起：${span(cs.secs)}後${cs.roll ? '警察找到你' : '停車'}，開了 ${far(cs.metres)}${cs.back ? '，最後回到現場' : ''}`) : cs.met ? row('撞擊之後', '去找警察', `警察到不了現場，你到警車旁邊，離現場 ${far(dist(C.car, info))}。這是遊戲的限制：真實事故要留在現場等警察來，不可以把車開走`) : row('撞擊之後', '留在現場', cs.halt === null ? '' : `撞擊後 ${span(cs.halt)}停車`)}${cs.called !== null ? row('誰報案', cs.by, `撞擊後 ${span(cs.called)}講完電話`) : cs.took === null ? row('報案', '還沒有人報案') : ''}${cs.took === null ? '' : cs.took < 1 ? row('警察到場', '已經在現場', '撞擊時，警察就在附近') : row('警察到場', span(cs.took), cs.met ? '從報案後算起，到最近的街道' : '從報案後算起')}</dl>
       <p class="inc-note">遊戲的物理是簡化的：撞擊、倒地和車子的反應都不是真實事故的重建，速限也是遊戲的設定。這些數字用來討論，不能推算真實事故的傷勢或責任。</p>
-      <p class="inc-note">遊戲裡的警車照號誌和速限行駛，沒有開警鳴器。真實的警備車執行任務時，得不受行車速度的限制；開啟警示燈及警鳴器執行緊急任務時，得不受標誌、標線及號誌指示的限制（道路交通安全規則第93條第2項）。</p>`; }],
+      ${i.race ? '<p class="inc-note">這是賽車模式：有人受傷，比賽就中止。遊戲沒有做賽會的救護人員和警察。後面幾頁的法律責任講的是一般道路，封閉道路的比賽怎麼認定，這裡沒有查證。</p>' : `<p class="inc-note">遊戲裡的警車照號誌和速限行駛，沒有開警鳴器。真實的警備車執行任務時，得不受行車速度的限制；開啟警示燈及警鳴器執行緊急任務時，得不受標誌、標線及號誌指示的限制（道路交通安全規則第93條第2項）。</p>`}`; }],
     ['為什麼來不及', () => {
       const off = walker() && !info.road, v = info.top, slower = v > info.kmh, L = info.limit, D30 = stop(30), rows = []; const add = (k, name) => { const r = rows.find(o => o.v === k); if (r) r.n += '、' + name; else rows.push({ v: k, n: name }); };
       if (v >= 3) add(v, slower ? '你撞擊前的車速' : '你的車速'); if (L) add(L, '速限'); add(30, '對照'); const max = Math.max(...rows.map(r => stop(r.v).total));
@@ -172,12 +172,13 @@ div#polLine{width:0;min-width:100%}div#polLine b:empty{display:none} /* the line
     for (const p of l) { const y = (Math.abs(p.axes[1]) > 0.25 ? p.axes[1] : 0) + (p.buttons[13] && p.buttons[13].pressed ? 1 : 0) - (p.buttons[12] && p.buttons[12].pressed ? 1 : 0); if (y) $('#incBody').scrollTop += y * 700 * dt; for (const i in PAD) { const k = p.index + ':' + i, on = !!(p.buttons[i] && p.buttons[i].pressed); if (first && on) pads[k] = 'old'; else if (on) pads[k] = pads[k] || 'new'; else { const was = pads[k]; pads[k] = ''; if (was === 'new') { PAD[i](); if (phase !== 'panel') { pads = null; return; } } } } }
     requestAnimationFrame(pad);
   }
-  function open() { if (!el) build(); hush(); phase = 'panel'; C.hold(true); $('#incTitle').textContent = info.via ? `你撞上別的車，那輛車再撞上${walker() ? '行人' : '機車'}` : walker() ? '你的車撞到行人' : '你的車和機車相撞'; el.querySelectorAll('[role="tab"]').forEach((b, i) => b.setAttribute('aria-label', `${i + 1} ${name(i)}`)); turn(0, true); el.hidden = false; $('#incTitle').focus(); openAt = performance.now(); armed = false; pads = null; requestAnimationFrame(pad); }
+  function open() { if (!el) build(); hush(); phase = 'panel'; C.hold(true); $('[data-a="retry"]').textContent = info.race ? '重新起跑' : '回到撞擊前再試一次'; $('[data-a="retry"]').hidden = info.race && !C.canAgain(); $('[data-a="go"]').textContent = info.race ? '回到選單' : '繼續'; $('#incTitle').textContent = info.via ? `你撞上別的車，那輛車再撞上${walker() ? '行人' : '機車'}` : walker() ? '你的車撞到行人' : '你的車和機車相撞'; el.querySelectorAll('[role="tab"]').forEach((b, i) => b.setAttribute('aria-label', `${i + 1} ${name(i)}`)); turn(0, true); el.hidden = false; $('#incTitle').focus(); openAt = performance.now(); armed = false; pads = null; requestAnimationFrame(pad); }
   function shut() { if (el && !el.hidden) { if (el.contains(document.activeElement)) document.activeElement.blur(); el.hidden = true; } }
   function close() { // the scene is cleared; the car stays where it stands until the player drives on
-    if (phase !== 'panel') return; shut(); over(false); if (window.TGPRoam && TGPRoam.clearScene) TGPRoam.clearScene(); phase = 'wait'; stay(); C.hold(false);
+    if (phase !== 'panel') return; shut(); over(false); if (window.TGPRoam && TGPRoam.clearScene) TGPRoam.clearScene(); if (info.race) { quit(false); return; } phase = 'wait'; stay(); C.hold(false);
   }
-  function retry() { if (phase !== 'panel') return; const p = cs.before; shut(); over(true); phase = ''; held = false; C.hold(false); C.back(p, info); if (window.TGPLife && TGPLife.clear) TGPLife.clear(true); count = 0; clock = 0; fast.length = 0; }
+  function quit(again) { shut(); phase = ''; held = false; if (window.TGPLife && TGPLife.clear) TGPLife.clear(true); count = 0; clock = 0; fast.length = 0; C.hold(false); C.ended(again); } // the race is over
+  function retry() { if (phase !== 'panel') return; if (info.race) { if (C.canAgain()) { over(true); if (window.TGPRoam && TGPRoam.clearScene) TGPRoam.clearScene(); quit(true); } return; } const p = cs.before; shut(); over(true); phase = ''; held = false; C.hold(false); C.back(p, info); if (window.TGPLife && TGPLife.clear) TGPLife.clear(true); count = 0; clock = 0; fast.length = 0; }
   function over(back) { // the people go on; the police as well, unless the game sets them back itself
     if (cs) letGo(); if (!back && window.TGPPolice && TGPPolice.clear) TGPPolice.clear(); cs = cs && { ...cs, done: true };
   }
@@ -205,16 +206,16 @@ div#polLine{width:0;min-width:100%}div#polLine b:empty{display:none} /* the line
     const p = cs.caller, foot = cs.foot; if (foot ? p.down || p.gone || !p.stop : !p.on) { cs.caller = null; cs.ring = cs.t + 2; hush(); return; } cs.talk += dt;
     if (!cs.told && cs.talk > TALK / 2 && dist(C.car, info) > LOOK && Math.hypot(C.car.vx, C.car.vy) > 2) gone();
     if (cs.talk < TALK) return; cs.called = cs.t; cs.caller = null; if (foot) { L().hold(p, 'look', lying()); cs.crowd.push(p); }
-    if (window.TGPPolice && TGPPolice.call) try { TGPPolice.call({ x: info.x, z: info.z, person: foot ? p : null, street: info.street, kind: info.kind, gone: cs.told }); } catch (e) { console.warn('police', e); }
+    if (info.race) say('賽會：有人受傷，比賽中止。', 3); else if (window.TGPPolice && TGPPolice.call) try { TGPPolice.call({ x: info.x, z: info.z, person: foot ? p : null, street: info.street, kind: info.kind, gone: cs.told }); } catch (e) { console.warn('police', e); }
   }
   function letGo() { const Q = L(); if (Q) { if (cs.caller && cs.caller.stop) Q.release(cs.caller); for (const p of cs.crowd) Q.release(p); } cs.crowd = []; cs.caller = null; }
 
   /* ================= the game's side ================= */
-  function stay() { held = true; fresh = false; kept = 0; if (C.autogas()) C.say('轉動方向盤才會開走', 'info'); }
+  function stay() { held = true; fresh = false; kept = 0; if (C.autogas() && !(info && info.race)) C.say('轉動方向盤才會開走', 'info'); }
   function hit(o) {
     if (!C || phase === 'panel') return; const c = C.car, r = v => v === null ? null : Math.round(v); o = o || {}; if (phase === 'scene') { cs.hits.push(o); cs.braking = 0; held = false; return; }
     const x = Number.isFinite(o.x) ? o.x : c.x, z = Number.isFinite(o.z) ? o.z : c.z, R = window.TGPRoam; let street = ''; try { street = R && R.place ? R.place(x, z, Math.cos(c.psi), -Math.sin(c.psi)) : ''; } catch (e) { console.warn('place', e); }
-    info = { kind: o.kind === 'person' ? 'person' : 'scooter', kmh: r(num(o.kmh, Math.hypot(c.vx, c.vy) * 3.6)), rel: r(num(o.rel, null)), limit: r(num(o.limit, 0)), light: o.light === 0 || o.light === 1 || o.light === 2 ? o.light : null, x, z, brake: !!o.brake, auto: !!o.auto, via: o.via === 'car', street, road: !R || !R.onRoad || R.onRoad(x, z, 0), cross: !!R && !!R.atCrossing && R.atCrossing(x, z) };
+    info = { kind: o.kind === 'person' ? 'person' : 'scooter', kmh: r(num(o.kmh, Math.hypot(c.vx, c.vy) * 3.6)), rel: r(num(o.rel, null)), limit: r(num(o.limit, 0)), light: o.light === 0 || o.light === 1 || o.light === 2 ? o.light : null, x, z, brake: !!o.brake, auto: !!o.auto, via: o.via === 'car', street, race: !!o.race, road: !R || !R.onRoad || R.onRoad(x, z, 0), cross: !!R && !!R.atCrossing && R.atCrossing(x, z) };
     info.top = Math.max(info.kmh, fast.length ? Math.round(fast[0][1]) : 0); if (info.top < info.kmh + 3) info.top = info.kmh; // the speed at which the danger was met: braking before the crash must not hide it
     cs = { t: 0, hits: [o], before: before(), braking: 0, halt: null, left: false, back: false, metres: 0, secs: 0, roll: false, late: null, px: c.x, pz: c.z, look: 0, crowd: [], ring: 2 + Math.random() * 2, caller: null, by: '', talk: 0, told: false, called: null, took: null, stood: 0, rx: NaN, rz: NaN }; phase = 'scene'; held = false;
   }
@@ -224,7 +225,8 @@ div#polLine{width:0;min-width:100%}div#polLine b:empty{display:none} /* the line
   function brake() { // reverse gear swaps the pedals, and a hard foot at a standstill would select it (gearLogic)
     const c = C.car, p = C.inp, v = Math.hypot(c.vx, c.vy); if (c.gear === -1 && c.vx < -0.6) { p.thr = 1; p.brk = 0; return; } if (c.gear === -1) c.gear = 1; p.thr = 0; p.brk = v > 1.5 ? 1 : 0.4;
   }
-  function hold(dt) { // the car stands until the player wants to go on: a pedal or key still down from before the crash counts after 1.5 s only
+  function hold(dt) { // the car stands until the player wants to go on: a pedal or key still down from before the crash counts after 1.5 s only. In a race it stands until the panel comes
+    if (phase === 'scene' && info.race) { brake(); return; }
     const w = C.want(); if (!w) fresh = true; kept = w ? kept + dt : 0; if (w && (fresh || kept > 1.5)) held = false; else brake();
   }
   function step(dt) {
@@ -233,6 +235,7 @@ div#polLine{width:0;min-width:100%}div#polLine b:empty{display:none} /* the line
     cs.metres += Math.min(5, Math.hypot(c.x - cs.px, c.z - cs.pz)); cs.px = c.x; cs.pz = c.z; if (v > ROLL) cs.secs = cs.t; // the way since the crash, and when the car last moved: both count from the crash
     if (!cs.left && d > AWAY && !(window.TGPPolice && TGPPolice.meets && TGPPolice.meets(c.x, c.z)) /* the way to the police who cannot get here (police.js) */) { cs.left = true; if (cs.called !== null && !cs.told && cs.took === null) gone(); } // with the police there nobody has to tell them
     if (cs.caller) call(dt); crowd(dt);
+    if (info.race) { if (cs.halt !== null && v < 0.5 && (cs.called !== null && cs.t - cs.called > 2.5 || cs.t - cs.halt > WAIT)) caught({}); return; } // a race has no police: it is over once the car stands and somebody has telephoned
     if (window.TGPPolice) { if (cs.took === null && TGPPolice.state === 'there') cs.took = cs.called === null ? 0 : cs.t - cs.called; return; } /* there without a call: they saw it themselves */ // without the police: whoever stands there long enough has waited
     if (v < 0.5 && (cs.left || d < AWAY)) { if (!(Math.hypot(c.x - cs.rx, c.z - cs.rz) < 8)) { cs.rx = c.x; cs.rz = c.z; cs.stood = 0; } cs.stood += dt; } if (cs.stood >= WAIT) caught({});
   }

@@ -2215,7 +2215,7 @@ function buildMeshes() {
   }
   const gravM = new THREE.MeshStandardMaterial({ map: TEX.gravel, roughness: 1, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
   for (const sd of [1, -1]) { const keepG = r => W.grav[r] === sd && W.grav[(r + 1) % n] === sd; ribbon(sd > 0 ? hw + 1.5 : -hw - 17, sd > 0 ? hw + 17 : -hw - 1.5, 4, () => white, 0.035, keepG, false, gravM, 5); }
-  TGPGround.init(!W.real ? null : { W, H: Hq, G: Gq, edge: (x, z) => gridSample(W.dist, x, z) - gridSample(W.hwGrid, x, z), inBld: (x, z) => inBuilding(x, z, 0), deck: deckAt, onRoad: TGPRoam.onRoad, roam: !!W.roam, coarse: COARSE || qLevel === 'low', grp });
+  TGPGround.init(!W.real ? null : { W, H: Hq, G: Gq, edge: (x, z) => gridSample(W.dist, x, z) - gridSample(W.hwGrid, x, z), inBld: (x, z) => inBuilding(x, z, 0), deck: deckAt, onRoad: (x, z, m) => !!W.roam && TGPRoam.onRoad(x, z, m), roam: !!W.roam, coarse: COARSE || qLevel === 'low', grp });
   if (W.real) buildTaipeiStreet(grp, ribbon, S, road.geometry, AC); // Taiwanese road markings, kerbs, sidewalks, water barriers
   else {
     ribbon(k => W.hwL[k] - 0.45, k => W.hwL[k] - 0.15, 1, () => white, 0.07, null, false);
@@ -2469,6 +2469,8 @@ function buildMeshes() {
   if (!W.real) rest();
   });
   if (W.roam) TGPRoam.init({ W, H: Hq, G: Gq, edge: (x, z) => gridSample(W.dist, x, z) - gridSample(W.hwGrid, x, z), free: clutterFree, inBld: (x, z) => inBuilding(x, z, 0), wall: buildingPush, tex: TEX, worn: wornPaint, props: PROPS, coarse: COARSE || qLevel === 'low', cam: camera, grp, asphalt: W.asphalt, worn8: ROAD_T.worn, manual: () => { if (CZ.auto) czAuto(false, true); }, bound: im => window.TGPStreet ? TGPStreet.bound(im) : im }, defer);
+  W.folk = !W.roam && !setup.walls && !!W.real && !!window.TGPRoam && !!window.TGPLife; // a race without the boundary: the people on the pavement can be reached
+  if (W.folk) defer(() => TGPRoam.folk({ W, H: Hq, G: Gq, edge: (x, z) => gridSample(W.dist, x, z) - gridSample(W.hwGrid, x, z), free: clutterFree, inBld: (x, z) => inBuilding(x, z, 0), wall: buildingPush, coarse: COARSE || qLevel === 'low', cam: camera, grp }, W.M));
   // --- start gantry
   if (!W.roam) {
   const gm = new THREE.MeshStandardMaterial({ color: lin(0x2b3038), roughness: 0.5, metalness: 0.6 }), fx = -W.lz[0], fz = W.lx[0], gw = (isFinite(W.wall) ? W.wall : hw + 3);
@@ -2759,7 +2761,7 @@ function physicsStep(dt, inp) {
   // the barrier points of consecutive samples (wallContact), measured where the car is now: at a sharp junction corner the
   // nearest sample's own sideways offset used to jump between the two legs and shove the car 2-4 m in one step
   // On the inside of a bend that line folds back on itself, so there the nearest sample's sideways offset is used as before.
-  if (!W.roam) { colCars(c, sp); if (!setup.walls && window.TGPLife && TGPLife.hit(c, sp)) c.wallT = state.t; }
+  if (!W.roam) { colCars(c, sp); if (!setup.walls && window.TGPLife && TGPLife.hit(c, sp)) c.wallT = state.t; if (W.folk && TGPRoam.hitFolk(c, sp)) c.wallT = state.t; }
   if (W.roam) { c.now = state.t; TGPRoam.hit(c, sp); } else if (W.col) colResolve(c, sp); else {
   const wc = wallContact(c.x, c.z, loc.k, loc.lat + dx * W.lx[loc.k] + dz * W.lz[loc.k]);
   if (wc && wc.d < 1.0) {
@@ -4608,6 +4610,7 @@ if (window.TGPIncident) TGPIncident.init({
   car, inp, auto: () => CZ.auto, manual: () => czAuto(false, true), say: banner, autogas: () => setup.autogas,
   colour: () => CZ.on ? CZ.col || TGPRoadCar.CARS[CZ.car].colour : setup.color,
   want: () => CZ.auto || Math.abs(inp.steer) > 0.12 || !!(keys.ArrowUp || keys.KeyW || touch.gas) || !setup.autogas && (inp.thr > 0.02 || inp.uB > 0.1), // the player wants to drive on, or to back away
+  ended(again) { if (again) startRace(); else openMenu(); }, canAgain: () => setup.mode !== 'online' || NET.isHost, // a race in which somebody was hurt is over
   paused: () => !$('#pause').hidden || !$('#setup').hidden || !$('#credits').hidden, // nothing opens over a menu
   hold(b) { if (b) { if (state.mode !== 'menu') prevMode = state.mode; state.mode = 'menu'; for (const k in keys) keys[k] = false; } else if (!$('#pause').hidden || !$('#setup').hidden) prevMode = 'race'; else { state.mode = 'race'; startAudio(); keepAwake(); } },
   back(p, at) { // p: where the car was before the crash; what was hit there is cleared away
@@ -4729,7 +4732,7 @@ function frame(now) {
   autoQuality(rawDt);
   runLater(COARSE ? 6 : 12); // the rest of the world build, a job or two per frame
   if (state.mode === 'race' || state.mode === 'lights') readInput(dt);
-  if (window.TGPIncident && W.roam && state.mode === 'race') TGPIncident.step(dt);
+  if (window.TGPIncident && (W.roam || W.folk) && state.mode === 'race') { if (W.folk) TGPRoam.walk(dt, car); TGPIncident.step(dt); }
   if (state.mode === 'lights') {
     state.lightsT += dt; const on = Math.min(5, Math.floor(state.lightsT / 0.8)), out = state.lightsT >= state.lightsOut;
     [...$('#lights').children].forEach((l, i) => l.classList.toggle('on', !out && i < on));

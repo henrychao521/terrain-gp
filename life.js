@@ -1,6 +1,6 @@
 /* Street life around the Taipei circuits: people on the pavements and cars that drive up the side streets and wait at the
    closed road. People: Microsoft Rocketbox avatars (MIT), baked to vertex animation by tools/people; cars: built in code.
-   Nothing here is on the circuit or collides. TGPLife.load() → build(ctx) for a new track → update(dt, camera) every frame. */
+   Nothing here is on the circuit. People and cars the player can get to give way or are hit (hitPeople, hit). TGPLife.load() → build(ctx) for a new track → update(dt, camera) every frame. */
 (function () {
   'use strict';
   const T = THREE, DIR = 'models/people/';
@@ -259,7 +259,7 @@
 
   /* ================= people and cars, on the open streets ================= */
   // Whoever sees or hears a car come at them steps or jumps aside if there is time for it, looks after it and goes back to where they were. roam.js finds the
-  // blow (bump) and lets the body fall and slide; the scene of an accident is set by incident.js (hold, release). In a race nobody calls this: they stand behind the fence.
+  // blow (bump) and lets the body fall and slide; the scene of an accident is set by incident.js (hold, release). A race without the boundary calls it as well (TGPRoam.folk); with it, they stand behind the fence.
   // p.act: 'dodge' (on the way to p.to), 'stumble' (pushed), 'watch' (looks at p.at for p.t s), 'back' (walks home), 'down'. p.stop: held by the scene, with
   // p.pose 'look' or 'phone' and p.at { x, z }. p.go: walking speed now. p.home: place and pose from before.
   // Guesses: 0.45 s until somebody who faces the car moves, 0.9 s with the back to it, 0.25 s more with a telephone in the hand; 3.6 m/s at most, reached at 5 m/s².
