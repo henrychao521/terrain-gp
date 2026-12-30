@@ -113,7 +113,7 @@ vec4 pickT(sampler2D t, vec4 r, vec2 q, vec2 gx, vec2 gy){ vec2 s = r.zw - r.xy;
       const [cells, mask, shops] = await Promise.all([tex(j.files.cells, true), tex(j.files.mask, false), tex(j.files.shops, true)]);
       A = j; A.tex = { cells, mask, shops, signs: {} }; U.tMask.value = mask; A.load = tex;
       // cells.map is decoded in the shader (sRGBToLinear): keep three from doing it a second time
-      cells.encoding = T.LinearEncoding; mats.cells = cellMaterial(); mats.shops = litMaterial('street_shops', shops, 0.22); mats.shopsIn = litMaterial('street_shops_in', shops, 0.12); // under the arcade: out of the daylight setLight(LIGHT);
+      cells.encoding = T.LinearEncoding; mats.cells = cellMaterial(); mats.shops = litMaterial('street_shops', shops, 0.22); mats.shopsIn = litMaterial('street_shops_in', shops, 0.12); /* under the arcade: out of the daylight */ setLight(LIGHT);
       return A;
     }).catch(e => { ready = null; throw e; });
     return ready;

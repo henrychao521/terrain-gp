@@ -152,6 +152,23 @@ JSON 的 `src` 會記下測的是哪個 commit，以及 `game.js`、`index.html`
 
 PR #19 的結果是三條賽道都 0 次打滑、0 次撞牆。這也是實際時間的測試（機器人的反應時間以真實時間計），一樣要單獨執行。
 
+## 街道物件的位置（單獨執行，不在 run.py 裡）
+
+兩支都用 `--headless`、可用 `--presets 0,1,2`、`--modes race,cruise` 縮小範圍；JSON 印在標準輸出，不合格時結束代碼 1。
+
+- `clutter_check.py`：街道雜物與 `furniture.js` 的每一種設施。設施的占地由檢查程式自己重算，不使用擺放時的判斷：壓到賽道（加 0.6 m）、街道（加 0.3 m）、建物、樹幹，或兩件互相重疊超過 2 cm 就算錯；伸到車道上方的部分淨高不得低於 4.6 m。
+- `ground_check.py`：從實際畫面網格量每個物件底面和下方地面的距離。設施（`furn_*`）逐一量底面每個頂點，沉入或離地超過 3 cm、或有一角懸空超過 6 cm 就算錯，上限 0 個；其他物件的上限寫在檔案裡的 `GATE`。
+- 漫步模式只量起點附近 400 m 內、街區已經載入的物件；其他地方要換起點才量得到。
+
+## rider_traffic_check：車流裡的機車
+
+需要 `rider.js`。用手動步進，幾秒鐘跑完幾分鐘的車流。
+
+- `python3 tools/test/rider_traffic_check.py 0 walk 3600`：自動巡航在街上開一小時。機車不能離開車道、和汽車、停放的車、建物或別台機車重疊、闖紅燈、卡住不走、在玩家 28 公尺內憑空出現；`crashes_with_riders` 是巡航撞倒騎士的次數，應為 0。
+- `… 0 race 1200`：賽道旁的機車不進賽道、不和汽車或彼此重疊。
+- `… 0 hit`：以 20、40、60 km/h 從後、側、對向撞機車，另有煞車、不煞車與擦撞。人與車要分開倒地、滑行距離要和 v²／(2μg) 相符、不停在建物裡或路面下，`TGPIncident.hit` 只呼叫一次，玩家能離開，後車等一分鐘不碰到人。8 km/h 以下只會晃一下、停住再走，不算事故。
+- 第四個參數加 `coarse` 測手機的數量。偶發的個位數違規（一小時一、兩次）會讓它以 1 結束，要看 `eg` 判斷。
+
 ## 中斷
 
 Ctrl-C 或 SIGTERM 會停止檢查，並關掉瀏覽器和伺服器、刪掉複本，結束代碼 130。`bench`、`novice` 量測中可以立刻停；正在等 Playwright 的步驟（例如等臺北資料載入）時，要等那一步做完才會停。
@@ -215,3 +232,27 @@ node tools/test/node/recover_test.js [game.js]                   # P2 自動油�
 - 原本是 iOS 移植 CampusRacer 的 `tools/physaudit/`。`js/physaudit.js` 在 `node/world.js` 建好的世界裡照遊戲的 `frame()` 步驟開車（輸入 → 換檔 → 1/240 秒物理 → 計圈 → 電腦車），不畫畫面。
 - 亂數固定（每個情境開頭用種子重設 `Math.random`，預設 1），同一個版本每次數字相同；「電腦車9台故意撞 種子8」排第一個，重現中正紀念堂起跑格頂牆卡住。
 - `--set quick` 是 `run.py quick --no-browser` 用的短版。
+
+### rider_check：機車與騎士
+
+- `python3 tools/test/rider_check.py --headless`：在網頁裡把 60 種騎士（騎行、停等、後座載人；近、中、遠三級）逐一擺出來量：三角形數、有沒有 NaN、車長車寬、安全帽頂高度、最低點離路面、手離握把、腳的位置、頭髮有沒有穿出安全帽、朝向與側傾方向。約 20 秒，有不符就以 1 結束。
+- 加 `--shots 目錄` 另外拍特寫（5、25、60 公尺，前後左右）；`--k` 換地點，`--tod night` 看夜間車燈，`--only rear5,front5` 只拍幾張。
+- 撞車之後人車分開（`part: 'rider'`、`part: 'scooter'`）也在同一次檢查：60 種騎士從還坐著（`down` 0）到躺平（1），照頂點著色器的算法把頂點算出來，量最低點離路面（-2～+3 公分）、躺下的高度（0.55 公尺以下）、頭（8 公分內，側躺的人頭枕在手臂上）與軀幹、手、腳有沒有碰地、`down` 每走 0.01 頂點移動多少（6 公分內，不可跳動）、有沒有 NaN；機車單獨側倒到 ±1.45 的最低點；沒有人倒地時不多畫。
+- `--shots 目錄 --only fall` 只拍摔車：`f_side`、`f_back`、`f_front` 是三種摔法各五個階段，`f_lie_*`、`f_top_*` 是躺著的特寫，`f_drive8`、`f_drive8b`、`f_air8` 是後方 8 公尺駕駛座看到的樣子。路人是遊戲自己的，偶爾會走過鏡頭前。
+- 摔法由 `tools/people/riders_fall.py` 用 MuJoCo 算（有關節活動範圍的人體落在路面），`riders_pack.py` 打包成 `models/riders/fall.bin`、`fall.json`。
+- 模型由 `tools/people/scooter.py`（機車，全部由程式建模）、`riders.py`、`riders_pack.py` 產生，放在 `models/riders/`；重做的指令寫在各檔開頭。
+
+### cop_check：警車、警察，以及路人的新姿勢
+
+- `python3 tools/test/cop_check.py --headless`：在網頁裡量警車（近、中、遠三級）的三角形數、長寬高、最低點、朝向與俯仰側傾方向、警示燈只在 `light` 為 1 時發光；10 位警察每一格姿勢（走路、站、彎腰問話、舉手攔停、警戒、無線電）的身高、最低點、有沒有 NaN、腳會不會滑、格與格之間會不會跳動，舉手與無線電的手有沒有到位；沒有人要畫時不多畫。
+- 用量：5 輛警車加 10 位警察擠在鏡頭前，連同陰影圖（電腦兩張、手機一張）一起算，電腦 60,000、手機 20,000 個三角形以內；下載量 500 KB 以內。
+- 路人：10 種人 × 三種跌法 × 左右兩側，`down` 0～1 每 0.01 一步，量最低點（-2～+3 公分）、每步最大位移（8 公分內）、`down` 0 是不是原來的姿勢、躺下的高度（0.6 公尺以下）與位置、頭、軀幹、腿有沒有著地；打電話（`phone`）的手離頭多遠、張望（`look`）有沒有站穩。
+- 加 `--shots 目錄` 拍街上的樣子（5、25、60 公尺，跌倒的六個階段）；`--tod night` 看夜間，`--only scene8,car5` 只拍幾張，`--phone` 用觸控手機的畫面與精細度，`--no-check` 只拍不量。
+- 警察由 `tools/people/cops_extract.py`、`cops_pack.py` 產生，路人的姿勢與跌法由 `people_fall.py`（MuJoCo）、`people_pose.py` 產生；重做的指令寫在各檔開頭。
+
+### incident_check、pause_check、people_hit_check、police_story：撞到人之後的整個過程
+
+- `python3 tools/test/incident_check.py all`：說明面板、電話、離開現場的時間與路程、沒有 `police.js` 時的開法、三種撞擊地點（人行道、車道、行人穿越道）各列哪一條規定、鍵盤與手把、手機直式與橫式的版面。
+- `python3 tools/test/pause_check.py all`：案件的七個階段各用五種方式暫停（按鈕、Esc、選單、資料來源、切到別的分頁），3 秒內街上的一切與計時都不能動，也不能有東西蓋上來，「繼續」要回到遊戲；另查面板開著時切分頁、換地點、換模式，以及 `data/furniture.json` 一直沒有回應的情形。
+- `python3 tools/test/people_hit_check.py all`：撞行人、低速推擠、閃避、圍觀與報案；`solid` 查 `TGPRoam.solid()` 找得到每一棵樹、每一盞路燈；`away` 查玩家開到一公里外再回來，倒地的人、圍觀的人和後方的車隊還在。
+- `python3 tools/test/police_story.py all`：從撞擊到面板關閉，全部用真的程式跑一遍（留在現場、離開、第二次碰撞、回到撞擊前、換地點、換模式）。
