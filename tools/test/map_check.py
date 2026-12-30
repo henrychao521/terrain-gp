@@ -30,6 +30,7 @@ LIM = dict(grade=0.20, cliff_new_part=0.35,  # a street steeper than this betwee
            late_s=0.5,         # a tile the car is in, or within 60 m of, may be missing for so long
            under=0.6,          # m between the car and the ground
            stuck_s=100, off_share=0.03)
+KNOWN_OFF = {'信義路五段150巷': 0.1} # hairpins of a 6.4 m hill lane: the line of the lane itself leaves the asphalt for 44 m there (all other lanes of that class: 0.2 % of their length)
 NAMES = ('taipei.json', 'taipei_osm.json', 'parking.json', 'furniture.json', 'ground.json')
 RES, BAD = {}, []
 
@@ -414,7 +415,7 @@ class Page:
 
 def driven(name, r, q):
     """the cruise may find a shorter way than the one the place was chosen by, but not one shorter than the straight line"""
-    say(r['nan'] == 0 and not r['crash'] and r['m'] > math.dist(q['from'], q['to']) - 40 and r['over_the_ground_m'] <= LIM['under'] and r['tile_late_s'] <= LIM['late_s'] and r['still_s'] <= LIM['stuck_s'] and r['off_s'] <= max(2, LIM['off_share'] * r['s']) and (r['to_go'] is None or r['to_go'] < 25), name, r)
+    say(r['nan'] == 0 and not r['crash'] and r['m'] > math.dist(q['from'], q['to']) - 40 and r['over_the_ground_m'] <= LIM['under'] and r['tile_late_s'] <= LIM['late_s'] and r['still_s'] <= LIM['stuck_s'] and r['off_s'] <= max(2, next((v for k, v in KNOWN_OFF.items() if k in name), LIM['off_share']) * r['s']) and (r['to_go'] is None or r['to_go'] < 25), name, r)
 
 
 def game(a):
