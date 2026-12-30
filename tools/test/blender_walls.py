@@ -38,13 +38,16 @@ tile_path = lambda f: os.path.join(TILE_DIR, os.path.basename(f)) if TILE_DIR el
 trees, names, cols, btrees = [], [], [], []  # btrees: viaduct decks and piers (a pier in the carriageway snags a car)
 
 
+SX, SY = tracks[0]['sx'], tracks[0]['sz']  # the size of the map the tracks were made on; the tiles must be of the same
+
+
 def columns(f):
     """arcade columns of a tile (0.55 m square, 6 m tall, base at z), as one BVH"""
     p = tile_path(f)[:-5] + '.inst.json'
     if not os.path.exists(p): return None
     js = json.load(open(p)); raw = base64.b64decode(js.get('column', '') or b'')
     a = struct.unpack(f'<{len(raw) // 2}h', raw)
-    ox, oy = js['x0'] - 2800.0, js['y0'] - 2100.0  # data -> blender xy (map 5600 x 4200 m)
+    ox, oy = js['x0'] - SX / 2, js['y0'] - SY / 2  # data -> blender xy
     V, F = [], []
     for i in range(0, len(a), 4):
         cx, cy, z, yaw = ox + a[i] / 10, oy + a[i + 1] / 10, a[i + 2] / 10, a[i + 3] / 10000

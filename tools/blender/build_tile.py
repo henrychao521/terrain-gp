@@ -13,7 +13,7 @@ decimetres from the tile corner, yaw in 1e-4 rad, base64) and the game draws the
 X/Y: metres east / north of TWD97 E 299000 / N 2766400 (the frame of data/taipei.json).
 Blender axes: x east, y north, z up, origin at the map centre; glTF export turns that into the game's world frame.
 """
-import bpy, bmesh, json, math, base64, random, sys, os
+import bpy, bmesh, collections, json, math, base64, random, sys, os
 from mathutils import Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import arcade as arcade_lines
@@ -26,10 +26,10 @@ R = random.Random(5)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 
 # ---------- terrain height (same DEM the game uses)
-zr = base64.b64decode(T['z']); NX, NY, DD = T['nx'], T['ny'], T['d']
+zr = base64.b64decode(T['z']); NX, NY, DD = T['nx'], T['ny'], T['d']; ZO = T.get('zo', 0)  # with an offset the cells are unsigned
 def dem(X, Y):
     fi = min(max(X / DD - 0.5, 0), NX - 1.001); fj = min(max(Y / DD - 0.5, 0), NY - 1.001); i, j = int(fi), int(fj); a, b = fi - i, fj - j
-    def z(ii, jj): o = jj * NX + ii; v = zr[2 * o] | (zr[2 * o + 1] << 8); return (v - 65536 if v > 32767 else v) / 100
+    def z(ii, jj): o = jj * NX + ii; v = zr[2 * o] | (zr[2 * o + 1] << 8); return v / 100 + ZO if ZO else (v - 65536 if v > 32767 else v) / 100
     return z(i, j) * (1 - a) * (1 - b) + z(i + 1, j) * a * (1 - b) + z(i, j + 1) * (1 - a) * b + z(i + 1, j + 1) * a * b
 B = lambda X, Y: (X - SX / 2, Y - SY / 2)  # data -> blender xy
 inside = lambda X, Y: X0 <= X <= X1 and Y0 <= Y <= Y1
@@ -226,6 +226,38 @@ def colonnade(bld, ctr, hl, hw, ang, z0, h, inset, spacing=4.5, r=0.45):
                 x, y = (t, sgn * b) if sx else (sgn * a, t)
                 bld.cyl('lacquer', ctr[0] + x * c - y * s, ctr[1] + x * s + y * c, z0, r, h, 10)
 
+def build_101(bld, items, z0):
+    """台北101. Heights and plan width from the OSM parts (386 m roof of the eight modules, 390.6, 439, 448, spire 508). Below level 26 the walls lean in,
+    above it stand eight modules of eight floors that lean out (ENR 37144, Taipei 101). How far they lean and the notched corners are estimates."""
+    shaft = max((r for l, r in items if 380 < l['h'] < 388), key=len); (cx, cy), hl, hw, ang = obb(shaft); cb = B(cx, cy); c, s = math.cos(ang), math.sin(ang); rgb = (0.40, 0.56, 0.54)
+    top = (hl + hw) / 2; low = top - 4.0; foot = top + 2.5; zb = 113.0; mod = (386.0 - zb) / 8
+    def plan(a, k=0.16):  # square with one step in every corner
+        n = a * k; q = [(-a + n, -a), (a - n, -a), (a - n, -a + n), (a, -a + n), (a, a - n), (a - n, a - n), (a - n, a), (-a + n, a), (-a + n, a - n), (-a, a - n), (-a, -a + n), (-a + n, -a + n)]
+        return [(cb[0] + x * c - y * s, cb[1] + x * s + y * c) for x, y in q]
+    def lift(a0, a1, h0, h1, floors, f0):
+        p, q = plan(a0), plan(a1)
+        for i in range(12):
+            j = (i + 1) % 12; m = max(1, round(math.dist(p[i], p[j]) / 4.6))
+            BACK.append((((*p[i], z0 + h0), (*p[j], z0 + h0), (*q[j], z0 + h1), (*q[i], z0 + h1)), ((0, f0), (m, f0), (m, f0 + floors), (0, f0 + floors)), CURTAIN + 0.31, rgb))
+    lift(foot, low, 0.0, zb, 26, 0)
+    for k in range(8):
+        a, b = zb + k * mod, zb + (k + 1) * mod; lift(low, top, a, b - 0.9, 8, 26 + 8 * k); bld.face('roof', [(*p, z0 + b - 0.9) for p in plan(top)])
+        lift(low + 0.6, low + 0.6, b - 0.9, b, 0.2, 0)
+        for q in range(4):  # the metal ornament in the middle of each face, at the foot of a module
+            wa = ang + q * math.pi / 2; d = low + 0.9; bld.box('tank', cb[0] + math.cos(wa) * d, cb[1] + math.sin(wa) * d, z0 + a + 1.0, 0.9, 5.0, 4.2, wa)
+    bld.cyl('concrete', *cb, z0 + 386, top * 0.9, 4.6, 24)
+    for a, h0, h1 in ((10.7, 390.6, 415.0), (9.6, 415.0, 439.0)):
+        p = [(cb[0] + x * c - y * s, cb[1] + x * s + y * c) for x, y in ((-a, -a), (a, -a), (a, a), (-a, a))]
+        for i in range(4): BACK.append((((*p[i], z0 + h0), (*p[(i + 1) % 4], z0 + h0), (*p[(i + 1) % 4], z0 + h1), (*p[i], z0 + h1)), ((0, 0), (4, 0), (4, 6), (0, 6)), CURTAIN + 0.31, rgb))
+        bld.face('roof', [(*q, z0 + h1) for q in p])
+    bld.cyl('tank', *cb, z0 + 439, 7.2, 9.0, 16, r2=5.0)
+    for k in range(10): bld.cyl('tank', *cb, z0 + 448 + 5 * k, 2.4 - 0.17 * k, 4.6, 10, r2=2.0 - 0.17 * k)
+    bld.cyl('tank', *cb, z0 + 498, 0.45, 10.0, 8, r2=0.1)
+    for l, ring in items:  # shopping hall and the low buildings at the foot
+        if l['h'] > 70 or l['h'] < 5 or l['mh'] > 0: continue
+        n = len(ring); zt = z0 + l['h']
+        for i in range(n): back_wall(ring[i], ring[(i + 1) % n], z0, zt, z0 + 4.8, CURTAIN if l['h'] > 40 else PUBLIC, 0.4, (0.74, 0.74, 0.71), False)
+        bld.face('roof', [(*B(x, y), zt) for x, y in ring])
 GATE_CUTS = []
 def cut_gate_passages(objs):
     # boolean the arched passage (box + half cylinder) out of the stone platform
@@ -316,6 +348,7 @@ def build_landmarks():
                 bld.box('marble', *at(t), z0, pier, depth, ph, ang)
                 if col_roofs: chinese_roof(bld, 'tile_blue', *at(t), ang, pier / 2 + 1.5, depth * 0.55, z0 + ph, roof_h * 0.55, hip=True, lift=0.6, steps=3, under='marble')
             done.add(name); continue
+        if name == '台北101': build_101(bld, items, z0); done.add(name); continue
         # 自由廣場 gate, 大忠門, 大孝門 and other historic buildings: OSM parts as walls, curved blue roofs on the top parts
         ov = {k: v for c in CORR for k, v in (c.get('landmarks') or {}).get(name, {}).items() if k in ('h', 'rs', 'rh', 'rc', 'facade')}  # corridor parameters
         for l, ring in items:
@@ -499,8 +532,32 @@ def one_building(bld, stats, bi, h, ring, gx, gy, P=None):
         elif h < 60 and rk != 'dome' and R.random() < 0.4: bld.box('concrete', *B(gx, gy), top, 3.0, 2.6, 2.8, R.uniform(0, math.pi))
     stats['n'] += 1
 
+# Piers keep off the carriageways under the bridge. Where real piers stand is in no open source: a pier every 30 m is a rule, and one that
+# would stand on a street is moved up to 14 m along the bridge, else made narrow, else replaced by a frame over the street, else left out.
+_under = {}
+for r in O['roads']:
+    if r[5] > 0: continue
+    p_ = [(r[k] / 10, r[k + 1] / 10) for k in range(6, len(r) - 1, 2)]
+    for a_, b_ in zip(p_, p_[1:]):
+        for gi in range(int((min(a_[0], b_[0]) - 12) // 40), int((max(a_[0], b_[0]) + 12) // 40) + 1):
+            for gj in range(int((min(a_[1], b_[1]) - 12) // 40), int((max(a_[1], b_[1]) + 12) // 40) + 1): _under.setdefault((gi, gj), []).append((a_, b_, r[4] / 20 + 0.2))
+def off_streets(x, y, ux, uy, hl, hw):
+    for a, b, h in _under.get((int(x // 40), int(y // 40)), ()):
+        dx, dy = b[0] - a[0], b[1] - a[1]; l2 = dx * dx + dy * dy or 1
+        for s_, t_ in ((-1, -1), (-1, 1), (1, -1), (1, 1), (0, -1), (0, 0), (0, 1)):
+            X, Y = x + ux * hl * s_ - uy * hw * t_, y + uy * hl * s_ + ux * hw * t_; f = min(1, max(0, ((X - a[0]) * dx + (Y - a[1]) * dy) / l2))
+            if math.hypot(a[0] + dx * f - X, a[1] + dy * f - Y) < h: return False
+    return True
+def pier_at(at, s0, L, hw):  # place along the bridge, legs [(m beside its axis, m along, m across)], how
+    for q, how in ((hw, 'as is'), (min(hw, 1.0), 'narrow')):
+        for d in range(0, 15):
+            for sg in (1, -1):
+                if 0 < s0 + sg * d < L and off_streets(*at(s0 + sg * d), 0.9, q): return s0 + sg * d, [(0, 1.8, q * 2)], how if how == 'narrow' else 'moved' if d else how
+    x, y, ux, uy = at(s0); side = [next((sg * q / 2 for q in range(4, 27) if off_streets(x - uy * sg * q / 2, y + ux * sg * q / 2, ux, uy, 0.7, 0.7)), None) for sg in (1, -1)]
+    return (s0, [], 'left out') if None in side else (s0, [(q, 1.4, 1.4) for q in side], 'portal')
+
 def build_bridges():
-    bld = Builder(); cnt = 0
+    bld = Builder(); cnt = 0; piers = collections.Counter()
     for br in O.get('bridges', []):
         c, lay, w, g0, g1 = br[0], br[1], br[2] / 10, br[3], br[4]
         pts0 = [(br[6 + 2 * i] / 10, br[7 + 2 * i] / 10) for i in range((len(br) - 6) // 2)]
@@ -510,10 +567,12 @@ def build_bridges():
         S = [0.0]
         for a, b2 in zip(pts, pts[1:]): S.append(S[-1] + math.dist(a, b2))
         L, full = S[-1], 6.5 * lay
-        def hgt(sv):  # ramps fall at 5 % toward an end that meets a surface street
+        t0, t1 = (None if g == 0 else 0.0 if g == 1 else g / 10 for g in (g0, g1))  # height of an end: 0 free, 1 on the ground, else dm (tools/osm_finish.py)
+        def hgt(sv):  # 5 % from an end's height to the deck's own; game.js deckProfile() is the same
+            if t0 is not None and t1 is not None and (g0 > 1 or g1 > 1) and abs(t0 - t1) > 0.05 * L: return max(t0 + (t1 - t0) * sv / L, 0.6)
             h = full
-            if g0: h = min(h, sv * 0.05)
-            if g1: h = min(h, (L - sv) * 0.05)
+            if t0 is not None: h = min(max(h, t0 - sv * 0.05), t0 + sv * 0.05)
+            if t1 is not None: h = min(max(h, t1 - (L - sv) * 0.05), t1 + (L - sv) * 0.05)
             return max(h, 0.6)
         for i in range(len(pts) - 1):
             (ax, ay), (bx, by) = pts[i], pts[i + 1]
@@ -534,14 +593,20 @@ def build_bridges():
                 bld.quad('concrete', (*A(off, ax, ay), za - 1.2), (*A(off, bx, by), zb - 1.2), (*A(off, bx, by), zb + 0.9), (*A(off, ax, ay), za + 0.9))
                 bld.quad('concrete', (*A(o2, ax, ay), za - 1.2), (*A(o2, bx, by), zb - 1.2), (*A(o2, bx, by), zb + 0.9), (*A(o2, ax, ay), za + 0.9))
                 bld.quad('concrete', (*A(off, ax, ay), za + 0.9), (*A(off, bx, by), zb + 0.9), (*A(o2, bx, by), zb + 0.9), (*A(o2, ax, ay), za + 0.9))
-            # piers every 30 m where the deck is high enough to need them
-            for k in range(int(S[i] // 30) + 1, int(S[i + 1] // 30) + 1):
-                f = (k * 30 - S[i]) / ln; px, py = ax + (bx - ax) * f, ay + (by - ay) * f; zt = za + (zb - za) * f - 1.2; zg = dem(px, py) - 0.5
-                if zt - zg > 2.5:
-                    bld.box('concrete', *B(px, py), zg, 1.8, min(w * 0.6, 6.0), zt - zg, math.atan2(uy, ux))
-                    bld.box('concrete', *B(px, py), zt - 1.0, 1.8, w * 0.9, 1.0, math.atan2(uy, ux))  # pier cap
             cnt += 1
-    print('bridge segments', cnt)
+        def at(sv):
+            i = next((q for q in range(len(pts) - 1) if sv <= S[q + 1]), len(pts) - 2); l = S[i + 1] - S[i] or 1; f = (sv - S[i]) / l
+            return pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f, (pts[i + 1][0] - pts[i][0]) / l, (pts[i + 1][1] - pts[i][1]) / l
+        for k in range(1, int(L // 30) + 1):  # piers every 30 m where the deck is high enough to need them
+            sv, legs, how = pier_at(at, k * 30, L, min(w * 0.6, 6.0) / 2); x, y, ux, uy = at(sv)
+            if not inside(x, y): continue
+            zt = dem(x, y) + hgt(sv) - 1.2; ang = math.atan2(uy, ux)
+            if zt - dem(x, y) < 2: continue
+            piers[how] += 1
+            for off, along, wide in legs:
+                q = (x - uy * off, y + ux * off); bld.box('concrete', *B(*q), dem(*q) - 0.5, along, wide, zt - dem(*q) + 0.5, ang)
+            if legs: lo, hi = min(min(q[0] - q[2] / 2 for q in legs), -w * 0.45), max(max(q[0] + q[2] / 2 for q in legs), w * 0.45); m = (lo + hi) / 2; bld.box('concrete', *B(x - uy * m, y + ux * m), zt - (1.4 if how == 'portal' else 1.0), 1.8, hi - lo, 1.4 if how == 'portal' else 1.0, ang)  # pier cap
+    print('bridge segments', cnt, 'piers', dict(piers))
     return bld.to_object('bridges')
 
 lm_objs = build_landmarks(); cut_gate_passages(lm_objs); b_objs = build_buildings() + build_bridges()

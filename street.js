@@ -101,6 +101,7 @@ vec4 pickT(sampler2D t, vec4 r, vec2 q, vec2 gx, vec2 gy){ vec2 s = r.zw - r.xy;
     };
     A.load(url, true).then(t => { m.map = t; }).catch(e => console.warn('photo wall', url, e)); return m;
   }
+  function dropPhoto(m) { if (m.map && m.map !== BLANK) m.map.dispose(); m.map = BLANK; m.dispose(); } // its tile is put away (game.js trimTiles)
   // a mesh of the tile's glTF with the material "back_wall": give it the shader above (atlas loaded)
   function adopt(o) { if (!mats.back) mats.back = backMaterial(); o.material = mats.back; return o; }
   function litMaterial(name, tex, day) { // shops and signs carry their own light
@@ -334,9 +335,11 @@ vec4 pickT(sampler2D t, vec4 r, vec2 q, vec2 gx, vec2 gy){ vec2 s = r.zw - r.xy;
   }
   // three r128 culls an InstancedMesh by the bounds of ONE copy at the origin: give each its own geometry record with the bounds of all copies
   function bound(im) {
-    const g = im.geometry, c = new T.BufferGeometry(); c.index = g.index; c.attributes = g.attributes; c.groups = g.groups; if (!g.boundingSphere) g.computeBoundingSphere();
+    const g = im.geometry, c = new T.BufferGeometry(); c.index = g.index; c.attributes = g.attributes; c.groups = g.groups; c.userData.record = true; if (!g.boundingSphere) g.computeBoundingSphere();
     const b = new T.Box3(), v = new T.Vector3(), m = new T.Matrix4(); for (let i = 0; i < im.count; i++) { im.getMatrixAt(i, m); b.expandByPoint(v.setFromMatrixPosition(m)); }
     c.boundingSphere = new T.Sphere(); b.getBoundingSphere(c.boundingSphere); c.boundingSphere.radius += g.boundingSphere.radius + g.boundingSphere.center.length(); im.geometry = c; return im;
   }
-  return { load, build, adopt, setLight, bound, get atlas() { return A; }, get materials() { return mats; }, U };
+  // an InstancedMesh that is not drawn again: its own record goes as well, the shape it shares with others stays on the graphics card
+  function loose(im) { im.dispose(); const c = im.geometry; if (c.userData.record) { c.attributes = {}; c.index = null; c.dispose(); } }
+  return { load, build, adopt, dropPhoto, setLight, bound, loose, get atlas() { return A; }, get materials() { return mats; }, U };
 })();

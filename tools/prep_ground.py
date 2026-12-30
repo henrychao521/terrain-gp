@@ -6,13 +6,22 @@
   pits      median size of the surveyed street-tree pits
   paving    which paving a street has: read by eye from street photos (Mapillary, CC BY-SA 4.0; only the reading is kept,
             no picture). [x, y, kind]: x, y of the photo in metres of data/taipei.json, kind as in KINDS below
-  shares    the same readings counted by district: the draw for streets no photo shows (a guess)
+  shares    the same readings counted by district: the draw for streets no photo shows (a guess). Of the districts of STAND_IN no photo
+            has been read at all: they take the shares of another one, which is a guess on a guess
+  districts which share holds where outside the rectangle of the first map (inside it ground.js keeps the rough borders of district())
 
-usage: prep_ground.py <folder with covers.json, lamps.json, ramps_treepits.json>   (run with python3 -I)
+usage: prep_ground.py <folder of the extracts, tools/cut_opendata.py>   (run with python3 -I, again whenever data/taipei_osm.json changes: a cover counts only on a carriageway)
+
+data/ground.bin, bytes only: the covers, then the lamps, each as a grid of squares of 25.6 m (ny squares northwards, then the next column eastwards):
+  one bit a square, lowest first: is anything in it; one byte for each square with something: how many (1..255);
+  then a column of bytes each: metres / 10 east and north of the square's corner, and what each has (covers: kind, width cm, length cm; lamps: height dm, lights)
 """
-import json, math, os, statistics, struct, sys, collections
+import collections, json, math, os, statistics, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+from area import SX, SY, OLD_SX, OLD_SY
+CELL = 256  # dm: an offset in a square is one byte
 KINDS = ['grey tiles', 'grey and red tiles', 'red-brown brick', 'light and dark grey tiles', 'light slabs', 'plain concrete']
 # street: [x, y, kind] of each photo that shows its pavement clearly enough to name the paving (2026-12-29)
 READ = {
@@ -40,6 +49,7 @@ READ = {
     '中華路二段': [[1883, 2874, 0], [2025, 3230, 1], [1997, 3186, 5]],
 }
 TACTILE = ['信義路二段', '和平東路一段', '艋舺大道']  # yellow tactile paving seen at their crossings
+STAND_IN = {'信義區': 'daan', '松山區': 'daan', '南港區': 'daan', '文山區': 'daan', '內湖區': 'daan', '中山區': 'zhongzheng', '大同區': 'wanhua', '士林區': 'zhongzheng', '北投區': 'zhongzheng'}
 district = lambda x, y: 'wanhua' if x < 2020 else 'daan' if x > 3920 or (x > 3640 and y < 2600) else 'zhongzheng'  # rough: 中華路, 杭州南路 and 羅斯福路 as the borders
 
 
@@ -68,7 +78,7 @@ def main(src):
     big = {'sewer', 'storm drain', 'pavement survey: 污水人孔', 'pavement survey: 雨水人孔'}
     small = {'water valve', 'gas', 'pavement survey: 制水閥', 'pavement survey: 瓦斯閥'}
     for x, y, w, l, buried, _, u in sorted(C['covers'], key=lambda c: -(c[2] or 0)):
-        if buried or not (0 < x < 5600 and 0 < y < 4200) or edge(x, y) > -0.35: continue
+        if buried or not (0 < x < SX and 0 < y < SY) or edge(x, y) > -0.35: continue
         near = [q for a in (-1, 0, 1) for b in (-1, 0, 1) for q in seen[int(x // 2) + a, int(y // 2) + b]]
         if any(math.hypot(q[0] - x, q[1] - y) < 1.5 for q in near): continue  # the same shaft in two surveys
         seen[int(x // 2), int(y // 2)].append((x, y))
@@ -76,22 +86,24 @@ def main(src):
         kind = 3 if l == 0 and w < 40 or n in small else 0 if l == 0 and n in big else 1 if l == 0 else 2  # 0 round, sewer pattern; 1 round, plain grid; 2 rectangular plates; 3 small valve lid
         w = min(max(w, 18), 90 if kind < 2 else 120); l = min(max(l or w, 18), 200)
         out.append((round(x * 10), round(y * 10), kind, min(255, round(w)), min(255, round(l))))
-    out.sort(key=lambda c: (c[0] // 500, c[1] // 500, c[0]))
     L = []
     for x, y, h, n, *_ in J('lamps.json')['lamps']:
-        if 0 < x < 5600 and 0 < y < 4200: L.append((round(x * 10), round(y * 10), min(255, max(0, round((h or 0) * 10))), min(9, max(1, n or 1))))
-    L.sort(key=lambda c: (c[0] // 500, c[1] // 500, c[0]))
+        if 0 < x < SX and 0 < y < SY: L.append((round(x * 10), round(y * 10), min(255, max(0, round((h or 0) * 10))), min(9, max(1, n or 1))))
     pits = [p for p in J('ramps_treepits.json')['pits'] if 0.6 < p[2] < 4 and 0.6 < p[3] < 3]
     size = [round(statistics.median(max(p[2], p[3]) for p in pits), 2), round(statistics.median(min(p[2], p[3]) for p in pits), 2)]
-    with open(os.path.join(ROOT, 'data/ground.bin'), 'wb') as f:  # columns, so that it packs well: x, y (dm, u16), then the bytes
-        for col, t in [(0, 'H'), (1, 'H'), (2, 'B'), (3, 'B'), (4, 'B')]: f.write(struct.pack(f'<{len(out)}{t}', *[c[col] for c in out]))
-        if f.tell() % 2: f.write(b'\0')
-        for col, t in [(0, 'H'), (1, 'H'), (2, 'B'), (3, 'B')]: f.write(struct.pack(f'<{len(L)}{t}', *[c[col] for c in L]))
+    nx, ny = math.ceil(SX * 10 / CELL), math.ceil(SY * 10 / CELL)
+    def pack(Q):
+        Q.sort(key=lambda c: (c[0] // CELL, c[1] // CELL, c[0], c[1])); n = collections.Counter(c[0] // CELL * ny + c[1] // CELL for c in Q); mask = bytearray((nx * ny + 7) // 8)
+        for c in n: mask[c >> 3] |= 1 << (c & 7)
+        return bytes(mask) + bytes(n[c] for c in sorted(n)) + bytes(c[0] % CELL for c in Q) + bytes(c[1] % CELL for c in Q) + b''.join(bytes(c[k] for c in Q) for k in range(2, len(Q[0])))  # bytes() refuses a count above 255
+    open(os.path.join(ROOT, 'data/ground.bin'), 'wb').write(pack(out) + pack(L))
     sh = collections.defaultdict(lambda: [0] * len(KINDS))
     for v in READ.values():
         for x, y, k in v: sh[district(x, y)][k] += 1
-    meta = {'covers': len(out), 'lamps': len(L), 'pit': size, 'pits': len(pits), 'kinds': KINDS, 'paving': READ, 'shares': sh, 'tactile': TACTILE,
-            'source': '人手孔：臺北市政府工務局、臺北自來水事業處（地下式消防栓）；路燈、樹穴：臺北市政府工務局（政府資料開放授權條款-第1版）；人行道鋪面：Mapillary 街景照片判讀（CC BY-SA 4.0）',
+    D = J('districts.json'); own = {'中正區': 'zhongzheng', '大安區': 'daan', '萬華區': 'wanhua'}; letter = {chr(97 + i): (own | STAND_IN)[n] for i, n in enumerate(D['names'])}; order = sorted(sh)
+    dist = {'cell': D['cell'], 'nx': D['nx'], 'beyond': [OLD_SX, OLD_SY], 'of': order, 'no photo read, a guess': STAND_IN, 'at': ''.join(str(order.index(letter.get(c, 'zhongzheng'))) for r in D['rows'] for c in r)}
+    meta = {'covers': len(out), 'lamps': len(L), 'pit': size, 'pits': len(pits), 'grid': [CELL / 10, nx, ny], 'kinds': KINDS, 'paving': READ, 'shares': sh, 'districts': dist, 'tactile': TACTILE,
+            'source': '人手孔：臺北市政府工務局、臺北自來水事業處（地下式消防栓）；路燈、樹穴：臺北市政府工務局（政府資料開放授權條款-第1版）；人行道鋪面：Mapillary 街景照片判讀（CC BY-SA 4.0），沒有照片的街道與信義、松山、中山、大同等區為推測',
             'sources': [[s['title'], s['org'], s['url']] for n in ('covers', 'lamps', 'ramps_treepits') for s in J(n + '.json')['meta']['sources']]}
     json.dump(meta, open(os.path.join(ROOT, 'data/ground.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print({'covers': len(out), 'by kind': collections.Counter(c[2] for c in out), 'lamps': len(L), 'lamp heights': sorted(collections.Counter(c[2] // 10 for c in L).items()), 'lights': collections.Counter(c[3] for c in L), 'pit': size, 'shares': dict(sh), 'readings': sum(map(len, READ.values()))})

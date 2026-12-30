@@ -9,11 +9,11 @@ const src = fs.readFileSync(process.argv[2] || path.join(__dirname, '..', '..', 
 const cut = (from, to) => { const a = src.indexOf(from), b = src.indexOf(to, a); if (a < 0 || b < 0) { console.error('not found in game.js: ' + from); process.exit(2); } return src.slice(a, b); };
 const code = cut('/* P2-begin', '/* P2-end */') + cut('function shift(d) {', '\n}\n') + '\n}\n';
 const W = { lx: new Float32Array([0]), lz: new Float32Array([-1]) }; // travel along +x
-const SPEC = { ratios: [1, 1, 1, 1, 1, 1, 1, 1], limiter: 1e9 }, setup = { autogas: true }, state = { mode: 'race', t: 0 };
+const SPEC = { ratios: [1, 1, 1, 1, 1, 1, 1, 1], limiter: 1e9 }, setup = { autogas: true }, state = { mode: 'race', t: 0 }, CZ = { on: false, auto: false }; // CZ: the leisure mode's cruise, which autoRecover leaves alone
 const car = {}; let resets = 0;
 const resetToTrack = () => { resets++; Object.assign(car, { x: 0, z: 0, psi: 0, vx: 0, vy: 0, gear: 1, hit: 0 }); };
 const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
-const [autoRecover, REC] = new Function('W', 'SPEC', 'setup', 'state', 'car', 'resetToTrack', 'clamp', code + '\nreturn [autoRecover, REC];')(W, SPEC, setup, state, car, resetToTrack, clamp);
+const [autoRecover, REC] = new Function('CZ', 'W', 'SPEC', 'setup', 'state', 'car', 'resetToTrack', 'clamp', code + '\nreturn [autoRecover, REC];')(CZ, W, SPEC, setup, state, car, resetToTrack, clamp);
 const dt = 1 / 240; let ok = true;
 const report = (name, pass, info) => { console.log(`${name}: ${pass ? 'PASS' : 'FAIL'} ${info}`); ok = ok && pass; };
 const start = (o = {}) => { Object.assign(car, { x: 0, z: -3.5, psi: Math.PI / 2, vx: 0, vy: 0, gear: 1, hit: 0, wallT: undefined, k: 0, lat: 3.5, shiftT: 0, revT: 0, rpm: 0 }, o); REC.phase = 'drive'; REC.t = 0; state.t = 0; resets = 0; };

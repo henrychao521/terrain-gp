@@ -5,12 +5,16 @@ F1 風格的瀏覽器賽車，場景是臺北市：市區環線賽道，或開�
 線上試玩：https://henrychao521.github.io/terrain-gp/
 
 - `index.html`、`game.js`：遊戲本體（three.js r128，從 cdnjs／jsDelivr 載入）。
-- `data/taipei.json`：臺北街道賽資料，由 `tools/prep_taipei.py` 從 [xindian-flood-sim](https://github.com/henrychao521/xindian-flood-sim) 的 `data/processed`（20 m DEM、3D 建物、OSM 道路）打包而成。
-  重新產生：`python3 tools/prep_taipei.py <xindian-flood-sim 路徑>/data/processed`（在本 repo 根目錄執行）。
+- `data/taipei.json`：臺北市中心 9.1 × 5.6 公里（2026-12-30 由 5.6 × 4.2 公里擴大，往東到信義、松山，往北到中山、大同南側）。原點是 TWD97 二度分帶 E 299000、N 2766400，單位公尺。
+  - 地形：內政部 20 公尺網格數值地形模型（https://data.gov.tw/dataset/178729 ，政府資料開放授權條款第 1 版），455 × 280 格。遊戲沒有隧道，擴大部分的地下道引道（辛亥路、基隆路）依旁邊地面填平（`tools/fill_underpass.py`）。
+  - 建物：原有 12,626 棟（臺北市 3D 近似建物模型，sheethub/tpe3d）不變；擴大部分新增 21,917 棟，其中 16,047 棟取自同一模型，5,870 棟的輪廓取自 OpenStreetMap（ODbL）。
+  - **推估、不是實測**：1,031 棟的高度取自鄰棟，1,462 棟由樓層數推算（每層 3.2 公尺加 2 公尺），17 座高樓的塔形由 20 公尺網格的地表模型（https://data.gov.tw/dataset/178728 ）推出，臺北大巨蛋與國父紀念館的屋頂是階梯狀的近似。
+  - 擴大部分由 `tools/prep_area_base.py` 產生。**不要再執行舊的 `tools/prep_taipei.py`**：它只會做出原本 5.6 × 4.2 公里的範圍，並覆蓋現在的檔案。舊範圍原本來自 [xindian-flood-sim](https://github.com/henrychao521/xindian-flood-sim)。
 
-- `data/taipei_osm.json`：臺北街道賽的實際道路細節（車道數、路寬、單行道、行道樹、公園、號誌與路名、斑馬線、地標 3D 造型），行道樹與公園樹木來自臺北市政府工務局公園路燈工程管理處的樹木資料（政府資料開放授權條款第1版，data.gov.tw/dataset/128274，約 2.7 萬棵，含樹種與樹高）；由 `tools/prep_taipei_osm.py` 從 OpenStreetMap 原始圖資（api.openstreetmap.org 0.01° 分塊下載）產生：`python3 tools/prep_taipei_osm.py <分塊目錄>`。
+- `data/taipei_osm.json`：臺北街道賽的實際道路細節（車道數、路寬、單行道、行道樹、公園、號誌與路名、斑馬線、地標 3D 造型），行道樹與公園樹木來自臺北市政府工務局公園路燈工程管理處的樹木資料（政府資料開放授權條款第1版，data.gov.tw/dataset/128274，含樹種與樹高）；圖資沒有的樹（山坡林地、部分公園）是隨機撒的，**位置是推測**。由 `tools/prep_taipei_osm.py` 從 OpenStreetMap 圖資（Geofabrik 2026-12-29 的臺灣檔）產生，再由 `tools/osm_finish.py` 把相接的橋面高度接平，並修正 13 處地標的高度。
+  路寬：主要道路依臺北市的道路與人行道圖資量測，其餘是車道數 × 3.2 公尺加邊距；21 條路的車道數由路寬推估。隧道、地下道與中央公車專用道不在遊戲的道路裡。
 
-- `models/taipei/`：用 Blender 建模的臺北街景區塊（700 m 一塊，全圖 48 塊；遊戲只載入賽道 1.2 km 內的區塊），包含建物的騎樓、鐵窗、冷氣、直立招牌、屋頂水塔，高架道路與橋，以及東門、中正紀念堂、國家戲劇院／音樂廳、自由廣場牌樓等地標。由 `tools/blender/` 的腳本產生：
+- `models/taipei/`：用 Blender 建模的臺北街景區塊（700 m 一塊，全圖 104 塊；遊戲只載入車子附近的區塊），包含建物的騎樓、鐵窗、冷氣、直立招牌、屋頂水塔，高架道路與橋，以及東門、中正紀念堂、國家戲劇院／音樂廳、自由廣場牌樓、台北101 等地標（台北101 的輪廓與高度依 OpenStreetMap，各節外傾的角度與轉角缺口是估計）。由 `tools/blender/` 的腳本產生：
   ```
   python3 tools/blender/make_textures.py <貼圖目錄>
   python3 tools/blender/build_tiles.py <貼圖目錄> tools/blender/all_tiles.json 700 4
@@ -61,11 +65,11 @@ F1 風格的瀏覽器賽車，場景是臺北市：市區環線賽道，或開�
   每一件都從圖資位置移到遊戲畫的路緣旁（最多約 6.5 公尺，測速照相 9 公尺），放在遊戲實際畫出的人行道面上；會壓到車道、側街、斑馬線、建物、樹、停放機車的就略過並依原因計數（`TGPFurniture.stats()`）。
   **以下是推測**：所有外觀、尺寸細節與舊化；標誌圖資沒有方向，朝向取最近車道的來車方向；圖資只列桿子的標誌桿上掛什麼牌（單行道、禁止進入、路名、停車場依地圖，其餘按比例分配）；速限牌不猜：圖資只有桿子時不掛有數字的牌，圖資列出的 4 面速限標誌（2 面 40、2 面 50）緊鄰匝道或快速道路、沒有方向，也不畫，門架上的 50 只掛在遊戲速限是 50 的街道；沒有列在圖資裡的「機慢車兩段左轉」牌；行人號誌掛在哪些號誌桿；哪些停車柱上有車。不可當作實際交通管制依據。牌面依《道路交通標誌標線號誌設置規則》的形狀與顏色以程式畫出，地名只用圖資、地圖或照片上有的；不放廣告與商標。沒有碰撞，行人會繞開。
   檢查：`python3 tools/test/clutter_check.py --headless`（不壓車道、側街、建物、樹幹，互不重疊，車道上方淨高至少 4.6 公尺）、`python3 tools/test/ground_check.py --headless`（底面離地或沉入超過 3 公分即不合格）；兩者都跑三區、賽車與漫步兩種模式。
-- 停車格與標線（2026-12-29）：路邊汽車與機車停在臺北市公告的停車格上。`data/parking.json` 由 `tools/prep_parking.py` 從「臺北市路邊停車格位」圖資轉出（只取位置、大小與種類），`parking.js` 把每一格貼齊遊戲的路緣，行車路線自動讓開。遊戲沒有畫的巷弄、位置放不下的格子略過；格子裡停什麼車、停不停是隨機的。漫步模式另在路面夠寬、沒有停車格的路邊放臨時停靠的車（不畫格線），**停在哪裡是推測**。漫步模式撞到汽車會推開，撞到機車會倒。60 公尺內的轎車與休旅車用 `models/cars/parked.bin`（出處見 `models/cars/CREDITS.md`）。
+- 停車格與標線（2026-12-29）：路邊汽車與機車停在臺北市公告的停車格上。`data/parking.json` 由 `tools/prep_parking.py` 從「臺北市路邊停車格位」圖資轉出（只取位置、大小與種類），`parking.js` 把每一格貼齊遊戲的路緣，行車路線自動讓開。圖資在地圖範圍內有 145,110 格，落在遊戲街道上的有 96,409 格（多數是機車格）。遊戲沒有畫的巷弄、位置放不下的格子略過；格子裡停什麼車、停不停是隨機的。漫步模式另在路面夠寬、沒有停車格的路邊放臨時停靠的車（不畫格線），**停在哪裡是推測**。漫步模式撞到汽車會推開，撞到機車會倒。60 公尺內的轎車與休旅車用 `models/cars/parked.bin`（出處見 `models/cars/CREDITS.md`）。
   緣石紅黃漆、分隔島旁黃實線、路口前的直行箭頭、實線車道線與「50」標字依《道路交通標誌標線號誌設置規則》的樣式畫；**哪一段是紅線、哪一段是黃線是推測**（找不到可下載的圖資，斑馬線旁除停車格與分隔島外一律紅線，其餘依街景照片的大致比例分配），不可當作實際停車依據。
   檢查：`python3 tools/test/parked_check.py 0`（汽車與機車不壓到斑馬線、側街、建物與行車路線，汽車不互相重疊）、`python3 tools/test/road_life_check.py 0 race`（標線、賽道旁的車）與 `… 0 walk`（漫步的車流）。
   人物取自 Microsoft Rocketbox Avatar Library（Copyright (c) Microsoft Corporation，**MIT**），授權全文在 `models/people/LICENSE`；以 `tools/people/` 簡化並烘成頂點動畫，放在 `models/people/`；車輛由程式建模。檢查：`python3 tools/test/life_check.py 0 1 2`。
-- 路面、人行道與路燈（2026-12-29）：`ground.js`，資料 `data/ground.json`、`data/ground.bin`（由 `tools/prep_ground.py` 轉出）。**實際資料**：車道上的人手孔與閥盒蓋 12,563 個的位置（臺北市政府工務局 https://data.gov.tw/dataset/146013 等；其中 1,079 個是臺北自來水事業處的地下式消防栓 https://data.gov.tw/dataset/128639；管線單位註明位置僅供參考）、路燈 20,594 盞的位置、高度與燈數（工務局公園路燈工程管理處 https://data.gov.tw/dataset/128270，併入新建工程處的桿類調查 https://data.gov.tw/dataset/134911；其中 711 盞圖資沒有高度與燈數），樹穴用新建工程處樹穴圖資（https://data.gov.tw/dataset/134908）的中位尺寸；都是政府資料開放授權條款第 1 版，完整清單在 `data/ground.json` 的 `sources`。**照片判讀**：22 條街的人行道鋪面（74 處，Mapillary 街景照片，只記判讀結果），以及機車停等區的騎士圖形、內側車道「禁行機車」（只畫在照片看得到的街道）、信義路二段的綠色自行車道、行人穿越處的黃色導盲磚。**推測**：3,485 個孔蓋圖資沒有寬度，用常見大小代替（其中 3,336 個連形狀也不明，畫成圓形）；其他街道的鋪面依同一區照片的比例抽選；柏油的切割修補、裂縫、輪跡與油漬，緣石旁的水溝蓋板（約每 8 公尺一個）與混凝土溝緣，路緣斜坡（一律畫在斑馬線兩端），最右車道的直行加右轉箭頭，路燈燈臂的方向，以及照片沒拍到的街道的燈桿樣式。路燈落在遊戲車道上或樹幹旁時會移開（最多 4.8 公尺），高架橋橋面範圍內、燈頭高過橋面的立在橋面邊緣；圖資沒有高度的（4,347 盞）與離街道較遠的只留燈光，找不到位置立桿的不畫。橋面上的燈其實立在橋上還是橋下，圖資沒有寫，這裡是推測。照片裡沒有看到「慢」字，所以沒有畫。
+- 路面、人行道與路燈（2026-12-29）：`ground.js`，資料 `data/ground.json`、`data/ground.bin`（由 `tools/prep_ground.py` 轉出）。**實際資料**：車道上的人手孔與閥盒蓋 30,833 個的位置（臺北市政府工務局 https://data.gov.tw/dataset/146013 等；其中包含臺北自來水事業處的地下式消防栓 https://data.gov.tw/dataset/128639；管線單位註明位置僅供參考）、路燈 53,279 盞的位置、高度與燈數（工務局公園路燈工程管理處 https://data.gov.tw/dataset/128270，併入新建工程處的桿類調查 https://data.gov.tw/dataset/134911），樹穴用新建工程處樹穴圖資（https://data.gov.tw/dataset/134908）的中位尺寸；都是政府資料開放授權條款第 1 版，完整清單在 `data/ground.json` 的 `sources`。**照片判讀**：22 條街的人行道鋪面（74 處，Mapillary 街景照片，只記判讀結果），以及機車停等區的騎士圖形、內側車道「禁行機車」（只畫在照片看得到的街道）、信義路二段的綠色自行車道、行人穿越處的黃色導盲磚。**推測**：圖資沒有寬度的孔蓋用常見大小代替，連形狀也不明的畫成圓形；其他街道的鋪面依同一區照片的比例抽選；信義、松山、中山、大同等 2026-12-30 新增的區域沒有判讀過照片，借用大安、中正、萬華的比例；柏油的切割修補、裂縫、輪跡與油漬，緣石旁的水溝蓋板（約每 8 公尺一個）與混凝土溝緣，路緣斜坡（一律畫在斑馬線兩端），最右車道的直行加右轉箭頭，路燈燈臂的方向，以及照片沒拍到的街道的燈桿樣式。路燈落在遊戲車道上或樹幹旁時會移開（最多 4.8 公尺），高架橋橋面範圍內、燈頭高過橋面的立在橋面邊緣；圖資沒有高度的（14,424 盞）與離街道較遠的只留燈光，找不到位置立桿的不畫。橋面上的燈其實立在橋上還是橋下，圖資沒有寫，這裡是推測。照片裡沒有看到「慢」字，所以沒有畫。
 - 夜間路燈（2026-12-28）：`lamps.js` 把整條賽道的路燈光烘成一張小圖，路面、樹、人、車、牆都讀同一張，不增加燈光與繪製次數；白天不計算。
 - 休閒逛街模式（2026-12）：在臺北市街道自由兜風，不走賽道。`roam.js`（路網、紅綠燈、車流、自動巡航）、`cockpit.js`（車內儀表與可點的中控螢幕）、`cruise.js`（引擎聲、電台）、`roadcar.js`（車輛材質與燈光）、`models/cars/`（五台真實車款，各 0.2～0.6 MB、含車輪 3～9 萬個三角形）。
   車款改自 Sketchfab 作者以 CC BY／CC BY-SA 公開的模型，出處見 `models/cars/CREDITS.md`，由 `tools/cars/convert.py`（Blender）轉換；與各車廠無關。
@@ -75,8 +79,12 @@ F1 風格的瀏覽器賽車，場景是臺北市：市區環線賽道，或開�
   路口街道雜物（停放機車、直立招牌、箱子、盆栽、電線），`tools/test/clutter_check.py` 逐點確認沒有雜物落在車道、側街或建物內；
   OSM 雙向分隔道路的分隔島改成綠帶加樹籬；撞車示範 `tools/test/crash_demo.py`。
 
+- 地圖擴大（2026-12-30）：漫步模式多了三個起點（信義計畫區、松山車站西側、南京敦化）。松山車站本身在地圖外。能開的街道約 560 公里（原本約 235 公里）；離地圖邊界 8 公尺處車子會停下。紅綠燈的位置取自地圖，**燈號的秒數與連鎖是遊戲自訂**；警車的 11 個巡邏點依路網距離挑選，**不是真實的派出所位置**，每次用離玩家最近的五個。
+  高架橋的**橋墩位置是規則推測**：每 30 公尺一根，會壓到底下車道的沿橋移開、縮窄或改成跨路的門形柱，放不下就不畫；橋面的高度也是依圖層推估。
+  檢查：`python3 tools/test/all.py`（全部測試依序或平行執行）、`python3 tools/test/map_check.py data|roads|sweep|drive|edge|perf`。
+
 - `tools/test/`：回歸測試與量測工具（建物有沒有長在車道裡、行車線、電腦車模擬、賽車性能、畫面效能、新手機器人）。`python3 tools/test/run.py quick` 約 35 秒跑完不需要獨佔電腦的檢查，說明見 `tools/test/README.md`。
 
 線上對戰使用 claude.ai Artifact 的即時房間功能，只在 claude.ai 上開啟時可用；GitHub Pages 版本支援單人計時與電腦對手。
 
-資料來源：內政部國土測繪中心 2025 年 20 m DEM（政府資料開放授權條款第 1 版）；臺北市 3D 近似建物模型（sheethub/tpe3d）；道路 © OpenStreetMap contributors（ODbL）；人手孔、路燈與樹穴：臺北市政府工務局（含公園路燈工程管理處、新建工程處）、臺北自來水事業處；街道設施：臺北市政府工務局、交通局、環境保護局、臺北市公共運輸處、臺北市交通管制工程處、臺北自來水事業處、臺北大眾捷運股份有限公司、中華郵政股份有限公司（以上為政府資料開放授權條款第 1 版，2026-12-29 取得，逐份清單在 `data/ground.json` 與 `data/furniture.json`）；路邊停車格位：臺北市停車管理工程處（政府資料開放授權條款第 1 版，https://data.gov.tw/dataset/128288，2026-12-18 版）。外牆照片貼圖（`data/facades/`）：Mapillary 貢獻者，CC BY-SA 4.0（名單見 `data/facades/CREDITS.md`）；實景外牆（`models/taipei/street/photo/`）：Mapillary 貢獻者，CC BY-SA 4.0（名單見該目錄 `CREDITS.md`）。物理引擎 Rapier：Dimforge，Apache-2.0。
+資料來源：內政部 20 公尺網格數值地形模型與數值地表模型（政府資料開放授權條款第 1 版，2026 年取得）；臺北市 3D 近似建物模型（sheethub/tpe3d）；道路與部分建物輪廓 © OpenStreetMap contributors（ODbL）；遠山：Copernicus DEM GLO-30（© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA）；遠處高樓：© OpenStreetMap contributors、Overture Maps Foundation（ODbL）；人手孔、路燈與樹穴：臺北市政府工務局（含公園路燈工程管理處、新建工程處）、臺北自來水事業處；街道設施：臺北市政府工務局、交通局、環境保護局、臺北市公共運輸處、臺北市交通管制工程處、臺北自來水事業處、臺北大眾捷運股份有限公司、中華郵政股份有限公司（以上為政府資料開放授權條款第 1 版，2026-12-29 取得，逐份清單在 `data/ground.json` 與 `data/furniture.json`）；路邊停車格位：臺北市停車管理工程處（政府資料開放授權條款第 1 版，https://data.gov.tw/dataset/128288，2026-12-18 版）。外牆照片貼圖（`data/facades/`）：Mapillary 貢獻者，CC BY-SA 4.0（名單見 `data/facades/CREDITS.md`）；實景外牆（`models/taipei/street/photo/`）：Mapillary 貢獻者，CC BY-SA 4.0（名單見該目錄 `CREDITS.md`）。物理引擎 Rapier：Dimforge，Apache-2.0。

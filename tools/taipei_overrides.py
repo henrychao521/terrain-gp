@@ -101,9 +101,13 @@ def apply(osm, overrides, log=print):
     n0 = (osm.get('overridden') or {}).get('roads0')
     if n0: del roads[n0:]  # pieces an earlier application split off
     for i, rec in (osm.get('overridden') or {}).get('orig', {}).items():  # undo an earlier application
-        roads[int(i)] = rec
+        if len(rec) == 2: roads[int(i)][3:5] = rec  # only lanes and width had changed
+        else: roads[int(i)] = rec
     for k in ('signals', 'crossings'):
-        if (osm.get('overridden') or {}).get(k): osm[k] = osm['overridden'][k]
+        old = (osm.get('overridden') or {}).get(k)
+        if isinstance(old, list): osm[k] = old  # files up to 2026-12 kept the whole list
+        elif old:
+            for i, e in old.items(): osm[k][int(i)] = e
     osm.pop('overridden', None)
     orig, changes, roads0 = {}, [], len(roads)
     sig0, cr0 = copy.deepcopy(osm.get('signals', [])), copy.deepcopy(osm.get('crossings', []))
@@ -148,8 +152,11 @@ def apply(osm, overrides, log=print):
         mx = max((math.hypot(*d) / 10 for d in moved.values()), default=0)
         changes.append({'name': o['name'], 'roads': len(hit), 'width_m': o.get('width_m'), 'lanes': o.get('lanes'), 'nodesMoved': len(moved), 'maxShiftM': round(mx, 1)})
         log(f"override {o['name']}: {len(hit)} roads" + (f", width {o['width_m']} m" if 'width_m' in o else '') + (f", {len(moved)} nodes moved up to {mx:.1f} m" if moved else ''))
+    for i, rec in orig.items():
+        r = roads[int(i)]
+        if rec[:3] + rec[5:] == r[:3] + r[5:]: orig[i] = rec[3:5]
     osm['overridden'] = {'file': 'data/taipei_overrides.json', 'changes': changes, 'orig': orig, 'roads0': roads0,
-                         **({'signals': sig0} if osm.get('signals') != sig0 else {}), **({'crossings': cr0} if osm.get('crossings') != cr0 else {})}
+                         **{k: moved for k, a in (('signals', sig0), ('crossings', cr0)) if (moved := {str(i): e for i, e in enumerate(a) if e != osm[k][i]})}}
     return changes
 
 

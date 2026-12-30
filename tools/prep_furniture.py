@@ -1,9 +1,9 @@
 """Pack the things that stand on Taipei's streets into data/furniture.json: what stands where, never how it looks (furniture.js draws it).
 
-  python3 tools/prep_furniture.py <folder of the extracts>
+  python3 -I tools/prep_furniture.py <folder of the extracts>   (again whenever data/taipei_osm.json changes: the streets tell the signs of the expressways apart)
 
 Input: one JSON per theme (bus, cabinets, hydrants, signs, signals, youbike, mrt_taxi, pavement_items, osm_extra), cut from the open data sets below to the
-map's rectangle, in metres of its frame (TWD97 E299000 / N2766400). Each extract carries its sources (title, office, address, licence, date of the
+map's rectangle by tools/cut_opendata.py, in metres of its frame (TWD97 E299000 / N2766400). Each extract carries its sources (title, office, address, licence, date of the
 data, date fetched); they are copied into the output, so the file says itself where it comes from. None of the fields read holds a person's name.
 All from data.gov.tw / data.taipei, 政府資料開放授權條款第1版; the speed cameras and fences from OpenStreetMap (ODbL 1.0).
 
@@ -25,7 +25,8 @@ Output, whole decimetres, headings in degrees clockwise from north:
          geometry (two pictures agree within 1 m on the first, the others are single sightings, a few metres out along the road); one shelter and one entrance sign are read off a photo too (SEEN)
 """
 import collections, json, math, os, sys
-HERE = os.path.dirname(os.path.abspath(__file__)); SX, SY = 5600, 4200
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+from area import SX, SY
 # the signs of the city list that are drawn: text -> code. Left out: direction signs (the list gives no names for them), signs of the expressways, lane drops and other rare ones
 SIGN = {'禁止左轉': 'nl', '禁止右轉': 'nr', '禁止左右轉': 'nlr', '禁止迴車': 'nu', '禁止任何車輛進入': 'ne', '禁止機踏車進入': 'nm', '禁止大貨車及聯結車進入': 'nt', '禁止臨時停車': 'ns', '禁止停車': 'np', '最高速限30': 'l30',
         '最高速限40': 'l40', '最高速限50': 'l50', '最高速限60': 'l60', '多事故路段請小心駕駛': 'ac', '當心行人': 'pd', '靠右行駛': 'kr', '機慢車兩段左轉': 'tl'}
@@ -61,7 +62,7 @@ def main(src, dst):
         if l > 8: # the same platform is listed more than once: one long shelter for each stop and direction
             o = next((q for q in pf if q[6] == name(stop) and q[5] == head(b)), None)
             if o: o[0], o[1] = (o[0] + d(x)) // 2, (o[1] + d(y)) // 2; cut['long shelter listed twice'] += 1; continue
-            pf.append([d(x), d(y), d(l), d(w), d(h), head(b), name(stop)])
+            pf.append([d(x), d(y), d(l), d(w or 1.5), d(h or 2.6), head(b), name(stop)])
         else: sh.append([d(x), d(y), d(l), d(w or 1.5), d(h or 2.6), -1, name(stop)])
     bp = [[d(p[0]), d(p[1]), name(p[2]), head(p[3])] for p in bus['poles']]
     cab = []

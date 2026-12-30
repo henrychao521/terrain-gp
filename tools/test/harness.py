@@ -182,6 +182,17 @@ class Game:
         """Wait until what is built in slices after the start (W.later: street, furniture, people, parked cars) stands and nothing has been added for `quiet` seconds."""
         self.pg.wait_for_function('''q => { const W = TGP.W, n = (W.later ? W.later.length : 0) + (W.tileBusy | 0), k = n + ':' + (W.tiles ? W.tiles.length : 0) + ':' + (window.TGPLife && TGPLife.state ? (TGPLife.state.extra || []).length : 0); if (window.TGP_SET_K !== k) { window.TGP_SET_K = k; window.TGP_SET_T = performance.now(); } return !n && performance.now() - window.TGP_SET_T > q * 1000; }''', arg=quiet, timeout=timeout)
 
+    def size(self):
+        """Width and depth of the Taipei map in metres, as the game has loaded it."""
+        return self.pg.evaluate("()=>{const M=TGP.CITY.taipei||TGP.W.M;return [M.sx,M.sz]}")
+
+    def world(self, *places):
+        """[x, z, ...] in the game's world for places (X, Y, ...) in data coordinates (metres east / north of TWD97 E 299000 / N 2766400;
+        what follows X, Y is handed through). Places are written into the tests in data coordinates only: the world's origin is the middle
+        of the map, so a world position means another street as soon as the map gets another size."""
+        sx, sz = self.size()
+        return [[X - sx / 2, sz / 2 - Y, *more] for X, Y, *more in places]
+
     def run(self, name, arg=None):
         return self.pg.evaluate(js(name), arg)
 
