@@ -31,10 +31,11 @@ def main():
         print('ok  ' if ok else 'FAIL', name, json.dumps(v, ensure_ascii=False), flush=True)
         if not ok: bad.append(name)
     def shot(g, name):
+        g.pg.wait_for_timeout(400) if name.endswith('panel') else None
         if shots: os.makedirs(shots, exist_ok=True); g.pg.screenshot(path=os.path.join(shots, name + '.jpg'), type='jpeg', quality=88)
     try:
         with H.serve(dst) as url, H.chrome(headless=True) as br:
-            g = H.Game(br, url, ['W', 'car', 'state', 'setup'], viewport=(844, 390) if phone else (1100, 620), dpr=1); g.open('low' if phone else 'mid'); pg = g.pg; g.taipei(preset); pg.evaluate("()=>{const w=document.querySelector('#walls');w.checked=false;w.dispatchEvent(new Event('input',{bubbles:true}))}"); g.start(until=('lights', 'race', 'preview')); (g.settle() if hasattr(g, 'settle') else pg.wait_for_timeout(15000)); pg.evaluate("TGP.state.mode='race'"); pg.wait_for_timeout(1500)
+            g = H.Game(br, url, ['W', 'car', 'state', 'setup'], viewport=(844, 390) if phone else (1100, 620), dpr=1); g.open('low' if phone else 'mid'); pg = g.pg; g.taipei(preset); pg.evaluate("()=>{const w=document.querySelector('#walls');w.checked=false;w.dispatchEvent(new Event('input',{bubbles:true}))}"); g.start(until=('lights', 'race', 'preview')); (g.settle() if hasattr(g, 'settle') else pg.wait_for_timeout(15000)); [b.click() for b in pg.query_selector_all('button') if '跳過' in (b.text_content() or '') and b.is_visible()]; pg.wait_for_function("TGP.state.mode==='race'", timeout=60000); pg.wait_for_timeout(500)
             r = pg.evaluate(RUN, [n, preset * 5]); say(r['tried'] >= min(n, 10) and not r['through'] and r['down'] + r['aside'] + r['pushed'] > r['tried'] * .6, 'through', r)
             say(not g.errors, 'no errors so far', g.errors[:2])
             if pg.evaluate("!!TGP.W.folk") and not g.errors:

@@ -391,7 +391,7 @@
   // the height of what is drawn there: the asphalt, or the paving
   const floor = (x, z) => { const h = C.H(x, z); return onRoad(x, z, 0) ? h + 0.045 : Math.max(h, window.TGPFurniture && TGPFurniture.state ? TGPFurniture.ground(x, z) : C.G(x, z)); };
   // is a camera at this place inside a house, or a vehicle as tall as that?
-  const covered = (x, z) => C.inBld(x, z) || TR.cars.some(o => o.on && (o.type === 'bus' || o.type === 'truck' || o.type === 'van') && Math.abs(o.x - x) < 8 && Math.abs(o.z - z) < 8 && toBox(x, z, 0, 0, o, o.h || 2.3, o.w || 0.9) < 0.4);
+  const covered = (x, z) => !!C && C.inBld(x, z) || TR.cars.some(o => o.on && (o.type === 'bus' || o.type === 'truck' || o.type === 'van') && Math.abs(o.x - x) < 8 && Math.abs(o.z - z) < 8 && toBox(x, z, 0, 0, o, o.h || 2.3, o.w || 0.9) < 0.4);
   const under = q => Math.max(floor(q.x, q.z), floor(q.x + q.tx * 0.7, q.z + q.tz * 0.7), floor(q.x - q.tx * 0.7, q.z - q.tz * 0.7)); // whoever lies over a kerb lies on it
   // out of the furniture, trees, posts and parked scooters within r metres: [normal x, normal z, depth], or null
   const SG = new WeakMap(), sgOf = L => { let g = SG.get(L); if (!g || g.n !== L.length) { g = new Map(); g.n = L.length; for (const s of L) if (!s.overhead) { const k = key(Math.floor(s.x / 4) + 2048, Math.floor(s.z / 4) + 2048), v = s.r ? Math.max(0.1, s.r - 0.2) : s.kind === 'scooter_row' ? 0.4 : 0.3; g.has(k) ? g.get(k).push(s.x, s.z, v) : g.set(k, [s.x, s.z, v]); } SG.set(L, g); } return g; };

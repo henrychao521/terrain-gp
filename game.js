@@ -1610,7 +1610,7 @@ function clutterFree(x, z, margin = 0.6) {
       if (Math.hypot(x - x0 - dx * f, z - z0 - dz * f) < (r.w || 6) / 2 + margin) return false;
     }
   }
-  return true;
+  const dk = deckAt(x, z); return !(dk && dk.h < 3); // not inside the solid foot of a viaduct ramp
 }
 function buildingBehind(x, z, ox, oz, d0, d1) { // a building within d0..d1 m along (ox, oz): a frontage, not a side street mouth
   const occ = W.M.occ;
@@ -3492,9 +3492,10 @@ function updateCamera(dt) {
   } else if (camMode === 0 || camMode === 1) {
     let back = (camMode === 0 ? 7.2 : 13) - (CZ.on ? 0.9 : 0); const up = camMode === 0 ? (CZ.on ? 2.15 : 2.5) : 5.2;
     if (!camInit) camFwd.copy(fwd); else camFwd.lerp(fwd, 1 - Math.exp(-dt * 6)).normalize();
-    if (W.roam && TGPRoam.covered) for (let d = 3; d < back + 1; d++) if (TGPRoam.covered(root.position.x - camFwd.x * d, root.position.z - camFwd.z * d)) { back = Math.max(2.6, Math.min(back, d - 1)); break; } // not into a house or a bus behind the car
+    if ((W.roam || W.folk) && TGPRoam.covered) for (let d = 3; d < back + 1; d++) if (TGPRoam.covered(root.position.x - camFwd.x * d, root.position.z - camFwd.z * d)) { back = Math.max(2.6, Math.min(back, d - 1)); break; } // not into a house or a bus behind the car
     const want = new THREE.Vector3().copy(root.position).addScaledVector(camFwd, -back); want.y += up;
     const gh = Sq(want.x, want.z, c.k) + 1.2; if (want.y < gh) want.y = gh;
+    const dk = deckAt(want.x, want.z, 1.5); if (dk && dk.y > root.position.y + 1.6) want.y = Math.min(want.y, Math.max(root.position.y + 0.9, dk.y - 1.55)); // under a low ramp: below its concrete (1.2 m deep), not inside it
     if (!camInit) camPos.copy(want); else camPos.lerp(want, 1 - Math.exp(-dt * 12));
     camLook.copy(root.position).addScaledVector(camFwd, 4); camLook.y += 0.9;
   } else if (CZ.on && CZ.pit && camMode === 2) { // the driver's seat; dragging the view looks around
