@@ -249,3 +249,10 @@ node tools/test/node/recover_test.js [game.js]                   # P2 自動油�
 - 路人：10 種人 × 三種跌法 × 左右兩側，`down` 0～1 每 0.01 一步，量最低點（-2～+3 公分）、每步最大位移（8 公分內）、`down` 0 是不是原來的姿勢、躺下的高度（0.6 公尺以下）與位置、頭、軀幹、腿有沒有著地；打電話（`phone`）的手離頭多遠、張望（`look`）有沒有站穩。
 - 加 `--shots 目錄` 拍街上的樣子（5、25、60 公尺，跌倒的六個階段）；`--tod night` 看夜間，`--only scene8,car5` 只拍幾張，`--phone` 用觸控手機的畫面與精細度，`--no-check` 只拍不量。
 - 警察由 `tools/people/cops_extract.py`、`cops_pack.py` 產生，路人的姿勢與跌法由 `people_fall.py`（MuJoCo）、`people_pose.py` 產生；重做的指令寫在各檔開頭。
+
+### incident_check、pause_check、people_hit_check、police_story：撞到人之後的整個過程
+
+- `python3 tools/test/incident_check.py all`：說明面板、電話、離開現場的時間與路程、沒有 `police.js` 時的開法、三種撞擊地點（人行道、車道、行人穿越道）各列哪一條規定、鍵盤與手把、手機直式與橫式的版面。
+- `python3 tools/test/pause_check.py all`：案件的七個階段各用五種方式暫停（按鈕、Esc、選單、資料來源、切到別的分頁），3 秒內街上的一切與計時都不能動，也不能有東西蓋上來，「繼續」要回到遊戲；另查面板開著時切分頁、換地點、換模式，以及 `data/furniture.json` 一直沒有回應的情形。
+- `python3 tools/test/people_hit_check.py all`：撞行人、低速推擠、閃避、圍觀與報案；`solid` 查 `TGPRoam.solid()` 找得到每一棵樹、每一盞路燈；`away` 查玩家開到一公里外再回來，倒地的人、圍觀的人和後方的車隊還在。
+- `python3 tools/test/police_story.py all`：從撞擊到面板關閉，全部用真的程式跑一遍（留在現場、離開、第二次碰撞、回到撞擊前、換地點、換模式）。

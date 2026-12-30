@@ -2082,7 +2082,7 @@ function buildMeshes() {
       if (o.isInstancedMesh) o.dispose(); if (o.geometry) o.geometry.dispose(); for (const m of [].concat(o.material || [])) for (const k of ['map', 'alphaMap', 'normalMap', 'roughnessMap']) if (m[k]) m[k].dispose(); return; } if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach(m => { if (m.map && m.map.isCanvasTexture && !Object.values(TEX).includes(m.map)) m.map.dispose(); /* drawn for that world only: letters, names, arrows */ m.dispose(); }); }); }
   const grp = W.group = new THREE.Group(); scene.add(grp);
   const later = W.later = [], defer = f => later.push(() => { if (W.group === grp) f(); }), // built a few frames later, during the countdown (runLater)
-    bit = (make, done) => { let it; const f = () => { if (W.group !== grp) return; it = it || make(); const r = it.next(); if (r.done) { if (done) done(r.value); return; } later.unshift(f); return r.value !== 'wait'; }; return f; }; // work that comes in steps: next in line until it is done
+    bit = (make, done) => { let it; let idle = 0, t1 = 0; const f = () => { if (W.group !== grp) return; it = it || make(); const r = it.next(), F = window.TGPFurniture; if (r.value === 'wait' && F && !F.load.done) { const t = performance.now(); idle += Math.min(100, t - (t1 || t)); t1 = t; if (idle > 15000) { console.warn('furniture.json does not come: without it'); F.load.done = true; } } /* the people and everything else wait behind it */ if (r.done) { if (done) done(r.value); return; } later.unshift(f); return r.value !== 'wait'; }; return f; }; // work that comes in steps: next in line until it is done
   W.activeTiles = W.roam ? W.M.tiles : W.real ? pickTiles(W.M) : [];
   const M = W.M, NX = W.nx, NZ = W.nz, cx = W.sx / (NX - 1), cz = W.sz / (NZ - 1), H = W.H, D = W.dist, hw = setup.width / 2, n = W.n, X = W.x, Z = W.z;
   const nrm = new THREE.Vector3();
@@ -3861,7 +3861,7 @@ function updateStartBtn() {
 }
 let prevMode = 'race', wakeLock = null;
 function openMenu() {
-  if (state.mode === 'menu' || state.mode === 'menu0') return; prevMode = state.mode; state.mode = 'menu';
+  if (state.mode === 'menu0' || state.mode === 'menu' && (window.TGPIncident && TGPIncident.hold || !$('#pause').hidden || !$('#setup').hidden || !$('#results').hidden)) return; if (state.mode !== 'menu') prevMode = state.mode; state.mode = 'menu';
   $('#pLap').textContent = state.lap || '–'; $('#pBest').textContent = fmt(state.best); $('#pLast').textContent = fmt(state.last);
   $('#pause').hidden = false; for (const k in keys) keys[k] = false;
   $('#pRestart').hidden = setup.mode === 'online' && !NET.isHost;
@@ -3872,7 +3872,7 @@ $('#pClearBest').onclick = () => {
   const cb = $('#pClearBest'); if (!cb.dataset.arm) { cb.dataset.arm = '1'; cb.textContent = '再按一次確認清除'; return; }
   clearBest(); cb.hidden = true; $('#pBest').textContent = fmt(state.best); banner('已清除此賽道紀錄', 'info');
 };
-function resume() { if (mapDirty && !$('#setup').hidden) return; $('#setup').hidden = true; $('#pause').hidden = true; state.mode = prevMode; startAudio(); keepAwake(); }
+function resume() { if (mapDirty && !$('#setup').hidden) return; $('#setup').hidden = true; $('#pause').hidden = true; state.mode = prevMode === 'menu' ? 'race' : prevMode; startAudio(); keepAwake(); }
 function keepAwake() { try { if (navigator.wakeLock && !wakeLock) navigator.wakeLock.request('screen').then(l => { wakeLock = l; l.addEventListener('release', () => { wakeLock = null; }); }).catch(() => {}); } catch (e) { /* not offered here */ } }
 function startRace(fromNet) {
   if (setup.mode === 'online' && !fromNet) { if (!NET.room2 || !NET.isHost) return; if (!netCanHost()) return; netHostGo(); return; }
@@ -4534,7 +4534,7 @@ const CREDITS = () => { const gov = '政府資料開放授權條款第 1 版', b
     [`臺北市的公開圖資（${gov}）`, ['行道樹、公園樹木、路燈：臺北市政府工務局公園路燈工程管理處', '人手孔、樹穴、人行道桿類與箱類設施、公共管線設施：臺北市政府工務局、工務局新建工程處', '站牌、候車亭、計程車招呼站：臺北市公共運輸處', '標誌與號誌：臺北市交通管制工程處；YouBike 站點：臺北市政府交通局', '路邊停車格位：臺北市停車管理工程處', '行人專用清潔箱：臺北市政府環境保護局', '消防栓：臺北自來水事業處；捷運出入口：臺北大眾捷運股份有限公司；郵筒：中華郵政股份有限公司',
       ...(rows.length ? [`<details><summary>逐份清單（${rows.length} 份）</summary><ul>${rows.map(r => `<li>${esc(r[0])}，${esc(r[1])}：<a href="${esc(r[2])}" target="_blank" rel="noopener">${esc(r[2])}</a></li>`).join('')}</ul></details>`] : [])]],
     ['照片（CC BY-SA 4.0）', [`沿街立面、招牌與外牆貼圖：Mapillary 貢獻者（${by('models/taipei/street/photo/CREDITS.md')}）`, `照片外牆（實驗功能）：Mapillary 貢獻者（${by('data/facades/CREDITS.md')}）`, `樹葉：Mapillary 貢獻者（${by('models/props/leaves/CREDITS.md')}）`, '人行道鋪面、標線與路旁設施的樣式：判讀自 Mapillary 貢獻者的街景照片']],
-    ['模型', [`車輛：${Object.values(TGPRoadCar.CARS).map(c => esc(c.name + '，' + c.by)).join('；')}（${by('models/cars/CREDITS.md')}，已修改；與各車廠無關）`, '行人與騎士：Microsoft Rocketbox Avatar Library，Copyright (c) Microsoft Corporation（<a href="models/people/LICENSE" target="_blank" rel="noopener">MIT</a>）']],
+    ['模型', [`車輛：${Object.values(TGPRoadCar.CARS).map(c => esc(c.name + '，' + c.by)).join('；')}（${by('models/cars/CREDITS.md')}，已修改；與各車廠無關）`, '行人、騎士與警察：Microsoft Rocketbox Avatar Library，Copyright (c) Microsoft Corporation（<a href="models/people/LICENSE" target="_blank" rel="noopener">MIT</a>）']],
     ['AI 生成', ['部分公寓立面、屋頂、柏油、樹皮與棕櫚葉貼圖', `電台音樂（Google Flow Music，${by('audio/radio/CREDITS.md')}）`]],
     ['程式', ['three.js（MIT）、Rapier，Dimforge（Apache-2.0）']], ['請注意', ['設施的外觀、牌面、朝向，以及人、車的位置有許多是推測，不能當作實際交通管制或停車的依據。']]]; };
 function showCredits() { if (state.mode === 'race' || state.mode === 'lights') openMenu(); $('#credList').innerHTML = CREDITS().map(([h, L]) => `<h3>${h}</h3><ul>${L.map(l => `<li>${l}</li>`).join('')}</ul>`).join(''); $('#credits').hidden = false; $('#credList').scrollTop = 0; $('#credClose').focus(); }
@@ -4608,7 +4608,8 @@ if (window.TGPIncident) TGPIncident.init({
   car, inp, auto: () => CZ.auto, manual: () => czAuto(false, true), say: banner, autogas: () => setup.autogas,
   colour: () => CZ.on ? CZ.col || TGPRoadCar.CARS[CZ.car].colour : setup.color,
   want: () => CZ.auto || Math.abs(inp.steer) > 0.12 || !!(keys.ArrowUp || keys.KeyW || touch.gas) || !setup.autogas && (inp.thr > 0.02 || inp.uB > 0.1), // the player wants to drive on, or to back away
-  hold(b) { if (b) { prevMode = state.mode; state.mode = 'menu'; for (const k in keys) keys[k] = false; } else { state.mode = 'race'; startAudio(); keepAwake(); } },
+  paused: () => !$('#pause').hidden || !$('#setup').hidden || !$('#credits').hidden, // nothing opens over a menu
+  hold(b) { if (b) { if (state.mode !== 'menu') prevMode = state.mode; state.mode = 'menu'; for (const k in keys) keys[k] = false; } else if (!$('#pause').hidden || !$('#setup').hidden) prevMode = 'race'; else { state.mode = 'race'; startAudio(); keepAwake(); } },
   back(p, at) { // p: where the car was before the crash; what was hit there is cleared away
     p = p || { x: car.x, z: car.z, psi: car.psi }; placeCar(0, 0, true); car.x = p.x; car.z = p.z; car.psi = p.psi; car.y = Hq(p.x, p.z) + 0.05; camInit = false; inp.thr = inp.brk = 0;
     TGPRoam.reset(); if (window.TGPPark) TGPPark.reset(); if (TGPRoam.clearCrash) TGPRoam.clearCrash(at.x, at.z); if (window.TGPPolice && TGPPolice.reset) TGPPolice.reset(p); // clearCrash: the riders that lie there (roam.js)
@@ -4724,7 +4725,7 @@ const MAX_DT = 0.1;
 let last = performance.now(), acc = 0;
 function frame(now) {
   requestAnimationFrame(frame);
-  const rawDt = (now - last) / 1000, dt = window.TGPIncident && TGPIncident.hold ? 0 : Math.min(window.TGP_MAX_DT || MAX_DT, rawDt); last = now; // the world holds while the panel after a crash is open (incident.js)
+  const rawDt = (now - last) / 1000, real = Math.min(window.TGP_MAX_DT || MAX_DT, rawDt), dt = window.TGPIncident && TGPIncident.hold || W.roam && state.mode === 'menu' ? 0 : real; last = now; // the streets hold in every menu and while the panel after a crash is open (incident.js): traffic, people, police, the clock of the case
   autoQuality(rawDt);
   runLater(COARSE ? 6 : 12); // the rest of the world build, a job or two per frame
   if (state.mode === 'race' || state.mode === 'lights') readInput(dt);
@@ -4754,14 +4755,14 @@ function frame(now) {
   else if (state.mode === 'menu0') { const t = now / 1000 * 0.08, R = 26; camera.position.set(car.x + Math.cos(t) * R, (car.y || 0) + 9, car.z + Math.sin(t) * R); camera.up.copy(UP); camera.lookAt(car.x, (car.y || 0) + 0.5, car.z); }
   else updateCamera(dt);
   if (window.TGP_CAM) { const c = window.TGP_CAM; camera.position.set(c.p[0], c.p[1], c.p[2]); camera.up.copy(UP); camera.lookAt(c.l[0], c.l[1], c.l[2]); if (c.fov && camera.fov !== c.fov) { camera.fov = c.fov; camera.updateProjectionMatrix(); } } // test hook: a fixed camera (street-photo comparison)
-  sky.position.copy(camera.position); SKY_U.time.value = now / 1000; updateTiles(dt); if (W.roam) TGPRoam.update(dt, car, CZ.on && CZ.auto); if (CZ.on && CZ.pit) czDash(dt); TGPGround.update(camera.position.x, camera.position.z); if (window.TGPLife) TGPLife.update(dt, camera); if (window.TGPPark) TGPPark.update(camera, dt);
+  sky.position.copy(camera.position); SKY_U.time.value = now / 1000; updateTiles(real); if (W.roam) TGPRoam.update(dt, car, CZ.on && CZ.auto, real); if (CZ.on && CZ.pit) czDash(dt); TGPGround.update(camera.position.x, camera.position.z); if (window.TGPLife) TGPLife.update(dt, camera); if (window.TGPPark) TGPPark.update(camera, dt);
   if (RAIN.mesh.visible) { RAIN.u.time.value = now / 1000; RAIN.u.cam.value.copy(camera.position); }
   TEX.waterN.offset.set(now * 0.000011, now * 0.000006);
   shadowTick();
   if (POST.on && POST.comp) { POST.grade.uniforms.time.value = (now / 1000) % 100; POST.comp.render(); } else renderer.render(scene, camera);
   if (bannerT > 0) { bannerT -= dt; if (bannerT <= 0) $('#banner').classList.remove('show'); }
   tutStep(dt);
-  remoteStep(dt); netTick(dt);
+  remoteStep(real); netTick(real);
   hud(dt); standingsHud(dt); updateAudio();
   AQ.busy = performance.now() - AQ.t0;
 }
