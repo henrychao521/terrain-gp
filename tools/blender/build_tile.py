@@ -13,7 +13,7 @@ decimetres from the tile corner, yaw in 1e-4 rad, base64) and the game draws the
 X/Y: metres east / north of TWD97 E 299000 / N 2766400 (the frame of data/taipei.json).
 Blender axes: x east, y north, z up, origin at the map centre; glTF export turns that into the game's world frame.
 """
-import bpy, bmesh, json, math, base64, random, sys, os
+import bpy, bmesh, collections, json, math, base64, random, sys, os
 from mathutils import Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import arcade as arcade_lines
@@ -532,8 +532,32 @@ def one_building(bld, stats, bi, h, ring, gx, gy, P=None):
         elif h < 60 and rk != 'dome' and R.random() < 0.4: bld.box('concrete', *B(gx, gy), top, 3.0, 2.6, 2.8, R.uniform(0, math.pi))
     stats['n'] += 1
 
+# Piers keep off the carriageways under the bridge. Where real piers stand is in no open source: a pier every 30 m is a rule, and one that
+# would stand on a street is moved up to 14 m along the bridge, else made narrow, else replaced by a frame over the street, else left out.
+_under = {}
+for r in O['roads']:
+    if r[5] > 0: continue
+    p_ = [(r[k] / 10, r[k + 1] / 10) for k in range(6, len(r) - 1, 2)]
+    for a_, b_ in zip(p_, p_[1:]):
+        for gi in range(int((min(a_[0], b_[0]) - 12) // 40), int((max(a_[0], b_[0]) + 12) // 40) + 1):
+            for gj in range(int((min(a_[1], b_[1]) - 12) // 40), int((max(a_[1], b_[1]) + 12) // 40) + 1): _under.setdefault((gi, gj), []).append((a_, b_, r[4] / 20 + 0.2))
+def off_streets(x, y, ux, uy, hl, hw):
+    for a, b, h in _under.get((int(x // 40), int(y // 40)), ()):
+        dx, dy = b[0] - a[0], b[1] - a[1]; l2 = dx * dx + dy * dy or 1
+        for s_, t_ in ((-1, -1), (-1, 1), (1, -1), (1, 1), (0, -1), (0, 0), (0, 1)):
+            X, Y = x + ux * hl * s_ - uy * hw * t_, y + uy * hl * s_ + ux * hw * t_; f = min(1, max(0, ((X - a[0]) * dx + (Y - a[1]) * dy) / l2))
+            if math.hypot(a[0] + dx * f - X, a[1] + dy * f - Y) < h: return False
+    return True
+def pier_at(at, s0, L, hw):  # place along the bridge, legs [(m beside its axis, m along, m across)], how
+    for q, how in ((hw, 'as is'), (min(hw, 1.0), 'narrow')):
+        for d in range(0, 15):
+            for sg in (1, -1):
+                if 0 < s0 + sg * d < L and off_streets(*at(s0 + sg * d), 0.9, q): return s0 + sg * d, [(0, 1.8, q * 2)], how if how == 'narrow' else 'moved' if d else how
+    x, y, ux, uy = at(s0); side = [next((sg * q / 2 for q in range(4, 27) if off_streets(x - uy * sg * q / 2, y + ux * sg * q / 2, ux, uy, 0.7, 0.7)), None) for sg in (1, -1)]
+    return (s0, [], 'left out') if None in side else (s0, [(q, 1.4, 1.4) for q in side], 'portal')
+
 def build_bridges():
-    bld = Builder(); cnt = 0
+    bld = Builder(); cnt = 0; piers = collections.Counter()
     for br in O.get('bridges', []):
         c, lay, w, g0, g1 = br[0], br[1], br[2] / 10, br[3], br[4]
         pts0 = [(br[6 + 2 * i] / 10, br[7 + 2 * i] / 10) for i in range((len(br) - 6) // 2)]
@@ -569,14 +593,20 @@ def build_bridges():
                 bld.quad('concrete', (*A(off, ax, ay), za - 1.2), (*A(off, bx, by), zb - 1.2), (*A(off, bx, by), zb + 0.9), (*A(off, ax, ay), za + 0.9))
                 bld.quad('concrete', (*A(o2, ax, ay), za - 1.2), (*A(o2, bx, by), zb - 1.2), (*A(o2, bx, by), zb + 0.9), (*A(o2, ax, ay), za + 0.9))
                 bld.quad('concrete', (*A(off, ax, ay), za + 0.9), (*A(off, bx, by), zb + 0.9), (*A(o2, bx, by), zb + 0.9), (*A(o2, ax, ay), za + 0.9))
-            # piers every 30 m where the deck is high enough to need them
-            for k in range(int(S[i] // 30) + 1, int(S[i + 1] // 30) + 1):
-                f = (k * 30 - S[i]) / ln; px, py = ax + (bx - ax) * f, ay + (by - ay) * f; zt = za + (zb - za) * f - 1.2; zg = dem(px, py) - 0.5
-                if zt - zg > 2.5:
-                    bld.box('concrete', *B(px, py), zg, 1.8, min(w * 0.6, 6.0), zt - zg, math.atan2(uy, ux))
-                    bld.box('concrete', *B(px, py), zt - 1.0, 1.8, w * 0.9, 1.0, math.atan2(uy, ux))  # pier cap
             cnt += 1
-    print('bridge segments', cnt)
+        def at(sv):
+            i = next((q for q in range(len(pts) - 1) if sv <= S[q + 1]), len(pts) - 2); l = S[i + 1] - S[i] or 1; f = (sv - S[i]) / l
+            return pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f, (pts[i + 1][0] - pts[i][0]) / l, (pts[i + 1][1] - pts[i][1]) / l
+        for k in range(1, int(L // 30) + 1):  # piers every 30 m where the deck is high enough to need them
+            sv, legs, how = pier_at(at, k * 30, L, min(w * 0.6, 6.0) / 2); x, y, ux, uy = at(sv)
+            if not inside(x, y): continue
+            zt = dem(x, y) + hgt(sv) - 1.2; ang = math.atan2(uy, ux)
+            if zt - dem(x, y) < 2: continue
+            piers[how] += 1
+            for off, along, wide in legs:
+                q = (x - uy * off, y + ux * off); bld.box('concrete', *B(*q), dem(*q) - 0.5, along, wide, zt - dem(*q) + 0.5, ang)
+            if legs: lo, hi = min(min(q[0] - q[2] / 2 for q in legs), -w * 0.45), max(max(q[0] + q[2] / 2 for q in legs), w * 0.45); m = (lo + hi) / 2; bld.box('concrete', *B(x - uy * m, y + ux * m), zt - (1.4 if how == 'portal' else 1.0), 1.8, hi - lo, 1.4 if how == 'portal' else 1.0, ang)  # pier cap
+    print('bridge segments', cnt, 'piers', dict(piers))
     return bld.to_object('bridges')
 
 lm_objs = build_landmarks(); cut_gate_passages(lm_objs); b_objs = build_buildings() + build_bridges()

@@ -192,18 +192,18 @@
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":6137,
+			"byteLength":6127,
 			"byteOffset":0
 		},
 		{
 			"buffer":0,
-			"byteLength":48855,
-			"byteOffset":6140
+			"byteLength":48999,
+			"byteOffset":6128
 		}
 	],
 	"buffers":[
 		{
-			"byteLength":54996,
+			"byteLength":55128,
 			"uri":"t_5_0.bin"
 		}
 	]

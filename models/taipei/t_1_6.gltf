@@ -405,7 +405,7 @@
 		},
 		{
 			"buffer":0,
-			"byteLength":84216,
+			"byteLength":84120,
 			"byteOffset":10560
 		}
 	],
@@ -417,7 +417,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":94776,
+			"byteLength":94680,
 			"uri":"t_1_6.bin"
 		}
 	]

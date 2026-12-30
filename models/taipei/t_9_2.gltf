@@ -582,18 +582,18 @@
 		},
 		{
 			"buffer":0,
-			"byteLength":144164,
+			"byteLength":144160,
 			"byteOffset":61060
 		},
 		{
 			"buffer":0,
 			"byteLength":2474,
-			"byteOffset":205224
+			"byteOffset":205220
 		},
 		{
 			"buffer":0,
-			"byteLength":16089,
-			"byteOffset":207700
+			"byteLength":16095,
+			"byteOffset":207696
 		}
 	],
 	"samplers":[

@@ -781,13 +781,13 @@
 		},
 		{
 			"buffer":0,
-			"byteLength":2272,
+			"byteLength":2273,
 			"byteOffset":10204
 		},
 		{
 			"buffer":0,
-			"byteLength":15356,
-			"byteOffset":12476
+			"byteLength":15425,
+			"byteOffset":12480
 		}
 	],
 	"samplers":[
@@ -798,7 +798,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":27832,
+			"byteLength":27908,
 			"uri":"t_5_1.bin"
 		}
 	]
