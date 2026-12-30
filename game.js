@@ -4688,7 +4688,7 @@ function tutStep(dt) {
     if (s.id === 'line') TUT.did.line = true; tutGo(TUT_BY.brake); return;
   }
   switch (s.id) {
-    case 'gas': next = race && spd > 50; break;
+    case 'gas': TUT.moved = race && (TUT.moved || spd > 5); next = race && spd > 30; break; // the first bend comes at once: steering has to be explained before it
     case 'steer':
       if (race && inp.steer > 0.25 && (TUT.L += dt) > 0.3) $('#tcL').classList.add('ok');
       if (race && inp.steer < -0.25 && (TUT.R += dt) > 0.3) $('#tcR').classList.add('ok');
@@ -4708,7 +4708,7 @@ function tutStep(dt) {
   }
   if (next) { tutNext(); return; }
   // stopped against a wall or off the road: point at the reset
-  if (race && s.id !== 'gas') TUT.stuck = spd < 4 ? TUT.stuck + dt : 0;
+  if (race && (s.id !== 'gas' || TUT.moved)) TUT.stuck = spd < 4 ? TUT.stuck + dt : 0;
   const stuck = TUT.stuck > 4; $('#bReset').classList.toggle('tut-hl', stuck);
   if (stuck) tutNote(tutTouch() ? '卡住了？按右上角的 ↺ 回到賽道。' : `卡住了？按 ${KEY('R')} 或右上角的 ↺ 回到賽道。`, 0.1);
   else if (TUT.noteT > 0 && (TUT.noteT -= dt) <= 0) tutNote('');
