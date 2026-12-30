@@ -27,7 +27,7 @@ E0, N0 = 299000.0, 2766400.0
 class DEM:
     def __init__(self, repo=REPO):
         T = json.load(open(os.path.join(repo, 'data', 'taipei.json')))
-        self.z = np.frombuffer(base64.b64decode(T['z']), '<i2').astype(np.float32).reshape(T['ny'], T['nx']) / 100; self.nx, self.ny, self.d = T['nx'], T['ny'], T['d']
+        self.z = np.frombuffer(base64.b64decode(T['z']), '<u2' if T.get('zo') else '<i2').astype(np.float32).reshape(T['ny'], T['nx']) / 100 + T.get('zo', 0); self.nx, self.ny, self.d = T['nx'], T['ny'], T['d']
     def __call__(self, X, Y):
         fi = np.clip(np.asarray(X, float) / self.d - 0.5, 0, self.nx - 1.001); fj = np.clip(np.asarray(Y, float) / self.d - 0.5, 0, self.ny - 1.001)
         i, j = fi.astype(int), fj.astype(int); a, b = fi - i, fj - j; z = self.z

@@ -26,10 +26,10 @@ R = random.Random(5)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 
 # ---------- terrain height (same DEM the game uses)
-zr = base64.b64decode(T['z']); NX, NY, DD = T['nx'], T['ny'], T['d']
+zr = base64.b64decode(T['z']); NX, NY, DD = T['nx'], T['ny'], T['d']; ZO = T.get('zo', 0)  # with an offset the cells are unsigned
 def dem(X, Y):
     fi = min(max(X / DD - 0.5, 0), NX - 1.001); fj = min(max(Y / DD - 0.5, 0), NY - 1.001); i, j = int(fi), int(fj); a, b = fi - i, fj - j
-    def z(ii, jj): o = jj * NX + ii; v = zr[2 * o] | (zr[2 * o + 1] << 8); return (v - 65536 if v > 32767 else v) / 100
+    def z(ii, jj): o = jj * NX + ii; v = zr[2 * o] | (zr[2 * o + 1] << 8); return v / 100 + ZO if ZO else (v - 65536 if v > 32767 else v) / 100
     return z(i, j) * (1 - a) * (1 - b) + z(i + 1, j) * a * (1 - b) + z(i, j + 1) * (1 - a) * b + z(i + 1, j + 1) * a * b
 B = lambda X, Y: (X - SX / 2, Y - SY / 2)  # data -> blender xy
 inside = lambda X, Y: X0 <= X <= X1 and Y0 <= Y <= Y1
@@ -226,6 +226,38 @@ def colonnade(bld, ctr, hl, hw, ang, z0, h, inset, spacing=4.5, r=0.45):
                 x, y = (t, sgn * b) if sx else (sgn * a, t)
                 bld.cyl('lacquer', ctr[0] + x * c - y * s, ctr[1] + x * s + y * c, z0, r, h, 10)
 
+def build_101(bld, items, z0):
+    """台北101. Heights and plan width from the OSM parts (386 m roof of the eight modules, 390.6, 439, 448, spire 508). Below level 26 the walls lean in,
+    above it stand eight modules of eight floors that lean out (ENR 37144, Taipei 101). How far they lean and the notched corners are estimates."""
+    shaft = max((r for l, r in items if 380 < l['h'] < 388), key=len); (cx, cy), hl, hw, ang = obb(shaft); cb = B(cx, cy); c, s = math.cos(ang), math.sin(ang); rgb = (0.40, 0.56, 0.54)
+    top = (hl + hw) / 2; low = top - 4.0; foot = top + 2.5; zb = 113.0; mod = (386.0 - zb) / 8
+    def plan(a, k=0.16):  # square with one step in every corner
+        n = a * k; q = [(-a + n, -a), (a - n, -a), (a - n, -a + n), (a, -a + n), (a, a - n), (a - n, a - n), (a - n, a), (-a + n, a), (-a + n, a - n), (-a, a - n), (-a, -a + n), (-a + n, -a + n)]
+        return [(cb[0] + x * c - y * s, cb[1] + x * s + y * c) for x, y in q]
+    def lift(a0, a1, h0, h1, floors, f0):
+        p, q = plan(a0), plan(a1)
+        for i in range(12):
+            j = (i + 1) % 12; m = max(1, round(math.dist(p[i], p[j]) / 4.6))
+            BACK.append((((*p[i], z0 + h0), (*p[j], z0 + h0), (*q[j], z0 + h1), (*q[i], z0 + h1)), ((0, f0), (m, f0), (m, f0 + floors), (0, f0 + floors)), CURTAIN + 0.31, rgb))
+    lift(foot, low, 0.0, zb, 26, 0)
+    for k in range(8):
+        a, b = zb + k * mod, zb + (k + 1) * mod; lift(low, top, a, b - 0.9, 8, 26 + 8 * k); bld.face('roof', [(*p, z0 + b - 0.9) for p in plan(top)])
+        lift(low + 0.6, low + 0.6, b - 0.9, b, 0.2, 0)
+        for q in range(4):  # the metal ornament in the middle of each face, at the foot of a module
+            wa = ang + q * math.pi / 2; d = low + 0.9; bld.box('tank', cb[0] + math.cos(wa) * d, cb[1] + math.sin(wa) * d, z0 + a + 1.0, 0.9, 5.0, 4.2, wa)
+    bld.cyl('concrete', *cb, z0 + 386, top * 0.9, 4.6, 24)
+    for a, h0, h1 in ((10.7, 390.6, 415.0), (9.6, 415.0, 439.0)):
+        p = [(cb[0] + x * c - y * s, cb[1] + x * s + y * c) for x, y in ((-a, -a), (a, -a), (a, a), (-a, a))]
+        for i in range(4): BACK.append((((*p[i], z0 + h0), (*p[(i + 1) % 4], z0 + h0), (*p[(i + 1) % 4], z0 + h1), (*p[i], z0 + h1)), ((0, 0), (4, 0), (4, 6), (0, 6)), CURTAIN + 0.31, rgb))
+        bld.face('roof', [(*q, z0 + h1) for q in p])
+    bld.cyl('tank', *cb, z0 + 439, 7.2, 9.0, 16, r2=5.0)
+    for k in range(10): bld.cyl('tank', *cb, z0 + 448 + 5 * k, 2.4 - 0.17 * k, 4.6, 10, r2=2.0 - 0.17 * k)
+    bld.cyl('tank', *cb, z0 + 498, 0.45, 10.0, 8, r2=0.1)
+    for l, ring in items:  # shopping hall and the low buildings at the foot
+        if l['h'] > 70 or l['h'] < 5 or l['mh'] > 0: continue
+        n = len(ring); zt = z0 + l['h']
+        for i in range(n): back_wall(ring[i], ring[(i + 1) % n], z0, zt, z0 + 4.8, CURTAIN if l['h'] > 40 else PUBLIC, 0.4, (0.74, 0.74, 0.71), False)
+        bld.face('roof', [(*B(x, y), zt) for x, y in ring])
 GATE_CUTS = []
 def cut_gate_passages(objs):
     # boolean the arched passage (box + half cylinder) out of the stone platform
@@ -316,6 +348,7 @@ def build_landmarks():
                 bld.box('marble', *at(t), z0, pier, depth, ph, ang)
                 if col_roofs: chinese_roof(bld, 'tile_blue', *at(t), ang, pier / 2 + 1.5, depth * 0.55, z0 + ph, roof_h * 0.55, hip=True, lift=0.6, steps=3, under='marble')
             done.add(name); continue
+        if name == '台北101': build_101(bld, items, z0); done.add(name); continue
         # 自由廣場 gate, 大忠門, 大孝門 and other historic buildings: OSM parts as walls, curved blue roofs on the top parts
         ov = {k: v for c in CORR for k, v in (c.get('landmarks') or {}).get(name, {}).items() if k in ('h', 'rs', 'rh', 'rc', 'facade')}  # corridor parameters
         for l, ring in items:
@@ -510,10 +543,12 @@ def build_bridges():
         S = [0.0]
         for a, b2 in zip(pts, pts[1:]): S.append(S[-1] + math.dist(a, b2))
         L, full = S[-1], 6.5 * lay
-        def hgt(sv):  # ramps fall at 5 % toward an end that meets a surface street
+        t0, t1 = (None if g == 0 else 0.0 if g == 1 else g / 10 for g in (g0, g1))  # height of an end: 0 free, 1 on the ground, else dm (tools/osm_finish.py)
+        def hgt(sv):  # 5 % from an end's height to the deck's own; game.js deckProfile() is the same
+            if t0 is not None and t1 is not None and (g0 > 1 or g1 > 1) and abs(t0 - t1) > 0.05 * L: return max(t0 + (t1 - t0) * sv / L, 0.6)
             h = full
-            if g0: h = min(h, sv * 0.05)
-            if g1: h = min(h, (L - sv) * 0.05)
+            if t0 is not None: h = min(max(h, t0 - sv * 0.05), t0 + sv * 0.05)
+            if t1 is not None: h = min(max(h, t1 - (L - sv) * 0.05), t1 + (L - sv) * 0.05)
             return max(h, 0.6)
         for i in range(len(pts) - 1):
             (ax, ay), (bx, by) = pts[i], pts[i + 1]

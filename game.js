@@ -376,7 +376,7 @@ function loadTaipei() {
     if (o) { // OpenStreetMap detail: carriageway widths and lanes, one-way streets, street furniture and landmarks
       roads = o.roads.map(r => ({ c: r[0], n: r[1], one: r[2], ln: r[3], w: r[4] / 10, lay: r[5], p: dW(r.slice(6)) }));
       const bridges = (o.bridges || []).map(r => { const p = dW(r.slice(6)), m = p.length / 2, S = [0]; for (let i = 1; i < m; i++) S.push(S[i - 1] + Math.hypot(p[i * 2] - p[i * 2 - 2], p[i * 2 + 1] - p[i * 2 - 1]));
-        const L = S[m - 1], full = 6.5 * r[1], hv = Float32Array.from(S, s => Math.max(0.6, Math.min(full, r[3] ? s * 0.05 : full, r[4] ? (L - s) * 0.05 : full)));
+        const L = S[m - 1], full = 6.5 * r[1], hv = Float32Array.from(S, s => deckProfile(s, L, full, r[3], r[4]));
         return { lay: r[1], w: r[2] / 10, name: r[5], p, hv }; });
       env = { bridges,
         signals: o.signals.map(([x, y, nm]) => { const [a, b] = pt(x, y); return { x: a, z: b, names: nm ? nm.split('／') : [] }; }),
@@ -1029,6 +1029,14 @@ $('#photoFacades').addEventListener('change', () => { setup.photoFacades = $('#p
   else if (W.real && W.group) FACADE.promise = loadFacadePhotos(W.group); });
 $('#lineGuide').addEventListener('change', () => { setup.lineGuide = $('#lineGuide').checked; if (W.lineMesh) W.lineMesh.visible = setup.lineGuide; savePrefs(); });
 $('#elevated').addEventListener('change', () => { setup.elevated = $('#elevated').checked; mapDirty = true; refreshRoute(); drawEditor(); updateStartBtn(); });
+// height of a bridge deck above the ground, s metres along its L: 5 % from an end's height to the deck's own. An end is 0 free, 1 on the ground, else dm (tools/osm_finish.py). tools/blender/build_tile.py hgt() is the same
+function deckProfile(s, L, full, g0, g1) {
+  const t0 = g0 === 1 ? 0 : g0 / 10, t1 = g1 === 1 ? 0 : g1 / 10; let h = full;
+  if (g0 && g1 && (g0 > 1 || g1 > 1) && Math.abs(t0 - t1) > 0.05 * L) return Math.max(t0 + (t1 - t0) * s / L, 0.6);
+  if (g0) h = Math.min(Math.max(h, t0 - s * 0.05), t0 + s * 0.05);
+  if (g1) h = Math.min(Math.max(h, t1 - (L - s) * 0.05), t1 + (L - s) * 0.05);
+  return Math.max(h, 0.6);
+}
 // the viaduct or bridge over a place: { h height above the ground, y its level, x, z on its middle line, ox, oz outwards on the side of the place, w }, or null. above: only decks higher than this
 function deckAt(x, z, above = 0.3) {
   const br = W.real && W.M.env && W.M.env.bridges; let hit = null, bd = 1e9; if (!br) return null;

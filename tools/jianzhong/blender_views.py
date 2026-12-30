@@ -42,10 +42,10 @@ for f in files:
             m = bpy.data.materials.new(kind); m.use_nodes = True; m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (*col, 1); me.materials.append(m)
 
 # ---- DEM ground and the carriageway
-T = json.load(open(os.path.join(REPO, 'data', 'taipei.json'))); zr = base64.b64decode(T['z']); NX, NY, DD = T['nx'], T['ny'], T['d']
+T = json.load(open(os.path.join(REPO, 'data', 'taipei.json'))); zr = base64.b64decode(T['z']); NX, NY, DD = T['nx'], T['ny'], T['d']; ZO = T.get('zo', 0)  # with an offset the cells are unsigned
 def dem(X, Y):
     fi = min(max(X / DD - 0.5, 0), NX - 1.001); fj = min(max(Y / DD - 0.5, 0), NY - 1.001); i, j = int(fi), int(fj); a_, b_ = fi - i, fj - j
-    def z(ii, jj): o = jj * NX + ii; v = zr[2 * o] | (zr[2 * o + 1] << 8); return (v - 65536 if v > 32767 else v) / 100
+    def z(ii, jj): o = jj * NX + ii; v = zr[2 * o] | (zr[2 * o + 1] << 8); return v / 100 + ZO if ZO else (v - 65536 if v > 32767 else v) / 100
     return z(i, j) * (1 - a_) * (1 - b_) + z(i + 1, j) * a_ * (1 - b_) + z(i, j + 1) * (1 - a_) * b_ + z(i + 1, j + 1) * a_ * b_
 X0d, X1d = min(xs) + SX / 2 - 400, max(xs) + SX / 2 + 400; Y0d, Y1d = SY / 2 - max(zs) - 400, SY / 2 - min(zs) + 400
 bm = bmesh.new(); step = 10; cols_ = int((X1d - X0d) / step) + 1; rows = int((Y1d - Y0d) / step) + 1

@@ -1,7 +1,7 @@
 """Shared settings for the 建中 corridor tools (tools/jianzhong/).
 
 Data frame: metres east / north of TWD97 TM2 (EPSG:3826) E 299000 / N 2766400, as in data/taipei.json.
-Game world frame: x = X - 2800, z = 2100 - Y (data/taipei.json is 280 x 210 cells of 20 m).
+Game world frame: x = X - SX / 2, z = SY / 2 - Y, with the size of data/taipei.json (since 2026-12-30: 455 x 280 cells of 20 m).
 """
 import json, math, os
 
@@ -9,7 +9,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 REF = os.environ.get('JZ_REF', os.path.join(REPO, 'ref'))          # raw downloads and clipped reference layers (gitignored)
 WORK = os.environ.get('JZ_WORK', os.path.join(os.path.dirname(REPO), 'work'))  # scratch outputs outside the repo
 E0, N0 = 299000.0, 2766400.0
-SX, SY = 5600.0, 4200.0
+SX, SY = 9100.0, 5600.0
 # the loop tested by the iOS port: 南海路 (westbound) → 和平西路二、一段 → 重慶南路三、二段, counter-clockwise
 LOOP = [[2915, 3002], [2700, 2962], [2470, 2878], [2760, 2655], [3050, 2510], [2995, 2760]]
 CLIP_M = 150.0  # corridor: within this distance of the driven centreline
