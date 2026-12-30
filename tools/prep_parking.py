@@ -1,6 +1,6 @@
 """Pack Taipei City's kerbside parking spaces into data/parking.json, as rows along the game's streets.
 
-  python3 tools/prep_parking.py park.zip
+  python3 -I tools/prep_parking.py park.zip   (again whenever data/taipei_osm.json changes: a row names its street by the number it has in that file)
 
 Input: 臺北市路邊停車格位 (SHP, one polygon per space, monthly), 臺北市停車管理工程處, 政府資料開放授權條款第1版, data.gov.tw/dataset/128288:
   curl -L -o park.zip https://data.taipei/api/dataset/5a911ea5-1694-4301-808e-e1780d971611/resource/7e2f32a0-9201-4666-a0ed-11034e6c2b66/download
@@ -13,7 +13,8 @@ side, degrees 0..179 counterclockwise from east. Where a row really stands acros
 import collections, io, json, math, os, sys, zipfile
 import shapefile
 from shapely.geometry import Polygon
-HERE = os.path.dirname(os.path.abspath(__file__)); X0, Y0, SX, SY = 299000, 2766400, 5600, 4200
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+from area import E0 as X0, N0 as Y0, SX, SY
 # pktype: 01 car, 02 scooter, 03 car (disabled), 04 scooter (disabled), 05 police, 07 loading, 08 taxi, 09/10 limited hours, 11/60 strip for scooters
 # and bicycles, 14 police scooter, 19 scooter by hours, 22 scooters by day and cars by night, 131 shared scooters. 06 (coaches) and codes the source does not name (50, 55 …) are left out.
 CAR, SCOOT, STRIP = {'01', '03', '05', '09', '10'}, {'02', '14', '19', '22', '131'}, {'11', '60'}

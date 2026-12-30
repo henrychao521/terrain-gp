@@ -16,7 +16,7 @@ const [copy, specArg] = process.argv.slice(2);
 if (!copy || !specArg) { console.error('usage: node world.js <copy dir> <spec json>'); process.exit(2); }
 const spec = JSON.parse(specArg);
 const THREE_JS = path.join(__dirname, '..', '.cache', 'three-r128.min.js');
-if (!fs.existsSync(THREE_JS)) { console.error('missing ' + THREE_JS + ' (tools/test/headless.py downloads it)'); process.exit(2); }
+if (!fs.existsSync(THREE_JS)) { console.error('missing ' + THREE_JS + ' (three.js r128, https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js, or copy it from another checkout)'); process.exit(2); }
 
 // ---------------------------------------------------------------- stand-in DOM
 const html = fs.readFileSync(path.join(copy, 'index.html'), 'utf8');
@@ -88,7 +88,7 @@ Object.assign(G, {
   window: G, self: G, document, localStorage: storage(), sessionStorage: storage(), innerWidth: 1280, innerHeight: 720, devicePixelRatio: 1,
   matchMedia: () => ({ matches: false, addEventListener: noop, addListener: noop }), addEventListener: noop, removeEventListener: noop,
   requestAnimationFrame: () => 0, cancelAnimationFrame: noop, ImageData: function (w, h) { this.width = w; this.height = h; this.data = new Uint8ClampedArray(w * h * 4); },
-  Image: function () { return element(null, 'img'); }, AudioContext: undefined, webkitAudioContext: undefined, location: { href: 'http://localhost/', search: '', hash: '', protocol: 'http:' },
+  Image: function () { return element(null, 'img'); }, Path2D: function () { return anyStub(); }, AudioContext: undefined, webkitAudioContext: undefined, location: { href: 'http://localhost/', search: '', hash: '', protocol: 'http:' },
   DOMParser: function () { this.parseFromString = () => ({ getElementsByTagName: () => [] }); }, alert: noop, confirm: () => false, prompt: () => null,
 });
 try { Object.defineProperty(G, 'navigator', { value: { userAgent: 'node', maxTouchPoints: 0, hardwareConcurrency: 8, vibrate: noop, clipboard: { writeText: () => Promise.resolve() } }, configurable: true }); } catch (e) { /* read-only in this Node */ }
@@ -129,6 +129,8 @@ const errors = [];
 const origErr = console.error; console.error = (...a) => { errors.push(a.map(String).join(' ').slice(0, 300)); };
 const origWarn = console.warn; console.warn = noop; console.log = noop;
 process.on('unhandledRejection', e => errors.push('unhandledRejection: ' + String(e && e.stack || e).slice(0, 300)));
+// the game's other files, in the order of index.html, all before game.js
+for (const m of html.matchAll(/<script src="(\w+\.js)"/g)) if (m[1] !== 'game.js') { try { vm.runInThisContext(fs.readFileSync(path.join(copy, m[1]), 'utf8'), { filename: m[1] }); } catch (e) { origErr(m[1] + ' failed to load in Node: ' + (e.stack || e)); process.exit(2); } }
 try { vm.runInThisContext(src, { filename: 'game.js' }); }
 catch (e) { origErr('game.js failed to boot in Node: ' + (e.stack || e)); process.exit(2); }
 

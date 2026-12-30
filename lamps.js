@@ -17,21 +17,24 @@
         reflectedLight.indirectDiffuse += diffuseColor.rgb * uLampK.rgb * lm.r * face * (1.0 - 0.82 * smoothstep(5.0, 15.0, up));
       }`);
   }
-  // spots: [x, z, strength 0..1, radius m]; ground(x, z): height
-  function build(sx, sz, spots, ground) {
-    const W = Math.min(2048, Math.ceil(sx / 2)), H = Math.min(2048, Math.ceil(sz / 2)), px = sx / W, pz = sz / H, R = new Float32Array(W * H);
-    for (const [x, z, s, r] of spots) {
+  // spots: [x, z, strength 0..1, radius m], any iterable; ground(x, z): height. The map is made when it first gets dark, 3 ms at a time: by day nobody reads it
+  let todo = null, job = null, dark = false;
+  function build(sx, sz, spots, ground) { todo = { sx, sz, spots, ground }; job = null; holder.image = blank().image; holder.minFilter = holder.magFilter = T.NearestFilter; holder.needsUpdate = true; A.set(sx, sz, 0, 1); if (dark) start(); }
+  function start() { if (!todo) return; const it = job = making(todo); todo = null; const go = () => { if (job !== it) return; const t = performance.now(); let r; do r = it.next(); while (!r.done && performance.now() - t < 3); if (r.done) job = null; else setTimeout(go, 0); }; go(); }
+  function* making({ sx, sz, spots, ground }) {
+    const m = Math.max(2, Math.sqrt(sx * sz / 5.7e6), sx / 4096, sz / 4096), W = Math.ceil(sx / m), H = Math.ceil(sz / m), px = sx / W, pz = sz / H, R = new Float32Array(W * H); let n = 0; // 3 m a texel for 9.1 x 5.6 km
+    for (const [x, z, s, r] of spots) { if (!(++n & 63)) yield;
       const ci = (x + sx / 2) / px - 0.5, cj = (z + sz / 2) / pz - 0.5, ri = r / px, rj = r / pz;
       for (let j = Math.max(0, Math.ceil(cj - rj)); j <= Math.min(H - 1, cj + rj); j++) for (let i = Math.max(0, Math.ceil(ci - ri)); i <= Math.min(W - 1, ci + ri); i++) {
         const d = 1 - ((i - ci) / ri) ** 2 - ((j - cj) / rj) ** 2; if (d > 0) R[j * W + i] += s * d * d;
       }
     }
     let lo = 1e9, hi = -1e9; const G = new Float32Array(W * H);
-    for (let k = 0; k < G.length; k++) if (R[k] > 0) { const y = G[k] = ground((k % W + 0.5) * px - sx / 2, ((k / W | 0) + 0.5) * pz - sz / 2); if (y < lo) lo = y; if (y > hi) hi = y; }
+    for (let k = 0; k < G.length; k++) { if (!(k & 2047)) yield; if (R[k] > 0) { const y = G[k] = ground((k % W + 0.5) * px - sx / 2, ((k / W | 0) + 0.5) * pz - sz / 2); if (y < lo) lo = y; if (y > hi) hi = y; } }
     if (hi < lo) { lo = 0; hi = 1; } const span = Math.max(1, hi - lo), d = new Uint8Array(W * H * 2);
-    for (let k = 0; k < G.length; k++) { d[k * 2] = 255 * Math.min(1, 0.8 * R[k]); d[k * 2 + 1] = R[k] > 0 ? 255 * (G[k] - lo) / span : 0; }
-    holder.image = { data: d, width: W, height: H }; holder.minFilter = holder.magFilter = T.LinearFilter; holder.needsUpdate = true; A.set(sx, sz, lo, span);
+    for (let k = 0; k < G.length; k++) { if (!(k & 32767)) yield; d[k * 2] = 255 * Math.min(1, 0.8 * R[k]); d[k * 2 + 1] = R[k] > 0 ? 255 * (G[k] - lo) / span : 0; }
+    holder.image = { data: d, width: W, height: H }; holder.minFilter = holder.magFilter = T.LinearFilter; holder.unpackAlignment = 1; holder.needsUpdate = true; A.set(sx, sz, lo, span);
   }
-  function setNight(n) { const k = n > 0.3 ? n : 0; K.set(COLOR[0] * POWER * k, COLOR[1] * POWER * k, COLOR[2] * POWER * k, k); }
-  window.TGPLamps = { build, setNight };
+  function setNight(n) { const k = n > 0.3 ? n : 0; dark = k > 0; K.set(COLOR[0] * POWER * k, COLOR[1] * POWER * k, COLOR[2] * POWER * k, k); if (dark) start(); }
+  window.TGPLamps = { build, setNight, get busy() { return !!job; } };
 })();

@@ -1,7 +1,15 @@
 #!/usr/bin/env python3
-"""skyline.py - Generate far-terrain skyline impostors and landmarks for Taipei."""
+"""skyline.py - Generate far-terrain skyline impostors and landmarks for Taipei.
+
+The map's rectangle comes from tools/area.py: the rings of terrain are centred on it, towers inside it are left out (the map
+draws those itself). The first ring lies just inside the nearest edge; grid points inside the map are lowered below its ground
+(data/taipei.json) so that the far terrain does not come up through the streets near the edges.
+The live file: python3 tools/streetview/skyline.py --out-game data/skyline.json --out-landmarks <file> --cache <dir>
+(run 2026-12-30, Overture 2026-12-16.0; Overture keeps only its last releases online, older ones cannot be fetched again)
+"""
 
 import argparse
+import base64
 import json
 import math
 import os
@@ -14,6 +22,12 @@ from pyproj import Transformer
 import shapely
 import shapely.ops
 import tifffile
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from area import E0, N0, SX, SY
+
+CX, CY = SX / 2, SY / 2  # centre of the rings, data coordinates
+R0, R1, RINGS = min(CX, CY) - 60, 40000, 60  # the reader skips cells whose corners are all more than 50 m inside the map
 
 
 def download_tile(lat: int, lon: int, cache_dir: str) -> str:
@@ -143,6 +157,53 @@ def build_dem(cache_dir: str):
     return dem
 
 
+def lower_inside(h, X, Y, path='data/taipei.json'):
+    """Lower the grid points inside the map until the drawn cells stay under the map's ground; returns h and what is left."""
+    d = json.load(open(path))
+    nx, ny, s = d['nx'], d['ny'], d['d']
+    if nx * s < SX or ny * s < SY:
+        raise SystemExit(path + ' does not cover the map of tools/area.py')
+    z = np.frombuffer(base64.b64decode(d['z']), '<u2' if 'zo' in d else '<i2').reshape(ny, nx) / 100 + d.get('zo', 0)
+
+    def ground(x, y):
+        fi, fj = np.clip(x / s - 0.5, 0, nx - 1.001), np.clip(y / s - 0.5, 0, ny - 1.001)
+        i, j = fi.astype(int), fj.astype(int)
+        a, b = fi - i, fj - j
+        return (z[j, i] * (1 - a) + z[j, i + 1] * a) * (1 - b) + (z[j + 1, i] * (1 - a) + z[j + 1, i + 1] * a) * b
+
+    ins = (X > 0) & (X < SX) & (Y > 0) & (Y < SY)
+    h = np.where(ins, np.minimum(h, ground(X, Y)) - 5, h)
+    deep = (np.abs(X - CX) < CX - 50) & (np.abs(Y - CY) < CY - 50)  # the reader's own test
+    n = 12
+    uv = [(u / n, v / n) for u in range(n + 1) for v in range(n + 1 - u)]
+    U, V = np.array(uv).T[:, :, None, None]
+    roll = lambda m: np.roll(m, -1, axis=1)
+    corner = lambda m: (m[:-1], roll(m)[:-1], m[1:], roll(m)[1:])  # p, q, r, t as in the reader
+
+    def poke(h):  # per cell: how far the two triangles rise above the ground inside the map
+        (px, qx, rx, tx), (py, qy, ry, ty), (ph, qh, rh, th) = corner(X), corner(Y), corner(h)
+        out = np.zeros(px.shape) - 1e9
+        for ax, ay, ah, bx, by, bh, cx, cy, ch in ((px, py, ph, rx, ry, rh, qx, qy, qh), (qx, qy, qh, rx, ry, rh, tx, ty, th)):
+            x, y, w = (a + (b - a) * U + (c - a) * V for a, b, c in ((ax, bx, cx), (ay, by, cy), (ah, bh, ch)))
+            m = (x > 0) & (x < SX) & (y > 0) & (y < SY)
+            out = np.maximum(out, np.where(m, w - ground(x, y), -1e9).max(axis=0))
+        return np.where(np.logical_and.reduce(corner(deep)), -1e9, out)
+
+    before = poke(np.where(ins, h + 5, h))
+    for _ in range(12):
+        up = np.maximum(poke(h) + 1, 0)
+        if not up.any():
+            break
+        low = np.zeros(h.shape)  # each point takes the worst of its four cells
+        for di in (0, 1):
+            for da in (0, 1):
+                m = np.zeros(h.shape)
+                m[di:h.shape[0] - 1 + di] = up
+                low = np.maximum(low, np.roll(m, da, axis=1))
+        h = np.where(ins, np.maximum(h - 2 * low, -400), h)
+    return h, before, poke(h)
+
+
 def get_largest_polygon(geom):
     """Extract the largest Polygon by area from any Shapely geometry."""
     if geom is None or geom.is_empty:
@@ -228,9 +289,8 @@ def simplify_footprint(poly):
 
 
 def run_duckdb_query(con, query_tpl: str, release: str):
-    """Execute query with release fallback if S3 path does not exist."""
-    fallbacks = ["2024-10-22.0", "2024-09-18.0", "2024-08-20.0"]
-    candidates = [release] + [fb for fb in fallbacks if fb != release]
+    """Run a query on one Overture release."""
+    candidates = [release]  # Overture removes old releases: pass a current one with --release
     last_err = None
     for cand in candidates:
         sql = query_tpl.format(release=cand)
@@ -254,8 +314,8 @@ def main():
     parser.add_argument("--cache", required=True, help="Cache directory for DEM raster tiles")
     parser.add_argument(
         "--release",
-        default="2026-10-21.0",
-        help="Overture Maps release version (default: 2026-10-21.0)",
+        default="2026-12-16.0",
+        help="Overture Maps release version (default: 2026-12-16.0)",
     )
     args = parser.parse_args()
 
@@ -267,8 +327,8 @@ def main():
     def transform_to_df(geom):
         def _trans(x, y, z=None):
             E, N = to_3826.transform(x, y)
-            X = E - 299000.0
-            Y = N - 2766400.0
+            X = E - E0
+            Y = N - N0
             if z is not None:
                 return X, Y, z
             return X, Y
@@ -278,9 +338,9 @@ def main():
     # 1) Build DEM bilinear sampler
     dem = build_dem(args.cache)
 
-    # 2) Far terrain on a polar grid around C = (2800, 2100)
-    # Radii: 60 values geometric from 2400 m to 40000 m (round to 1 m)
-    radii_arr = np.geomspace(2400, 40000, 60).round().astype(int)
+    # 2) Far terrain on a polar grid around the centre of the map
+    # Radii: geometric (round to 1 m)
+    radii_arr = np.geomspace(R0, R1, RINGS).round().astype(int)
     radii_list = [int(r) for r in radii_arr]
 
     # Azimuths: 0..359 (compass: 0 north, clockwise)
@@ -290,19 +350,23 @@ def main():
     r_grid = radii_arr[:, None].astype(np.float64)
     az_grid = az_rad[None, :]
 
-    X_grid = 2800.0 + r_grid * np.sin(az_grid)
-    Y_grid = 2100.0 + r_grid * np.cos(az_grid)
+    X_grid = CX + r_grid * np.sin(az_grid)
+    Y_grid = CY + r_grid * np.cos(az_grid)
 
-    E_grid = X_grid + 299000.0
-    N_grid = Y_grid + 2766400.0
+    E_grid = X_grid + E0
+    N_grid = Y_grid + N0
 
     lon_grid, lat_grid = to_4326.transform(E_grid, N_grid)
     h_matrix = dem(lon_grid, lat_grid)
+    max_terrain_h = float(np.max(h_matrix))
+    h_matrix, before, after = lower_inside(h_matrix, X_grid, Y_grid)
+    for label, m in (("GLO-30 as it is", before), ("points inside the map lowered", after)):
+        print(f"Far terrain above the map's ground, {label}: {int((m > 0).sum())} cells, {int((m > 2).sum())} by more than 2 m, at most {max(m.max(), 0):.1f} m")
     h_matrix = np.round(h_matrix, 1)
     h_list = h_matrix.tolist()
 
     # 3) Connect DuckDB and query overture maps
-    con = duckdb.connect()
+    con = duckdb.connect(config={"custom_user_agent": "doc-check/1.0"})
     con.execute("INSTALL httpfs; LOAD httpfs;")
     con.execute("INSTALL spatial; LOAD spatial;")
     con.execute("SET s3_region='us-west-2';")
@@ -343,9 +407,9 @@ def main():
         X_c = float(centroid.x)
         Y_c = float(centroid.y)
 
-        # Centroid outside game area (0 <= X <= 5600, 0 <= Y <= 4200) and within 25 km of C(2800, 2100)
-        inside_game = (0.0 <= X_c <= 5600.0) and (0.0 <= Y_c <= 4200.0)
-        dist_c = math.hypot(X_c - 2800.0, Y_c - 2100.0)
+        # Centroid outside the map and within 25 km of its centre
+        inside_game = (0.0 <= X_c <= SX) and (0.0 <= Y_c <= SY)
+        dist_c = math.hypot(X_c - CX, Y_c - CY)
 
         if inside_game or dist_c > 25000.0:
             continue
@@ -366,7 +430,7 @@ def main():
         ring = simplify_footprint(poly)
 
         # Base elevation at centroid
-        lon_c, lat_c = to_4326.transform(X_c + 299000.0, Y_c + 2766400.0)
+        lon_c, lat_c = to_4326.transform(X_c + E0, Y_c + N0)
         base_elev = round(float(dem(lon_c, lat_c)), 1)
         h_val = round(bldg_h, 1)
 
@@ -462,7 +526,7 @@ def main():
         X_c = float(centroid.x)
         Y_c = float(centroid.y)
 
-        lon_c, lat_c = to_4326.transform(X_c + 299000.0, Y_c + 2766400.0)
+        lon_c, lat_c = to_4326.transform(X_c + E0, Y_c + N0)
         base_elev = round(float(dem(lon_c, lat_c)), 1)
 
         raw_h = row["height"]
@@ -475,7 +539,7 @@ def main():
             bldg_h = None
 
         top_elev = round(base_elev + (bldg_h if bldg_h is not None else 0.0), 1)
-        inside_game = bool(0.0 <= X_c <= 5600.0 and 0.0 <= Y_c <= 4200.0)
+        inside_game = bool(0.0 <= X_c <= SX and 0.0 <= Y_c <= SY)
 
         landmarks_list.append({
             "name": row["name"],
@@ -524,7 +588,7 @@ def main():
 
         base_elev = round(float(dem(pt.x, pt.y)), 1)
         elev = float(row["elevation"])
-        inside_game = bool(0.0 <= X_val <= 5600.0 and 0.0 <= Y_val <= 4200.0)
+        inside_game = bool(0.0 <= X_val <= SX and 0.0 <= Y_val <= SY)
 
         landmarks_list.append({
             "name": row["name"] if row["name"] else None,
@@ -553,7 +617,7 @@ def main():
     )
     game_json_data = {
         "note": attribution,
-        "centre": [2800, 2100],
+        "centre": [CX, CY],
         "az_step": 1,
         "radii": radii_list,
         "h": h_list,
@@ -568,7 +632,6 @@ def main():
         json.dump(landmarks_list, f, separators=(",", ":"))
 
     # Summary
-    max_terrain_h = float(np.max(h_matrix))
     tallest_tower = max(game_towers, key=lambda t: t["h"]) if game_towers else None
     tallest_name = tallest_tower["name"] if tallest_tower and tallest_tower["name"] else "Unknown"
     tallest_h = tallest_tower["h"] if tallest_tower else 0.0

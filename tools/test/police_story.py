@@ -13,7 +13,7 @@ exit 1 on a failure"""
 import json, os, sys, time, traceback
 import harness as H, instrument
 CASES = ['stay', 'person', 'left', 'cruise', 'creep', 'second', 'back', 'district', 'mode', 'places']
-JAM = [(2467, -1591, 'person'), (-43, -1656, 'scooter')]; LOOP = [(201, -1758, 'person')]; FAR = [(1305, 993), (231, 1136), (750, 915), (-870, 1182), (1332, 1033)]
+JAM = [(5267, 3691, 'person'), (2757, 3756, 'scooter')]; LOOP = [(3001, 3858, 'person')]; FAR = [(4105, 1107), (3031, 964), (3550, 1185), (1930, 918), (4132, 1067)]  # data coordinates, m east / north of TWD97 E 299000 / N 2766400
 LIB = r"""()=>{const T=TGP,c=T.car,R=TGPRoam,P=TGPPolice,X=window.ST={LOG:[],EV:[],t:0,n:0,ls:'',ly:'',nan:0,deep:9,deepAt:null};T.setup.autogas=false;document.body.classList.remove('autogas');
  const c0=TGPIncident.caught;TGPIncident.caught=e=>{X.EV.push([+X.t.toFixed(1),e]);return c0(e);};
  X.gap=o=>{const M={x:c.x,z:c.z,tx:Math.cos(c.psi),tz:-Math.sin(c.psi)};let g=9;for(const [A,B,h,w,H,W] of [[o,M,o.h,o.w,2.3,.9],[M,o,2.3,.9,o.h,o.w]])for(const e of[1,.5,0,-.5,-1])for(const i of[1,0,-1]){const x=A.x+A.tx*h*e-A.tz*w*i-B.x,z=A.z+A.tz*h*e+A.tx*w*i-B.z;g=Math.min(g,Math.max(Math.abs(x*B.tx+z*B.tz)-H,Math.abs(x*B.tz-z*B.tx)-W));}return g;};
@@ -56,16 +56,17 @@ def main():
                   begin(p); pg.evaluate(LIB); pg.evaluate("()=>{TGP.czAuto(false,true);TGP.state.mode='menu'}")
                   if name == 'places':
                       reps = next((int(q[1:]) for q in sys.argv if q[:1] == 'x' and q[1:].isdigit()), 2); info = "()=>{const k=TGPPolice.case,i=TGPIncident.case,A=k&&k.sent;return [Math.round(i.t),i.left,A&&[Math.round(Math.hypot(A.x-TGPIncident.info.x,A.z-TGPIncident.info.z)),A.v,A.stand],TGPPolice.state,ST.line()];}"
-                      for x, z, kind in [q + ('person',) * (3 - len(q)) for q in JAM + LOOP + FAR]:
+                      for X, Y, kind in [q + ('person',) * (3 - len(q)) for q in JAM + LOOP + FAR]:
+                          (x, z), = g.world((X, Y))
                           for i in range(reps):
-                              w = next((q for q in (pg.evaluate("a=>{ST.fresh();return ST.hit(a[0],40,a[1]);}", [kind, [x, z, 40 + 13 * i + 5 * j]]) for j in range(3)) if not q), 'no blow in 3 tries'); at = f'({x}, {z}) {i}'
+                              w = next((q for q in (pg.evaluate("a=>{ST.fresh();return ST.hit(a[0],40,a[1]);}", [kind, [x, z, 40 + 13 * i + 5 * j]]) for j in range(3)) if not q), 'no blow in 3 tries'); at = f'({X}, {Y}) {i}'
                               if w: ok(at + ' the blow', False, w); continue
-                              if (x, z) not in FAR: r = pg.evaluate("()=>ST.run(600,null,ST.still)"); ok(at + ' he stays: the police come', r[0] == 'panel', pg.evaluate(info)); continue
-                              r = pg.evaluate("()=>ST.run(90,()=>TGPPolice.state==='coming',ST.still)"); pg.evaluate("()=>ST.run(2,null,ST.still)"); s = pg.evaluate("()=>ST.line()"); ok(at + ' the line says that they cannot get there', '警車開不到這裡' in s and '公' in s, s); i == 0 and shot(f'far{x}'); away = i == reps - 1 and reps > 1
+                              if (X, Y) not in FAR: r = pg.evaluate("()=>ST.run(600,null,ST.still)"); ok(at + ' he stays: the police come', r[0] == 'panel', pg.evaluate(info)); continue
+                              r = pg.evaluate("()=>ST.run(90,()=>TGPPolice.state==='coming',ST.still)"); pg.evaluate("()=>ST.run(2,null,ST.still)"); s = pg.evaluate("()=>ST.line()"); ok(at + ' the line says that they cannot get there', '警車開不到這裡' in s and '公' in s, s); i == 0 and shot(f'far{X}'); away = i == reps - 1 and reps > 1
                               m = pg.evaluate("a=>ST.go(14,12,a)", away); l = pg.evaluate("()=>[TGPIncident.case.left,ST.line()]"); ok(at + (' away from there as well: he has left' if away else ' on his way to them he has not left'), l[0] == away and ('正在尋找' in l[1]) == away, [m, l])
                               if away: continue
                               r = pg.evaluate("()=>ST.run(600,null,ST.still)"); E = pg.evaluate("()=>ST.EV"); ok(at + ' the panel, beside the police car', r[0] == 'panel' and len(E) == 1 and E[0][1]['how'] == 'stayed' and E[0][1]['met'] and '去找警察' in pg.inner_text('#incBody'), [E, pg.evaluate(info)])
-                      next((1 for _ in range(6) if (pg.evaluate("()=>ST.fresh()"), pg.evaluate("()=>ST.hit('scooter')"))[1] == ''), 0); pg.evaluate("()=>ST.run(3,null,ST.still)"); pg.evaluate("()=>{const c=TGP.car;c.x=1305;c.z=993;}"); pg.evaluate("()=>ST.run(200,()=>TGPPolice.state==='searching',ST.still)"); pg.evaluate("()=>ST.run(50,null,ST.still)"); s = [pg.evaluate("()=>ST.line()")]; pg.evaluate("()=>ST.run(25,null,ST.still)"); s.append(pg.evaluate("()=>ST.line()")); ok('left, and no street near him: the line names the way back after a minute', '回到街道上' not in s[0] and '回到街道上' in s[1] and '公尺' not in s[1], s); shot('lost'); ok('no errors in the page', not g.errors, g.errors[:3]); pg.close(); continue
+                      next((1 for _ in range(6) if (pg.evaluate("()=>ST.fresh()"), pg.evaluate("()=>ST.hit('scooter')"))[1] == ''), 0); pg.evaluate("()=>ST.run(3,null,ST.still)"); pg.evaluate("([x,z])=>{const c=TGP.car;c.x=x;c.z=z;}", g.world(FAR[0])[0]); pg.evaluate("()=>ST.run(200,()=>TGPPolice.state==='searching',ST.still)"); pg.evaluate("()=>ST.run(50,null,ST.still)"); s = [pg.evaluate("()=>ST.line()")]; pg.evaluate("()=>ST.run(25,null,ST.still)"); s.append(pg.evaluate("()=>ST.line()")); ok('left, and no street near him: the line names the way back after a minute', '回到街道上' not in s[0] and '回到街道上' in s[1] and '公尺' not in s[1], s); shot('lost'); ok('no errors in the page', not g.errors, g.errors[:3]); pg.close(); continue
                   w = pg.evaluate("k=>ST.hit(k)", 'person' if name == 'person' else 'scooter'); ok('the blow counts', not w, w)
                   if w: pg.close(); continue
                   pg.evaluate("()=>ST.run(5)"); ok('no panel, the car stands', pg.evaluate("()=>TGPIncident.phase==='scene'&&Math.hypot(TGP.car.vx,TGP.car.vy)<.3")); n = pg.evaluate("()=>TGPRoam.down.length")

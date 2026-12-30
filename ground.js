@@ -2,7 +2,8 @@
    with its kerb stones, tree pits, and the street lamps.
    real:   the covers on the carriageways and the lamps (position, height, number of lights) come from the city's surveys,
            the paving of a street from street photos where one shows it (tools/prep_ground.py, data/ground.json)
-   guess:  the paving of the other streets (drawn from the shares of the photos of the same district), every cut, patch and
+   guess:  the paving of the other streets (drawn from the shares of the photos of the same district; of 信義, 松山, 中山, 大同, 南港, 內湖
+           and 文山 no photo has been read, they take the shares of 大安, 中正 or 萬華), every cut, patch and
            crack, the drain grates (one about every 8 m), which way a lamp's arm points and what a lamp looks like off the photographed streets
    One dynamic mesh holds the covers, grates and pits around the camera and one instanced mesh each lamp type: a handful of draw calls. */
 (function () {
@@ -15,16 +16,19 @@
   function load() {
     if (D) return Promise.resolve(D);
     return Promise.all([fetch('data/ground.json').then(r => r.ok ? r.json() : null), fetch('data/ground.bin').then(r => r.ok ? r.arrayBuffer() : null)]).then(([j, b]) => {
-      if (!j || !b) return null; const n = j.covers, m = j.lamps; let o = 0; const u16 = k => { const a = new Uint16Array(b, o, k); o += k * 2; return a; }, u8 = k => { const a = new Uint8Array(b, o, k); o += k; return a; };
-      const cov = { x: u16(n), y: u16(n), k: u8(n), w: u8(n), l: u8(n) }; o += o % 2; return D = { j, cov, lamp: { x: u16(m), y: u16(m), h: u8(m), n: u8(m) } };
-    }).catch(() => null);
+      if (!j || !b) return null; let o = 0; const [cs, nx, ny] = j.grid, u8 = k => { const a = new Uint8Array(b, o, k); o += k; return a; };
+      // things in squares of cs metres (tools/prep_ground.py): those of square c = i * ny + j are at[c] .. at[c + 1] - 1, x and y decimetres from its corner. Nothing is unpacked but the counts
+      const sets = (n, ...names) => { const M = u8(nx * ny + 7 >> 3), at = new Uint32Array(nx * ny + 1); let full = 0; for (let c = 0; c < nx * ny; c++) full += M[c >> 3] >> (c & 7) & 1; const N = u8(full), q = { n, at, cs, nx, ny }; for (let c = 0, k = 0; c < nx * ny; c++) at[c + 1] = at[c] + (M[c >> 3] >> (c & 7) & 1 ? N[k++] : 0); if (at[nx * ny] !== n) throw new Error('ground.bin does not go with ground.json'); for (const v of names) q[v] = u8(n); return q; };
+      return D = { j, cov: sets(j.covers, 'x', 'y', 'k', 'w', 'l'), lamp: sets(j.lamps, 'x', 'y', 'h', 'n') };
+    }).catch(e => { console.warn('ground', e); return null; });
   }
+  const pick = (X, Y) => { const d = D.j.districts, [bx, by] = d.beyond; return X < bx && Y < by ? X < 2020 ? 'wanhua' : X > 3920 || X > 3640 && Y < 2600 ? 'daan' : 'zhongzheng' : d.of[d.at[Math.floor(Y / d.cell) * d.nx + Math.floor(X / d.cell)]] || 'zhongzheng'; }; // rough borders on the first map, squares of 100 m of the real ones beyond it
   // the paving of a street at a place (x, z in the game's metres): the nearest photo of that street, else a draw from its district
   const kinds = new Map();
   function kind(name, x, z, M) {
     if (!D) return 0; const X = x + M.sx / 2, Y = M.sz / 2 - z, key = name + Math.floor(X / 60) + ',' + Math.floor(Y / 60); let v = kinds.get(key); if (v !== undefined) return v;
     const L = D.j.paving[name]; if (L) { let b = 1e18; for (const [a, c, k] of L) { const d = (a - X) ** 2 + (c - Y) ** 2; if (d < b) { b = d; v = k; } } }
-    else { const s = D.j.shares[X < 2020 ? 'wanhua' : X > 3920 || X > 3640 && Y < 2600 ? 'daan' : 'zhongzheng']; let h = 0; const id = name || 'n' + Math.floor(X / 250) + ',' + Math.floor(Y / 250); for (let i = 0; i < id.length; i++) h = h * 31 + id.charCodeAt(i) | 0; let u = hash(h % 9973, 3.7) * s.reduce((a, c) => a + c, 0); v = 0; while (v < s.length - 1 && (u -= s[v]) >= 0) v++; }
+    else { const s = D.j.shares[pick(X, Y)]; let h = 0; const id = name || 'n' + Math.floor(X / 250) + ',' + Math.floor(Y / 250); for (let i = 0; i < id.length; i++) h = h * 31 + id.charCodeAt(i) | 0; let u = hash(h % 9973, 3.7) * s.reduce((a, c) => a + c, 0); v = 0; while (v < s.length - 1 && (u -= s[v]) >= 0) v++; }
     kinds.set(key, v); return v;
   }
   const tactile = name => !!D && D.j.tactile.includes(name), green = name => name === '信義路二段'; // both seen in the photos of these streets only: tactile paving at the crossings, a green cycle strip behind the kerb
@@ -133,8 +137,6 @@
     cell(6, () => { disc(114, '#2a2928'); disc(108, '#64625e'); for (let a = 0; a < 6.28; a += 0.3927) for (let q = 24; q < 100; q += 15) { g.save(); g.rotate(a + (q % 2 ? 0.2 : 0)); g.fillStyle = '#454340'; g.fillRect(q, -5, 9, 10); g.restore(); } ring(98, 4, '#403e3b'); disc(16, '#4a4845'); grit(108, 700, 0.2); });
     AT = new T.CanvasTexture(cv); AT.encoding = T.sRGBEncoding; AT.anisotropy = 8; return AT;
   }
-  const CELL = 50;
-  function binned(X, Y, n) { const m = new Map(); for (let i = 0; i < n; i++) { const k = Math.floor(X[i] / 10 / CELL) * 1000 + Math.floor(Y[i] / 10 / CELL); if (!m.has(k)) m.set(k, []); m.get(k).push(i); } return m; }
   // streets as segments in a grid, for the direction of a cover and the kerb of a lamp
   function segments(M) { if (M.gseg) return M.gseg; const grid = new Map(), S = []; for (const r of M.roads) { if (r.lay > 0 || r.c > 4) continue; const p = r.p, h = (r.w || 6) / 2; for (let i = 0; i + 3 < p.length; i += 2) { const dx = p[i + 2] - p[i], dz = p[i + 3] - p[i + 1], l = Math.hypot(dx, dz); if (l < 0.1) continue; const s = { x: p[i], z: p[i + 1], tx: dx / l, tz: dz / l, l, h, r }; S.push(s); const seen = new Set(); for (let q = 0, m = Math.ceil(l / 20); q <= m; q++) seen.add(Math.floor((p[i] + dx * q / m) / 40) * 1e4 + Math.floor((p[i + 1] + dz * q / m) / 40)); for (const k of seen) { if (!grid.has(k)) grid.set(k, []); grid.get(k).push(s); } } } return M.gseg = grid; }
   function nearest(x, z, main) { let b = null, bd = 1e9; const i = Math.floor(x / 40), j = Math.floor(z / 40); for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++) { const l = C.seg.get((i + a) * 1e4 + j + c); if (l) for (const s of l) { if (main && s.r.c > 3) continue; const f = clamp((x - s.x) * s.tx + (z - s.z) * s.tz, 0, s.l), d = Math.hypot(x - s.x - s.tx * f, z - s.z - s.tz * f) - s.h; if (d < bd) { bd = d; b = s; } } } return b && [b, bd]; }
@@ -144,7 +146,7 @@
   const treesIn = (x0, z0, d) => (C.trees || []).filter(([x, z]) => x >= x0 && x < x0 + d && z >= z0 && z < z0 + d);
   function init(c) { // c: { W, H, G, edge, inBld, deck, roam, coarse, grp }
     C = c; if (!c) return; C.seg = segments(c.W.M); C.at = null; C.extra = new Map(); C.dirty = true; if (!D) return;
-    C.cb = D.cov.bin || (D.cov.bin = binned(D.cov.x, D.cov.y, D.j.covers)); C.ang = new Float32Array(D.j.covers).fill(NaN);
+    C.ang = new Float32Array(D.j.covers).fill(NaN);
     const cap = c.coarse ? 420 : 1500, g = new T.BufferGeometry(); C.cap = cap; C.pos = new Float32Array(cap * 12); C.uv = new Float32Array(cap * 8); const nor = new Float32Array(cap * 12), ix = new Uint16Array(cap * 6);
     for (let i = 0; i < cap; i++) { for (let q = 0; q < 4; q++) nor[i * 12 + q * 3 + 1] = 1; ix.set([i * 4, i * 4 + 2, i * 4 + 1, i * 4 + 1, i * 4 + 2, i * 4 + 3], i * 6); }
     g.setAttribute('position', new T.BufferAttribute(C.pos, 3).setUsage(T.DynamicDrawUsage)); g.setAttribute('normal', new T.BufferAttribute(nor, 3)); g.setAttribute('uv', new T.BufferAttribute(C.uv, 2).setUsage(T.DynamicDrawUsage)); g.setIndex(new T.BufferAttribute(ix, 1)); g.setDrawRange(0, 0);
@@ -158,8 +160,8 @@
   function level(x, z) { const e = C.edge(x, z); if (e < -0.1) return 0.08; if (C.roam) return C.onRoad(x, z, 0.2) ? 0.074 : NaN; if (e > 22) return NaN; const s = nearest(x, z); return s && s[1] < -0.2 && e > 0.6 ? 0.05 : NaN; } // how high the drawn carriageway lies above the ground here; NaN: none
   function covers(cx, cz) {
     const M = C.W.M, V = D.cov, R = C.coarse ? 60 : 115, X0 = cx + M.sx / 2, Y0 = M.sz / 2 - cz; QN = 0;
-    for (let i = Math.floor((X0 - R) / CELL); i <= Math.floor((X0 + R) / CELL); i++) for (let j = Math.floor((Y0 - R) / CELL); j <= Math.floor((Y0 + R) / CELL); j++) for (const q of C.cb.get(i * 1000 + j) || []) {
-      const x = V.x[q] / 10 - M.sx / 2, z = M.sz / 2 - V.y[q] / 10; if ((x - cx) ** 2 + (z - cz) ** 2 > R * R || C.ang[q] === 99) continue;
+    for (let i = Math.max(0, Math.floor((X0 - R) / V.cs)); i <= Math.min(V.nx - 1, Math.floor((X0 + R) / V.cs)); i++) for (let j = Math.max(0, Math.floor((Y0 - R) / V.cs)); j <= Math.min(V.ny - 1, Math.floor((Y0 + R) / V.cs)); j++) for (let q = V.at[i * V.ny + j], e = V.at[i * V.ny + j + 1]; q < e; q++) {
+      const x = i * V.cs + V.x[q] / 10 - M.sx / 2, z = M.sz / 2 - j * V.cs - V.y[q] / 10; if ((x - cx) ** 2 + (z - cz) ** 2 > R * R || C.ang[q] === 99) continue;
       const y = level(x, z); if (y !== y) { C.ang[q] = 99; continue; } if (C.ang[q] !== C.ang[q]) { const s = nearest(x, z); C.ang[q] = s ? Math.atan2(s[0].tz, s[0].tx) : 0; }
       const k = V.k[q], a = C.ang[q] + (k < 2 ? hash(q) * 6.28 : 0), w = V.w[q] / 200, l = V.l[q] / 200, ci = k === 0 ? (q % 3 ? 0 : 6) : k, f = ci === 0 ? 1.28 : ci === 3 ? 1.5 : ci === 2 ? 1.12 : 1.06; put(x, z, Math.cos(a), Math.sin(a), ci, (k === 2 ? l : w) * f, w * f, y); }
     for (const l of C.extra.values()) for (const o of l) { const d = (o[0] - cx) ** 2 + (o[1] - cz) ** 2; if (d < R * R * 0.7) put(o[0], o[1], o[2], o[3], o[4], o[5], o[6], o[7]); }
@@ -188,12 +190,24 @@
   function lampKit() { if (LK) return LK; const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.25, side: T.DoubleSide }); m.onBeforeCompile = sh => { sh.uniforms.uGl = NIGHT; sh.vertexShader = 'attribute float aGlow; varying float vGl;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vGl = aGlow;'); sh.fragmentShader = 'varying float vGl; uniform float uGl;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += vec3(1.0, 0.86, 0.66) * vGl * uGl;'); }; return LK = { m, g: [0, 1, 2, 3, 4, 5].map(lampGeo) }; }
   const TWIN = { '艋舺大道': 1, '仁愛路一段': 2, '凱達格蘭大道': 2 }, ONE = { '信義路二段': 4, '信義路三段': 4 };
   const RL = c => c.coarse ? 190 : 380;
-  function* lamps(trees) { // work in steps of 1.5 ms: next() until it is done. Its value false: no data, the caller sets its own; else C.spots is what they light. trees: [[x, z]], no post stands in a trunk
-    if (!D) return false; let t0 = performance.now(); const TG = new Map(), tk = (x, z) => Math.floor(x / 4) * 4096 + Math.floor(z / 4); for (const t of trees || C.trees || []) { const k = tk(t[0], t[1]); TG.has(k) ? TG.get(k).push(t) : TG.set(k, [t]); }
-    const trunk = (x, z) => { for (const a of [-0.55, 0.55]) for (const b of [-0.55, 0.55]) for (const t of TG.get(tk(x + a, z + b)) || []) if (Math.hypot(t[0] - x, t[1] - z) < 0.55) return true; return false; };
-    const V = D.lamp, M = C.W.M, n = D.j.lamps, L = [], spots = C.spots = [], bin = C.lb = new Map(); let near6 = 0;
-    for (let i = 0; i < n; i++) { if (performance.now() - t0 > 1.5) { yield; t0 = performance.now(); } let x = V.x[i] / 10 - M.sx / 2, z = M.sz / 2 - V.y[i] / 10; const h = V.h[i] / 10; if (Math.abs(x) > M.sx / 2 - 6 || Math.abs(z) > M.sz / 2 - 6) continue;
-      const tall = h >= 6, s = h >= 4.5 && nearest(x, z, tall); if (!s || s[1] > (tall ? 14 : 5)) { spots.push([x, z, h >= 4.5 ? 0.55 : 0.35, h >= 4.5 ? 15 : 11]); continue; }
+  // The lamps of the city are far more than anybody drives past: each square of the data gets its posts when somebody comes near (lay), a post never depends on another one.
+  function* lamps(trees) { // to be done before anything that has to stand clear of the lamps. Its value false: no data, the caller sets its own; else C.spots is what they light. trees: [[x, z]], no post stands in a trunk
+    if (!D) return false; const TG = C.trunks = new Map(); let t0 = performance.now(); for (const t of trees || C.trees || []) { if (performance.now() - t0 > 1.5) { yield; t0 = performance.now(); } const k = trunkKey(t[0], t[1]), l = TG.get(k); l ? l.push(t) : TG.set(k, [t]); }
+    C.lamps = []; C.lb = new Map(); C.laid = new Uint8Array(D.lamp.nx * D.lamp.ny); C.spots = { [Symbol.iterator]: spots };
+    const K = lampKit(), cap = C.coarse ? 160 : 420; C.lm = K.g.map((g, t) => { const im = new T.InstancedMesh(g, K.m, cap); im.count = 0; im.instanceMatrix.setUsage(T.DynamicDrawUsage); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; im.userData.keep = im.userData.lamp = true; C.grp.add(im); return im; }); return true;
+  }
+  const trunkKey = (x, z) => Math.floor(x / 4) * 4096 + Math.floor(z / 4);
+  // what lights the ground (lamps.js), for the whole map: [x, z, strength, radius], from the surveyed place of each lamp; one at a street lights it from its arm
+  function* spots() { const V = D.lamp, M = C.W.M; for (let sq = 0; sq < V.nx * V.ny; sq++) { const e = V.at[sq + 1]; let low = 0; for (let i = V.at[sq]; i < e; i++) if (!V.h[i]) low++; const dim = Math.min(1, 6 / low); /* rows of lamps without a height, up to one a metre: the ceilings of underpasses and tunnels. Together they light no more than six (a choice) */ for (let i = V.at[sq]; i < e; i++) { const x = Math.floor(sq / V.ny) * V.cs + V.x[i] / 10 - M.sx / 2, z = M.sz / 2 - sq % V.ny * V.cs - V.y[i] / 10, h = V.h[i] / 10; if (Math.abs(x) > M.sx / 2 - 6 || Math.abs(z) > M.sz / 2 - 6) continue;
+    const tall = h >= 6, s = h >= 4.5 && nearest(x, z, tall); if (!s || s[1] > (tall ? 14 : 5)) { yield [x, z, h >= 4.5 ? 0.55 : h ? 0.35 : 0.35 * dim, h >= 4.5 ? 15 : 11]; continue; }
+    const g = s[0], q = Math.max(0, 0.45 - s[1]) - (tall ? 2.1 : 1.2), sd = (x - g.x) * g.tz - (z - g.z) * g.tx > 0 ? 1 : -1, two = tall && V.n[i] > 1; if (two) yield [x + g.tz * sd * (q + 4.2), z - g.tx * sd * (q + 4.2), 0.85, 26]; yield [x + g.tz * sd * q, z - g.tx * sd * q, tall ? two ? 0.85 : 1 : 0.6, tall ? two ? 26 : 22 : 15]; } } }
+  // the posts of the squares that reach into x0..x1, z0..z1, in steps of 1.5 ms; its value: how many are new. m: how far a post moves at most from its surveyed place
+  function* lay(x0, z0, x1, z1) { if (!C || !C.lamps) return 0; const B = C, V = D.lamp, M = B.W.M, m = 10, n0 = B.lamps.length; let t0 = performance.now();
+    const i1 = Math.min(V.nx - 1, Math.floor((x1 + m + M.sx / 2) / V.cs)), j1 = Math.min(V.ny - 1, Math.floor((M.sz / 2 - z0 + m) / V.cs)); for (let i = Math.max(0, Math.floor((x0 - m + M.sx / 2) / V.cs)); i <= i1; i++) for (let j = Math.max(0, Math.floor((M.sz / 2 - z1 - m) / V.cs)); j <= j1; j++) { const sq = i * V.ny + j;
+      while (!B.laid[sq]) { B.laid[sq] = 1; for (let q = V.at[sq], e = V.at[sq + 1]; q < e; q++) post(i * V.cs + V.x[q] / 10 - M.sx / 2, M.sz / 2 - j * V.cs - V.y[q] / 10, V.h[q] / 10, V.n[q]); } if (performance.now() - t0 > 1.5) { yield; if (C !== B) return 0; t0 = performance.now(); } } return B.lamps.length - n0; }
+  const trunk = (x, z) => { for (const a of [-0.55, 0.55]) for (const b of [-0.55, 0.55]) for (const t of C.trunks.get(trunkKey(x + a, z + b)) || []) if (Math.hypot(t[0] - x, t[1] - z) < 0.55) return true; return false; };
+  function post(x, z, h, n) { const M = C.W.M; if (h < 4.5 || Math.abs(x) > M.sx / 2 - 6 || Math.abs(z) > M.sz / 2 - 6) return; // the small lamps of parks and underpasses only give light
+      const tall = h >= 6, s = nearest(x, z, tall); if (!s || s[1] > (tall ? 14 : 5)) return;
       const g = s[0], lat = (x - g.x) * g.tz - (z - g.z) * g.tx, sd = lat > 0 ? 1 : -1; let ox = g.tz * sd, oz = -g.tx * sd, move = 0, slip = 0, best = -1; // out of the carriageway, away from its middle
       const hh = tall ? h : 5, dk = C.deck && C.deck(x, z), under = (a, b) => { const q = C.deck && C.deck(a, b); return q && hh > q.h - 1.5; }; // a lamp that would reach through a viaduct: the data does not say where its foot is; it stands on the deck, beside the parapet
       // ours is a little wider or lies beside the surveyed kerb: the lamp stands behind the kerb that is drawn, or where a narrow divider leaves the most room
@@ -201,20 +215,17 @@
       let up = dk && hh > dk.h - 1.5 && dk; if (up) { for (let q = 0; q < 4; q++) { ox = up.ox; oz = up.oz; x = up.x + ox * (up.w / 2 - 0.2); z = up.z + oz * (up.w / 2 - 0.2); const v = C.deck(x, z, up.h + 0.4); if (!v || up.h + hh < v.h - 1.5) break; up = v; } /* a second deck above or running into this one */ best = C.W.anyElev && C.edge(x, z) < 0.12 ? -1 : 1; }
       else for (let m = 0; m <= (tall ? 4.8 : 3.2) && best < 0.45; m += 0.3) { const r = room(x + ox * m, z + oz * m); if (r > best + 0.02) { best = r; move = m; } }
       if (best < 0.12 && !up) for (const u of [0, 0.9, -0.9, 1.8, -1.8, 2.7, -2.7]) for (let m = 0; m <= (tall ? 7.8 : 3.2) && best < 0.45; m += 0.3) for (const q of m && m < 3.1 ? [m, -m] : [m]) { const r = room(x + ox * q + g.tx * u, z + oz * q + g.tz * u); if (r > best + 0.02) { best = r; move = q; slip = u; } } // a tree, a building or a wider carriageway of ours in the way: along the street, or to the other side of what is there
-      if (best < 0.12) { C.unlit = (C.unlit || 0) + 1; continue; } x += ox * move + g.tx * slip; z += oz * move + g.tz * slip; // nowhere to stand: neither post nor light
-      const t = !tall ? 5 : V.n[i] > 1 ? TWIN[g.r.n] || 0 : ONE[g.r.n] || 3, o = { x, z, y: up ? up.y : C.G(x, z), h: tall ? h : 5, t, a: Math.atan2(oz, -ox), m: 0 }; // local +x towards the street
-      const k = Math.floor(x / 100) * 1000 + Math.floor(z / 100); if (!bin.has(k)) bin.set(k, []); bin.get(k).push(o); L.push(o);
-      const reach = t === 5 ? 1.2 : 2.1; if (tall && C.edge(x, z) < 6) near6++; for (const q of t < 3 ? [1, -1] : [1]) spots.push([x - ox * reach * q, z - oz * reach * q, tall ? (t < 3 ? 0.85 : 1) : 0.6, tall ? (t < 3 ? 26 : 22) : 15]); }
-    C.near6 = near6;
-    const K = lampKit(), cap = C.coarse ? 160 : 420; C.lm = K.g.map((g, t) => { const im = new T.InstancedMesh(g, K.m, cap); im.count = 0; im.instanceMatrix.setUsage(T.DynamicDrawUsage); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; im.userData.keep = im.userData.lamp = true; C.grp.add(im); return im; }); C.lamps = L; return true;
-  }
+      if (best < 0.12) { C.unlit = (C.unlit || 0) + 1; return; } x += ox * move + g.tx * slip; z += oz * move + g.tz * slip; // nowhere to stand: no post
+      const t = !tall ? 5 : n > 1 ? TWIN[g.r.n] || 0 : ONE[g.r.n] || 3, o = { x, z, y: up ? up.y : C.G(x, z), h: tall ? h : 5, t, a: Math.atan2(oz, -ox), m: 0 }; // local +x towards the street
+      const k = Math.floor(x / 100) * 1000 + Math.floor(z / 100), l = C.lb.get(k); l ? l.push(o) : C.lb.set(k, [o]); C.lamps.push(o); }
   const mt = new T.Matrix4();
   function lampsShow(cx, cz) { const R = RL(C), q = Math.ceil(R / 100), a = Math.floor(cx / 100), b = Math.floor(cz / 100), cap = C.lm[0].instanceMatrix.count; for (const im of C.lm) im.count = 0;
     for (let i = a - q; i <= a + q; i++) for (let j = b - q; j <= b + q; j++) for (const o of C.lb.get(i * 1000 + j) || []) { const d = (o.x - cx) ** 2 + (o.z - cz) ** 2; if (d > (o.t === 5 ? R * R * 0.2 : R * R)) continue; const im = C.lm[o.t]; if (im.count >= cap) continue; const c = Math.cos(o.a), s = Math.sin(o.a), k = o.h / 10; mt.set(c, 0, s, o.x, 0, k, 0, o.y, -s, 0, c, o.z, 0, 0, 0, 1); im.setMatrixAt(im.count++, mt); }
     for (const im of C.lm) { im.instanceMatrix.needsUpdate = true; im.visible = im.count > 0; } }
 
   // every frame, with the camera's place: refills the meshes when it has moved on
-  function update(x, z) { if (!C || !C.mesh) return; const A = C.at || (C.at = [1e9, 1e9, 1e9, 1e9]); if (C.dirty || Math.hypot(x - A[0], z - A[1]) > (C.coarse ? 12 : 20)) { A[0] = x; A[1] = z; C.dirty = false; covers(x, z); } if (C.lm && Math.hypot(x - A[2], z - A[3]) > 45) { A[2] = x; A[3] = z; lampsShow(x, z); } }
+  function update(x, z) { if (!C || !C.mesh) return; const A = C.at || (C.at = [1e9, 1e9, 1e9, 1e9]); if (C.dirty || Math.hypot(x - A[0], z - A[1]) > (C.coarse ? 12 : 20)) { A[0] = x; A[1] = z; C.dirty = false; covers(x, z); } if (!C.lm) return;
+    if (Math.hypot(x - A[2], z - A[3]) > 45) { A[2] = x; A[3] = z; const R = RL(C) + 100; C.job = lay(x - R, z - R, x + R, z + R); lampsShow(x, z); } if (C.job) { const r = C.job.next(); if (r.done) { C.job = null; if (r.value) lampsShow(x, z); } } }
   const setNight = n => { NIGHT.value = n > 0.2 ? 1.2 + 4 * n : 0; };
-  window.TGPGround = { load, init, update, add, pave, grates, pits, pit, treesIn, lamps, kind, tactile, green, road, laneU, dropIn, setNight, nearest: (x, z, m) => C && nearest(x, z, m), get data() { return D; }, get ctx() { return C; }, TOP };
+  window.TGPGround = { load, init, update, add, pave, grates, pits, pit, treesIn, lamps, lay, kind, tactile, green, road, laneU, dropIn, setNight, nearest: (x, z, m) => C && nearest(x, z, m), get data() { return D; }, get ctx() { return C; }, TOP };
 })();
