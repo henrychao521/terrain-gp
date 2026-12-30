@@ -822,7 +822,7 @@
 			],
 			"min":[
 				2440,
-				4.798699855804443,
+				4.821800231933594,
 				-1474
 			],
 			"type":"VEC3"
@@ -882,23 +882,23 @@
 		},
 		{
 			"buffer":0,
-			"byteLength":13663,
+			"byteLength":13662,
 			"byteOffset":34068
 		},
 		{
 			"buffer":0,
-			"byteLength":13055,
+			"byteLength":13053,
 			"byteOffset":47732
 		},
 		{
 			"buffer":0,
-			"byteLength":25716,
+			"byteLength":25724,
 			"byteOffset":60788
 		},
 		{
 			"buffer":0,
-			"byteLength":103617,
-			"byteOffset":86504
+			"byteLength":103646,
+			"byteOffset":86512
 		}
 	],
 	"samplers":[
@@ -909,7 +909,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":190124,
+			"byteLength":190160,
 			"uri":"t_10_5.bin"
 		}
 	]
