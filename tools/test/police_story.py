@@ -58,8 +58,8 @@ def main():
                       reps = next((int(q[1:]) for q in sys.argv if q[:1] == 'x' and q[1:].isdigit()), 2); info = "()=>{const k=TGPPolice.case,i=TGPIncident.case,A=k&&k.sent;return [Math.round(i.t),i.left,A&&[Math.round(Math.hypot(A.x-TGPIncident.info.x,A.z-TGPIncident.info.z)),A.v,A.stand],TGPPolice.state,ST.line()];}"
                       for x, z, kind in [q + ('person',) * (3 - len(q)) for q in JAM + LOOP + FAR]:
                           for i in range(reps):
-                              pg.evaluate("()=>ST.fresh()"); w = pg.evaluate("a=>ST.hit(a[0],40,a[1])", [kind, [x, z, 40 + 13 * i]]); at = f'({x}, {z}) {i}'
-                              if w: ok(at + ' the blow', w == 'no scooter', w); continue
+                              w = next((q for q in (pg.evaluate("a=>{ST.fresh();return ST.hit(a[0],40,a[1]);}", [kind, [x, z, 40 + 13 * i + 5 * j]]) for j in range(3)) if not q), 'no blow in 3 tries'); at = f'({x}, {z}) {i}'
+                              if w: ok(at + ' the blow', False, w); continue
                               if (x, z) not in FAR: r = pg.evaluate("()=>ST.run(600,null,ST.still)"); ok(at + ' he stays: the police come', r[0] == 'panel', pg.evaluate(info)); continue
                               r = pg.evaluate("()=>ST.run(90,()=>TGPPolice.state==='coming',ST.still)"); pg.evaluate("()=>ST.run(2,null,ST.still)"); s = pg.evaluate("()=>ST.line()"); ok(at + ' the line says that they cannot get there', '警車開不到這裡' in s and '公' in s, s); i == 0 and shot(f'far{x}'); away = i == reps - 1 and reps > 1
                               m = pg.evaluate("a=>ST.go(14,12,a)", away); l = pg.evaluate("()=>[TGPIncident.case.left,ST.line()]"); ok(at + (' away from there as well: he has left' if away else ' on his way to them he has not left'), l[0] == away and ('正在尋找' in l[1]) == away, [m, l])

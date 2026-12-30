@@ -10,7 +10,7 @@
    Every fact below has its source sentence in docs/incident_sources.md: change the two together. */
 (function () {
   'use strict';
-  const AWAY = 50, LOOK = 25, CALL = 60, TALK = 8, WAIT = 20, ROLL = 1; // m that count as leaving; m within which people stop and look, and from which somebody telephones; s the call takes; s of standing without police.js; m/s below which a car stands, as in police.js
+  const AWAY = 50, LOOK = 25, CALL = 60, TALK = 8, WAIT = 20, ROLL = 1, NOBODY = 45; // m that count as leaving; m within which people stop and look, and from which somebody telephones; s the call takes; s of standing without police.js; m/s below which a car stands, as in police.js
   const REACT = 1.5, DECEL = 7, G = 9.8, READ = '2026-12-30'; // reaction time (s) and braking (m/s²) of an average driver and car on a dry road, Queensland Government
   let C = null, phase = '', info = null, cs = null, held = false, fresh = false, kept = 0, el = null, page = 0; // cs: the case; held: the car stands until the player wants to go
 
@@ -193,9 +193,9 @@ div#polLine{width:0;min-width:100%}div#polLine b:empty{display:none} /* the line
   function crowd(dt) {
     if ((cs.look -= dt) > 0) return; cs.look = 0.4; const Q = L(), at = lying(); if (Q) for (const p of Q.around(info.x, info.z, LOOK)) { if (cs.crowd.length >= 12) break; if (cs.crowd.includes(p) || p === cs.caller || p.act && p.act !== 'watch') continue; const w = Math.abs(p.x * 5.1 + p.z * 2.7) % 1.8; if (cs.t > 0.7 + w && Q.hold(p, 'look', at)) cs.crowd.push(p); } // some see it later than others
     cs.crowd = cs.crowd.filter(p => p.stop);
-    if (cs.called !== null || cs.caller || cs.t < cs.ring || window.TGPPolice && TGPPolice.case && TGPPolice.state === 'there') return; /* nor does anybody phone the police who stand there already */ const reach = CALL + Math.max(0, Math.min(340, (cs.t - 30) * 10)); /* nobody within CALL for half a minute: somebody further off, or on a fast road without pavements nobody ever phoned */ const near = Q && Q.around(info.x, info.z, reach).find(p => !p.act || p.act === 'watch' || p.stop);
+    if (cs.called !== null || cs.caller || cs.t < cs.ring || window.TGPPolice && TGPPolice.case && TGPPolice.state === 'there') return; /* nor does anybody phone the police who stand there already */ const near = Q && Q.around(info.x, info.z, CALL).find(p => !p.act || p.act === 'watch' || p.stop);
     if (near && Q.hold(near, 'phone', at)) { cs.crowd = cs.crowd.filter(p => p !== near); talk(near, '路人', true); return; }
-    const TR = window.TGPRoam && TGPRoam.traffic; if (!TR) return; let b = null, bd = reach; for (const l of [TR.cars, TR.rid]) for (const o of l) if (o.on && !o.cop && !o.kin && (o.held || cs.t > 12)) { const d = dist(o, info); if (d < bd) { bd = d; b = o; } } if (b) talk(b, TR.rid.includes(b) ? '騎士' : '駕駛', false);
+    const TR = window.TGPRoam && TGPRoam.traffic; if (!TR) return; let b = null, bd = CALL; for (const l of [TR.cars, TR.rid]) for (const o of l) if (o.on && !o.cop && !o.kin && (o.held || cs.t > 12)) { const d = dist(o, info); if (d < bd) { bd = d; b = o; } } if (b) talk(b, TR.rid.includes(b) ? '騎士' : '駕駛', false); else if (cs.t > NOBODY) talk({ on: true }, '路過的人', false); /* by a river or on a fast road nobody ever came near, and nobody ever phoned: somebody who passes unseen */
   }
   function talk(p, by, foot) { cs.caller = p; cs.foot = foot; cs.by = by; cs.talk = 0; cs.told = false; cs.street = info.street; say(`${by}：110 嗎？${info.street ? info.street + '，' : '這裡'}有汽車撞到${walker() ? '行人' : '機車騎士'}，有人倒在${walker() && !info.road ? '地' : '路'}上。`, TALK); }
   const HUE = [[20, '紅色'], [45, '橘色'], [70, '黃色'], [160, '綠色'], [195, '藍綠色'], [260, '藍色'], [330, '紫色'], [361, '紅色']];
