@@ -2469,7 +2469,7 @@ function buildMeshes() {
   if (!W.real) rest();
   });
   if (W.roam) TGPRoam.init({ W, H: Hq, G: Gq, edge: (x, z) => gridSample(W.dist, x, z) - gridSample(W.hwGrid, x, z), free: clutterFree, inBld: (x, z) => inBuilding(x, z, 0), wall: buildingPush, tex: TEX, worn: wornPaint, props: PROPS, coarse: COARSE || qLevel === 'low', cam: camera, grp, asphalt: W.asphalt, worn8: ROAD_T.worn, manual: () => { if (CZ.auto) czAuto(false, true); }, bound: im => window.TGPStreet ? TGPStreet.bound(im) : im }, defer);
-  W.folk = !W.roam && !setup.walls && !!W.real && !!window.TGPRoam && !!window.TGPLife; // a race without the boundary: the people on the pavement can be reached
+  W.folk = !W.roam && !!W.real && !!window.TGPRoam && !!window.TGPLife && (!setup.walls || [W.wallL, W.wallR].some(w => w.some(v => !isFinite(v)))); // a race without the boundary, or with a gap in it: the people on the pavement can be reached
   if (W.folk) defer(() => TGPRoam.folk({ W, H: Hq, G: Gq, edge: (x, z) => gridSample(W.dist, x, z) - gridSample(W.hwGrid, x, z), free: clutterFree, inBld: (x, z) => inBuilding(x, z, 0), wall: buildingPush, coarse: COARSE || qLevel === 'low', cam: camera, grp }, W.M));
   // --- start gantry
   if (!W.roam) {
