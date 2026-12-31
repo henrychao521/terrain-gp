@@ -1,0 +1,140 @@
+{
+ "id": "w442195153",
+ "name": "臺北大巨蛋",
+ "slug": "taipei_dome",
+ "kind": "own",
+ "outline": {
+  "osm": [
+   "w442195153"
+  ],
+  "src": "OpenStreetMap 2026-12-29 (ODbL): the oval; at the two corners where the shopping mall joins on the oval is continued"
+ },
+ "az": 200,
+ "ring": [
+  [7578.83, 4189.34],
+  [7577.96, 4198.25],
+  [7576.5, 4206.59],
+  [7574.58, 4213.25],
+  [7570.34, 4222.15],
+  [7565.78, 4229.76],
+  [7557.76, 4239.35],
+  [7549.27, 4246.86],
+  [7539.77, 4253.61],
+  [7527.69, 4259.55],
+  [7515.74, 4264.04],
+  [7503.64, 4267.49],
+  [7495.89, 4268.87],
+  [7490.51, 4269.42],
+  [7479.55, 4270.35],
+  [7468.1, 4271.01],
+  [7438.18, 4273.77],
+  [7438.21, 4270.72],
+  [7433.3, 4273.65],
+  [7424.32, 4273.44],
+  [7417.92, 4272.99],
+  [7410.26, 4271.92],
+  [7402.5, 4270.69],
+  [7399.07, 4270.46],
+  [7399.13, 4270.11],
+  [7392.33, 4265.73],
+  [7385.74, 4260.85],
+  [7379.44, 4255.44],
+  [7373.51, 4249.47],
+  [7368.07, 4242.94],
+  [7364.89, 4237.68],
+  [7360.45, 4229.05],
+  [7357.17, 4220.69],
+  [7354.23, 4211.33],
+  [7352.78, 4201.79],
+  [7351.94, 4192.97],
+  [7351.94, 4183.18],
+  [7352.82, 4175.29],
+  [7354.35, 4165.93],
+  [7356.27, 4158.34],
+  [7358.72, 4150.58],
+  [7363.93, 4141.05],
+  [7370.21, 4132.3],
+  [7377.29, 4124.35],
+  [7384.98, 4117.2],
+  [7393.12, 4110.81],
+  [7400.54, 4108.59],
+  [7408.97, 4107.18],
+  [7411.54, 4106.87],
+  [7417.36, 4106.17],
+  [7431.97, 4105.16],
+  [7449.85, 4104.75],
+  [7477.69, 4104.77],
+  [7489.94, 4105.5],
+  [7497.51, 4106.7],
+  [7505.35, 4108.12],
+  [7514.78, 4110.17],
+  [7523.53, 4113.0],
+  [7532.48, 4116.67],
+  [7545.64, 4124.37],
+  [7554.71, 4131.44],
+  [7556.73, 4133.72],
+  [7563.2, 4141.06],
+  [7569.19, 4149.4],
+  [7574.05, 4159.28],
+  [7575.12, 4162.64],
+  [7577.06, 4169.96],
+  [7578.61, 4180.45]
+ ],
+ "near_times": {"v": 2, "how": "estimate", "src": "large and seen from far down the roads"},
+ "storeys": {"v": 6, "how": "stated", "src": "zh.wikipedia 臺北大巨蛋"},
+ "top": {"v": 64.0, "how": "stated", "src": "zh.wikipedia; OpenStreetMap height 64; terrain data 62.9 m highest of 82 points"},
+ "widest": {"v": 20.0, "how": "photo", "src": "Wikimedia Commons File:松山菸廠(202104021551).jpg, the widest line, scaled on 64 m", "pm": 3},
+ "axis": {"v": -2.18, "how": "measured", "src": "OpenStreetMap 2026-12-29 (ODbL), long axis, degrees from east"},
+ "slots": {
+  "heights": {"v": [ [0, 6.5], [9.0, 12.6], [16.5, 20.3], [26.4, 29.4] ], "how": "photo", "src": "Wikimedia Commons File:松山菸廠(202104021551).jpg, scaled on 64 m", "pm": 1.0},
+  "depths": {"v": [ 6.0, 4.5, 3.5, 0.5 ], "how": "estimate", "src": "by eye from Wikimedia Commons File:Gate 1, Taipei Dome 20250113.jpg"},
+  "from": {"v": 196, "how": "estimate", "src": "bearing (degrees from the long axis, east 0, north 90) where the open side begins at the shopping mall"},
+  "to": {"v": 97, "how": "photo", "src": "Wikimedia Commons File:松山菸廠(202104021551).jpg: the slots end a little past the middle of the north side", "pm": 8},
+  "fade": {"v": 38, "how": "photo", "src": "Wikimedia Commons File:松山菸廠(202104021551).jpg: they grow narrower over that angle", "pm": 8}
+ },
+ "crease": {
+  "middle": {"v": 36.0, "how": "photo", "src": "Wikimedia Commons File:松山菸廠(202104021551).jpg, the line between upper and lower shell, scaled", "pm": 4},
+  "swing": {"v": 9.0, "how": "photo", "src": "Wikimedia Commons File:松山菸廠(202104021551).jpg; the other half of the building mirrored, an assumption", "pm": 4}
+ },
+ "stripes": {"v": [ [338, 359], [4, 20], [43, 50], [52, 60], [82, 89], [92, 95], [158, 179], [184, 200], [223, 230], [232, 240], [262, 269], [272, 275] ], "how": "photo", "src": "Wikimedia Commons File:松山菸廠(202104021551).jpg, north side read; south side mirrored, an assumption"},
+ "columns": {"v": 40, "how": "estimate", "src": "every 14 to 16 m, by eye from Wikimedia Commons File:Gate 1, Taipei Dome 20250113.jpg"},
+ "gate_bearing": {"v": 222, "how": "estimate", "src": "Wikimedia Commons File:Gate 1, Taipei Dome 20250113.jpg shows gate 1 under the letters; the fact sheet places it at the south-west corner"},
+ "colours": {
+  "light": {"v": "#c9ccce", "how": "photo", "src": "Wikimedia Commons File:松山菸廠(202104021551).jpg"},
+  "mid": {"v": "#b4b8bb", "how": "photo", "src": "Wikimedia Commons File:松山菸廠(202104021551).jpg"},
+  "dark": {"v": "#8f9091", "how": "photo", "src": "Wikimedia Commons File:松山菸廠(202104021551).jpg"},
+  "cap": {"v": "#d6d8d9", "how": "photo", "src": "Wikimedia Commons File:松山菸廠(202104021551).jpg"},
+  "glass": {"v": "#5d7f84", "how": "photo", "src": "Wikimedia Commons File:松山菸廠(202104021551).jpg"},
+  "column": {"v": "#b4b3b0", "how": "photo", "src": "Wikimedia Commons File:Gate 1, Taipei Dome 20250113.jpg"},
+  "louvre": {"v": "#4c5054", "how": "photo", "src": "Wikimedia Commons File:松山菸廠(202104021551).jpg"},
+  "floor": {"v": "#a5a5a2", "how": "photo", "src": "Wikimedia Commons File:Gate 1, Taipei Dome 20250113.jpg"}
+ },
+ "text": [
+  {"v": "TAIPEI DOME", "how": "photo", "src": "Wikimedia Commons File:Gate 1, Taipei Dome 20250113.jpg"}
+ ],
+ "poses": [
+  {
+   "id": "ne",
+   "X": 7625.0,
+   "Y": 4065.0,
+   "heading": 322,
+   "pitch": 14,
+   "fov": 80
+  },
+  {
+   "id": "zhongxiao",
+   "X": 7400.0,
+   "Y": 4070.0,
+   "heading": 25,
+   "pitch": 14,
+   "fov": 85
+  }
+ ],
+ "claims": {
+  "by": "outline",
+  "not": [
+   "tp:32995"
+  ]
+ },
+ "status": "ready"
+}

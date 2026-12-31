@@ -14,6 +14,9 @@
 	"scene":0,
 	"scenes":[
 		{
+			"extras":{
+				"civic":"tp:30902 tp:30903 tp:30904 tp:30905 tp:30906"
+			},
 			"name":"Scene",
 			"nodes":[
 				0,
@@ -344,7 +347,7 @@
 	"accessors":[
 		{
 			"componentType":5126,
-			"count":654,
+			"count":632,
 			"max":[
 				-3832,
 				115.43529510498047,
@@ -353,34 +356,34 @@
 			"min":[
 				-4550,
 				9.368719100952148,
-				-2800
+				-2789
 			],
 			"type":"VEC3"
 		},
 		{
 			"componentType":5126,
-			"count":654,
+			"count":632,
 			"type":"VEC3"
 		},
 		{
 			"componentType":5126,
-			"count":654,
+			"count":632,
 			"type":"VEC2"
 		},
 		{
 			"componentType":5123,
-			"count":654,
+			"count":632,
 			"normalized":true,
 			"type":"VEC4"
 		},
 		{
 			"componentType":5123,
-			"count":1416,
+			"count":1368,
 			"type":"SCALAR"
 		},
 		{
 			"componentType":5126,
-			"count":481,
+			"count":473,
 			"max":[
 				-3849,
 				87.62574005126953,
@@ -395,23 +398,23 @@
 		},
 		{
 			"componentType":5126,
-			"count":481,
+			"count":473,
 			"type":"VEC3"
 		},
 		{
 			"componentType":5126,
-			"count":481,
+			"count":473,
 			"type":"VEC2"
 		},
 		{
 			"componentType":5123,
-			"count":481,
+			"count":473,
 			"normalized":true,
 			"type":"VEC4"
 		},
 		{
 			"componentType":5123,
-			"count":957,
+			"count":945,
 			"type":"SCALAR"
 		},
 		{
@@ -452,7 +455,7 @@
 		},
 		{
 			"componentType":5126,
-			"count":5868,
+			"count":5736,
 			"max":[
 				-3832,
 				115.43529510498047,
@@ -460,35 +463,35 @@
 			],
 			"min":[
 				-4550,
-				1.3761119842529297,
+				1.894225001335144,
 				-2800
 			],
 			"type":"VEC3"
 		},
 		{
 			"componentType":5126,
-			"count":5868,
+			"count":5736,
 			"type":"VEC3"
 		},
 		{
 			"componentType":5126,
-			"count":5868,
+			"count":5736,
 			"type":"VEC2"
 		},
 		{
 			"componentType":5126,
-			"count":5868,
+			"count":5736,
 			"type":"VEC2"
 		},
 		{
 			"componentType":5123,
-			"count":5868,
+			"count":5736,
 			"normalized":true,
 			"type":"VEC4"
 		},
 		{
 			"componentType":5123,
-			"count":8802,
+			"count":8604,
 			"type":"SCALAR"
 		},
 		{
@@ -567,33 +570,33 @@
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":6142,
+			"byteLength":5891,
 			"byteOffset":0
 		},
 		{
 			"buffer":0,
-			"byteLength":5260,
-			"byteOffset":6144
+			"byteLength":5074,
+			"byteOffset":5892
 		},
 		{
 			"buffer":0,
 			"byteLength":12871,
-			"byteOffset":11404
+			"byteOffset":10968
 		},
 		{
 			"buffer":0,
-			"byteLength":50752,
-			"byteOffset":24276
+			"byteLength":49121,
+			"byteOffset":23840
 		},
 		{
 			"buffer":0,
 			"byteLength":10470,
-			"byteOffset":75028
+			"byteOffset":72964
 		},
 		{
 			"buffer":0,
 			"byteLength":94309,
-			"byteOffset":85500
+			"byteOffset":83436
 		}
 	],
 	"samplers":[
@@ -604,7 +607,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":179812,
+			"byteLength":177748,
 			"uri":"t_0_7.bin"
 		}
 	]

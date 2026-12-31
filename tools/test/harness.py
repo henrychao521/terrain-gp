@@ -92,6 +92,13 @@ def serve(root):
 CHROME_ARGS = ['--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows']
 
 
+def _end_driver(p):
+    try:
+        p._impl_obj._connection._transport._proc.kill()
+    except Exception:  # it has ended meanwhile, or another version of Playwright keeps it elsewhere: then wait as before
+        pass
+
+
 @contextlib.contextmanager
 def chrome(headless=False):
     from playwright.sync_api import sync_playwright
@@ -100,10 +107,13 @@ def chrome(headless=False):
         try:
             yield b
         finally:
+            # Chrome is gone at once, but the driver of Playwright sometimes waits ten minutes for it (seen with Chrome 159): after 20 s it is ended itself
+            late = threading.Timer(20, _end_driver, [p]); late.daemon = True; late.start()
             try:
                 b.close()
             except Exception:  # already gone (Ctrl-C reaches the driver too)
                 pass
+            # late is not called off here: leaving sync_playwright() can wait for the same thing
 
 
 # console messages that are not errors in the game: the favicon nobody asked for, and tiles without an

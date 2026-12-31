@@ -14,6 +14,9 @@
 	"scene":0,
 	"scenes":[
 		{
+			"extras":{
+				"civic":"tp:26549 tp:26571 tp:26738 tp:26740 tp:26780 tp:26781 tp:26947 tp:27013 tp:27028 tp:27029 tp:27030 tp:27031 tp:27032 tp:27145 tp:27146"
+			},
 			"name":"Scene",
 			"nodes":[
 				0,
@@ -344,7 +347,7 @@
 	"accessors":[
 		{
 			"componentType":5126,
-			"count":2982,
+			"count":2946,
 			"max":[
 				3873,
 				70.92338562011719,
@@ -359,28 +362,28 @@
 		},
 		{
 			"componentType":5126,
-			"count":2982,
+			"count":2946,
 			"type":"VEC3"
 		},
 		{
 			"componentType":5126,
-			"count":2982,
+			"count":2946,
 			"type":"VEC2"
 		},
 		{
 			"componentType":5123,
-			"count":2982,
+			"count":2946,
 			"normalized":true,
 			"type":"VEC4"
 		},
 		{
 			"componentType":5123,
-			"count":6978,
+			"count":6912,
 			"type":"SCALAR"
 		},
 		{
 			"componentType":5126,
-			"count":2926,
+			"count":2858,
 			"max":[
 				3870,
 				70.94684600830078,
@@ -395,28 +398,28 @@
 		},
 		{
 			"componentType":5126,
-			"count":2926,
+			"count":2858,
 			"type":"VEC3"
 		},
 		{
 			"componentType":5126,
-			"count":2926,
+			"count":2858,
 			"type":"VEC2"
 		},
 		{
 			"componentType":5123,
-			"count":2926,
+			"count":2858,
 			"normalized":true,
 			"type":"VEC4"
 		},
 		{
 			"componentType":5123,
-			"count":6840,
+			"count":6684,
 			"type":"SCALAR"
 		},
 		{
 			"componentType":5126,
-			"count":6000,
+			"count":5808,
 			"max":[
 				3850.342529296875,
 				67.85498809814453,
@@ -431,28 +434,28 @@
 		},
 		{
 			"componentType":5126,
-			"count":6000,
+			"count":5808,
 			"type":"VEC3"
 		},
 		{
 			"componentType":5126,
-			"count":6000,
+			"count":5808,
 			"type":"VEC2"
 		},
 		{
 			"componentType":5123,
-			"count":6000,
+			"count":5808,
 			"normalized":true,
 			"type":"VEC4"
 		},
 		{
 			"componentType":5123,
-			"count":9000,
+			"count":8712,
 			"type":"SCALAR"
 		},
 		{
 			"componentType":5126,
-			"count":28260,
+			"count":27816,
 			"max":[
 				3873,
 				70.94684600830078,
@@ -467,28 +470,28 @@
 		},
 		{
 			"componentType":5126,
-			"count":28260,
+			"count":27816,
 			"type":"VEC3"
 		},
 		{
 			"componentType":5126,
-			"count":28260,
+			"count":27816,
 			"type":"VEC2"
 		},
 		{
 			"componentType":5126,
-			"count":28260,
+			"count":27816,
 			"type":"VEC2"
 		},
 		{
 			"componentType":5123,
-			"count":28260,
+			"count":27816,
 			"normalized":true,
 			"type":"VEC4"
 		},
 		{
 			"componentType":5123,
-			"count":42390,
+			"count":41724,
 			"type":"SCALAR"
 		},
 		{
@@ -567,33 +570,33 @@
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":22529,
+			"byteLength":22369,
 			"byteOffset":0
 		},
 		{
 			"buffer":0,
-			"byteLength":22215,
-			"byteOffset":22532
+			"byteLength":21609,
+			"byteOffset":22372
 		},
 		{
 			"buffer":0,
-			"byteLength":43051,
-			"byteOffset":44748
+			"byteLength":41760,
+			"byteOffset":43984
 		},
 		{
 			"buffer":0,
-			"byteLength":207608,
-			"byteOffset":87800
+			"byteLength":204565,
+			"byteOffset":85744
 		},
 		{
 			"buffer":0,
 			"byteLength":1799,
-			"byteOffset":295408
+			"byteOffset":290312
 		},
 		{
 			"buffer":0,
 			"byteLength":9572,
-			"byteOffset":297208
+			"byteOffset":292112
 		}
 	],
 	"samplers":[
@@ -604,7 +607,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":306780,
+			"byteLength":301684,
 			"uri":"t_11_7.bin"
 		}
 	]

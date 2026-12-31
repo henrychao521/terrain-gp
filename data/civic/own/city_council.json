@@ -1,0 +1,64 @@
+{
+ "id": "w229737339",
+ "name": "臺北市議會",
+ "slug": "city_council",
+ "kind": "own",
+ "status": "ready",
+ "outline": {"osm": ["w229737339"], "src": "OSM 2026-12-29，輪廓與 building:part"},
+ "ring": [[7686.58, 3729.79], [7687.03, 3729.78], [7692.31, 3729.7], [7692.29, 3728.41], [7692.26, 3726.52], [7692.38, 3725.35], [7692.68, 3722.24], [7694.05, 3718.16], [7695.45, 3715.86], [7696.3, 3714.48], [7699.31, 3711.39], [7702.94, 3709.04], [7707.0, 3707.56], [7711.29, 3707.02], [7715.6, 3707.43], [7719.71, 3708.79], [7723.41, 3711.03], [7726.51, 3714.03], [7727.24, 3715.14], [7728.88, 3717.64], [7730.36, 3721.68], [7730.72, 3724.42], [7730.91, 3725.95], [7730.94, 3727.7], [7730.96, 3729.13], [7736.75, 3729.04], [7736.82, 3733.32], [7737.05, 3748.98], [7737.35, 3768.8], [7737.74, 3794.81], [7737.8, 3798.64], [7731.15, 3798.74], [7725.05, 3798.82], [7724.99, 3795.0], [7700.3, 3795.36], [7700.36, 3799.2], [7694.17, 3799.28], [7687.62, 3799.39], [7687.56, 3795.55], [7687.17, 3769.55], [7687.14, 3767.88], [7687.1, 3765.06], [7686.88, 3749.73], [7686.64, 3734.06]],
+ "claims": {"by": "outline"},
+ "az": 179,
+ "on_outline": {"v": 0.8, "how": "photo", "src": "北面 tcc_rear.jpg（玄史生, CC0, 2009）：北面兩座突出塊之間後退，外側是水平梁；圓鼓一樓內縮，以柱支撐"},
+ "axis": {"v": [7712.1, 3755.9, -0.9], "how": "measured", "src": "OSM 2026-12-29"},
+ "eave": {"v": 35.8, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）；DSM−DTM 35.6–36.8 m 相符", "pm": 0.5},
+ "top": {
+  "v": 41.2,
+  "how": "photo",
+  "src": "東南斜看 tcc_obl.jpg（Solomon203, CC BY-SA 4.0, 2021）：屋頂機房 39.2 m 上的冷氣主機約 2 m。臺北市 3D 建物模型（data/taipei.json） 北側兩角另有 42.5 m 的小塊，但 東南斜看 tcc_obl.jpg（Solomon203, CC BY-SA 4.0, 2021）、東北角 tcc_ne.jpg（玄史生, CC0, 2016）、北面 tcc_rear.jpg（玄史生, CC0, 2009） 三張照片北角都與屋頂齊平，不建",
+  "pm": 0.6
+ },
+ "plant_height": {"v": 39.2, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json） 屋頂兩座機房", "pm": 0.5},
+ "storeys": {"v": 10, "how": "measured", "src": "OSM 2026-12-29 building:levels=10"},
+ "drum": {
+  "top": {"v": 15.9, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）；DSM 15.7–16.1 m", "pm": 0.4},
+  "radius": {"v": 19.4, "how": "measured", "src": "OSM 2026-12-29 building:part w1334991484 寬 38.7 m"},
+  "centre": {"v": -29.5, "how": "measured", "src": "OSM 2026-12-29，圓鼓圓心在建築中心南方", "pm": 0.5},
+  "ring_foot": {"v": 12.6, "how": "photo", "src": "南面正中 tcc_front.jpg（Solomon203, CC BY-SA 4.0, 2020，Wikimedia Commons）：外挑環約占鼓高五分之一", "pm": 0.4},
+  "glass_foot": {"v": 11.1, "how": "photo", "src": "南面正中 tcc_front.jpg（Solomon203, CC BY-SA 4.0, 2020，Wikimedia Commons）", "pm": 0.4},
+  "wall_foot": {"v": 2.6, "how": "photo", "src": "南面正中 tcc_front.jpg（Solomon203, CC BY-SA 4.0, 2020，Wikimedia Commons）：弧牆下緣約一層樓高，其下內縮", "pm": 0.5}
+ },
+ "doorway": {
+  "half": {"v": 8.0, "how": "photo", "src": "南面正中 tcc_front.jpg（Solomon203, CC BY-SA 4.0, 2020，Wikimedia Commons），凹口半寬", "pm": 0.6},
+  "top": {"v": 7.6, "how": "photo", "src": "南面正中 tcc_front.jpg（Solomon203, CC BY-SA 4.0, 2020，Wikimedia Commons）", "pm": 0.5},
+  "column": {"v": 1.3, "how": "photo", "src": "南面正中 tcc_front.jpg（Solomon203, CC BY-SA 4.0, 2020，Wikimedia Commons） 兩根圓柱直徑", "pm": 0.2}
+ },
+ "dome": {
+  "radius": {"v": 7.0, "how": "photo", "src": "東南斜看 tcc_obl.jpg（Solomon203, CC BY-SA 4.0, 2021）", "pm": 0.8},
+  "height": {"v": 3.4, "how": "photo", "src": "東南斜看 tcc_obl.jpg（Solomon203, CC BY-SA 4.0, 2021）", "pm": 0.5}
+ },
+ "south": {
+  "bands": {"v": 5, "how": "photo", "src": "東南斜看 tcc_obl.jpg（Solomon203, CC BY-SA 4.0, 2021）：上方兩條全寬、下方三條凹進"},
+  "half": {"v": 15.8, "how": "photo", "src": "東南斜看 tcc_obl.jpg（Solomon203, CC BY-SA 4.0, 2021）、南面正中 tcc_front.jpg（Solomon203, CC BY-SA 4.0, 2020，Wikimedia Commons），窗帶半寬", "pm": 0.6}
+ },
+ "east_bays": {"v": [2, 5], "how": "photo", "src": "東南斜看 tcc_obl.jpg（Solomon203, CC BY-SA 4.0, 2021）、東北角 tcc_ne.jpg（玄史生, CC0, 2016）：由南往北 2 跨＋實牆＋5 跨"},
+ "rows": {"v": 8, "how": "photo", "src": "東北角 tcc_ne.jpg（玄史生, CC0, 2016），樹梢以上 8 列"},
+ "colours": {
+  "stone": {"v": "#d2d1cc", "how": "photo", "src": "南面正中 tcc_front.jpg（Solomon203, CC BY-SA 4.0, 2020，Wikimedia Commons） 日照取樣後略降"},
+  "stripe": {"v": "#bcbbb8", "how": "photo", "src": "北面 tcc_rear.jpg（玄史生, CC0, 2009） 較深石帶"},
+  "glass": {"v": "#3f6f7e", "how": "estimate", "src": "照片玻璃反射藍天 #4587aa，建議值取自事實表"},
+  "dark": {"v": "#363c42", "how": "photo", "src": "東南斜看 tcc_obl.jpg（Solomon203, CC BY-SA 4.0, 2021） 深框窗內"},
+  "roof": {"v": "#a5a39c", "how": "estimate", "src": "平頂"},
+  "dome": {"v": "#8fb0b4", "how": "photo", "src": "東南斜看 tcc_obl.jpg（Solomon203, CC BY-SA 4.0, 2021）"},
+  "bar": {"v": "#e2e2de", "how": "photo", "src": "東南斜看 tcc_obl.jpg（Solomon203, CC BY-SA 4.0, 2021）"},
+  "gold": {"v": "#b0935c", "how": "photo", "src": "南面正中 tcc_front.jpg（Solomon203, CC BY-SA 4.0, 2020，Wikimedia Commons）"},
+  "shade": {"v": "#6f6e6a", "how": "photo", "src": "南面正中 tcc_front.jpg（Solomon203, CC BY-SA 4.0, 2020，Wikimedia Commons） 門廊內"},
+  "hedge": {"v": "#3d5735", "how": "photo", "src": "南面正中 tcc_front.jpg（Solomon203, CC BY-SA 4.0, 2020，Wikimedia Commons）"}
+ },
+ "text": [{"v": "會議市北臺", "how": "photo", "src": "南面正中 tcc_front.jpg（Solomon203, CC BY-SA 4.0, 2020，Wikimedia Commons）：「臺北市議會」由右至左書寫"}],
+ "poses": [
+  {"id": "front", "X": 7712, "Y": 3664, "heading": 0, "pitch": 14, "fov": 68, "eye": 1.5},
+  {"id": "obl", "X": 7800, "Y": 3640, "heading": 322, "pitch": 4, "fov": 50, "eye": 12},
+  {"id": "ne", "X": 7770, "Y": 3838, "heading": 225, "pitch": 10, "fov": 58, "eye": 1.5}
+ ],
+ "photos_seen": ["tcc_front.jpg|Solomon203|CC BY-SA 4.0", "tcc_obl.jpg|Solomon203|CC BY-SA 4.0", "tcc_ne.jpg|玄史生|CC0", "tcc_rear.jpg|玄史生|CC0", "tcc_25.jpg|Chainwit.|CC BY 4.0"]
+}

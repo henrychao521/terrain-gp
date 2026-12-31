@@ -54,6 +54,7 @@ riders              20 rider_check.py --headless
 cops                60 cop_check.py --headless
 clutter            168 clutter_check.py --headless
 ground             100 ground_check.py --headless
+inside              60 inside_check.py
 walls               14 run.py --headless walls
 line                 8 run.py --headless line
 ai                  10 run.py --headless ai
@@ -64,6 +65,8 @@ geometry             1 node/geo_test.js
 map-data            20 map_check.py data --old {old}
 map-roads           40 map_check.py roads
 map-sweep           60 map_check.py sweep --secs 600
+map-seen            75 map_check.py seen
+map-seen-phone      75 map_check.py seen --phone
 map-edge           120 map_check.py edge --shots {out}/shots/edge
 map-drive-0        600 map_check.py drive --part 0/3 --shots {out}/shots/drive
 map-drive-1        600 map_check.py drive --part 1/3 --shots {out}/shots/drive

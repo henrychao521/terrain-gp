@@ -1,0 +1,3362 @@
+{
+"note": "Places tools/fill_old_part.py leaves empty because a model of their own or a kit builds them (data/civic, tools/blender/civic; plan of 2026-12-30). osm: outlines, or grounds with everything on them. University campuses are not in it: their kit makes the edge along the street, not the buildings behind it.",
+"places": [
+{
+"name": "總統府",
+"package": "A",
+"by": "own model",
+"osm": [
+"r206817",
+"w368582924",
+"w1416563946",
+"w1416563947",
+"w1416563948",
+"w1416563949"
+]
+},
+{
+"name": "監察院",
+"package": "B",
+"by": "own model",
+"osm": [
+"w225875957",
+"w1346189078"
+]
+},
+{
+"name": "行政院",
+"package": "A",
+"by": "own model",
+"osm": [
+"r7814100"
+]
+},
+{
+"name": "司法大廈",
+"package": "A",
+"by": "own model",
+"osm": [
+"r2609653"
+]
+},
+{
+"name": "立法院",
+"package": "B",
+"by": "own model",
+"osm": [
+"w267163060",
+"w267163041"
+]
+},
+{
+"name": "臺北市政府",
+"package": "C",
+"by": "own model",
+"osm": [
+"w142113976"
+]
+},
+{
+"name": "臺北市議會",
+"package": "C",
+"by": "own model",
+"osm": [
+"w229737339"
+]
+},
+{
+"name": "外交部",
+"package": "A",
+"by": "own model",
+"osm": [
+"w610480235"
+]
+},
+{
+"name": "中央銀行",
+"package": "C",
+"by": "own model",
+"osm": [
+"w254120013",
+"w607348077"
+]
+},
+{
+"name": "建國中學",
+"package": "B",
+"by": "own model",
+"osm": [
+"w202768775",
+"w1087821817"
+]
+},
+{
+"name": "北一女",
+"package": "B",
+"by": "own model",
+"osm": [
+"w252994067"
+]
+},
+{
+"name": "中山女高",
+"package": "B",
+"by": "own model",
+"osm": [
+"w282885461",
+"w264250556"
+]
+},
+{
+"name": "老松國小",
+"package": "B",
+"by": "own model",
+"osm": [
+"r13360121"
+]
+},
+{
+"name": "臺大校門",
+"package": "C",
+"by": "own model",
+"osm": [
+"r2589022"
+]
+},
+{
+"name": "臺師大",
+"package": "C",
+"by": "own model",
+"osm": [
+"w1285079717",
+"w202262796",
+"w602357844",
+"w602357845",
+"w592087514",
+"w592087515"
+]
+},
+{
+"name": "北科大",
+"package": "C",
+"by": "own model",
+"osm": [
+"w229029588"
+]
+},
+{
+"name": "國北教大",
+"package": "C",
+"by": "own model",
+"osm": [
+"w324901033"
+]
+},
+{
+"name": "國父紀念館",
+"package": "D",
+"by": "own model",
+"osm": [
+"w189788192"
+]
+},
+{
+"name": "臺北大巨蛋",
+"package": "D",
+"by": "own model",
+"osm": [
+"w442195153"
+]
+},
+{
+"name": "臺北車站",
+"package": "D",
+"by": "own model",
+"osm": [
+"w23641610"
+]
+},
+{
+"name": "臺博館",
+"package": "A",
+"by": "own model",
+"osm": [
+"w1050624691",
+"w1050624690"
+]
+},
+{
+"name": "北門",
+"package": "D",
+"by": "own model",
+"osm": [
+"w238316480"
+]
+},
+{
+"name": "中山堂",
+"package": "D",
+"by": "own model",
+"osm": [
+"w232326529",
+"w1347517486",
+"w1347517478",
+"w1347517477",
+"w1347517473"
+]
+},
+{
+"name": "西門紅樓",
+"package": "D",
+"by": "own model",
+"osm": [
+"w222080307"
+]
+},
+{
+"name": "臺北小巨蛋",
+"package": "D",
+"by": "own model",
+"osm": [
+"w244001544"
+]
+},
+{
+"name": "龍山寺",
+"package": "D",
+"by": "own model",
+"osm": [
+"w198401472",
+"w198401479",
+"w198401478",
+"w1462833608"
+]
+},
+{
+"name": "臺大醫院舊館",
+"package": "E",
+"by": "own model",
+"osm": [
+"w1154453372",
+"w1154453373",
+"w1154453368",
+"w1154453362"
+]
+},
+{
+"name": "臺北郵局",
+"package": "E",
+"by": "own model",
+"osm": [
+"w271754072"
+]
+},
+{
+"name": "臺北清真大寺",
+"package": "E",
+"by": "own model",
+"osm": [
+"r9078558"
+]
+},
+{
+"name": "南門大樓",
+"package": "E",
+"by": "own model",
+"osm": [
+"w1157894783",
+"w1157894785"
+]
+},
+{
+"name": "臺大兒童醫院",
+"package": "E",
+"by": "own model",
+"osm": [
+"w1154453285"
+]
+},
+{
+"name": "臺大醫院新館",
+"package": "E",
+"by": "own model",
+"osm": [
+"w192887588"
+]
+},
+{
+"name": "聖家堂",
+"package": "E",
+"by": "own model",
+"osm": [
+"w358649612"
+]
+},
+{
+"name": "懷恩堂",
+"package": "E",
+"by": "own model",
+"osm": [
+"w211433833"
+]
+},
+{
+"name": "和平高中",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4793814",
+"w279811709",
+"w279811713",
+"w237487271",
+"w279811707",
+"w279811708",
+"w279811712"
+]
+},
+{
+"name": "大安高工",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4774878",
+"w255999349",
+"w255999348",
+"w255999346",
+"w255999350",
+"w771782796",
+"w255999353",
+"w771782794",
+"w771782795",
+"w255999352",
+"w255999351",
+"w771782814"
+]
+},
+{
+"name": "東門國小",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4638981",
+"w610543893",
+"w610543892",
+"w610543899",
+"w610543901",
+"w330829365"
+]
+},
+{
+"name": "北市大附小",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4601891"
+]
+},
+{
+"name": "古亭國小",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4655538",
+"w347251036"
+]
+},
+{
+"name": "師大附中",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4730350",
+"w1053790150",
+"w139120614",
+"w139120609",
+"w139123648",
+"w139206047",
+"w256197574",
+"w139120617",
+"w255999340",
+"w139123643",
+"w139123646",
+"w139206030",
+"w254322519",
+"w139123645",
+"w139120620",
+"w255999345",
+"w256197575"
+]
+},
+{
+"name": "龍門國中",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4627595",
+"w378327271",
+"w378327273"
+]
+},
+{
+"name": "龍安國小",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4627594",
+"w347251051",
+"w493199539",
+"w493199538",
+"w347251052",
+"w347251050",
+"w493199540"
+]
+},
+{
+"name": "日新國小",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4793827",
+"w455545123"
+]
+},
+{
+"name": "忠孝國中",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r214375"
+]
+},
+{
+"name": "龍山國中",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r206465"
+]
+},
+{
+"name": "敦化國小",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4790908"
+]
+},
+{
+"name": "龍山國小",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4670175"
+]
+},
+{
+"name": "國語實驗小學",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4601742",
+"w1501201043"
+]
+},
+{
+"name": "永吉國中",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4793831"
+]
+},
+{
+"name": "雙園國小",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r211531"
+]
+},
+{
+"name": "成功高中",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4638739",
+"w263473861",
+"w263473862",
+"w263473863",
+"w267970098",
+"w267970105"
+]
+},
+{
+"name": "金華國中",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4627593",
+"w513935901",
+"w513935902",
+"w350945393",
+"w350945396",
+"w350945397",
+"w350945395",
+"w513935903",
+"w350945398",
+"w513935904"
+]
+},
+{
+"name": "新生國小",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4627591"
+]
+},
+{
+"name": "華江高中",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4640322",
+"w602345902",
+"w602345805",
+"w602345810",
+"w601006164",
+"w281750099",
+"w281750368",
+"w602345807"
+]
+},
+{
+"name": "市立北市大附中",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4670119"
+]
+},
+{
+"name": "仁愛國中",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4676978",
+"w278136572",
+"w278136655",
+"w278136601",
+"w281748347"
+]
+},
+{
+"name": "信義國中",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4790865"
+]
+},
+{
+"name": "開南中學",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4637782",
+"w268357630",
+"w268396848"
+]
+},
+{
+"name": "中正國中",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4793806",
+"w610548056"
+]
+},
+{
+"name": "芳和實中",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4793846"
+]
+},
+{
+"name": "古亭國中",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4603833"
+]
+},
+{
+"name": "永平國小",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4648688",
+"w586978186",
+"w586978185",
+"w586978189",
+"w586978192",
+"w586978194",
+"w586978191",
+"w586978190",
+"w586978187",
+"w1245787763",
+"w1245787757",
+"w1245787756",
+"w1245787764",
+"w1245787745",
+"w1245787754",
+"w1245787755",
+"w1245787753"
+]
+},
+{
+"name": "大理國小",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4670118"
+]
+},
+{
+"name": "大安國中",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4790885",
+"w1369734818",
+"w1369734819"
+]
+},
+{
+"name": "國北教大實小",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4627590"
+]
+},
+{
+"name": "雙園國中",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4670172"
+]
+},
+{
+"name": "敦化國中",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4790907"
+]
+},
+{
+"name": "光復國小",
+"package": "B",
+"by": "kit school",
+"osm": [
+"w407652691",
+"w385812667",
+"w385812665",
+"w385812663",
+"w293327833",
+"w385812666",
+"w1334984549",
+"w407652692",
+"w1334984547"
+]
+},
+{
+"name": "西門國小",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r33574"
+]
+},
+{
+"name": "東園國小",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4640321"
+]
+},
+{
+"name": "永平高中",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4648689",
+"r16755135",
+"w449620208",
+"w449620202",
+"w1245993292",
+"w449620205",
+"w449620206",
+"w449620204",
+"w449620201",
+"w449620203",
+"w449620212",
+"w449620207"
+]
+},
+{
+"name": "福星國小",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r214374",
+"w364405012",
+"w364405002",
+"w364405017",
+"w364405005",
+"w364405019"
+]
+},
+{
+"name": "松山高中",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4790923",
+"w396920798",
+"r5962936",
+"w304779737",
+"w904562364",
+"w396920800",
+"w396920802",
+"w553211291",
+"w555519238"
+]
+},
+{
+"name": "螢橋國小",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4790954"
+]
+},
+{
+"name": "吳興國小",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4790878"
+]
+},
+{
+"name": "民族實驗國中",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4793830"
+]
+},
+{
+"name": "松山工農",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4790922",
+"w441377771"
+]
+},
+{
+"name": "弘道國中",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4601894",
+"w138997602"
+]
+},
+{
+"name": "辛亥國小",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4793853"
+]
+},
+{
+"name": "復興實驗高級中學",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4790939",
+"w1103147778",
+"w1103147780",
+"w1103147779",
+"w1103147777",
+"w1103147781"
+]
+},
+{
+"name": "中崙高中",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4793805"
+]
+},
+{
+"name": "中正國小",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4790860"
+]
+},
+{
+"name": "新和國小",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4640320",
+"w686094069",
+"w686094070",
+"w1564918213",
+"w1564918215"
+]
+},
+{
+"name": "吉林國小",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4790877"
+]
+},
+{
+"name": "南門國中",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4601739",
+"w389324305",
+"w389324303",
+"w389324304",
+"w441506311",
+"w1501136868"
+]
+},
+{
+"name": "私立新民小學",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4655539"
+]
+},
+{
+"name": "建安國小",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4790899"
+]
+},
+{
+"name": "萬大國小",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4640323"
+]
+},
+{
+"name": "金甌女中",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4793854",
+"w1491388412"
+]
+},
+{
+"name": "永和國中",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r7340863",
+"w478536166",
+"w478537256",
+"w478537257",
+"w478537260",
+"w478537258",
+"w478537259",
+"w478537261",
+"w478537255",
+"w1306407511",
+"w478537282",
+"w1306407537",
+"w1306407536",
+"w1306407505",
+"w1306407502",
+"w1306408710"
+]
+},
+{
+"name": "忠義國小",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4670169"
+]
+},
+{
+"name": "銘傳國小",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4505585",
+"w323467342",
+"w192060397",
+"w323467351",
+"w323467346"
+]
+},
+{
+"name": "幸安國小",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4793819",
+"w405334246",
+"w663764584"
+]
+},
+{
+"name": "西松國小",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r18583132"
+]
+},
+{
+"name": "萬華國中",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4640324"
+]
+},
+{
+"name": "三興國小",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4790857",
+"w281750858",
+"w281750111"
+]
+},
+{
+"name": "大安國小",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4793816",
+"w406235942",
+"w406235941",
+"w406235944",
+"w406235949",
+"w406235948",
+"w406235946",
+"w406235947",
+"w661083375"
+]
+},
+{
+"name": "喬治商職",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4790880",
+"r9942949",
+"w232739514",
+"w816738962",
+"w232739515"
+]
+},
+{
+"name": "福和國中",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4648691",
+"w478536317",
+"w478536316",
+"w478536165",
+"w478536167",
+"w478536163",
+"w478536318",
+"w478536162",
+"w1301069724"
+]
+},
+{
+"name": "長安國小",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4790959"
+]
+},
+{
+"name": "私立延平中學",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4790897",
+"w1155705644",
+"w252990939"
+]
+},
+{
+"name": "公館國小",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4505579"
+]
+},
+{
+"name": "信義國小",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4790866"
+]
+},
+{
+"name": "興福國中",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4790946"
+]
+},
+{
+"name": "基督教台灣浸會神學院",
+"package": "B",
+"by": "kit school",
+"osm": [
+"w456206408",
+"w742828396",
+"w742828397",
+"w742828399",
+"w742828402",
+"w742828398",
+"w742828400",
+"w540295624",
+"w540295618",
+"w542518747",
+"w542518746",
+"w742828407",
+"w742828404",
+"w742828403",
+"w542518745",
+"w742828406",
+"w742828405",
+"w542518744"
+]
+},
+{
+"name": "螢橋國中",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r3300696",
+"w554303682"
+]
+},
+{
+"name": "忠孝國小",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4790901"
+]
+},
+{
+"name": "天主教光仁小學",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4680121",
+"w612952610"
+]
+},
+{
+"name": "莊敬高職永和校區",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4648695"
+]
+},
+{
+"name": "河堤國小",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4793833"
+]
+},
+{
+"name": "新民高中",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4790900",
+"w1507398693"
+]
+},
+{
+"name": "金華國小",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4790958"
+]
+},
+{
+"name": "頂溪國小",
+"package": "B",
+"by": "kit school",
+"osm": [
+"w1458295457",
+"w683524615"
+]
+},
+{
+"name": "長安國中",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4791304"
+]
+},
+{
+"name": "懷生國小",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4790904"
+]
+},
+{
+"name": "網溪國小",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4648694",
+"w755373102",
+"w746735488",
+"w1003363654",
+"w755373101",
+"w755373103",
+"w755373099",
+"w755373100"
+]
+},
+{
+"name": "仁愛國小",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4676979",
+"w471447594",
+"w405334221",
+"w139031421",
+"w405334220"
+]
+},
+{
+"name": "萬福國小",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r3300691"
+]
+},
+{
+"name": "懷生國中",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4790903",
+"r4129764",
+"w366966509",
+"w366966508"
+]
+},
+{
+"name": "西園國小",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4640325"
+]
+},
+{
+"name": "南門國小",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4601740"
+]
+},
+{
+"name": "開平餐飲學校",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r6889830",
+"w368291557"
+]
+},
+{
+"name": "立人國際國中小",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4790942"
+]
+},
+{
+"name": "建成國中",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4793821"
+]
+},
+{
+"name": "私立立人高中",
+"package": "B",
+"by": "kit school",
+"osm": [
+"w549713798"
+]
+},
+{
+"name": "至聖樓",
+"package": "B",
+"by": "kit school",
+"osm": [
+"w446345641"
+]
+},
+{
+"name": "綜合大樓",
+"package": "B",
+"by": "kit school",
+"osm": [
+"w447123747"
+]
+},
+{
+"name": "華北神學院",
+"package": "B",
+"by": "kit school",
+"osm": [
+"w667079226"
+]
+},
+{
+"name": "華江國小",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4670120"
+]
+},
+{
+"name": "興雅國小",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4790948",
+"w278136706"
+]
+},
+{
+"name": "私立育才國小",
+"package": "B",
+"by": "kit school",
+"osm": [
+"w255890709"
+]
+},
+{
+"name": "及人國小",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4648682"
+]
+},
+{
+"name": "臺北韓國學校",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4670174"
+]
+},
+{
+"name": "南華高中進修學校",
+"package": "B",
+"by": "kit school",
+"osm": [
+"w271051115",
+"w822285909"
+]
+},
+{
+"name": "東方工商",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4790917",
+"w457553693"
+]
+},
+{
+"name": "希賢樓",
+"package": "B",
+"by": "kit school",
+"osm": [
+"w447123746"
+]
+},
+{
+"name": "育達高職",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4793840"
+]
+},
+{
+"name": "私立竹林國小",
+"package": "B",
+"by": "kit school",
+"osm": [
+"w360055530"
+]
+},
+{
+"name": "體育館",
+"package": "B",
+"by": "kit school",
+"osm": [
+"w278135968"
+]
+},
+{
+"name": "至善樓",
+"package": "B",
+"by": "kit school",
+"osm": [
+"w447123748"
+]
+},
+{
+"name": "博愛國小",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4790875"
+]
+},
+{
+"name": "至美樓",
+"package": "B",
+"by": "kit school",
+"osm": [
+"w447123750"
+]
+},
+{
+"name": "和平實驗國小",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r9992984"
+]
+},
+{
+"name": "志仁高中",
+"package": "B",
+"by": "kit school",
+"osm": [
+"w447867793"
+]
+},
+{
+"name": "愛德幼稚園圓形教室",
+"package": "B",
+"by": "kit school",
+"osm": [
+"w353643705"
+]
+},
+{
+"name": "興雅國中",
+"package": "B",
+"by": "kit school",
+"osm": [
+"r4790947"
+]
+},
+{
+"name": "公務人力發展學院臺北院區",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w238572769"
+]
+},
+{
+"name": "仰德大樓",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w252994055"
+]
+},
+{
+"name": "臺北市替代役中心",
+"package": "C",
+"by": "kit office",
+"osm": [
+"r3300697"
+]
+},
+{
+"name": "交通部（交通傳播通訊大樓）",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w171301282"
+]
+},
+{
+"name": "臺灣臺北地方法院寶慶院區",
+"package": "C",
+"by": "kit office",
+"osm": [
+"r11241267",
+"w270079834"
+]
+},
+{
+"name": "臺灣高等法院刑事庭大廈",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w254613721"
+]
+},
+{
+"name": "司法新廈",
+"package": "C",
+"by": "kit office",
+"osm": [
+"r3338903"
+]
+},
+{
+"name": "和平辦公大樓",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w300655792"
+]
+},
+{
+"name": "中正第二分局",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w191963083"
+]
+},
+{
+"name": "財政部臺北國稅局",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w296975238"
+]
+},
+{
+"name": "公園路燈工程管理處",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w1050624588"
+]
+},
+{
+"name": "健保署台北業務組 壽德大樓（壽德大樓）",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w251664084"
+]
+},
+{
+"name": "森林研究大樓",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w332551496"
+]
+},
+{
+"name": "交通部觀光局（大陸大樓）",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w331944379"
+]
+},
+{
+"name": "中山分局",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w251580885"
+]
+},
+{
+"name": "國軍退除役官兵輔導委員會",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w333818073"
+]
+},
+{
+"name": "最高行政法院大廈",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w618245918"
+]
+},
+{
+"name": "教育部",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w255061707"
+]
+},
+{
+"name": "科技大樓",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w248882635"
+]
+},
+{
+"name": "大安區行政中心",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w232321631"
+]
+},
+{
+"name": "採購大樓",
+"package": "C",
+"by": "kit office",
+"osm": [
+"r4601893"
+]
+},
+{
+"name": "法務部行政執行署臺北分署",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w305442041"
+]
+},
+{
+"name": "數位發展部",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w256186576"
+]
+},
+{
+"name": "松山分局",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w368877761"
+]
+},
+{
+"name": "大安分局",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w139206228"
+]
+},
+{
+"name": "國家發展委員會",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w255562723"
+]
+},
+{
+"name": "臺北市政府青年局",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w182629616"
+]
+},
+{
+"name": "臺北市政府松德大樓",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w138259005"
+]
+},
+{
+"name": "內政部移民署（廣平大樓）",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w256186577"
+]
+},
+{
+"name": "萬華區行政中心",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w215479219"
+]
+},
+{
+"name": "財政部財政資訊中心",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w229057376"
+]
+},
+{
+"name": "財政大樓",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w254120011"
+]
+},
+{
+"name": "最高法院",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w255247887"
+]
+},
+{
+"name": "投資台灣事務所（國泰人壽大樓）",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w247683334"
+]
+},
+{
+"name": "衛生福利部中央健康保險署",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w139046713"
+]
+},
+{
+"name": "貴陽大樓",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w247683329"
+]
+},
+{
+"name": "水源大廈",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w232744652"
+]
+},
+{
+"name": "經濟部標準檢驗局",
+"package": "C",
+"by": "kit office",
+"osm": [
+"r18459911",
+"w267163059",
+"w267163048"
+]
+},
+{
+"name": "林業技術服務大樓",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w310415354"
+]
+},
+{
+"name": "衛生福利部疾病管制署",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w267170903"
+]
+},
+{
+"name": "臺北市相驗暨解剖中心（景行樓）",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w1151896618"
+]
+},
+{
+"name": "財政部關務署",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w201280828"
+]
+},
+{
+"name": "林業試驗所",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w252994061"
+]
+},
+{
+"name": "北檢第5辦公室",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w192884932"
+]
+},
+{
+"name": "中華民國農業部",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w208663741"
+]
+},
+{
+"name": "宜蘭分署臺北工作站",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w248053425"
+]
+},
+{
+"name": "經濟部智慧財產局（中央百世大樓）",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w288216431"
+]
+},
+{
+"name": "證券期貨大樓",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w271231737"
+]
+},
+{
+"name": "林業及自然保育署",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w305442045"
+]
+},
+{
+"name": "行政院主計總處（廣博大樓）",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w255680102"
+]
+},
+{
+"name": "中山區樂齡學習中心",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w435170841"
+]
+},
+{
+"name": "刑事警察局",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w229057374",
+"w229057375"
+]
+},
+{
+"name": "中山辦公大樓",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w361861985"
+]
+},
+{
+"name": "中央健康保險署台北分署",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w1154453287"
+]
+},
+{
+"name": "國家教育研究院臺北院區",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w314360387"
+]
+},
+{
+"name": "內政部國土管理署",
+"package": "C",
+"by": "kit office",
+"osm": [
+"r6703522"
+]
+},
+{
+"name": "衛生福利部國民健康署",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w238316505"
+]
+},
+{
+"name": "青年公園管理所",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w1228265970"
+]
+},
+{
+"name": "瑠公水利會大樓",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w267163240"
+]
+},
+{
+"name": "糧政大樓",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w363359149"
+]
+},
+{
+"name": "中正第一分局",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w1154453202"
+]
+},
+{
+"name": "環境部",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w197316114",
+"w255247883"
+]
+},
+{
+"name": "臺北市稅捐稽徵處",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w268357632"
+]
+},
+{
+"name": "交通部中央氣象署",
+"package": "C",
+"by": "kit office",
+"osm": [
+"r17885277",
+"w138997672",
+"w940927309",
+"w940927310"
+]
+},
+{
+"name": "審計部",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w270593616"
+]
+},
+{
+"name": "經濟部國際貿易署",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w268531045"
+]
+},
+{
+"name": "六合市場大樓",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w503246091"
+]
+},
+{
+"name": "國軍北部地區人才招募中心",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w361261367"
+]
+},
+{
+"name": "中華經濟研究院",
+"package": "C",
+"by": "kit office",
+"osm": [
+"r18176599"
+]
+},
+{
+"name": "台北市政府環境保護局三張犁及五分埔分隊部",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w405683275"
+]
+},
+{
+"name": "通傳會濟南大樓",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w377645516"
+]
+},
+{
+"name": "警察廣播電臺",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w256186578"
+]
+},
+{
+"name": "臺北市立文獻館（西本願寺遺址）",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w233331011"
+]
+},
+{
+"name": "毒物及化學物質局",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w673327078"
+]
+},
+{
+"name": "三興合署大樓",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w255993117"
+]
+},
+{
+"name": "臺北市政府警察局",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w232326523"
+]
+},
+{
+"name": "交通部公路局",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w602345905"
+]
+},
+{
+"name": "公平交易委員會（中央聯合辦公大樓北棟）",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w255061702"
+]
+},
+{
+"name": "教育部第二辦公室",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w663757100"
+]
+},
+{
+"name": "勞工保險局國民年金組",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w271407840"
+]
+},
+{
+"name": "台北市大安區龍陣里社區發展協會",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w368220370"
+]
+},
+{
+"name": "經濟部水利署（信義辦公大樓）",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w558031132"
+]
+},
+{
+"name": "內政部（中央聯合辦公大樓南棟）",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w255061703"
+]
+},
+{
+"name": "臺北市萬華區健康服務中心",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w613039823"
+]
+},
+{
+"name": "青山區民活動中心",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w1017345586"
+]
+},
+{
+"name": "立法院大安會館",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w446329532"
+]
+},
+{
+"name": "菜園區民活動中心",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w1017345589"
+]
+},
+{
+"name": "機場通關自動代辦（台北雙星C1）",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w1502280687"
+]
+},
+{
+"name": "促進轉型正義委員會",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w1038718529"
+]
+},
+{
+"name": "臺南市政府臺北辦公室（廣隆大樓）",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w267163239"
+]
+},
+{
+"name": "永和區公所",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w1299666003"
+]
+},
+{
+"name": "育東大樓",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w457037791"
+]
+},
+{
+"name": "永和分局",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w299217800"
+]
+},
+{
+"name": "台北市客家文化會館",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w543896288"
+]
+},
+{
+"name": "海關大樓",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w548417086"
+]
+},
+{
+"name": "永和戶政事務所",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w299216682"
+]
+},
+{
+"name": "役政署台北辦公室",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w1035913743"
+]
+},
+{
+"name": "環境部化學物質管理署泉州辦公室",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w1444060396"
+]
+},
+{
+"name": "臺北市中正區社會福利綜合大樓",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w727235609"
+]
+},
+{
+"name": "臺灣美國事務委員會",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w373636344"
+]
+},
+{
+"name": "永和區衛生所",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w1153993416"
+]
+},
+{
+"name": "臺北市政府身心障礙服務中心",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w852670781"
+]
+},
+{
+"name": "國發會松江辦公室",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w349375293"
+]
+},
+{
+"name": "台北市少年輔導委員會大安少輔組",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w368438648"
+]
+},
+{
+"name": "臺北市審計處",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w270595710"
+]
+},
+{
+"name": "電子文書檔案服務中心",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w203686959"
+]
+},
+{
+"name": "臺北市動物保護處",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w542214131"
+]
+},
+{
+"name": "文化部影視及流行音樂產業局",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w328692190"
+]
+},
+{
+"name": "調查局聯訓中心",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w603971876"
+]
+},
+{
+"name": "經濟部",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w271386201"
+]
+},
+{
+"name": "青年公園管理所大安分隊",
+"package": "C",
+"by": "kit office",
+"osm": [
+"w1227282076"
+]
+},
+{
+"name": "臺北機廠鐵道博物館園區",
+"package": "D",
+"by": "kit heritage",
+"osm": [
+"r12255916"
+]
+},
+{
+"name": "臺灣當代文化實驗場",
+"package": "D",
+"by": "kit heritage",
+"osm": [
+"r5233670",
+"w350932858",
+"w350932875"
+]
+},
+{
+"name": "台北101",
+"package": "D",
+"by": "kit heritage",
+"osm": [
+"w248210267",
+"w1159328965"
+]
+},
+{
+"name": "華山文創園區",
+"package": "D",
+"by": "kit heritage",
+"osm": [
+"r5177809",
+"w197777156",
+"w197752242",
+"w197752249"
+]
+},
+{
+"name": "國立臺灣博物館鐵道部園區",
+"package": "D",
+"by": "kit heritage",
+"osm": [
+"w277518268",
+"w548623142"
+]
+},
+{
+"name": "台北世貿中心展覽一館（展覽大樓）",
+"package": "D",
+"by": "kit heritage",
+"osm": [
+"w137077752"
+]
+},
+{
+"name": "臺北府城南門",
+"package": "D",
+"by": "kit heritage",
+"osm": [
+"w245993047"
+]
+},
+{
+"name": "臺北國際會議中心",
+"package": "D",
+"by": "kit heritage",
+"osm": [
+"w136814399"
+]
+},
+{
+"name": "臺北府城東門",
+"package": "D",
+"by": "kit heritage",
+"osm": [
+"w209580573"
+]
+},
+{
+"name": "國家圖書館",
+"package": "D",
+"by": "kit heritage",
+"osm": [
+"r8376918"
+]
+},
+{
+"name": "臺北賓館",
+"package": "D",
+"by": "kit heritage",
+"osm": [
+"w1050800283"
+]
+},
+{
+"name": "國家音樂廳",
+"package": "D",
+"by": "kit heritage",
+"osm": [
+"w1052759775"
+]
+},
+{
+"name": "國家戲劇院",
+"package": "D",
+"by": "kit heritage",
+"osm": [
+"w1052759776"
+]
+},
+{
+"name": "臺北府城小南門",
+"package": "D",
+"by": "kit heritage",
+"osm": [
+"w246651384"
+]
+},
+{
+"name": "國立歷史博物館",
+"package": "D",
+"by": "kit heritage",
+"osm": [
+"w553687451"
+]
+},
+{
+"name": "自由廣場門",
+"package": "D",
+"by": "kit heritage",
+"osm": [
+"w1052759782"
+]
+},
+{
+"name": "中正紀念堂",
+"package": "D",
+"by": "kit heritage",
+"osm": [
+"w1052759757"
+]
+},
+{
+"name": "二二八國家紀念館",
+"package": "D",
+"by": "kit heritage",
+"osm": [
+"w197611923"
+]
+},
+{
+"name": "松山文創園區",
+"package": "D",
+"by": "kit heritage",
+"osm": [
+"w229061328"
+]
+},
+{
+"name": "台北市立圖書館總館",
+"package": "D",
+"by": "kit heritage",
+"osm": [
+"w205900064"
+]
+},
+{
+"name": "臺北體育館",
+"package": "D",
+"by": "kit heritage",
+"osm": [
+"w49186446"
+]
+},
+{
+"name": "臺北田徑場",
+"package": "D",
+"by": "kit heritage",
+"osm": [
+"r7369202"
+]
+},
+{
+"name": "臺北市藝文推廣處",
+"package": "D",
+"by": "kit heritage",
+"osm": [
+"w136053365"
+]
+},
+{
+"name": "台北當代藝術館",
+"package": "D",
+"by": "kit heritage",
+"osm": [
+"w217690234"
+]
+},
+{
+"name": "城市舞台",
+"package": "D",
+"by": "kit heritage",
+"osm": [
+"w313678735"
+]
+},
+{
+"name": "國立台灣藝術教育館",
+"package": "D",
+"by": "kit heritage",
+"osm": [
+"r7875303",
+"w245622041",
+"w245622033"
+]
+},
+{
+"name": "國立臺灣博物館土銀展示館",
+"package": "D",
+"by": "kit heritage",
+"osm": [
+"w253142536"
+]
+},
+{
+"name": "臺北當代工藝設計分館",
+"package": "D",
+"by": "kit heritage",
+"osm": [
+"w252994060"
+]
+},
+{
+"name": "內政部警政署",
+"package": "E",
+"by": "kit police",
+"osm": [
+"r18481130"
+]
+},
+{
+"name": "警政署警察機械修理廠",
+"package": "E",
+"by": "kit police",
+"osm": [
+"r6087569"
+]
+},
+{
+"name": "信義分局",
+"package": "E",
+"by": "kit police",
+"osm": [
+"w1341054224"
+]
+},
+{
+"name": "羅斯福路派出所",
+"package": "E",
+"by": "kit police",
+"osm": [
+"w247678987"
+]
+},
+{
+"name": "義勇警察大隊",
+"package": "E",
+"by": "kit police",
+"osm": [
+"r8197916"
+]
+},
+{
+"name": "中山一派出所",
+"package": "E",
+"by": "kit police",
+"osm": [
+"w361939115"
+]
+},
+{
+"name": "臺北市警察局少年/婦幼警察隊",
+"package": "E",
+"by": "kit police",
+"osm": [
+"w1341337585"
+]
+},
+{
+"name": "交通警察大隊",
+"package": "E",
+"by": "kit police",
+"osm": [
+"w265935416"
+]
+},
+{
+"name": "泉州街派出所",
+"package": "E",
+"by": "kit police",
+"osm": [
+"w829957404"
+]
+},
+{
+"name": "思源街派出所",
+"package": "E",
+"by": "kit police",
+"osm": [
+"w378476627"
+]
+},
+{
+"name": "保安警察第六總隊",
+"package": "E",
+"by": "kit police",
+"osm": [
+"w245622029"
+]
+},
+{
+"name": "安和路派出所",
+"package": "E",
+"by": "kit police",
+"osm": [
+"w370721860"
+]
+},
+{
+"name": "西園路派出所",
+"package": "E",
+"by": "kit police",
+"osm": [
+"w602345837"
+]
+},
+{
+"name": "捷運警察隊（臺北轉運站）",
+"package": "E",
+"by": "kit police",
+"osm": [
+"w605982576"
+]
+},
+{
+"name": "仁愛路派出所",
+"package": "E",
+"by": "kit police",
+"osm": [
+"w1545482747"
+]
+},
+{
+"name": "臺北市政府警察局萬華分局",
+"package": "E",
+"by": "kit police",
+"osm": [
+"w445344872"
+]
+},
+{
+"name": "中正橋派出所",
+"package": "E",
+"by": "kit police",
+"osm": [
+"w1300666945"
+]
+},
+{
+"name": "延平派出所",
+"package": "E",
+"by": "kit police",
+"osm": [
+"w360092086"
+]
+},
+{
+"name": "長安東路派出所（長江大廈）",
+"package": "E",
+"by": "kit police",
+"osm": [
+"w246307719"
+]
+},
+{
+"name": "六張犁派出所（信義區六張犁派出所（犁和段）公辦都更）",
+"package": "E",
+"by": "kit police",
+"osm": [
+"w1296604278"
+]
+},
+{
+"name": "介壽路派出所",
+"package": "E",
+"by": "kit police",
+"osm": [
+"w1050624644"
+]
+},
+{
+"name": "敦化南路派出所（台北大安伊普索酒店）",
+"package": "E",
+"by": "kit police",
+"osm": [
+"w304566640"
+]
+},
+{
+"name": "西門町機動派出所",
+"package": "E",
+"by": "kit police",
+"osm": [
+"w621951050"
+]
+},
+{
+"name": "華江派出所",
+"package": "E",
+"by": "kit police",
+"osm": [
+"w1194038909"
+]
+},
+{
+"name": "和平東路派出所",
+"package": "E",
+"by": "kit police",
+"osm": [
+"w314360384"
+]
+},
+{
+"name": "臺北市警察局萬華分局警備隊",
+"package": "E",
+"by": "kit police",
+"osm": [
+"w237121381"
+]
+},
+{
+"name": "長春路派出所",
+"package": "E",
+"by": "kit police",
+"osm": [
+"w1233847501"
+]
+},
+{
+"name": "康定路派出所",
+"package": "E",
+"by": "kit police",
+"osm": [
+"w1057500672"
+]
+},
+{
+"name": "海洋委員會海巡署教育訓練測考中心",
+"package": "E",
+"by": "kit police",
+"osm": [
+"r6086700"
+]
+},
+{
+"name": "莒光派出所",
+"package": "E",
+"by": "kit police",
+"osm": [
+"w307670172"
+]
+},
+{
+"name": "忠孝東路派出所",
+"package": "E",
+"by": "kit police",
+"osm": [
+"w347411637"
+]
+},
+{
+"name": "雙和調查站",
+"package": "E",
+"by": "kit police",
+"osm": [
+"w1299666014"
+]
+},
+{
+"name": "南昌路派出所",
+"package": "E",
+"by": "kit police",
+"osm": [
+"w447245358"
+]
+},
+{
+"name": "東園街派出所",
+"package": "E",
+"by": "kit police",
+"osm": [
+"w613034596"
+]
+},
+{
+"name": "瑞安街派出所",
+"package": "E",
+"by": "kit police",
+"osm": [
+"w818862611"
+]
+},
+{
+"name": "青年路派出所",
+"package": "E",
+"by": "kit police",
+"osm": [
+"w612673599"
+]
+},
+{
+"name": "臥龍街派出所",
+"package": "E",
+"by": "kit police",
+"osm": [
+"w577514138"
+]
+},
+{
+"name": "新生南路派出所",
+"package": "E",
+"by": "kit police",
+"osm": [
+"w306275228"
+]
+},
+{
+"name": "台北市政府警察局刑事警察大隊女勤組",
+"package": "E",
+"by": "kit police",
+"osm": [
+"w462935595"
+]
+},
+{
+"name": "中興橋派出所",
+"package": "E",
+"by": "kit police",
+"osm": [
+"w764344526"
+]
+},
+{
+"name": "吳興街派出所",
+"package": "E",
+"by": "kit police",
+"osm": [
+"w540892909"
+]
+},
+{
+"name": "西門町派出所",
+"package": "E",
+"by": "kit police",
+"osm": [
+"w296974822"
+]
+},
+{
+"name": "永和分局採尿室",
+"package": "E",
+"by": "kit police",
+"osm": [
+"w1299666010"
+]
+},
+{
+"name": "永和分局裁決室",
+"package": "E",
+"by": "kit police",
+"osm": [
+"w1299666009"
+]
+},
+{
+"name": "博愛路派出所",
+"package": "E",
+"by": "kit police",
+"osm": [
+"w271409702"
+]
+},
+{
+"name": "交通大隊大安分隊",
+"package": "E",
+"by": "kit police",
+"osm": [
+"w360340970"
+]
+},
+{
+"name": "三軍總醫院松山分院",
+"package": "E",
+"by": "kit hospital",
+"osm": [
+"r6933088",
+"w1349260922"
+]
+},
+{
+"name": "臺北市立聯合醫院仁愛院區",
+"package": "E",
+"by": "kit hospital",
+"osm": [
+"w139190767",
+"w309217321",
+"w309217335",
+"w309217315"
+]
+},
+{
+"name": "臺北市立聯合醫院中興院區",
+"package": "E",
+"by": "kit hospital",
+"osm": [
+"w201280863",
+"w201280833"
+]
+},
+{
+"name": "臺北市立聯合醫院和平婦幼院區和平院址",
+"package": "E",
+"by": "kit hospital",
+"osm": [
+"w197316116"
+]
+},
+{
+"name": "臺北醫學大學附設醫院",
+"package": "E",
+"by": "kit hospital",
+"osm": [
+"r14486735",
+"w1092386566",
+"w407455110",
+"w1092386567",
+"w1088197269"
+]
+},
+{
+"name": "三總汀州院區",
+"package": "E",
+"by": "kit hospital",
+"osm": [
+"r7362376",
+"r17924633",
+"w360021584"
+]
+},
+{
+"name": "臺北市立聯合醫院和平婦幼院區婦幼院址",
+"package": "E",
+"by": "kit hospital",
+"osm": [
+"w1004862600",
+"w148183692"
+]
+},
+{
+"name": "台安醫院",
+"package": "E",
+"by": "kit hospital",
+"osm": [
+"w343747436",
+"w196650478"
+]
+},
+{
+"name": "博仁綜合醫院",
+"package": "E",
+"by": "kit hospital",
+"osm": [
+"w495028736"
+]
+},
+{
+"name": "永和耕莘醫院",
+"package": "E",
+"by": "kit hospital",
+"osm": [
+"r6100847",
+"w407410050",
+"w407410048"
+]
+},
+{
+"name": "國泰綜合醫院",
+"package": "E",
+"by": "kit hospital",
+"osm": [
+"r7769533",
+"w111507105",
+"w355979304",
+"w355979302"
+]
+},
+{
+"name": "西園醫院",
+"package": "E",
+"by": "kit hospital",
+"osm": [
+"w403555136"
+]
+},
+{
+"name": "中心綜合醫院",
+"package": "E",
+"by": "kit hospital",
+"osm": [
+"w462964969"
+]
+},
+{
+"name": "仁濟醫院",
+"package": "E",
+"by": "kit hospital",
+"osm": [
+"r7539087",
+"w311087006",
+"w311087007"
+]
+},
+{
+"name": "宏恩醫院",
+"package": "E",
+"by": "kit hospital",
+"osm": [
+"w239206119"
+]
+},
+{
+"name": "培靈醫院",
+"package": "E",
+"by": "kit hospital",
+"osm": [
+"w1241584446"
+]
+},
+{
+"name": "郵政醫院",
+"package": "E",
+"by": "kit hospital",
+"osm": [
+"w161621394"
+]
+},
+{
+"name": "永越健康管理中心",
+"package": "E",
+"by": "kit hospital",
+"osm": [
+"w403555135"
+]
+},
+{
+"name": "萬華醫院",
+"package": "E",
+"by": "kit hospital",
+"osm": [
+"w315102732"
+]
+},
+{
+"name": "中正區健康服務中心",
+"package": "E",
+"by": "kit hospital",
+"osm": [
+"w345564146"
+]
+},
+{
+"name": "協和婦女醫院",
+"package": "E",
+"by": "kit hospital",
+"osm": [
+"w362635274",
+"w362635275"
+]
+},
+{
+"name": "臺北市立聯合醫院松德院區",
+"package": "E",
+"by": "kit hospital",
+"osm": [
+"w396909006",
+"w218489812",
+"w520934652",
+"w520934651",
+"w397030628",
+"w1341343912"
+]
+},
+{
+"name": "中山醫院",
+"package": "E",
+"by": "kit hospital",
+"osm": [
+"w139350160",
+"w998467863"
+]
+},
+{
+"name": "台北秀傳醫院",
+"package": "E",
+"by": "kit hospital",
+"osm": [
+"w543000989"
+]
+},
+{
+"name": "臺北市立聯合醫院昆明院區",
+"package": "E",
+"by": "kit hospital",
+"osm": [
+"w708675111",
+"w281128897"
+]
+},
+{
+"name": "捷運六張犁站",
+"package": "E",
+"by": "kit mrt",
+"osm": [
+"w194237488"
+]
+},
+{
+"name": "捷運麟光站",
+"package": "E",
+"by": "kit mrt",
+"osm": [
+"w294015487"
+]
+},
+{
+"name": "萬華火車站西站",
+"package": "E",
+"by": "kit mrt",
+"osm": [
+"w196825114"
+]
+},
+{
+"name": "萬華車站交二大樓",
+"package": "E",
+"by": "kit mrt",
+"osm": [
+"w196825112"
+]
+},
+{
+"name": "捷運南京復興站",
+"package": "E",
+"by": "kit mrt",
+"osm": [
+"w314949910"
+]
+},
+{
+"name": "捷運科技大樓站",
+"package": "E",
+"by": "kit mrt",
+"osm": [
+"w669262592"
+]
+},
+{
+"name": "捷運大安站",
+"package": "E",
+"by": "kit mrt",
+"osm": [
+"w669261628"
+]
+},
+{
+"name": "捷運辛亥站",
+"package": "E",
+"by": "kit mrt",
+"osm": [
+"w55354913"
+]
+},
+{
+"name": "台北市政府消防局",
+"package": "E",
+"by": "kit fire",
+"osm": [
+"w321085243"
+]
+},
+{
+"name": "中正中隊（消防局中正中隊）",
+"package": "E",
+"by": "kit fire",
+"osm": [
+"w268357635"
+]
+},
+{
+"name": "雙園分隊",
+"package": "E",
+"by": "kit fire",
+"osm": [
+"w602345836"
+]
+},
+{
+"name": "永平分隊",
+"package": "E",
+"by": "kit fire",
+"osm": [
+"w386315635"
+]
+},
+{
+"name": "中崙分隊",
+"package": "E",
+"by": "kit fire",
+"osm": [
+"w313674000"
+]
+},
+{
+"name": "復興分隊",
+"package": "E",
+"by": "kit fire",
+"osm": [
+"w447734845"
+]
+},
+{
+"name": "臺北市災害應變中心",
+"package": "E",
+"by": "kit fire",
+"osm": [
+"w1344815459",
+"w441377764"
+]
+},
+{
+"name": "八德分隊",
+"package": "E",
+"by": "kit fire",
+"osm": [
+"w366004481"
+]
+},
+{
+"name": "金華分隊",
+"package": "E",
+"by": "kit fire",
+"osm": [
+"w315892006"
+]
+},
+{
+"name": "古亭分隊",
+"package": "E",
+"by": "kit fire",
+"osm": [
+"w436654099"
+]
+},
+{
+"name": "台北市義勇消防大隊雙園中隊第二分隊",
+"package": "E",
+"by": "kit fire",
+"osm": [
+"w308210442"
+]
+},
+{
+"name": "城中分隊",
+"package": "E",
+"by": "kit fire",
+"osm": [
+"w238534463"
+]
+},
+{
+"name": "莊敬分隊",
+"package": "E",
+"by": "kit fire",
+"osm": [
+"w334974655"
+]
+},
+{
+"name": "建成分隊",
+"package": "E",
+"by": "kit fire",
+"osm": [
+"w258084035"
+]
+},
+{
+"name": "延平分隊",
+"package": "E",
+"by": "kit fire",
+"osm": [
+"w343713286"
+]
+},
+{
+"name": "永吉分隊",
+"package": "E",
+"by": "kit fire",
+"osm": [
+"w403458821"
+]
+},
+{
+"name": "松江分隊",
+"package": "E",
+"by": "kit fire",
+"osm": [
+"w437331547"
+]
+},
+{
+"name": "中和消防隊",
+"package": "E",
+"by": "kit fire",
+"osm": [
+"w386315298"
+]
+}
+]
+}

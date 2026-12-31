@@ -1,0 +1,1608 @@
+{
+ "kind": "office",
+ "items": [
+  {
+   "id": "w255061707",
+   "name": "教育部",
+   "slug": "moe",
+   "kind": "office",
+   "status": "ready",
+   "outline": {"osm": ["w255061707"], "src": "OSM 2026-12-29"},
+   "ring": [[3372.07, 4152.12], [3389.46, 4147.67], [3392.48, 4145.36], [3391.9, 4149.1], [3408.96, 4214.92], [3411.29, 4217.92], [3407.53, 4217.35], [3399.28, 4219.46], [3390.14, 4221.81], [3387.12, 4224.12], [3387.7, 4220.37], [3382.51, 4200.38], [3378.83, 4201.33], [3376.17, 4203.04], [3376.38, 4199.89], [3370.62, 4177.63], [3368.89, 4174.98], [3372.05, 4175.2], [3375.74, 4174.26], [3372.59, 4162.12], [3370.63, 4154.55], [3368.31, 4151.55]],
+   "claims": {"by": "outline"},
+   "eave": {"v": 18.0, "how": "measured", "src": "DSM 17.7–18.7 m", "pm": 0.7},
+   "top": {"v": 20.0, "how": "estimate", "src": "屋簷角翹起約 2 m（gov/facts.json 圖讀）", "pm": 0.7},
+   "pieces": [
+    {
+     "ring": [[3390.32, 4148.99], [3407.63, 4215.77], [3389.28, 4220.48], [3371.96, 4153.7]],
+     "h": {"v": 18.0, "how": "measured", "src": "gov/facts.json：DSM 17.7–18.7 m、tpe3d 19.1 m（含屋面）"},
+     "edges": {"1": "short", "3": "short"},
+     "front": {"v": [1, 2, 3], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    }
+   ],
+   "facades": {
+    "main": {
+     "v": {"floor": 3.35, "bay": 2.15, "pier": 1.25, "sill": 1.0, "head": 0.35, "ground": 3.6, "par": 0.9, "lead": 1.4, "pv": 0.12, "gbay": 4.3, "gpier": 2.6, "gsill": 1.6, "mull": 0},
+     "how": "photo",
+     "src": "照片 moe1、moe2；gov/facts.json"
+    },
+    "short": {
+     "v": {"floor": 3.35, "bay": 2.15, "pier": 1.25, "sill": 1.0, "head": 0.35, "ground": 3.6, "par": 0.9, "lead": 9.5, "pv": 0.12, "gbay": 6, "gpier": 4.4, "gsill": 1.8, "mull": 0},
+     "how": "photo",
+     "src": "照片 moe1、moe2；gov/facts.json"
+    }
+   },
+   "colours": {"v": {"wall": "#8f4b41", "spandrel": "#c9c6be", "glass": "#39434a", "base": "#a6a49f", "roof": "#c6c6c2", "plant": "#bfc1c1"}, "how": "photo", "src": "照片 moe1、moe2；gov/facts.json"},
+   "feats": [
+    {
+     "v": {
+      "kind": "eaves",
+      "ring": [[3391.4, 4147.17], [3409.46, 4216.85], [3388.2, 4222.31], [3370.13, 4152.62]],
+      "z": 18.6,
+      "thick": 0.75,
+      "lift": 1.4,
+      "reach": 7.0,
+      "inner": 6.0,
+      "push": 1.9,
+      "c": "#d2d1cb",
+      "top": "#c6c6c2",
+      "under": "#b9b7b0"
+     },
+     "how": "photo",
+     "src": "照片 moe1、moe2；gov/facts.json；翹起高度圖讀"
+    },
+    {
+     "v": {
+      "kind": "eaves",
+      "ring": [[3375.9, 4174.3], [3382.5, 4200.3], [3376.2, 4201.9], [3369.6, 4175.9]],
+      "z": 14.2,
+      "thick": 0.6,
+      "lift": 1.0,
+      "reach": 4.0,
+      "inner": 2.0,
+      "push": 1.2,
+      "c": "#d2d1cb",
+      "top": "#b9b4aa",
+      "under": "#b9b7b0",
+      "columns": [[3370.76, 4176.74], [3372.28, 4182.72], [3373.8, 4188.7], [3375.32, 4194.68], [3376.84, 4200.66]],
+      "r": 0.45
+     },
+     "how": "photo",
+     "src": "照片 moe1、moe2；gov/facts.json；大雨庇到 4 樓高、一排圓柱，柱數 5 為圖讀"
+    }
+   ],
+   "on_outline": {"v": 0.0, "how": "photo", "src": "照片 moe1、moe2；gov/facts.json：OSM 外框是翹角大屋簷，牆內縮約 1.5 m"},
+   "photos_seen": [
+    "moe1.jpg|Wikimedia Commons Facade of ROC MOE Building 20190515.jpg|Adam Jones from Kelowna, BC, Canada|CC BY-SA 2.0",
+    "moe2.jpg|Wikimedia Commons Ministry of Education Building Taiwan 20240626.jpg|Yu tptw|CC BY-SA 4.0"
+   ],
+   "poses": [{"id": "street", "X": 3345, "Y": 4150, "heading": 50, "pitch": 10, "fov": 65, "eye": 1.5}, {"id": "air", "X": 3340, "Y": 4250, "heading": 135, "pitch": -12, "fov": 60, "eye": 34}]
+  },
+  {
+   "id": "w254613721",
+   "name": "臺灣高等法院刑事庭大廈",
+   "slug": "hc_crim",
+   "kind": "office",
+   "status": "ready",
+   "outline": {"osm": ["w254613721"], "src": "OSM 2026-12-29；北翼西牆退 2.3 m，讓開遊戲的博愛路車道（遊戲路寬 23 m，比 OSM 房屋線寬）"},
+   "ring": [[2604.53, 3635.62], [2608.83, 3678.77], [2621.36, 3677.53], [2623.25, 3696.55], [2611.22, 3697.72], [2613.21, 3717.76], [2604.75, 3718.6], [2608.23, 3753.47], [2608.83, 3759.56], [2604.8, 3759.96], [2605.96, 3771.49], [2592.35, 3772.83], [2590.53, 3754.55], [2595.13, 3754.1], [2589.84, 3700.87], [2583.55, 3637.69]],
+   "claims": {"by": "outline", "not": ["tp:9960"]},
+   "eave": {"v": 18.6, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.0},
+   "top": {"v": 18.6, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.5},
+   "pieces": [
+    {
+     "ring": [[2604.53, 3635.62], [2608.83, 3678.77], [2621.36, 3677.53], [2623.25, 3696.55], [2611.22, 3697.72], [2613.21, 3717.76], [2604.75, 3718.6], [2608.23, 3753.47], [2608.83, 3759.56], [2604.8, 3759.96], [2605.96, 3771.49], [2592.35, 3772.83], [2590.53, 3754.55], [2595.13, 3754.1], [2589.84, 3700.87], [2583.55, 3637.69]],
+     "h": {"v": 18.6, "how": "measured", "src": "gov/facts.json：DSM 18.3–18.7 m（tpe3d 的 3.5 m 是錯的，不採）"},
+     "front": {"v": [8, 10, 11, 13, 14], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    }
+   ],
+   "facades": {
+    "main": {
+     "v": {"floor": 4.4, "bay": 2.2, "pier": 0.4, "pv": 0.4, "sill": 0.95, "head": 0.45, "ground": 4.3, "par": 0.9, "lead": 0.4, "gbay": 2.2, "gpier": 0.5, "gsill": 1.1},
+     "how": "photo",
+     "src": "照片 hc_crim；gov/facts.json"
+    }
+   },
+   "colours": {"v": {"wall": "#cdb98f", "glass": "#3c464a", "piers": "#bfae8a", "base": "#bfae8a", "roof": "#a09b8f"}, "how": "photo", "src": "照片 hc_crim；gov/facts.json"},
+   "feats": [
+    {"v": {"kind": "folds", "edge": 14, "u0": -6.0, "u1": 16.0, "z0": 5.2, "z1": 17.7, "n": 8, "v": 0.5, "out": 1.5, "c": "#c4c2b8"}, "how": "photo", "src": "照片 hc_crim；gov/facts.json：中央 8 片摺板；寬度圖讀"},
+    {
+     "v": {"kind": "canopy", "edge": 14, "u": 5.0, "w": 15.0, "h": 4.0, "z": 0.6, "depth": 4.0, "thick": 0.5, "posts": 0, "steps": 4, "slab": "#c2b089", "v": 0.45},
+     "how": "photo",
+     "src": "照片 hc_crim；gov/facts.json"
+    }
+   ],
+   "on_outline": {"v": 0.85, "how": "measured", "src": "OSM 外框"},
+   "photos_seen": ["hc_crim.jpg|Wikimedia Commons Criminal Division Building, Taiwan High Court 20221113.jpg|Yu tptw|CC BY-SA 4.0"],
+   "poses": [{"id": "front", "X": 2558, "Y": 3700, "heading": 96, "pitch": 8, "fov": 80, "eye": 1.5}]
+  },
+  {
+   "id": "w618245918",
+   "name": "最高行政法院大廈",
+   "slug": "sac",
+   "kind": "office",
+   "status": "ready",
+   "outline": {"osm": ["w618245918"], "src": "OSM 2026-12-29"},
+   "ring": [[2676.18, 3599.86], [2679.56, 3597.58], [2715.94, 3594.46], [2718.37, 3622.6], [2621.16, 3630.94], [2620.09, 3618.58], [2578.94, 3622.1], [2577.74, 3608.29]],
+   "claims": {"by": "outline"},
+   "eave": {"v": 23.9, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.0},
+   "top": {"v": 23.9, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.5},
+   "pieces": [
+    {
+     "ring": [[2676.18, 3599.86], [2679.56, 3597.58], [2715.94, 3594.46], [2718.37, 3622.6], [2621.16, 3630.94], [2620.09, 3618.58], [2578.94, 3622.1], [2577.74, 3608.29]],
+     "h": {"v": 12.2, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.0},
+     "front": {"v": [2, 4, 6], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    },
+    {
+     "ring": [[2618.71, 3604.78], [2676.18, 3599.86], [2679.56, 3597.58], [2715.94, 3594.46], [2718.37, 3622.6], [2621.16, 3630.94], [2620.09, 3618.58], [2619.52, 3618.63]],
+     "h": {"v": 19.7, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.0},
+     "front": {"v": [3, 5, 7], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    },
+    {
+     "ring": [[2618.71, 3604.78], [2623.4, 3604.38], [2623.4, 3608.67], [2668.75, 3603.52], [2668.01, 3600.56], [2676.18, 3599.86], [2679.56, 3597.58], [2715.94, 3594.46], [2718.37, 3622.6], [2621.16, 3630.94], [2620.09, 3618.58], [2619.52, 3618.63]],
+     "h": {"v": 23.9, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.0},
+     "front": {"v": [7, 9, 11], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    }
+   ],
+   "facades": {"main": {"v": {"floor": 3.4, "bay": 3.6, "pier": 0.55, "pv": 0.18, "sill": 1.15, "head": 0.4, "ground": 4.6, "par": 1.0, "mull": 2}, "how": "photo", "src": "照片 sac（2006 年正門一張）；gov/facts.json"}},
+   "colours": {"v": {"wall": "#a58f8b", "piers": "#b9b5ae", "glass": "#46525a", "base": "#a58f8b", "roof": "#9b968f"}, "how": "photo", "src": "照片 sac（2006 年正門一張）；gov/facts.json"},
+   "feats": [
+    {
+     "v": {"kind": "strip", "edge": 2, "u": 14.1, "w": 9.0, "z0": 4.9, "z1": 23.4, "c": "#b9b5ae", "v": 0.35, "faces": "flr+"},
+     "how": "estimate",
+     "src": "照片 sac（2006 年正門一張）；gov/facts.json：入口段淺灰直肋；在重慶南路側的位置是推定"
+    },
+    {
+     "v": {"kind": "panes", "edge": 2, "u0": 12.9, "u1": 15.3, "z0": 5.6, "z1": 22.4, "nx": 1, "ny": 5, "glass": "#46525a", "c": "#b9b5ae", "v": 0.42},
+     "how": "estimate",
+     "src": "照片 sac（2006 年正門一張）；gov/facts.json"
+    },
+    {"v": {"kind": "canopy", "edge": 2, "w": 7.0, "h": 3.4, "z": 0.8, "depth": 2.6, "thick": 1.3, "steps": 5, "posts": 0, "slab": "#b3aca4"}, "how": "photo", "src": "照片 sac（2006 年正門一張）；gov/facts.json"},
+    {"v": {"kind": "name", "edge": 2, "text": "最高行政法院大廈", "z": 4.85, "h": 0.75, "v": 2.68, "gap": 0.2, "c": "#8f6f34"}, "how": "photo", "src": "照片 sac（2006 年正門一張）；gov/facts.json"}
+   ],
+   "text": [{"v": "最高行政法院大廈", "how": "photo", "src": "照片 sac（2006 年正門一張）；gov/facts.json"}],
+   "photos_seen": ["sac.jpg|Wikimedia Commons ROC Supreme Administrative Court 20061105.jpg|未命名|Public domain"],
+   "poses": [{"id": "east", "X": 2745, "Y": 3600, "heading": 285, "pitch": 12, "fov": 70, "eye": 1.5}, {"id": "west", "X": 2548, "Y": 3625, "heading": 100, "pitch": 10, "fov": 70, "eye": 1.5}]
+  },
+  {
+   "id": "w270593616",
+   "name": "審計部",
+   "slug": "nao",
+   "kind": "office",
+   "status": "ready",
+   "outline": {"osm": ["w270593616"], "src": "OSM 2026-12-29"},
+   "ring": [[4199.04, 4399.09], [4208.71, 4434.7], [4253.11, 4422.78], [4259.21, 4445.23], [4198.45, 4461.55], [4182.69, 4403.48]],
+   "claims": {"by": "outline"},
+   "eave": {"v": 19.9, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.0},
+   "top": {"v": 19.9, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.5},
+   "pieces": [
+    {
+     "ring": [[4199.04, 4399.09], [4208.71, 4434.7], [4253.11, 4422.78], [4259.21, 4445.23], [4198.45, 4461.55], [4182.69, 4403.48]],
+     "h": {"v": 19.9, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）；DSM 19.0–25.3 m"},
+     "front": {"v": [4, 5], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    }
+   ],
+   "facades": {
+    "main": {
+     "v": {"floor": 3.6, "bay": 3.3, "pier": 0.7, "sill": 1.0, "head": 0.9, "deep": 0.45, "ground": 8.4, "par": 1.3, "lead": 2.6, "gblank": true, "mull": 3},
+     "how": "photo",
+     "src": "照片 nao1、nao2；gov/facts.json"
+    }
+   },
+   "colours": {"v": {"wall": "#86665c", "glass": "#525c62", "roof": "#8b8780"}, "how": "photo", "src": "照片 nao1、nao2；gov/facts.json"},
+   "feats": [
+    {
+     "v": {"kind": "portal", "edge": 4, "u0": 23.5, "u1": 36.5, "z": 8.4, "deep": 7.0, "n": 7, "wall": "#7d5f55", "beam": [4.5, 5.9], "bv": 3.0},
+     "how": "photo",
+     "src": "照片 nao1、nao2；gov/facts.json：兩層高門洞，寬約 13 m 圖讀；門洞在正面中央是推定"
+    },
+    {"v": {"kind": "name", "edge": 4, "u": 30.0, "text": "審計部", "z": 4.75, "h": 0.95, "v": -2.9, "gap": 1.6}, "how": "photo", "src": "照片 nao1、nao2；gov/facts.json"}
+   ],
+   "text": [{"v": "審計部", "how": "photo", "src": "照片 nao1、nao2；gov/facts.json"}],
+   "photos_seen": [
+    "nao1.jpg|Wikimedia Commons National Audit Office ROC 20150926.jpg|Solomon203|CC BY-SA 4.0",
+    "nao2.jpg|Wikimedia Commons ROC National Audit Office main entrance 20240106.jpg|Solomon203|CC BY-SA 4.0"
+   ],
+   "poses": [{"id": "front", "X": 4160, "Y": 4440, "heading": 105, "pitch": 10, "fov": 65, "eye": 1.5}]
+  },
+  {
+   "id": "r6703522",
+   "name": "內政部國土管理署",
+   "slug": "nlma",
+   "kind": "office",
+   "status": "ready",
+   "outline": {"osm": ["r6703522"], "src": "臺北市 3D 建物模型（data/taipei.json）"},
+   "ring": [[5936, 4732], [5939, 4739], [5935, 4739], [5933, 4738], [5934, 4732], [5927, 4729], [5932, 4705], [5935, 4706], [5937, 4698], [5948, 4701], [5951, 4688], [5932, 4682], [5937, 4663], [5948, 4667], [5950, 4660], [5959, 4663], [5958, 4669], [5966, 4672], [5962, 4692], [5957, 4690], [5948, 4727], [5942, 4725], [5940, 4734]],
+   "claims": {"by": "outline"},
+   "eave": {"v": 20.2, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.0},
+   "top": {"v": 30.1, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.5},
+   "pieces": [
+    {
+     "ring": [[5936, 4732], [5939, 4739], [5935, 4739], [5933, 4738], [5934, 4732], [5927, 4729], [5932, 4705], [5935, 4706], [5937, 4698], [5948, 4701], [5951, 4688], [5932, 4682], [5937, 4663], [5948, 4667], [5950, 4660], [5959, 4663], [5958, 4669], [5966, 4672], [5962, 4692], [5957, 4690], [5948, 4727], [5942, 4725], [5940, 4734]],
+     "h": {"v": 20.2, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json） tp:23625"},
+     "front": {"v": [1, 2, 15, 17, 19], "how": "measured", "src": "朝可行車道路且距離 34 m 內的牆（data/taipei_osm.json）"}
+    },
+    {
+     "ring": [[5942, 4764], [5924, 4758], [5927, 4739], [5941, 4744], [5939, 4750], [5945, 4752], [5943, 4758]],
+     "h": {"v": 25.2, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json） tp:23649"},
+     "front": {"v": [0, 1], "how": "measured", "src": "朝可行車道路且距離 34 m 內的牆（data/taipei_osm.json）"}
+    },
+    {
+     "ring": [[5951, 4685], [5948, 4699], [5935, 4694], [5938, 4681]],
+     "h": {"v": 30.1, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json） tp:23412"},
+     "front": {"v": [], "how": "measured", "src": "朝可行車道路且距離 34 m 內的牆（data/taipei_osm.json）"}
+    },
+    {
+     "ring": [[5966, 4661], [5936, 4651], [5940, 4628], [5966, 4637], [5968, 4634], [5972, 4636], [5971, 4640]],
+     "h": {"v": 12.5, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json） tp:23306"},
+     "front": {"v": [2, 3, 4, 5, 6], "how": "measured", "src": "朝可行車道路且距離 34 m 內的牆（data/taipei_osm.json）"}
+    }
+   ],
+   "facades": {"main": {"v": {"floor": 3.15, "bay": 2.7, "pier": 1.45, "sill": 1.0, "head": 0.85, "ground": 3.6, "par": 1.0, "mull": 0, "strips": 4}, "how": "photo", "src": "照片 nlma1、nlma2；gov/facts.json"}},
+   "colours": {"v": {"wall": "#7f3f3b", "glass": "#4b5a60", "roof": "#8d8a84"}, "how": "photo", "src": "照片 nlma1、nlma2；gov/facts.json"},
+   "photos_seen": [
+    "nlma1.jpg|Wikimedia Commons ROC-MOI Construction and Planning Agency 20170813a.jpg|Solomon203|CC BY-SA 4.0",
+    "nlma2.jpg|Wikimedia Commons ROC-MOI Construction and Planning Agency 20150628.jpg|Solomon203|CC BY-SA 4.0"
+   ],
+   "poses": [{"id": "north", "X": 5975, "Y": 4795, "heading": 225, "pitch": 12, "fov": 65, "eye": 1.5}],
+   "parts": [
+    {"id": "tp:23649", "ring": [[5942, 4764], [5924, 4758], [5927, 4739], [5941, 4744], [5939, 4750], [5945, 4752], [5943, 4758]], "role": "building"},
+    {"id": "tp:23412", "ring": [[5951, 4685], [5948, 4699], [5935, 4694], [5938, 4681]], "role": "building"},
+    {"id": "tp:23306", "ring": [[5966, 4661], [5936, 4651], [5940, 4628], [5966, 4637], [5968, 4634], [5972, 4636], [5971, 4640]], "role": "building"}
+   ]
+  },
+  {
+   "id": "w232326523",
+   "name": "臺北市政府警察局",
+   "slug": "tpd",
+   "kind": "office",
+   "status": "ready",
+   "outline": {"osm": ["w232326523"], "src": "OSM 2026-12-29"},
+   "ring": [[2436.52, 4319.11], [2438.93, 4326.73], [2440.69, 4326.3], [2444.72, 4342.06], [2442.63, 4342.84], [2444.56, 4350.78], [2439.98, 4351.96], [2438.45, 4353.96], [2437.2, 4355.11], [2435.41, 4356.1], [2433.12, 4356.65], [2430.68, 4356.31], [2428.55, 4355.13], [2426.79, 4353.26], [2423.16, 4353.54], [2401.52, 4354.57], [2395.85, 4329.11]],
+   "claims": {"by": "outline"},
+   "eave": {"v": 53.8, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.0},
+   "top": {"v": 69.8, "how": "photo", "src": "照片 tpd；gov/facts.json：鐵塔頂；塔高約 13.5 m 圖讀", "pm": 2.5},
+   "pieces": [
+    {
+     "ring": [[2436.52, 4319.11], [2438.93, 4326.73], [2440.69, 4326.3], [2444.72, 4342.06], [2442.63, 4342.84], [2444.56, 4350.78], [2439.98, 4351.96], [2438.45, 4353.96], [2437.2, 4355.11], [2435.41, 4356.1], [2433.12, 4356.65], [2430.68, 4356.31], [2428.55, 4355.13], [2426.79, 4353.26], [2423.16, 4353.54], [2401.52, 4354.57], [2395.85, 4329.11]],
+     "h": {"v": 53.8, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）；DSM 50.5–55.8 m"},
+     "edges": {"2": "centre", "0": "flank", "4": "flank", "1": "blank", "3": "blank"},
+     "front": {"v": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    }
+   ],
+   "facades": {
+    "main": {"v": {"floor": 4.0, "bay": 4.2, "pier": 1.7, "sill": 1.2, "head": 0.9, "ground": 5.2, "par": 3.0, "deep": 0.45, "mull": 1, "lead": 2.0}, "how": "photo", "src": "照片 tpd；gov/facts.json"},
+    "flank": {"v": {"floor": 4.0, "bay": 3.6, "pier": 1.5, "sill": 1.3, "head": 1.0, "ground": 5.2, "par": 3.0, "lead": 2.6, "deep": 0.45, "mull": 0}, "how": "photo", "src": "照片 tpd；gov/facts.json"},
+    "centre": {
+     "v": {"floor": 3.9, "bay": 8.0, "ribbon": true, "sill": 1.5, "head": 0.3, "ground": 19.0, "par": 3.2, "lead": 0.9, "gbay": 5.4, "gpier": 0.6, "mull": 3, "deep": 0.4, "wall": "#a3a5a6"},
+     "how": "photo",
+     "src": "照片 tpd；gov/facts.json"
+    }
+   },
+   "colours": {"v": {"wall": "#74777b", "glass": "#303c42", "base": "#66696d", "roof": "#85847f"}, "how": "photo", "src": "照片 tpd；gov/facts.json"},
+   "feats": [
+    {"v": {"kind": "arch", "edge": 2, "u": 8.15, "w": 7.6, "t": 2.2, "spring": 14.6, "out": 1.6, "c": "#dfdfda", "beam": 8.4, "bh": 1.9}, "how": "photo", "src": "照片 tpd；gov/facts.json：白色圓拱門框，尺寸按樓高比例圖讀"},
+    {
+     "v": {"kind": "mast", "at": [2424.0, 4341.0], "z": 56.3, "h": 13.5, "r": 1.7, "n": 7, "c": ["#b7312f", "#d9d6d2"], "foot": "#5a5d61", "fr": 3.4, "fh": 2.5},
+     "how": "photo",
+     "src": "照片 tpd；gov/facts.json"
+    }
+   ],
+   "photos_seen": ["tpd.jpg|Wikimedia Commons Taipei City Police Department headquarters 20230712.jpg|Yu tptw|CC BY-SA 4.0"],
+   "poses": [{"id": "se", "X": 2492, "Y": 4300, "heading": 305, "pitch": 18, "fov": 62, "eye": 1.5}],
+   "near_times": {"v": 1.5, "how": "estimate", "src": "塔高 70 m，看得遠"}
+  },
+  {
+   "id": "w191963083",
+   "name": "中正第二分局",
+   "slug": "zz2_precinct",
+   "kind": "office",
+   "status": "ready",
+   "outline": {"osm": ["w191963083"], "src": "OSM 2026-12-29"},
+   "ring": [[2849.86, 3035.84], [2844.26, 3025.74], [2849.59, 3006.99], [2864.04, 3011.25], [2873.63, 3034.8], [2857.66, 3061.54], [2840.27, 3052.16]],
+   "claims": {"by": "outline"},
+   "eave": {"v": 37.9, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.0},
+   "top": {"v": 41.5, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.5},
+   "pieces": [
+    {
+     "ring": [[2849.86, 3035.84], [2844.26, 3025.74], [2849.59, 3006.99], [2864.04, 3011.25], [2873.63, 3034.8], [2857.66, 3061.54], [2840.27, 3052.16]],
+     "h": {"v": 37.9, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.0},
+     "edges": {"3": "corner"},
+     "front": {"v": [2, 3, 4], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    },
+    {
+     "ring": [[2849.59, 3006.99], [2864.04, 3011.25], [2873.63, 3034.8], [2870.85, 3039.46], [2863.48, 3015.52], [2848.48, 3010.9]],
+     "h": {"v": 41.5, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.0},
+     "facade": "corner",
+     "front": {"v": [0, 1, 2], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    }
+   ],
+   "facades": {
+    "main": {
+     "v": {"floor": 3.7, "bay": 3.4, "pier": 2.3, "sill": 1.2, "head": 1.1, "ground": 9.0, "par": 1.6, "lead": 2.2, "mull": 0, "gbay": 5.0, "gpier": 3.4, "gsill": 1.6},
+     "how": "photo",
+     "src": "照片 m_zz2_2、m_zz2_1；gov/facts.json"
+    },
+    "corner": {
+     "v": {"floor": 3.75, "bay": 14, "ribbon": true, "sill": 1.75, "head": 0.35, "ground": 11.0, "par": 1.4, "lead": 5.6, "deep": 0.5, "mull": 7, "gblank": true},
+     "how": "photo",
+     "src": "照片 m_zz2_2、m_zz2_1；gov/facts.json"
+    },
+    "crown": {"v": {"floor": 3.6, "bay": 14, "ribbon": true, "sill": 1.0, "head": 0.4, "par": 0.9, "lead": 6.0, "mull": 7}, "how": "photo", "src": "照片 m_zz2_2、m_zz2_1；gov/facts.json"}
+   },
+   "colours": {"v": {"wall": "#9f8c81", "glass": "#4a6470", "roof": "#96918a"}, "how": "photo", "src": "照片 m_zz2_2、m_zz2_1；gov/facts.json"},
+   "feats": [{"v": {"kind": "arch", "edge": 3, "u": 12.7, "w": 6.4, "t": 0.7, "spring": 3.4, "out": 0.35, "c": "#8f786e", "glass": "#4b4a49"}, "how": "photo", "src": "照片 m_zz2_2、m_zz2_1；gov/facts.json：兩層高圓拱門"}],
+   "on_outline": {"v": 0.85, "how": "measured", "src": "OSM 外框"},
+   "photos_seen": ["m_zz2_2.jpg|Mapillary 1188066272797857|hcyen|CC BY-SA 4.0", "m_zz2_1.jpg|Mapillary 1799016551218098|hcyen|CC BY-SA 4.0"],
+   "poses": [{"id": "corner", "X": 2905, "Y": 3005, "heading": 292, "pitch": 12, "fov": 70, "eye": 1.5}]
+  },
+  {
+   "id": "w368877761",
+   "name": "松山分局",
+   "slug": "songshan_precinct",
+   "kind": "office",
+   "status": "ready",
+   "outline": {"osm": ["w368877761"], "src": "OSM 2026-12-29"},
+   "ring": [[6756.36, 5122.26], [6756.38, 5140.35], [6756.42, 5187.45], [6739.38, 5187.47], [6739.37, 5172.84], [6717.79, 5172.98], [6716.8, 5122.3]],
+   "claims": {"by": "outline"},
+   "eave": {"v": 36.7, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.0},
+   "top": {"v": 36.7, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.5},
+   "pieces": [
+    {
+     "ring": [[6756.36, 5122.26], [6756.38, 5140.35], [6756.42, 5187.45], [6739.38, 5187.47], [6739.37, 5172.84], [6717.79, 5172.98], [6716.8, 5122.3]],
+     "h": {"v": 36.7, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）；DSM 36.6–36.9 m"},
+     "front": {"v": [0, 1, 2, 4], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    }
+   ],
+   "facades": {
+    "main": {
+     "v": {"floor": 3.6, "bay": 4.0, "ribbon": true, "sill": 0.6, "head": 0.3, "ground": 9.0, "par": 2.0, "deep": 0.25, "mull": 0, "lead": 0.5, "gbay": 6.0, "gpier": 1.0, "gsill": 0.3},
+     "how": "photo",
+     "src": "照片 m_songshan_2、m_songshan_1；gov/facts.json"
+    }
+   },
+   "colours": {"v": {"wall": "#a5a5a1", "glass": "#434d52", "roof": "#8d8c88"}, "how": "photo", "src": "照片 m_songshan_2、m_songshan_1；gov/facts.json"},
+   "feats": [
+    {
+     "v": {"kind": "fins", "edge": 1, "u0": 0.6, "u1": 46.5, "z0": 9.6, "z1": 34.6, "n": 20, "rows": 7, "w": 0.7, "out": 0.6, "c": "#aeaeaa"},
+     "how": "photo",
+     "src": "照片 m_songshan_2、m_songshan_1；gov/facts.json：短直立混凝土鰭片錯排 7 排"
+    },
+    {
+     "v": {"kind": "fins", "edge": 0, "u0": 0.6, "u1": 17.5, "z0": 9.6, "z1": 34.6, "n": 8, "rows": 7, "w": 0.7, "out": 0.6, "c": "#aeaeaa"},
+     "how": "photo",
+     "src": "照片 m_songshan_2、m_songshan_1；gov/facts.json：短直立混凝土鰭片錯排 7 排"
+    },
+    {
+     "v": {"kind": "fins", "edge": 2, "u0": 0.6, "u1": 16.4, "z0": 9.6, "z1": 34.6, "n": 7, "rows": 7, "w": 0.7, "out": 0.6, "c": "#aeaeaa"},
+     "how": "photo",
+     "src": "照片 m_songshan_2、m_songshan_1；gov/facts.json：短直立混凝土鰭片錯排 7 排"
+    },
+    {
+     "v": {"kind": "fins", "edge": 4, "u0": 0.6, "u1": 21.0, "z0": 9.6, "z1": 34.6, "n": 9, "rows": 7, "w": 0.7, "out": 0.6, "c": "#aeaeaa"},
+     "how": "photo",
+     "src": "照片 m_songshan_2、m_songshan_1；gov/facts.json：短直立混凝土鰭片錯排 7 排"
+    }
+   ],
+   "photos_seen": ["m_songshan_2.jpg|Mapillary 2167730350678875|pradeepbv|CC BY-SA 4.0"],
+   "poses": [{"id": "ne", "X": 6785, "Y": 5215, "heading": 215, "pitch": 14, "fov": 72, "eye": 1.5}]
+  },
+  {
+   "id": "w138997672",
+   "name": "中央氣象署",
+   "slug": "cwa",
+   "kind": "office",
+   "status": "ready",
+   "outline": {"osm": ["w138997672"], "src": "OSM 2026-12-29"},
+   "ring": [[2891.83, 3601.22], [2907.37, 3602.35], [2907.68, 3608.28], [2913.46, 3608.63], [2913.35, 3624.11], [2913.03, 3634.76], [2891.76, 3634.43], [2892.07, 3640.12], [2891.59, 3645.55], [2884.86, 3645.8], [2864.31, 3645.85], [2864.59, 3638.21], [2858.2, 3638.26], [2858.2, 3600.85]],
+   "claims": {"by": "outline", "also": ["tp:9986"]},
+   "eave": {"v": 24.0, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.0},
+   "top": {"v": 35.0, "how": "measured", "src": "OSM w255867178 height=35（未另查證）", "pm": 1.0},
+   "pieces": [
+    {
+     "ring": [[2891.83, 3601.22], [2907.37, 3602.35], [2907.68, 3608.28], [2913.46, 3608.63], [2913.35, 3624.11], [2913.03, 3634.76], [2891.76, 3634.43], [2892.07, 3640.12], [2891.59, 3645.55], [2884.86, 3645.8], [2864.31, 3645.85], [2864.59, 3638.21], [2858.2, 3638.26], [2858.2, 3600.85]],
+     "h": {"v": 10.1, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）；gov/facts.json 採 24 m"},
+     "front": {"v": [], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    },
+    {
+     "ring": [[2858.2, 3600.85], [2891.83, 3601.22], [2907.37, 3602.35], [2907.68, 3608.28], [2913.46, 3608.63], [2913.03, 3634.76], [2906.6, 3634.66], [2906.6, 3619.48], [2898.4, 3618.31], [2898.4, 3634.53], [2891.76, 3634.43], [2891.59, 3645.55], [2864.31, 3645.85], [2864.59, 3638.21], [2858.2, 3638.26]],
+     "h": {"v": 14.5, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）；gov/facts.json 採 24 m"},
+     "front": {"v": [], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    },
+    {
+     "ring": [[2858.2, 3600.85], [2891.83, 3601.22], [2907.37, 3602.35], [2907.68, 3608.28], [2913.46, 3608.63], [2913.03, 3634.76], [2906.6, 3634.66], [2906.6, 3619.48], [2898.4, 3618.31], [2890.68, 3618.4], [2890.57, 3616.4], [2883.4, 3616.4], [2883.4, 3641.6], [2889.48, 3641.6], [2890.05, 3645.61], [2864.31, 3645.85], [2864.59, 3638.21], [2858.2, 3638.26]],
+     "h": {"v": 24.0, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）；gov/facts.json 採 24 m"},
+     "front": {"v": [], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    }
+   ],
+   "facades": {
+    "main": {
+     "v": {"floor": 3.4, "bay": 5.0, "ribbon": true, "sill": 1.55, "head": 0.45, "ground": 3.6, "par": 1.2, "lead": 1.6, "mull": 3, "lines": "#dedbd4", "gblank": true},
+     "how": "photo",
+     "src": "照片 cwa1、cwa2、cwa3、cwa4；gov/facts.json"
+    }
+   },
+   "colours": {"v": {"wall": "#7f6660", "glass": "#4e8391", "bar": "#b9c4c6", "roof": "#98928b"}, "how": "photo", "src": "照片 cwa1、cwa2、cwa3、cwa4；gov/facts.json"},
+   "feats": [
+    {
+     "v": {"kind": "panes", "edge": 1, "u0": 0.3, "u1": 5.6, "z0": 3.6, "z1": 17.0, "nx": 6, "ny": 6, "glass": "#5f97a4", "c": "#dfe2e0"},
+     "how": "photo",
+     "src": "照片 cwa1、cwa2、cwa3、cwa4；gov/facts.json：左塔正面白框方窗；放在東南角塔是按照片方位推定"
+    },
+    {"v": {"kind": "panes", "edge": 1, "u0": 0.5, "u1": 5.4, "z0": 18.0, "z1": 22.6, "nx": 3, "ny": 1, "glass": "#4f93a6", "c": "#7fa6ae"}, "how": "photo", "src": "照片 cwa1、cwa2、cwa3、cwa4；gov/facts.json"},
+    {"v": {"kind": "dome", "at": [2902.5, 3606.5], "z": 24.0, "r": 2.7, "h": 2.4, "drum": 1.0, "c": "#c9cccd"}, "how": "photo", "src": "照片 cwa1、cwa2、cwa3、cwa4；gov/facts.json：左塔頂銀色圓頂"},
+    {
+     "v": {"kind": "turn", "at": [2952.8, 3614.4], "c": "#cfcfca", "profile": [[2.5, -0.5], [2.3, 26.8], [4.5, 29.0], [4.5, 30.6], [3.0, 30.6], [3.0, 31.6], [2.9, 32.9], [2.2, 34.2], [0.0, 35.0]]},
+     "how": "photo",
+     "src": "照片 cwa1、cwa2、cwa3、cwa4；gov/facts.json：圓塔、飛碟狀平台、白球罩；總高 OSM 35 m，其餘比例圖讀"
+    },
+    {"v": {"kind": "post", "at": [2955.35, 3614.4], "z0": 9.0, "z1": 26.0, "w": 1.7, "c": "#3d78b4"}, "how": "photo", "src": "照片 cwa1、cwa2、cwa3、cwa4；gov/facts.json：直立藍色顯示板，做成素面"},
+    {
+     "v": {"kind": "sign", "a": [2961.2, 3629.5], "b": [2960.6, 3651.5], "h": 2.5, "z": 1.25, "lh": 0.75, "c": "#7f6660", "text": "交通部中央氣象署", "at": 0.4},
+     "how": "estimate",
+     "src": "照片 cwa1、cwa2、cwa3、cwa4；gov/facts.json：石牆形狀看照片，位置沿 OSM 基地東緣推定"
+    }
+   ],
+   "text": [{"v": "交通部中央氣象署", "how": "photo", "src": "照片 cwa1、cwa2、cwa3、cwa4；gov/facts.json"}],
+   "on_outline": {"v": 0.85, "how": "measured", "src": "OSM 外框"},
+   "photos_seen": [
+    "cwa1.jpg|Wikimedia Commons CWA Building front view and CMC Zinger 20240803.jpg|Rnmeow|CC BY 4.0",
+    "cwa2.jpg|Wikimedia Commons Taiwan Central Weather Administration Building.jpg|中華民國總統府|CC BY 2.0",
+    "cwa3.jpg|Wikimedia Commons Central Weather Bureau Building and 720-4G 20160205.jpg|Solomon203|CC BY-SA 4.0",
+    "cwa4.jpg|Wikimedia Commons CWB Roof View From TMUE 20100731.jpg|玄史生|CC BY-SA 3.0"
+   ],
+   "poses": [{"id": "road", "X": 2985, "Y": 3640, "heading": 250, "pitch": 12, "fov": 75, "eye": 1.5}, {"id": "far", "X": 2990, "Y": 3580, "heading": 310, "pitch": 14, "fov": 75, "eye": 1.5}],
+   "parts": [
+    {
+     "id": "w255867178",
+     "ring": [[2948.29, 3613.5], [2948.75, 3612.05], [2949.65, 3610.83], [2950.9, 3609.97], [2952.38, 3609.58], [2953.86, 3609.67], [2955.24, 3610.23], [2956.37, 3611.2], [2957.12, 3612.49], [2957.43, 3613.94], [2957.24, 3615.41], [2956.6, 3616.75], [2955.53, 3617.82], [2954.16, 3618.49], [2952.65, 3618.68], [2951.16, 3618.37], [2949.85, 3617.59], [2948.87, 3616.43], [2948.33, 3615.01]]
+    }
+   ],
+   "size": "own"
+  },
+  {
+   "id": "w255562723",
+   "name": "國家發展委員會",
+   "slug": "ndc",
+   "kind": "office",
+   "status": "ready",
+   "outline": {"osm": ["w255562723"], "src": "OSM 2026-12-29"},
+   "ring": [[2839.76, 4028.17], [2842.07, 4050.43], [2845.43, 4050.09], [2845.8, 4053.71], [2818.39, 4056.52], [2818.09, 4053.72], [2794.49, 4056.14], [2792.1, 4033.06]],
+   "claims": {"by": "outline"},
+   "eave": {"v": 20.6, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.0},
+   "top": {"v": 23.8, "how": "estimate", "src": "主體高加屋頂機房 3.2 m", "pm": 1.5},
+   "pieces": [
+    {
+     "ring": [[2839.76, 4028.17], [2842.07, 4050.43], [2845.43, 4050.09], [2845.8, 4053.71], [2818.39, 4056.52], [2818.09, 4053.72], [2794.49, 4056.14], [2792.1, 4033.06]],
+     "h": {"v": 20.6, "how": "photo", "src": "照片 ndc_0、ndc_1、ndc_2、ndc_3：高寬比 172:412，寬 47.9 m（OSM）"},
+     "front": {"v": [0, 1, 2, 4, 6, 7], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    }
+   ],
+   "facades": {
+    "main": {
+     "v": {"floor": 3.1, "bay": 1.98, "pier": 0.62, "pv": 0.42, "sill": 1.15, "head": 0.35, "ground": 3.9, "par": 1.6, "lead": 0.6, "mull": 0, "gbay": 4.0, "gpier": 1.9, "gsill": 1.0},
+     "how": "photo",
+     "src": "照片 ndc_0、ndc_1、ndc_2、ndc_3"
+    }
+   },
+   "colours": {"v": {"wall": "#bdb8ac", "glass": "#4a5053", "base": "#a9a498", "roof": "#a5a19a", "plant": "#c3bca8"}, "how": "photo", "src": "照片 ndc_0、ndc_1、ndc_2、ndc_3"},
+   "plant": {"v": 3.2, "how": "estimate", "src": "屋頂機房高，一般做法"},
+   "feats": [
+    {"v": {"kind": "canopy", "edge": 7, "w": 8.0, "h": 3.6, "z": 0.9, "depth": 3.4, "thick": 0.75, "steps": 5, "slab": "#b7b2a6", "v": 0.45}, "how": "photo", "src": "照片 ndc_0、ndc_1、ndc_2、ndc_3"},
+    {"v": {"kind": "name", "edge": 7, "text": "國家發展委員會", "z": 3.55, "h": 0.6, "v": 0.62, "plate": "#3a3427", "pw": 5.4, "ph": 0.85, "gap": 0.15}, "how": "photo", "src": "照片 ndc_0、ndc_1、ndc_2、ndc_3"}
+   ],
+   "text": [{"v": "國家發展委員會", "how": "photo", "src": "照片 ndc_0、ndc_1、ndc_2、ndc_3"}],
+   "on_outline": {"v": 0.85, "how": "measured", "src": "OSM 外框"},
+   "photos_seen": [
+    "ndc_0.jpg|Wikimedia Commons Taipei Taiwan National-Development-Council-01.jpg|CEphoto, Uwe Aranas|CC BY-SA 3.0|2014-05-18",
+    "ndc_1.jpg|Wikimedia Commons Taipei Taiwan National-Development-Council-02.jpg|CEphoto, Uwe Aranas|CC BY-SA 3.0|2015-12-22",
+    "ndc_2.jpg|Wikimedia Commons Taipei Taiwan National-Development-Council-03.jpg|CEphoto, Uwe Aranas|CC BY-SA 4.0|2015-12-22",
+    "ndc_3.jpg|Wikimedia Commons National Development Council office building 20140726.jpg|Chongkian|CC BY-SA 4.0|2014-07-26"
+   ],
+   "poses": [{"id": "front", "X": 2812, "Y": 3990, "heading": 10, "pitch": 10, "fov": 75, "eye": 1.5}]
+  },
+  {
+   "id": "w331944379",
+   "name": "大陸大樓（交通部觀光署等）",
+   "slug": "continental_bldg",
+   "kind": "office",
+   "status": "ready",
+   "outline": {"osm": ["w331944379"], "src": "OSM 2026-12-29"},
+   "ring": [[7063.74, 4039.22], [7063.68, 4035.01], [7069.94, 4034.93], [7069.98, 4039.17], [7103.8, 4038.78], [7103.76, 4034.84], [7113.03, 4034.73], [7113.08, 4038.71], [7144.52, 4038.35], [7144.49, 4035.83], [7149.21, 4035.77], [7149.23, 4038.13], [7155.51, 4038.05], [7155.72, 4055.4], [7026.73, 4056.91], [7026.54, 4039.63]],
+   "claims": {"by": "outline"},
+   "eave": {"v": 34.6, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.0},
+   "top": {"v": 34.6, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.5},
+   "pieces": [
+    {
+     "ring": [[7063.74, 4039.22], [7063.68, 4035.01], [7069.94, 4034.93], [7069.98, 4039.17], [7103.8, 4038.78], [7103.76, 4034.84], [7113.03, 4034.73], [7113.08, 4038.71], [7144.52, 4038.35], [7144.49, 4035.83], [7149.21, 4035.77], [7149.23, 4038.13], [7155.51, 4038.05], [7155.72, 4055.4], [7026.73, 4056.91], [7026.54, 4039.63]],
+     "h": {"v": 34.6, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）；OSM 11 層"},
+     "edges": {"14": "end"},
+     "front": {"v": [6, 10, 12, 13], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    }
+   ],
+   "facades": {
+    "main": {
+     "v": {"floor": 2.95, "bay": 4.3, "pier": 1.05, "pv": 0.0, "sill": 0.95, "head": 0.45, "deep": 0.55, "ground": 4.4, "par": 0.7, "lead": 0.8, "mull": 3, "gbay": 8.6},
+     "how": "photo",
+     "src": "照片 tourism_0"
+    },
+    "end": {"v": {"floor": 2.95, "bay": 4.3, "pier": 1.05, "sill": 0.95, "head": 0.45, "deep": 0.5, "ground": 4.4, "par": 0.7, "lead": 4.0, "mull": 3}, "how": "photo", "src": "照片 tourism_0"}
+   },
+   "colours": {"v": {"wall": "#93827c", "glass": "#4a4f57", "base": "#4f4c4a", "bar": "#c4c2c0", "roof": "#8d8983"}, "how": "photo", "src": "照片 tourism_0"},
+   "on_outline": {"v": 0.85, "how": "measured", "src": "OSM 外框"},
+   "photos_seen": ["tourism_0.jpg|Wikimedia Commons Continental Building 20130925.jpg|Solomon203|CC BY-SA 3.0|2013-09-25"],
+   "poses": [{"id": "nw", "X": 7005, "Y": 4085, "heading": 118, "pitch": 12, "fov": 75, "eye": 1.5}]
+  },
+  {
+   "id": "w171301282",
+   "name": "交通部（交通通訊傳播大樓）",
+   "slug": "motc",
+   "kind": "office",
+   "status": "ready",
+   "outline": {"osm": ["w171301282"], "src": "OSM 2026-12-29"},
+   "ring": [[3938.91, 3592.48], [3942.7, 3607.74], [3943.65, 3611.56], [3944.57, 3615.26], [3945.56, 3619.26], [3947.1, 3625.45], [3935.69, 3628.4], [3936.24, 3630.49], [3942.26, 3628.94], [3942.63, 3629.54], [3949.69, 3627.64], [3950.32, 3629.8], [3953.51, 3628.83], [3956.94, 3641.33], [3953.94, 3642.19], [3954.46, 3644.02], [3946.76, 3645.87], [3946.73, 3646.49], [3940.65, 3648.06], [3941.25, 3650.49], [3953.3, 3647.42], [3961.89, 3680.75], [3961.0, 3680.97], [3950.74, 3683.58], [3951.94, 3688.22], [3952.28, 3689.55], [3944.35, 3691.57], [3932.81, 3694.51], [3924.23, 3696.69], [3923.9, 3695.36], [3922.74, 3690.91], [3914.26, 3693.07], [3911.38, 3693.8], [3899.98, 3649.56], [3898.47, 3643.76], [3889.62, 3609.41], [3888.56, 3605.31]],
+   "claims": {"by": "outline"},
+   "eave": {"v": 81.6, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.0},
+   "top": {"v": 113.0, "how": "measured", "src": "OSM height=113（含頂冠）", "pm": 1.5},
+   "pieces": [
+    {
+     "ring": [[3938.91, 3592.48], [3942.7, 3607.74], [3943.65, 3611.56], [3944.57, 3615.26], [3945.56, 3619.26], [3947.1, 3625.45], [3935.69, 3628.4], [3936.24, 3630.49], [3942.26, 3628.94], [3942.63, 3629.54], [3949.69, 3627.64], [3950.32, 3629.8], [3953.51, 3628.83], [3956.94, 3641.33], [3953.94, 3642.19], [3954.46, 3644.02], [3946.76, 3645.87], [3946.73, 3646.49], [3940.65, 3648.06], [3941.25, 3650.49], [3953.3, 3647.42], [3961.89, 3680.75], [3961.0, 3680.97], [3950.74, 3683.58], [3951.94, 3688.22], [3952.28, 3689.55], [3944.35, 3691.57], [3932.81, 3694.51], [3924.23, 3696.69], [3923.9, 3695.36], [3922.74, 3690.91], [3914.26, 3693.07], [3911.38, 3693.8], [3899.98, 3649.56], [3898.47, 3643.76], [3889.62, 3609.41], [3888.56, 3605.31]],
+     "h": {"v": 17.6, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）"},
+     "front": {"v": [0, 1, 2, 3, 4, 6, 8, 10, 12, 14, 16, 18, 20, 21, 22, 23, 24, 25, 26, 27, 30, 31], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    },
+    {
+     "ring": [[3944.54, 3623.71], [3935.09, 3626.14], [3936.24, 3630.49], [3942.26, 3628.94], [3945.36, 3635.12], [3946.78, 3641.89], [3946.73, 3646.49], [3940.65, 3648.06], [3941.91, 3653.09], [3932.2, 3655.56], [3932.32, 3656.03], [3906.03, 3662.33], [3893.28, 3613.03], [3938.71, 3601.25]],
+     "h": {"v": 31.5, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）；分塊照 OSM building:part"},
+     "facade": "tower",
+     "front": {"v": [1, 3, 4, 5, 7, 13], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    },
+    {
+     "ring": [[3944.54, 3623.71], [3899.08, 3635.41], [3893.28, 3613.03], [3938.71, 3601.25]],
+     "h": {"v": 84.4, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）；分塊照 OSM building:part"},
+     "facade": "tower",
+     "front": {"v": [3], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    },
+    {
+     "ring": [[3932.2, 3655.56], [3951.73, 3650.54], [3956.73, 3670.11], [3952.61, 3671.16], [3953.03, 3672.8], [3948.44, 3673.96], [3950.27, 3681.12], [3922.03, 3688.26], [3920.25, 3681.28], [3915.65, 3682.45], [3915.23, 3680.8], [3911.02, 3681.87], [3906.03, 3662.33], [3932.32, 3656.03]],
+     "h": {"v": 81.6, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）；分塊照 OSM building:part"},
+     "facade": "tower",
+     "front": {"v": [1, 2, 3, 4, 5, 6, 8, 10], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    },
+    {
+     "ring": [[3950.76, 3671.42], [3947.66, 3672.21], [3948.12, 3674.0], [3941.07, 3675.8], [3941.69, 3678.26], [3928.1, 3681.68], [3927.52, 3679.41], [3920.5, 3681.19], [3920.05, 3679.48], [3916.96, 3680.26], [3911.97, 3660.84], [3932.32, 3656.03], [3932.2, 3655.56], [3945.77, 3652.05]],
+     "h": {"v": 97.6, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）；分塊照 OSM building:part"},
+     "facade": "tower",
+     "front": {"v": [0, 1, 2, 3, 4, 6, 8, 13], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    },
+    {
+     "ring": [[3921.92, 3663.93], [3925.1, 3663.12], [3924.28, 3659.93], [3934.45, 3657.35], [3935.24, 3660.42], [3938.63, 3659.55], [3941.37, 3670.22], [3938.16, 3671.04], [3939.01, 3674.33], [3928.72, 3676.95], [3927.91, 3673.78], [3924.67, 3674.6]],
+     "h": {"v": 104.9, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）；分塊照 OSM building:part"},
+     "facade": "tower",
+     "front": {"v": [3, 5, 6, 7, 8, 10], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    }
+   ],
+   "facades": {
+    "main": {"v": {"floor": 4.6, "bay": 4.2, "pier": 2.2, "sill": 1.4, "head": 1.0, "ground": 7.0, "par": 1.4, "mull": 1, "gbay": 5.5, "gpier": 1.6, "cope": "#cfcabf"}, "how": "photo", "src": "照片 motc_0、motc_3"},
+    "tower": {"v": {"floor": 4.4, "bay": 3.3, "pier": 1.75, "sill": 1.3, "head": 1.25, "par": 1.8, "mull": 0, "lead": 1.0}, "how": "photo", "src": "照片 motc_0、motc_3"}
+   },
+   "colours": {"v": {"wall": "#c6c0b5", "glass": "#3f5355", "base": "#bdb7ab", "roof": "#9c978e"}, "how": "photo", "src": "照片 motc_0、motc_3"},
+   "feats": [
+    {
+     "v": {"kind": "box", "ring": [[3935.75, 3665.76], [3937.36, 3672.02], [3936.48, 3673.78], [3930.59, 3675.21], [3928.78, 3674.03], [3927.21, 3667.93]], "z0": 104.8, "z1": 113.0, "c": "#3f7a70"},
+     "how": "photo",
+     "src": "照片 motc_0、motc_3：頂冠為綠玻璃；高 OSM 113 m"
+    }
+   ],
+   "photos_seen": [
+    "motc_0.jpg|Wikimedia Commons Transportation and Communication Building 20221122.jpg|Yu tptw|CC BY-SA 4.0|2022-11-22",
+    "motc_3.jpg|Wikimedia Commons MOTC and NCC Office Building front view 20100608.jpg|Solomon203|CC BY-SA 3.0|2010-06-08"
+   ],
+   "poses": [{"id": "cross", "X": 3985, "Y": 3745, "heading": 222, "pitch": 22, "fov": 75, "eye": 1.5}, {"id": "south", "X": 3985, "Y": 3560, "heading": 320, "pitch": 22, "fov": 75, "eye": 1.5}],
+   "near_times": {"v": 1.8, "how": "estimate", "src": "高 105 m，看得遠"},
+   "size": "own"
+  },
+  {
+   "id": "w238572769",
+   "name": "公務人力發展學院（福華國際文教會館）",
+   "slug": "dgpa",
+   "kind": "office",
+   "status": "ready",
+   "outline": {"osm": ["w238572769"], "src": "OSM 2026-12-29"},
+   "ring": [[4836.66, 2002.67], [4865.24, 2002.29], [4917.26, 2001.68], [4923.29, 2007.18], [4934.94, 2123.33], [4832.76, 2133.52], [4824.43, 2048.46], [4819.8, 2002.14]],
+   "claims": {"by": "outline", "min_overlap": 0.6},
+   "eave": {"v": 54.8, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.0},
+   "top": {"v": 54.8, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.5},
+   "pieces": [
+    {
+     "ring": [[4885.49, 2061.29], [4888.26, 2053.56], [4896.21, 2052.78], [4918.17, 2058.5], [4916.8, 2077.33], [4894.0, 2079.48], [4886.53, 2077.53], [4885.2, 2072.21], [4884.86, 2066.73]],
+     "h": {"v": 23.1, "how": "measured", "src": "OSM 2026-12-29 w665638612 6 層；14 層＝54.8、6 層＝23.1 m（臺北市 3D 建物模型（data/taipei.json）），其餘按層數內插"},
+     "front": {"v": [0, 1, 2, 3, 6, 7, 8], "how": "measured", "src": "朝可行車道路且距離 110 m 內的牆（data/taipei_osm.json）"}
+    },
+    {
+     "ring": [[4867.7, 2074.81], [4869.79, 2073.07], [4873.15, 2072.12], [4876.56, 2072.78], [4878.06, 2073.69], [4880.22, 2076.39], [4880.92, 2079.76], [4880.02, 2083.1], [4879.0, 2084.51], [4876.13, 2086.47], [4872.9, 2086.95], [4869.71, 2085.97], [4868.24, 2084.87], [4866.34, 2081.77], [4866.12, 2078.13]],
+     "h": {"v": 11.5, "how": "estimate", "src": "OSM 2026-12-29 w665638616 3 層；14 層＝54.8、6 層＝23.1 m（臺北市 3D 建物模型（data/taipei.json）），其餘按層數內插"},
+     "front": {"v": [0, 1, 2, 3, 4, 5, 6, 7, 11, 12, 13, 14], "how": "measured", "src": "朝可行車道路且距離 110 m 內的牆（data/taipei_osm.json）"}
+    },
+    {
+     "ring": [[4860.69, 2068.36], [4861.49, 2076.43], [4865.89, 2076.0], [4865.61, 2076.77], [4842.66, 2079.03], [4841.79, 2070.22]],
+     "h": {"v": 19.0, "how": "estimate", "src": "OSM 2026-12-29 w665638617 5 層；14 層＝54.8、6 層＝23.1 m（臺北市 3D 建物模型（data/taipei.json）），其餘按層數內插"},
+     "front": {"v": [0, 1, 2, 4, 5], "how": "measured", "src": "朝可行車道路且距離 110 m 內的牆（data/taipei_osm.json）"}
+    },
+    {
+     "ring": [[4870.94, 2066.61], [4871.4, 2071.46], [4867.76, 2073.39], [4865.89, 2076.0], [4861.49, 2076.43], [4860.63, 2067.6]],
+     "h": {"v": 30.0, "how": "estimate", "src": "OSM 2026-12-29 w665638618 8 層；14 層＝54.8、6 層＝23.1 m（臺北市 3D 建物模型（data/taipei.json）），其餘按層數內插"},
+     "front": {"v": [0, 2, 4, 5], "how": "measured", "src": "朝可行車道路且距離 110 m 內的牆（data/taipei_osm.json）"}
+    },
+    {
+     "ring": [[4835.89, 2066.46], [4835.16, 2058.93], [4840.57, 2058.42], [4840.48, 2057.45], [4869.55, 2054.67], [4869.87, 2058.05], [4873.8, 2057.67], [4874.66, 2066.57], [4860.63, 2067.6], [4860.69, 2068.36], [4839.95, 2070.37], [4840.48, 2075.86], [4837.54, 2076.15], [4837.03, 2070.98], [4834.91, 2071.18], [4834.46, 2066.6]],
+     "h": {"v": 23.1, "how": "measured", "src": "OSM 2026-12-29 w665638619 6 層；14 層＝54.8、6 層＝23.1 m（臺北市 3D 建物模型（data/taipei.json）），其餘按層數內插"},
+     "front": {"v": [0, 1, 2, 3, 4, 5, 6, 8, 10, 12, 14, 15], "how": "measured", "src": "朝可行車道路且距離 110 m 內的牆（data/taipei_osm.json）"}
+    },
+    {
+     "ring": [[4836.13, 2105.42], [4838.51, 2102.15], [4840.88, 2100.8], [4845.23, 2100.01], [4854.37, 2100.61], [4862.82, 2104.13], [4842.56, 2102.6], [4841.53, 2116.18], [4839.12, 2115.06], [4837.16, 2113.18], [4835.93, 2110.76], [4835.57, 2108.08]],
+     "h": {"v": 15.0, "how": "estimate", "src": "OSM 2026-12-29 w665638621 4 層；14 層＝54.8、6 層＝23.1 m（臺北市 3D 建物模型（data/taipei.json）），其餘按層數內插"},
+     "front": {"v": [0, 1, 2, 3, 6, 7, 8, 9, 10, 11], "how": "measured", "src": "朝可行車道路且距離 110 m 內的牆（data/taipei_osm.json）"}
+    },
+    {
+     "ring": [[4841.97, 2110.33], [4845.55, 2110.6], [4846.04, 2104.28], [4842.45, 2104.01], [4842.56, 2102.6], [4874.49, 2105.01], [4874.24, 2108.34], [4880.34, 2107.77], [4880.16, 2105.82], [4884.16, 2105.43], [4884.01, 2103.88], [4922.48, 2100.23], [4922.61, 2101.53], [4919.15, 2101.86], [4919.76, 2108.24], [4923.26, 2107.9], [4923.42, 2109.62], [4919.96, 2109.95], [4921.02, 2117.63], [4888.33, 2120.73], [4888.2, 2119.47], [4878.81, 2120.36], [4878.72, 2119.54], [4873.34, 2120.05], [4873.19, 2122.03], [4844.31, 2119.85], [4844.4, 2118.51], [4845.0, 2118.56], [4845.48, 2112.24], [4841.84, 2111.96]],
+     "h": {"v": 54.8, "how": "measured", "src": "OSM 2026-12-29 w665638624 14 層；14 層＝54.8、6 層＝23.1 m（臺北市 3D 建物模型（data/taipei.json）），其餘按層數內插"},
+     "facade": "slab",
+     "front": {"v": [1, 2, 3, 4, 5, 7, 9, 10, 11, 13, 15, 17, 19, 21, 23, 25, 27, 28, 29], "how": "measured", "src": "朝可行車道路且距離 110 m 內的牆（data/taipei_osm.json）"}
+    },
+    {
+     "ring": [[4877.22, 2057.95], [4878.24, 2052.67], [4889.13, 2051.57], [4889.24, 2052.18], [4895.87, 2051.58], [4915.76, 2056.62], [4915.44, 2057.78], [4896.21, 2052.78], [4888.26, 2053.56], [4885.49, 2061.29], [4884.86, 2066.73], [4885.2, 2072.21], [4886.53, 2077.53], [4894.0, 2079.48], [4911.9, 2077.79], [4912.36, 2082.49], [4914.46, 2082.29], [4914.6, 2083.74], [4914.39, 2082.99], [4900.96, 2084.26], [4900.9, 2083.55], [4897.79, 2083.83], [4898.0, 2086.06], [4883.96, 2087.38], [4882.45, 2075.7], [4878.52, 2069.9], [4877.1, 2063.1]],
+     "h": {"v": 19.0, "how": "estimate", "src": "OSM 2026-12-29 w665638628 5 層；14 層＝54.8、6 層＝23.1 m（臺北市 3D 建物模型（data/taipei.json）），其餘按層數內插"},
+     "front": {"v": [0, 1, 2, 3, 4, 5, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 19, 21, 23, 24, 25, 26], "how": "measured", "src": "朝可行車道路且距離 110 m 內的牆（data/taipei_osm.json）"}
+    }
+   ],
+   "facades": {
+    "main": {"v": {"floor": 3.9, "bay": 4.2, "pier": 2.0, "sill": 1.2, "head": 0.9, "ground": 4.6, "par": 1.2, "mull": 1}, "how": "photo", "src": "照片 dgpa_3、dgpa_0"},
+    "slab": {
+     "v": {"floor": 3.75, "bay": 3.3, "pier": 1.6, "sill": 1.1, "head": 1.1, "ground": 5.0, "par": 1.4, "mull": 0, "lead": 0.8, "wall": "#cfcdc9", "base": "#6f6763"},
+     "how": "photo",
+     "src": "照片 dgpa_3、dgpa_0"
+    }
+   },
+   "colours": {"v": {"wall": "#726a66", "glass": "#41505a", "roof": "#8b8782"}, "how": "photo", "src": "照片 dgpa_3、dgpa_0"},
+   "on_outline": {"v": 0.0, "how": "measured", "src": "OSM w238572769 是整個基地，不是建物外框"},
+   "photos_seen": [
+    "dgpa_3.jpg|Wikimedia Commons ROC-DGPA Civil Service Development Institute Taipei 20170813b.jpg|Solomon203|CC BY-SA 4.0|2017-08-13",
+    "dgpa_0.jpg|Wikimedia Commons Howard Civil Service International House 20181013.jpg|Solomon203|CC BY-SA 4.0|2018-10-13"
+   ],
+   "poses": [{"id": "south", "X": 4890, "Y": 1972, "heading": 350, "pitch": 14, "fov": 75, "eye": 1.5}, {"id": "east", "X": 4965, "Y": 2030, "heading": 300, "pitch": 16, "fov": 75, "eye": 1.5}],
+   "size": "own"
+  },
+  {
+   "id": "w333818073",
+   "name": "國軍退除役官兵輔導委員會",
+   "slug": "vac",
+   "kind": "office",
+   "status": "ready",
+   "outline": {"osm": ["w333818073"], "src": "OSM 2026-12-29"},
+   "ring": [[8626.62, 3991.72], [8679.19, 3991.45], [8678.87, 4016.16], [8625.9, 4017.27]],
+   "claims": {"by": "outline"},
+   "eave": {"v": 61.7, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.0},
+   "top": {"v": 61.7, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.5},
+   "pieces": [
+    {
+     "ring": [[8626.62, 3991.72], [8679.19, 3991.45], [8678.87, 4016.16], [8625.9, 4017.27]],
+     "h": {"v": 61.7, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）"},
+     "front": {"v": [1, 2], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    }
+   ],
+   "facades": {
+    "main": {"v": {"floor": 3.55, "bay": 2.95, "pier": 0.55, "sill": 1.05, "head": 0.75, "ground": 7.2, "par": 1.4, "mull": 1, "gbay": 3.0, "gpier": 0.25, "gsill": 0.3}, "how": "photo", "src": "照片 vac_2、vac_3"}
+   },
+   "colours": {"v": {"wall": "#d3d1cc", "glass": "#3f5f74", "base": "#6f7a80", "roof": "#98958f"}, "how": "photo", "src": "照片 vac_2、vac_3"},
+   "feats": [
+    {
+     "v": {"kind": "canopy", "edge": 2, "w": 19.0, "h": 6.6, "z": 0.3, "depth": 7.0, "thick": 1.0, "posts": 0, "steps": 2, "slab": "#c08f58", "v": 0.1},
+     "how": "photo",
+     "src": "照片 vac_2、vac_3：兩層高大門廳與黃褐色大雨庇，寬度圖讀"
+    },
+    {
+     "v": {"kind": "name", "edge": 2, "text": "國軍退除役官兵輔導委員會", "z": 3.3, "h": 0.55, "v": 0.35, "plate": "#2f3234", "pw": 9.4, "ph": 0.8, "gap": 0.12, "c": "#d9d6cc"},
+     "how": "photo",
+     "src": "照片 vac_2、vac_3"
+    }
+   ],
+   "text": [{"v": "國軍退除役官兵輔導委員會", "how": "photo", "src": "照片 vac_2、vac_3"}],
+   "photos_seen": ["vac_2.jpg|Wikimedia Commons ROC-VAC HQ maingate 20130118.jpg|Solomon203|CC BY-SA 3.0|2013-01-18", "vac_3.jpg|Wikimedia Commons ROC-VAC HQ maingate 20131120.jpg|Solomon203|CC BY-SA 3.0|2013-11-20"],
+   "poses": [{"id": "front", "X": 8650, "Y": 4048, "heading": 178, "pitch": 20, "fov": 80, "eye": 1.5}]
+  },
+  {
+   "id": "r3338903",
+   "name": "司法新廈（法務部、臺北地方法院一帶）",
+   "slug": "sifa_new",
+   "kind": "office",
+   "status": "ready",
+   "outline": {"osm": ["r3338903"], "src": "OSM 2026-12-29"},
+   "ring": [[2649.79, 3509.18], [2677.3, 3506.32], [2683.96, 3574.36], [2657.17, 3576.96], [2578.39, 3584.19], [2571.45, 3515.57]],
+   "claims": {"by": "outline"},
+   "eave": {"v": 20.2, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.0},
+   "top": {"v": 24.2, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.5},
+   "pieces": [
+    {
+     "ring": [[2649.79, 3509.18], [2677.3, 3506.32], [2683.96, 3574.36], [2657.17, 3576.96], [2578.39, 3584.19], [2571.45, 3515.57]],
+     "h": {"v": 20.2, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.0},
+     "front": {"v": [1, 4], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    },
+    {
+     "ring": [[2571.76, 3518.67], [2571.45, 3515.57], [2603.14, 3512.98], [2603.33, 3514.77]],
+     "h": {"v": 24.2, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.0},
+     "front": {"v": [0], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    },
+    {
+     "ring": [[2683.96, 3574.36], [2677.04, 3575.03], [2671.59, 3506.91], [2677.3, 3506.32]],
+     "h": {"v": 24.2, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.0},
+     "front": {"v": [3], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    }
+   ],
+   "facades": {
+    "main": {
+     "v": {"floor": 3.6, "bay": 2.9, "pier": 0.95, "pv": 0.1, "sill": 0.35, "head": 0.5, "ground": 4.6, "par": 2.1, "deep": 0.45, "mull": 1, "lead": 1.6, "gbay": 5.8, "gpier": 1.2},
+     "how": "photo",
+     "src": "照片 moj（重慶南路側一張）；gov/facts.json"
+    }
+   },
+   "colours": {"v": {"wall": "#9c5d38", "glass": "#3f4a4e", "roof": "#8f8a82", "bar": "#c0bdb4"}, "how": "photo", "src": "照片 moj（重慶南路側一張）；gov/facts.json"},
+   "photos_seen": ["moj.jpg|Wikimedia Commons 中華民國法務部.JPG|勤岸|CC BY-SA 3.0"],
+   "poses": [{"id": "east", "X": 2728, "Y": 3540, "heading": 275, "pitch": 8, "fov": 75, "eye": 1.5}]
+  },
+  {
+   "id": "w193799370",
+   "name": "司法第二辦公大廈（高等法院民事庭）",
+   "slug": "judicial2",
+   "kind": "office",
+   "status": "ready",
+   "outline": {"osm": ["w193799370"], "src": "OSM 2026-12-29"},
+   "ring": [[2389.03, 3824.95], [2388.65, 3820.47], [2398.68, 3819.62], [2399.06, 3824.09], [2430.91, 3821.42], [2430.55, 3817.26], [2439.82, 3816.49], [2440.16, 3820.54], [2466.55, 3818.33], [2469.36, 3851.43], [2369.59, 3859.8], [2366.79, 3826.82]],
+   "claims": {"by": "outline"},
+   "eave": {"v": 24.5, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.0},
+   "top": {"v": 29.8, "how": "measured", "src": "gov/facts.json：DSM 5 點 23.4–30.2 m → 主體 24–25、屋頂機房 30 m", "pm": 1.0},
+   "pieces": [
+    {
+     "ring": [[2389.03, 3824.95], [2388.65, 3820.47], [2398.68, 3819.62], [2399.06, 3824.09], [2430.91, 3821.42], [2430.55, 3817.26], [2439.82, 3816.49], [2440.16, 3820.54], [2466.55, 3818.33], [2469.36, 3851.43], [2369.59, 3859.8], [2366.79, 3826.82]],
+     "h": {"v": 24.5, "how": "measured", "src": "gov/facts.json：DSM 5 點 23.4–30.2 m → 主體 24–25、屋頂機房 30 m"},
+     "edges": {},
+     "front": {"v": [0, 1, 3, 5, 6, 7, 8, 10, 11], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    }
+   ],
+   "facades": {
+    "main": {
+     "v": {
+      "bay": 4.1,
+      "floor": 3.7,
+      "deep": 0.3,
+      "ground": 4.4,
+      "rows": [[0.4, 4.4, 1.9, 0.8, 0.6, 0, false], [4.4, 8.4, 1.7, 0.5, 1.7, 0, true], [8.4, 12.1, 1.7, 0.9, 0.7, 0.18, false], [12.1, 15.8, 1.7, 0.9, 0.7, 0.18, false], [15.8, 19.5, 1.7, 0.9, 0.7, 0.18, false], [19.9, 22.9, 1.6, 0.8, 0.5, 0, false]]
+     },
+     "how": "photo",
+     "src": "照片 hc_civ2、hc_civ；gov/facts.json"
+    }
+   },
+   "colours": {"v": {"wall": "#cdb38c", "glass": "#40464a", "roof": "#a89d8c", "bar": "#cfc6b4"}, "how": "photo", "src": "照片 hc_civ2、hc_civ；gov/facts.json"},
+   "feats": [
+    {
+     "v": {
+      "kind": "rims",
+      "ring": [[2389.03, 3824.95], [2388.65, 3820.47], [2398.68, 3819.62], [2399.06, 3824.09], [2430.91, 3821.42], [2430.55, 3817.26], [2439.82, 3816.49], [2440.16, 3820.54], [2466.55, 3818.33], [2469.36, 3851.43], [2369.59, 3859.8], [2366.79, 3826.82]],
+      "bands": [[8.2, 8.7, 0.45, "#cdb38c", true], [19.5, 19.95, 0.5, "#cdb38c", true], [23.1, 23.6, 0.35, "#cdb38c", false], [23.6, 24.5, 1.3, "#b89f7c", true]]
+     },
+     "how": "photo",
+     "src": "照片 hc_civ2、hc_civ；gov/facts.json"
+    },
+    {
+     "v": {"kind": "cap", "ring": [[2392.5, 3829.5], [2461.5, 3823.5], [2463.2, 3845.2], [2394.6, 3852.6]], "z": 24.4, "h": 5.4, "inset": 3.2, "c": "#8d8178"},
+     "how": "photo",
+     "src": "照片 hc_civ2、hc_civ；gov/facts.json；高 gov/facts.json：DSM 5 點 23.4–30.2 m → 主體 24–25、屋頂機房 30 m"
+    },
+    {
+     "v": {
+      "kind": "temple",
+      "c": "#cdb38c",
+      "n": 6,
+      "z0": 8.4,
+      "z1": 19.2,
+      "zb": 24.5,
+      "r": 0.62,
+      "out": 1.7,
+      "h": 3.6,
+      "back": 9.0,
+      "roof": "#c2a988",
+      "porch": {"w": 8.4, "depth": 4.6, "h": 5.4, "t": 1.5},
+      "edge": 1
+     },
+     "how": "photo",
+     "src": "照片 hc_civ2、hc_civ；gov/facts.json"
+    },
+    {
+     "v": {
+      "kind": "temple",
+      "c": "#cdb38c",
+      "n": 6,
+      "z0": 8.4,
+      "z1": 19.2,
+      "zb": 24.5,
+      "r": 0.62,
+      "out": 1.7,
+      "h": 3.6,
+      "back": 9.0,
+      "roof": "#c2a988",
+      "porch": {"w": 8.4, "depth": 4.6, "h": 5.4, "t": 1.5},
+      "edge": 5
+     },
+     "how": "photo",
+     "src": "照片 hc_civ2、hc_civ；gov/facts.json"
+    }
+   ],
+   "on_outline": {"v": 0.8, "how": "measured", "src": "OSM 外框"},
+   "photos_seen": [
+    "hc_civ2.jpg|Wikimedia Commons Judicial second Building 20230621.jpg|Yu tptw|CC BY-SA 4.0",
+    "hc_civ.jpg|Wikimedia Commons Judicial Second Building and Guiyang Street sidewalk 20180906.jpg|Heeheemalu|CC BY-SA 4.0"
+   ],
+   "poses": [{"id": "sw", "X": 2350, "Y": 3795, "heading": 52, "pitch": 9, "fov": 68, "eye": 1.5}, {"id": "west", "X": 2380, "Y": 3807, "heading": 50, "pitch": 14, "fov": 75, "eye": 1.5}],
+   "size": "own",
+   "near_times": {"v": 1.4, "how": "estimate", "src": "長 100 m"}
+  },
+  {
+   "id": "w296975238",
+   "name": "財政部臺北國稅局",
+   "slug": "ntbt",
+   "kind": "office",
+   "status": "ready",
+   "outline": {"osm": ["w296975238"], "src": "OSM 2026-12-29"},
+   "ring": [[2326.11, 4779.48], [2325.32, 4776.45], [2360.56, 4767.29], [2369.65, 4764.92], [2373.33, 4763.96], [2374.3, 4763.71], [2374.54, 4764.62], [2378.28, 4763.65], [2384.91, 4788.85], [2381.17, 4789.82], [2381.37, 4790.57], [2380.65, 4790.76], [2381.69, 4794.73], [2333.34, 4807.3], [2332.3, 4803.34], [2331.56, 4800.54], [2326.55, 4801.84], [2321.02, 4780.8]],
+   "claims": {"by": "outline"},
+   "eave": {"v": 61.6, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.0},
+   "top": {"v": 65.3, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.0},
+   "pieces": [
+    {
+     "ring": [[2326.11, 4779.48], [2325.32, 4776.45], [2360.56, 4767.29], [2369.65, 4764.92], [2373.33, 4763.96], [2374.3, 4763.71], [2374.54, 4764.62], [2378.28, 4763.65], [2384.91, 4788.85], [2381.17, 4789.82], [2381.37, 4790.57], [2380.65, 4790.76], [2381.69, 4794.73], [2333.34, 4807.3], [2332.3, 4803.34], [2331.56, 4800.54], [2326.55, 4801.84], [2321.02, 4780.8]],
+     "h": {"v": 17.1, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.0},
+     "front": {"v": [5, 7, 8, 9, 10, 11, 12, 15], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    },
+    {
+     "ring": [[2321.02, 4780.8], [2326.11, 4779.48], [2325.32, 4776.45], [2374.11, 4763.76], [2380.52, 4790.5], [2332.11, 4802.61], [2331.56, 4800.54], [2326.55, 4801.84]],
+     "h": {"v": 20.8, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.0},
+     "front": {"v": [3, 4, 6], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    },
+    {
+     "ring": [[2321.02, 4780.8], [2326.11, 4779.48], [2325.32, 4776.45], [2369.38, 4764.99], [2371.6, 4773.87], [2375.88, 4771.73], [2380.52, 4790.5], [2332.11, 4802.61], [2331.56, 4800.54], [2326.55, 4801.84]],
+     "h": {"v": 61.6, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.0},
+     "facade": "tower",
+     "front": {"v": [3, 5, 6, 8], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    },
+    {
+     "ring": [[2361.62, 4767.01], [2369.38, 4764.99], [2371.5, 4773.48], [2366.47, 4774.31], [2365.46, 4769.22], [2362.42, 4770.23]],
+     "h": {"v": 65.3, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.0},
+     "facade": "tower",
+     "front": {"v": [1, 2, 4], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    },
+    {
+     "ring": [[2326.55, 4801.84], [2321.02, 4780.8], [2325.67, 4779.59], [2328.67, 4787.84], [2330.45, 4786.94], [2331.26, 4800.62]],
+     "h": {"v": 65.3, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.0},
+     "facade": "tower",
+     "front": {"v": [5], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    }
+   ],
+   "facades": {
+    "main": {
+     "v": {"floor": 3.7, "bay": 4.2, "pier": 1.5, "sill": 1.3, "head": 0.9, "ground": 9.0, "par": 1.2, "mull": 1, "gbay": 4.2, "gpier": 1.5, "gsill": 0.4},
+     "how": "photo",
+     "src": "照片 ntbt；gov/facts.json"
+    },
+    "tower": {"v": {"floor": 3.35, "bay": 4.2, "pier": 1.25, "sill": 1.45, "head": 0.65, "par": 3.4, "lead": 2.4, "mull": 1, "wall": "#b89c7b"}, "how": "photo", "src": "照片 ntbt；gov/facts.json"}
+   },
+   "colours": {"v": {"wall": "#a59d92", "glass": "#3f7577", "base": "#a59d92", "roof": "#918d86"}, "how": "photo", "src": "照片 ntbt；gov/facts.json"},
+   "feats": [{"v": {"kind": "turn", "at": [2380.0, 4790.0], "c": "#3f7f86", "profile": [[2.7, 9.0], [2.7, 62.6], [0.0, 62.6]]}, "how": "photo", "src": "照片 ntbt；gov/facts.json：東北角一支藍綠玻璃圓柱"}],
+   "on_outline": {"v": 0.8, "how": "measured", "src": "OSM 外框"},
+   "photos_seen": ["ntbt.jpg|Wikimedia Commons Zhongxiao West Road zebra crossing and NTBT Building 20240314.jpg|DONGIE 829 EFUOA|CC0"],
+   "poses": [{"id": "ne", "X": 2425, "Y": 4840, "heading": 222, "pitch": 20, "fov": 75, "eye": 1.5}],
+   "near_times": {"v": 1.4, "how": "estimate", "src": "高 65 m"}
+  },
+  {
+   "id": "w256186578",
+   "name": "警察廣播電臺",
+   "slug": "police_radio",
+   "kind": "office",
+   "status": "ready",
+   "outline": {"osm": ["w256186578"], "src": "OSM 2026-12-29"},
+   "ring": [[2227.19, 3446.18], [2237.25, 3475.95], [2216.52, 3482.89], [2206.45, 3453.12]],
+   "claims": {"by": "outline"},
+   "eave": {"v": 30.5, "how": "photo", "src": "照片 prs", "pm": 1.5},
+   "top": {"v": 41.0, "how": "photo", "src": "照片 prs：塔尖，圖讀", "pm": 2.5},
+   "pieces": [
+    {
+     "ring": [[2227.19, 3446.18], [2237.25, 3475.95], [2216.52, 3482.89], [2206.45, 3453.12]],
+     "h": {"v": 30.5, "how": "photo", "src": "照片 prs：8 層；3D 模型 36.6 m 是屋頂圓塔的高度"},
+     "edges": {},
+     "front": {"v": [0, 3], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    }
+   ],
+   "facades": {"main": {"v": {"floor": 3.7, "bay": 2.9, "pier": 1.35, "sill": 1.25, "head": 1.0, "ground": 4.6, "par": 1.0, "mull": 1, "lead": 1.6}, "how": "photo", "src": "照片 prs"}},
+   "colours": {"v": {"wall": "#b0b1b8", "glass": "#4d5a64", "roof": "#9a9b9e"}, "how": "photo", "src": "照片 prs"},
+   "feats": [
+    {
+     "v": {"kind": "turn", "at": [2224.5, 3454.5], "c": "#a9abb2", "profile": [[7.0, 30.4], [7.0, 32.2], [5.6, 32.6], [5.6, 34.0], [4.2, 34.4], [4.2, 35.6], [1.6, 36.8], [1.5, 38.6], [0.0, 41.0]]},
+     "how": "photo",
+     "src": "照片 prs：轉角屋頂層層縮小的圓塔"
+    }
+   ],
+   "on_outline": {"v": 0.85, "how": "measured", "src": "OSM 外框"},
+   "photos_seen": ["prs.jpg|Wikimedia Commons Police Radio Station headquarters right 20120601.jpg|Tzuhsun Hsu|CC BY-SA 2.0"],
+   "poses": [{"id": "corner", "X": 2262, "Y": 3425, "heading": 305, "pitch": 18, "fov": 72, "eye": 1.5}]
+  },
+  {
+   "id": "w182629616",
+   "name": "臺北市政府青年局（青少年發展處）",
+   "slug": "youth_office",
+   "kind": "office",
+   "status": "ready",
+   "outline": {"osm": ["w182629616"], "src": "OSM 2026-12-29"},
+   "ring": [[3695.25, 3794.77], [3694.57, 3790.4], [3703.14, 3789.14], [3717.31, 3787.42], [3719.78, 3802.74], [3716.72, 3803.14], [3719.51, 3824.39], [3693.75, 3828.36], [3688.68, 3795.77]],
+   "claims": {"by": "outline", "not": ["tp:10371"]},
+   "eave": {"v": 33.7, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.0},
+   "top": {"v": 33.7, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.5},
+   "pieces": [
+    {
+     "ring": [[3695.25, 3794.77], [3694.57, 3790.4], [3703.14, 3789.14], [3717.31, 3787.42], [3719.78, 3802.74], [3716.72, 3803.14], [3719.51, 3824.39], [3693.75, 3828.36], [3688.68, 3795.77]],
+     "h": {"v": 20.4, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.0},
+     "facade": "red",
+     "edges": {},
+     "front": {"v": [0, 1, 2, 6, 7, 8], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    },
+    {
+     "ring": [[3694.57, 3790.4], [3717.31, 3787.42], [3719.78, 3802.74], [3716.72, 3803.14], [3719.51, 3824.39], [3693.75, 3828.36], [3691.03, 3810.86], [3714.6, 3806.5], [3714.6, 3792.3], [3695.32, 3795.2]],
+     "h": {"v": 33.7, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.0},
+     "edges": {"0": "lime", "1": "main", "2": "main", "3": "main", "4": "main", "5": "blue", "6": "lime", "7": "blue", "8": "main", "9": "blue"},
+     "front": {"v": [0, 4, 5, 6, 9], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    }
+   ],
+   "facades": {
+    "main": {"v": {"floor": 3.7, "bay": 4.2, "pier": 1.4, "ground": 4.2}, "how": "photo", "src": "照片 youth"},
+    "blue": {
+     "v": {"floor": 4.1, "bay": 4.4, "pier": 0.9, "sill": 0.9, "head": 0.5, "ground": 5.0, "par": 2.4, "wall": "#a3bfd8", "glass": "#7f9aa6", "bar": "#c3cf7a", "mull": 3, "lead": 1.6},
+     "how": "photo",
+     "src": "照片 youth"
+    },
+    "lime": {"v": {"floor": 4.1, "bay": 40, "ribbon": true, "sill": 0.5, "head": 0.5, "ground": 5.0, "par": 2.4, "wall": "#c5d07c", "glass": "#94a35c", "lead": 1.4, "mull": 0}, "how": "photo", "src": "照片 youth"},
+    "red": {
+     "v": {"floor": 15, "bay": 0.8, "pier": 0.45, "pv": 0.12, "sill": 0.6, "head": 0.5, "ground": 4.6, "par": 0.9, "wall": "#6f343a", "glass": "#4f2428", "base": "#77787c", "mull": 0, "lead": 0.3, "gbay": 4.0},
+     "how": "photo",
+     "src": "照片 youth"
+    }
+   },
+   "colours": {"v": {"wall": "#d9dadb", "glass": "#4a565c", "roof": "#a3a3a0"}, "how": "photo", "src": "照片 youth"},
+   "on_outline": {"v": 0.8, "how": "measured", "src": "OSM 外框"},
+   "photos_seen": ["youth.jpg|Wikimedia Commons Taipei City Youth Development Office 20180310.jpg|MiNe|CC BY 2.0"],
+   "poses": [{"id": "sw", "X": 3672, "Y": 3752, "heading": 35, "pitch": 16, "fov": 75, "eye": 1.5}]
+  },
+  {
+   "id": "w232321631",
+   "name": "大安區行政中心",
+   "slug": "daan_admin",
+   "kind": "office",
+   "status": "ready",
+   "outline": {"osm": ["w232321631"], "src": "OSM 2026-12-29"},
+   "ring": [[4918.76, 2405.7], [4921.78, 2405.72], [4921.79, 2402.52], [4942.46, 2402.62], [4942.25, 2444.39], [4921.42, 2444.27], [4921.59, 2411.08], [4918.73, 2411.05]],
+   "claims": {"by": "outline"},
+   "eave": {"v": 44.0, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.0},
+   "top": {"v": 44.0, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.5},
+   "pieces": [
+    {
+     "ring": [[4918.76, 2405.7], [4921.78, 2405.72], [4921.79, 2402.52], [4942.46, 2402.62], [4942.25, 2444.39], [4921.42, 2444.27], [4921.59, 2411.08], [4918.73, 2411.05]],
+     "h": {"v": 44.0, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）；13 層"},
+     "front": {"v": [0, 2, 3], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    }
+   ],
+   "facades": {"main": {"v": {"floor": 3.15, "bay": 2.75, "pier": 1.55, "sill": 0.95, "head": 0.6, "ground": 5.2, "par": 1.4, "mull": 0, "lead": 1.2}, "how": "photo", "src": "照片 daan（上半部）；gov/facts.json"}},
+   "colours": {"v": {"wall": "#c9bfbe", "glass": "#2c3a55", "roof": "#96928d"}, "how": "photo", "src": "照片 daan（上半部）；gov/facts.json"},
+   "photos_seen": ["daan.jpg|Wikimedia Commons Daan District Administration Center and Goodman Senmeiguan 20131121.jpg|lienyuan lee|CC BY 3.0"],
+   "poses": [{"id": "south", "X": 4960, "Y": 2365, "heading": 325, "pitch": 18, "fov": 75, "eye": 1.5}]
+  },
+  {
+   "id": "w255061702",
+   "name": "中央聯合辦公大樓北棟",
+   "slug": "joint_north",
+   "kind": "office",
+   "status": "ready",
+   "outline": {"osm": ["w255061702"], "src": "OSM 2026-12-29"},
+   "ring": [[3456.67, 4170.3], [3469.85, 4166.92], [3469.32, 4164.84], [3468.85, 4163.04], [3469.38, 4162.14], [3473.93, 4160.98], [3475.52, 4160.57], [3477.09, 4160.16], [3481.79, 4158.96], [3482.69, 4159.48], [3483.15, 4161.3], [3483.69, 4163.37], [3497.01, 4159.96], [3498.46, 4160.8], [3499.75, 4165.77], [3506.74, 4192.73], [3508.09, 4197.95], [3507.24, 4199.39], [3493.91, 4202.8], [3494.23, 4204.01], [3494.95, 4206.8], [3494.43, 4207.7], [3482.0, 4210.87], [3481.12, 4210.35], [3480.39, 4207.57], [3480.07, 4206.35], [3466.89, 4209.73], [3465.45, 4208.88], [3455.82, 4171.74]],
+   "claims": {"by": "outline"},
+   "eave": {"v": 70.8, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.0},
+   "top": {"v": 77.2, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.5},
+   "pieces": [
+    {
+     "ring": [[3456.67, 4170.3], [3469.85, 4166.92], [3469.32, 4164.84], [3468.85, 4163.04], [3469.38, 4162.14], [3473.93, 4160.98], [3475.52, 4160.57], [3477.09, 4160.16], [3481.79, 4158.96], [3482.69, 4159.48], [3483.15, 4161.3], [3483.69, 4163.37], [3497.01, 4159.96], [3498.46, 4160.8], [3499.75, 4165.77], [3506.74, 4192.73], [3508.09, 4197.95], [3507.24, 4199.39], [3493.91, 4202.8], [3494.23, 4204.01], [3494.95, 4206.8], [3494.43, 4207.7], [3482.0, 4210.87], [3481.12, 4210.35], [3480.39, 4207.57], [3480.07, 4206.35], [3466.89, 4209.73], [3465.45, 4208.88], [3455.82, 4171.74]],
+     "h": {"v": 70.8, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.0},
+     "front": {"v": [16, 17, 20, 21, 22, 25, 26], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    },
+    {
+     "ring": [[3469.99, 4167.45], [3468.85, 4163.04], [3469.38, 4162.14], [3481.79, 4158.96], [3482.69, 4159.48], [3483.51, 4162.7]],
+     "h": {"v": 77.2, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.0},
+     "front": {"v": [], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    },
+    {
+     "ring": [[3503.69, 4200.3], [3493.81, 4160.78], [3497.01, 4159.96], [3498.46, 4160.8], [3508.09, 4197.95], [3507.24, 4199.39]],
+     "h": {"v": 77.2, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.0},
+     "front": {"v": [4, 5], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    }
+   ],
+   "facades": {
+    "main": {
+     "v": {"floor": 3.95, "bay": 2.75, "pier": 1.05, "sill": 1.15, "head": 0.75, "ground": 5.6, "par": 2.2, "mull": 0, "lead": 0.9, "deep": 0.4, "pv": 0.1, "gbay": 5.5},
+     "how": "photo",
+     "src": "照片 moe2、jointgov（教育部照片背後與立法院照片右側）"
+    }
+   },
+   "colours": {"v": {"wall": "#b3a197", "glass": "#454a50", "roof": "#958f88"}, "how": "photo", "src": "照片 moe2、jointgov（教育部照片背後與立法院照片右側）"},
+   "on_outline": {"v": 0.85, "how": "measured", "src": "OSM 外框"},
+   "photos_seen": ["moe2.jpg|Wikimedia Commons Ministry of Education Building Taiwan 20240626.jpg|Yu tptw|CC BY-SA 4.0", "jointgov.jpg|Wikimedia Commons Legislative Yuan Building-02.2024-09-21.jpg|阿道|CC BY-SA 4.0"],
+   "poses": [{"id": "air", "X": 3340, "Y": 4300, "heading": 140, "pitch": 8, "fov": 60, "eye": 20}],
+   "near_times": {"v": 1.4, "how": "estimate", "src": "高 77 m"},
+   "size": "own"
+  },
+  {
+   "id": "w255061703",
+   "name": "中央聯合辦公大樓南棟",
+   "slug": "joint_south",
+   "kind": "office",
+   "status": "ready",
+   "outline": {"osm": ["w255061703"], "src": "OSM 2026-12-29"},
+   "ring": [[3399.8, 4136.74], [3412.98, 4133.36], [3412.47, 4131.41], [3411.96, 4129.48], [3412.49, 4128.58], [3424.92, 4125.4], [3425.8, 4125.92], [3426.31, 4127.86], [3426.82, 4129.81], [3440.14, 4126.4], [3441.58, 4127.25], [3451.55, 4165.7], [3450.7, 4167.13], [3437.38, 4170.55], [3437.97, 4172.85], [3438.42, 4174.57], [3437.89, 4175.47], [3425.48, 4178.65], [3424.58, 4178.12], [3424.13, 4176.38], [3423.54, 4174.1], [3414.35, 4176.45], [3410.36, 4177.48], [3408.92, 4176.63], [3398.94, 4138.18]],
+   "claims": {"by": "outline"},
+   "eave": {"v": 70.8, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.0},
+   "top": {"v": 76.8, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.5},
+   "pieces": [
+    {
+     "ring": [[3399.8, 4136.74], [3412.98, 4133.36], [3412.47, 4131.41], [3411.96, 4129.48], [3412.49, 4128.58], [3424.92, 4125.4], [3425.8, 4125.92], [3426.31, 4127.86], [3426.82, 4129.81], [3440.14, 4126.4], [3441.58, 4127.25], [3451.55, 4165.7], [3450.7, 4167.13], [3437.38, 4170.55], [3437.97, 4172.85], [3438.42, 4174.57], [3437.89, 4175.47], [3425.48, 4178.65], [3424.58, 4178.12], [3424.13, 4176.38], [3423.54, 4174.1], [3414.35, 4176.45], [3410.36, 4177.48], [3408.92, 4176.63], [3398.94, 4138.18]],
+     "h": {"v": 70.8, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.0},
+     "front": {"v": [0, 3, 4, 5, 8, 9, 23, 24], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    },
+    {
+     "ring": [[3413.12, 4133.91], [3411.96, 4129.48], [3412.49, 4128.58], [3424.92, 4125.4], [3425.8, 4125.92], [3426.77, 4129.6]],
+     "h": {"v": 76.8, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.0},
+     "front": {"v": [1, 2, 3], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    },
+    {
+     "ring": [[3450.7, 4167.13], [3446.06, 4168.32], [3437.62, 4127.04], [3440.14, 4126.4], [3441.58, 4127.25], [3451.55, 4165.7]],
+     "h": {"v": 76.8, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.0},
+     "front": {"v": [2, 3], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    }
+   ],
+   "facades": {
+    "main": {
+     "v": {"floor": 3.95, "bay": 2.75, "pier": 1.05, "sill": 1.15, "head": 0.75, "ground": 5.6, "par": 2.2, "mull": 0, "lead": 0.9, "deep": 0.4, "pv": 0.1, "gbay": 5.5},
+     "how": "photo",
+     "src": "照片 moe2、jointgov（教育部照片背後與立法院照片右側）"
+    }
+   },
+   "colours": {"v": {"wall": "#b3a197", "glass": "#454a50", "roof": "#958f88"}, "how": "photo", "src": "照片 moe2、jointgov（教育部照片背後與立法院照片右側）"},
+   "on_outline": {"v": 0.85, "how": "measured", "src": "OSM 外框"},
+   "photos_seen": ["moe2.jpg|Wikimedia Commons Ministry of Education Building Taiwan 20240626.jpg|Yu tptw|CC BY-SA 4.0", "jointgov.jpg|Wikimedia Commons Legislative Yuan Building-02.2024-09-21.jpg|阿道|CC BY-SA 4.0"],
+   "poses": [{"id": "air", "X": 3340, "Y": 4300, "heading": 140, "pitch": 8, "fov": 60, "eye": 20}],
+   "near_times": {"v": 1.4, "how": "estimate", "src": "高 77 m"},
+   "size": "own"
+  },
+  {
+   "id": "w201280828",
+   "name": "財政部關務署",
+   "slug": "customs",
+   "kind": "office",
+   "status": "ready",
+   "outline": {"osm": ["w201280828"], "src": "OSM 2026-12-29"},
+   "ring": [[2518.12, 5152.16], [2520.06, 5152.16], [2520.39, 5139.26], [2522.36, 5139.41], [2555.74, 5141.94], [2555.82, 5143.67], [2564.23, 5144.41], [2564.03, 5150.3], [2564.76, 5150.56], [2564.74, 5157.32], [2560.62, 5157.3], [2560.29, 5166.61], [2517.76, 5163.59]],
+   "claims": {"by": "outline"},
+   "eave": {"v": 20.3, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.0},
+   "top": {"v": 20.3, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.5},
+   "pieces": [
+    {
+     "ring": [[2518.12, 5152.16], [2520.06, 5152.16], [2520.39, 5139.26], [2522.36, 5139.41], [2555.74, 5141.94], [2555.82, 5143.67], [2564.23, 5144.41], [2564.03, 5150.3], [2564.76, 5150.56], [2564.74, 5157.32], [2560.62, 5157.3], [2560.29, 5166.61], [2517.76, 5163.59]],
+     "h": {"v": 20.3, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）；OSM 5 層"},
+     "edges": {"12": "front", "1": "front"},
+     "front": {"v": [1, 12], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    }
+   ],
+   "facades": {
+    "main": {"v": {"floor": 3.7, "bay": 40, "ribbon": true, "sill": 1.35, "head": 0.55, "ground": 4.0, "par": 1.6, "lead": 2.2, "mull": 9, "deep": 0.35}, "how": "photo", "src": "照片 customs"},
+    "front": {"v": {"floor": 3.7, "bay": 5.2, "pier": 1.6, "sill": 1.3, "head": 0.7, "ground": 4.0, "par": 1.6, "lead": 1.2, "mull": 2, "blank": false}, "how": "photo", "src": "照片 customs"}
+   },
+   "colours": {"v": {"wall": "#a98e85", "glass": "#3f6f68", "roof": "#928d87"}, "how": "photo", "src": "照片 customs"},
+   "feats": [
+    {"v": {"kind": "strip", "edge": 12, "u": 2.4, "w": 4.7, "z0": 0.0, "z1": 20.2, "c": "#a98e85", "v": 0.25, "faces": "fr"}, "how": "photo", "src": "照片 customs"},
+    {"v": {"kind": "name", "edge": 12, "u": 3.4, "text": "財政部關務署", "z": 16.6, "h": 0.9, "v": 0.33, "gap": 0.75, "down": true, "c": "#a88b45"}, "how": "photo", "src": "照片 customs：直書金字"},
+    {"v": {"kind": "panes", "edge": 12, "u0": 5.4, "u1": 9.6, "z0": 1.2, "z1": 6.6, "nx": 3, "ny": 3, "glass": "#2f6a62", "c": "#a9bdb6", "v": 0.15}, "how": "photo", "src": "照片 customs"}
+   ],
+   "text": [{"v": "財政部關務署", "how": "photo", "src": "照片 customs"}],
+   "on_outline": {"v": 0.8, "how": "measured", "src": "OSM 外框"},
+   "photos_seen": ["customs.jpg|Wikimedia Commons TW 台灣 Taiwan 台北市 … 塔城街13號 … 財政部關務署 … R12S 01.jpg|DONGIE 829 EFUOA|CC0"],
+   "poses": [{"id": "nw", "X": 2480, "Y": 5205, "heading": 135, "pitch": 10, "fov": 68, "eye": 1.5}]
+  },
+  {
+   "id": "w271407840",
+   "name": "勞工保險局國民年金組",
+   "slug": "pension_office",
+   "kind": "office",
+   "status": "ready",
+   "outline": {"osm": ["w271407840"], "src": "OSM 2026-12-29"},
+   "ring": [[4531.68, 3934.65], [4537.97, 3958.72], [4513.65, 3964.99], [4507.36, 3940.78]],
+   "claims": {"by": "outline"},
+   "eave": {"v": 19.9, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.0},
+   "top": {"v": 19.9, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.5},
+   "pieces": [
+    {
+     "ring": [[4531.68, 3934.65], [4537.97, 3958.72], [4513.65, 3964.99], [4507.36, 3940.78]],
+     "h": {"v": 19.9, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）；OSM 6 層"},
+     "front": {"v": [1, 2, 3], "how": "measured", "src": "朝可行車道路且距離 30 m 內的牆（data/taipei_osm.json）"}
+    }
+   ],
+   "facades": {
+    "main": {
+     "v": {"floor": 3.05, "bay": 1.27, "pier": 0.72, "pv": 0.16, "sill": 0.6, "head": 0.35, "deep": 0.35, "ground": 3.6, "par": 1.1, "mull": 0, "lead": 0.4, "gbay": 1.27, "gpier": 0.72, "gsill": 0.6},
+     "how": "photo",
+     "src": "照片 pension"
+    }
+   },
+   "colours": {"v": {"wall": "#cfd0d1", "glass": "#3f444a", "roof": "#a5a5a3"}, "how": "photo", "src": "照片 pension"},
+   "photos_seen": ["pension.jpg|Wikimedia Commons ROC-CLA-BLI National Pension Department 20080527.jpg|Tianmu peter|CC BY 3.0"],
+   "poses": [{"id": "n", "X": 4500, "Y": 3995, "heading": 140, "pitch": 10, "fov": 65, "eye": 1.5}],
+   "size": "own"
+  },
+  {
+   "id": "w305442045",
+   "name": "林業及自然保育署",
+   "slug": "forestry_agency",
+   "kind": "office",
+   "status": "ready",
+   "outline": {"osm": ["w305442045"], "src": "OSM 2026-12-29"},
+   "ring": [[4133.85, 4292.83], [4143.33, 4331.0], [4128.4, 4334.66], [4118.92, 4296.49]],
+   "claims": {"by": "outline", "not": ["tp:19275"]},
+   "eave": {"v": 22.3, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.0},
+   "top": {"v": 23.4, "how": "photo", "src": "照片 fanca", "pm": 1.0},
+   "pieces": [
+    {
+     "ring": [[4133.85, 4292.83], [4143.33, 4331.0], [4128.4, 4334.66], [4118.92, 4296.49]],
+     "h": {"v": 22.3, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）"},
+     "front": {"v": [0, 1, 3], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    }
+   ],
+   "facades": {
+    "main": {
+     "v": {"floor": 3.0, "bay": 2.35, "pier": 1.45, "sill": 0.95, "head": 0.75, "ground": 5.0, "par": 1.2, "mull": 0, "lead": 0.5, "gblank": false, "gbay": 3.4, "gpier": 1.6},
+     "how": "photo",
+     "src": "照片 fanca"
+    }
+   },
+   "colours": {"v": {"wall": "#b8ad99", "glass": "#4c7a7c", "base": "#6f6c72", "roof": "#98938b"}, "how": "photo", "src": "照片 fanca"},
+   "feats": [
+    {"v": {"kind": "strip", "edge": 0, "u": 19.664811847561605, "w": 8.6, "z0": 0.0, "z1": 23.4, "c": "#6c6970", "v": 0.9}, "how": "photo", "src": "照片 fanca：正中深灰石塔"},
+    {
+     "v": {"kind": "panes", "edge": 0, "u0": 17.164811847561605, "u1": 22.164811847561605, "z0": 5.6, "z1": 22.9, "nx": 3, "ny": 10, "glass": "#5f9ea6", "c": "#3f7f86", "v": 0.98},
+     "how": "photo",
+     "src": "照片 fanca：石塔中一道藍綠玻璃"
+    },
+    {
+     "v": {"kind": "canopy", "edge": 0, "u": 19.664811847561605, "w": 8.6, "h": 3.2, "z": 0.05, "depth": 1.0, "thick": 1.25, "steps": 0, "posts": 2, "slab": "#77747a", "v": 0.98},
+     "how": "photo",
+     "src": "照片 fanca"
+    },
+    {"v": {"kind": "name", "edge": 0, "text": "林業及自然保育署", "z": 3.6, "h": 0.6, "v": 1.08, "gap": 0.14, "c": "#dcd9d2"}, "how": "photo", "src": "照片 fanca"}
+   ],
+   "text": [{"v": "林業及自然保育署", "how": "photo", "src": "照片 fanca"}],
+   "photos_seen": ["fanca.jpg|Wikimedia Commons MOA FANCA 20260313.jpg|Szeronine|CC BY 4.0"],
+   "poses": [{"id": "front", "X": 4158.0, "Y": 4307.1, "heading": 284, "pitch": 18, "fov": 85, "eye": 1.5}]
+  },
+  {
+   "id": "w267163240",
+   "name": "瑠公水利會大樓（瑠公忠孝紀念館）",
+   "slug": "liugong",
+   "kind": "office",
+   "status": "ready",
+   "outline": {"osm": ["w267163240"], "src": "OSM 2026-12-29"},
+   "ring": [[3597.87, 4461.91], [3598.19, 4461.82], [3597.97, 4460.96], [3601.73, 4459.96], [3601.56, 4459.34], [3614.47, 4455.94], [3615.77, 4455.6], [3618.46, 4465.71], [3604.26, 4469.45], [3604.45, 4470.16], [3600.8, 4471.12], [3600.49, 4469.97], [3597.91, 4470.65], [3597.75, 4470.07], [3596.67, 4466.01], [3595.01, 4466.45], [3594.06, 4462.91]],
+   "claims": {"by": "outline"},
+   "eave": {"v": 15.8, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.0},
+   "top": {"v": 15.8, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.5},
+   "pieces": [
+    {
+     "ring": [[3597.87, 4461.91], [3598.19, 4461.82], [3597.97, 4460.96], [3601.73, 4459.96], [3601.56, 4459.34], [3614.47, 4455.94], [3615.77, 4455.6], [3618.46, 4465.71], [3604.26, 4469.45], [3604.45, 4470.16], [3600.8, 4471.12], [3600.49, 4469.97], [3597.91, 4470.65], [3597.75, 4470.07], [3596.67, 4466.01], [3595.01, 4466.45], [3594.06, 4462.91]],
+     "h": {"v": 15.8, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）"},
+     "front": {"v": [6, 7, 8, 9, 11, 14], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    }
+   ],
+   "facades": {"main": {"v": {"floor": 3.3, "bay": 20, "ribbon": true, "sill": 1.4, "head": 0.5, "ground": 3.4, "par": 1.0, "lead": 1.3, "mull": 4}, "how": "photo", "src": "照片 liugong"}},
+   "colours": {"v": {"wall": "#a5553a", "glass": "#33383a", "roof": "#908b84"}, "how": "photo", "src": "照片 liugong"},
+   "on_outline": {"v": 0.8, "how": "measured", "src": "OSM 外框"},
+   "photos_seen": ["liugong.jpg|Wikimedia Commons From Liugon Zhongxiao Memorial Hall to Chung Sheng Building 20120408.jpg|Tianmu peter|CC BY 3.0"],
+   "poses": [{"id": "ne", "X": 3645, "Y": 4500, "heading": 232, "pitch": 10, "fov": 60, "eye": 1.5}]
+  },
+  {
+   "id": "w1154453202",
+   "name": "中正第一分局",
+   "slug": "zz1_precinct",
+   "kind": "office",
+   "status": "ready",
+   "outline": {"osm": ["w1154453202"], "src": "OSM 2026-12-29"},
+   "ring": [[3201.74, 4478.01], [3201.59, 4476.17], [3202.13, 4474.44], [3203.23, 4473.18], [3204.59, 4472.07], [3206.67, 4471.11], [3205.67, 4467.25], [3219.72, 4463.67], [3224.08, 4480.53], [3226.05, 4488.2], [3228.28, 4496.92], [3222.48, 4498.41], [3222.97, 4500.33], [3206.5, 4504.54], [3205.99, 4502.61], [3205.02, 4502.85], [3204.4, 4500.41], [3201.49, 4501.15], [3195.92, 4479.5]],
+   "claims": {"by": "outline"},
+   "eave": {"v": 46.1, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.0},
+   "top": {"v": 50.8, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.5},
+   "pieces": [
+    {
+     "ring": [[3201.74, 4478.01], [3201.59, 4476.17], [3202.13, 4474.44], [3203.23, 4473.18], [3204.59, 4472.07], [3206.67, 4471.11], [3205.67, 4467.25], [3219.72, 4463.67], [3224.08, 4480.53], [3226.05, 4488.2], [3228.28, 4496.92], [3222.48, 4498.41], [3222.97, 4500.33], [3206.5, 4504.54], [3205.99, 4502.61], [3205.02, 4502.85], [3204.4, 4500.41], [3201.49, 4501.15], [3195.92, 4479.5]],
+     "h": {"v": 46.1, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.0},
+     "front": {"v": [0, 1, 2, 3, 4, 5, 6, 13, 15, 17, 18], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    },
+    {
+     "ring": [[3213.42, 4502.77], [3208.67, 4471.43], [3215.6, 4469.45], [3215.6, 4464.72], [3219.72, 4463.67], [3228.28, 4496.92], [3222.48, 4498.41], [3222.97, 4500.33]],
+     "h": {"v": 50.8, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.0},
+     "front": {"v": [0, 1, 2, 3], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    }
+   ],
+   "facades": {
+    "main": {"v": {"floor": 3.65, "bay": 3.1, "pier": 1.7, "sill": 1.2, "head": 0.9, "ground": 4.6, "par": 1.3, "mull": 0, "lead": 0.9}, "how": "photo", "src": "照片 zz1、m_zz1_1；gov/facts.json（白板、小方窗；近照不足，窗格是估計）"}
+   },
+   "colours": {"v": {"wall": "#d0d2d3", "glass": "#46535b", "roof": "#9b9b98"}, "how": "photo", "src": "照片 zz1、m_zz1_1；gov/facts.json（白板、小方窗；近照不足，窗格是估計）"},
+   "on_outline": {"v": 0.8, "how": "measured", "src": "OSM 外框"},
+   "photos_seen": ["zz1.jpg|Wikimedia Commons TCPD Zhongzheng First Precinct main entrance, left side 20240312.jpg|Hauskyg YWICAORP|CC0", "m_zz1_1.jpg|Mapillary 302066938233738|supaplex|CC BY-SA 4.0"],
+   "poses": [{"id": "w", "X": 3165, "Y": 4460, "heading": 65, "pitch": 20, "fov": 75, "eye": 1.5}]
+  },
+  {
+   "id": "w251580885",
+   "name": "中山分局",
+   "slug": "zhongshan_precinct",
+   "kind": "office",
+   "status": "ready",
+   "outline": {"osm": ["w251580885"], "src": "OSM 2026-12-29"},
+   "ring": [[3749.38, 5285.04], [3751.57, 5282.12], [3763.24, 5281.68], [3763.78, 5298.75], [3764.94, 5299.2], [3765.74, 5301.43], [3765.82, 5303.84], [3764.82, 5305.98], [3763.47, 5307.31], [3763.36, 5311.63], [3747.84, 5312.36], [3746.3, 5288.73]],
+   "claims": {"by": "outline"},
+   "eave": {"v": 36.6, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.0},
+   "top": {"v": 36.6, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.5},
+   "pieces": [
+    {
+     "ring": [[3749.38, 5285.04], [3751.57, 5282.12], [3763.24, 5281.68], [3763.78, 5298.75], [3764.94, 5299.2], [3765.74, 5301.43], [3765.82, 5303.84], [3764.82, 5305.98], [3763.47, 5307.31], [3763.36, 5311.63], [3747.84, 5312.36], [3746.3, 5288.73]],
+     "h": {"v": 36.6, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）", "pm": 1.0},
+     "front": {"v": [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    }
+   ],
+   "facades": {
+    "main": {
+     "v": {"floor": 3.55, "bay": 24, "ribbon": true, "sill": 1.35, "head": 0.6, "ground": 4.4, "par": 1.2, "mull": 6, "lead": 0.8, "gbay": 4.0, "gpier": 1.2},
+     "how": "photo",
+     "src": "gov/facts.json：白板＋窗帶、紅色花崗石轉角基座（只有夜間照片，信心低）"
+    }
+   },
+   "colours": {"v": {"wall": "#cfcfcb", "glass": "#46535b", "base": "#7b4a43", "roof": "#9b9b98"}, "how": "photo", "src": "gov/facts.json：白板＋窗帶、紅色花崗石轉角基座（只有夜間照片，信心低）"},
+   "on_outline": {"v": 0.8, "how": "measured", "src": "OSM 外框"},
+   "photos_seen": ["m_zhongshan_2.jpg|Mapillary 1093106441185983|alllenwang|CC BY-SA 4.0"],
+   "poses": [{"id": "corner", "X": 3725, "Y": 5330, "heading": 135, "pitch": 20, "fov": 75, "eye": 1.5}]
+  },
+  {
+   "id": "w332551496",
+   "name": "森林研究大樓",
+   "slug": "forest_research",
+   "kind": "office",
+   "status": "ready",
+   "outline": {"osm": ["w332551496"], "src": "OSM 2026-12-29"},
+   "ring": [[2320.07, 2817.5], [2317.49, 2813.76], [2317.63, 2811.94], [2320.64, 2807.44], [2346.64, 2792.44], [2353.61, 2804.47], [2351.0, 2805.87], [2353.83, 2811.82], [2333.8, 2824.14], [2338.7, 2834.74], [2317.5, 2846.15], [2305.65, 2824.42]],
+   "claims": {"by": "outline"},
+   "eave": {"v": 49.0, "how": "measured", "src": "內政部 20 公尺數值地表模型減地形模型（2021-06 至 2022-11 航測）：輪廓內 4 點 43.7–49.9 m 的中位數", "pm": 3},
+   "top": {"v": 49.0, "how": "measured", "src": "內政部 20 公尺數值地表模型減地形模型（2021-06 至 2022-11 航測）：輪廓內 4 點 43.7–49.9 m 的中位數", "pm": 3},
+   "pieces": [
+    {
+     "ring": [[2320.07, 2817.5], [2317.49, 2813.76], [2317.63, 2811.94], [2320.64, 2807.44], [2346.64, 2792.44], [2353.61, 2804.47], [2351.0, 2805.87], [2353.83, 2811.82], [2333.8, 2824.14], [2338.7, 2834.74], [2317.5, 2846.15], [2305.65, 2824.42]],
+     "h": {"v": 49.0, "how": "measured", "src": "內政部 20 公尺數值地表模型減地形模型（2021-06 至 2022-11 航測）：輪廓內 4 點 43.7–49.9 m 的中位數", "pm": 3},
+     "front": {"v": [1, 2, 3, 4, 5, 6, 7, 8, 9, 11], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    }
+   ],
+   "facades": {
+    "main": {"v": {"floor": 3.6, "bay": 3.6, "ribbon": false, "pier": 1.1, "sill": 1.0, "head": 0.6, "ground": 4.0, "par": 1.1, "mull": 1, "lead": 1.0}, "how": "default", "src": "辦公套件預設值；沒有照片，立面是預設，不是實況"}
+   },
+   "colours": {"v": {"wall": "#a9abab", "glass": "#424c50", "base": "#8b8d8e", "roof": "#918e87"}, "how": "default", "src": "辦公套件預設值；沒有照片，立面是預設，不是實況"},
+   "on_outline": {"v": 0.85, "how": "measured", "src": "OSM 外框"}
+  },
+  {
+   "id": "r4601893",
+   "name": "採購大樓",
+   "slug": "procurement_bldg",
+   "kind": "office",
+   "status": "ready",
+   "outline": {"osm": ["r4601893"], "src": "OSM 2026-12-29"},
+   "ring": [[2524.12, 3709.84], [2529.12, 3758.81], [2547.18, 3756.85], [2542.27, 3708.05], [2559.16, 3706.08], [2564.63, 3777.41], [2514.97, 3782.12], [2514.73, 3772.71], [2508.12, 3711.43]],
+   "claims": {"by": "outline"},
+   "eave": {"v": 24.2, "how": "measured", "src": "內政部 20 公尺數值地表模型減地形模型（2021-06 至 2022-11 航測）：輪廓內 5 點 24.0–30.2 m 的中位數", "pm": 1.5},
+   "top": {"v": 24.2, "how": "measured", "src": "內政部 20 公尺數值地表模型減地形模型（2021-06 至 2022-11 航測）：輪廓內 5 點 24.0–30.2 m 的中位數", "pm": 1.5},
+   "pieces": [
+    {
+     "ring": [[2524.12, 3709.84], [2529.12, 3758.81], [2547.18, 3756.85], [2542.27, 3708.05], [2559.16, 3706.08], [2564.63, 3777.41], [2514.97, 3782.12], [2514.73, 3772.71], [2508.12, 3711.43]],
+     "h": {"v": 24.2, "how": "measured", "src": "內政部 20 公尺數值地表模型減地形模型（2021-06 至 2022-11 航測）：輪廓內 5 點 24.0–30.2 m 的中位數", "pm": 1.5},
+     "front": {"v": [0, 4, 5, 6, 7], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    }
+   ],
+   "facades": {
+    "main": {"v": {"floor": 3.6, "bay": 3.6, "ribbon": false, "pier": 1.1, "sill": 1.0, "head": 0.6, "ground": 4.0, "par": 1.1, "mull": 1, "lead": 1.0}, "how": "default", "src": "辦公套件預設值；沒有照片，立面是預設，不是實況"}
+   },
+   "colours": {"v": {"wall": "#a79a8c", "glass": "#424c50", "base": "#8a7f74", "roof": "#918e87"}, "how": "default", "src": "辦公套件預設值；沒有照片，立面是預設，不是實況"},
+   "on_outline": {"v": 0.85, "how": "measured", "src": "OSM 外框"}
+  },
+  {
+   "id": "w247683329",
+   "name": "貴陽大樓",
+   "slug": "guiyang_bldg",
+   "kind": "office",
+   "status": "ready",
+   "outline": {"osm": ["w247683329"], "src": "OSM 2026-12-29；讓開遊戲車道，扣掉 21 m²（遊戲的巷道至少 7.2 m 寬，比實際寬）"},
+   "ring": [[2479.44, 3744.32], [2477.02, 3714.31], [2508.12, 3711.43], [2514.73, 3772.71], [2483.31, 3774.86]],
+   "claims": {"by": "outline"},
+   "eave": {"v": 19.8, "how": "measured", "src": "內政部 20 公尺數值地表模型減地形模型（2021-06 至 2022-11 航測）：輪廓內 3 點 18.8–20.9 m 的中位數", "pm": 1.5},
+   "top": {"v": 19.8, "how": "measured", "src": "內政部 20 公尺數值地表模型減地形模型（2021-06 至 2022-11 航測）：輪廓內 3 點 18.8–20.9 m 的中位數", "pm": 1.5},
+   "pieces": [
+    {
+     "ring": [[2483.31, 3774.86], [2479.44, 3744.32], [2477.02, 3714.31], [2508.12, 3711.43], [2514.73, 3772.71]],
+     "h": {"v": 19.8, "how": "measured", "src": "內政部 20 公尺數值地表模型減地形模型（2021-06 至 2022-11 航測）：輪廓內 3 點 18.8–20.9 m 的中位數", "pm": 1.5},
+     "front": {"v": [0, 1, 4], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    }
+   ],
+   "facades": {
+    "main": {"v": {"floor": 3.6, "bay": 3.6, "ribbon": false, "pier": 1.1, "sill": 1.0, "head": 0.6, "ground": 4.0, "par": 1.1, "mull": 1, "lead": 1.0}, "how": "default", "src": "辦公套件預設值；沒有照片，立面是預設，不是實況"}
+   },
+   "colours": {"v": {"wall": "#a79a8c", "glass": "#424c50", "base": "#8a7f74", "roof": "#918e87"}, "how": "default", "src": "辦公套件預設值；沒有照片，立面是預設，不是實況"},
+   "on_outline": {"v": 0.85, "how": "measured", "src": "OSM 外框"}
+  },
+  {
+   "id": "w232744652",
+   "name": "水源大廈",
+   "slug": "shuiyuan_bldg",
+   "kind": "office",
+   "status": "ready",
+   "outline": {"osm": ["w232744652"], "src": "OSM 2026-12-29"},
+   "ring": [[4967.43, 982.1], [4968.05, 982.7], [4968.83, 981.92], [4966.32, 979.49], [4981.73, 963.79], [4990.79, 954.55], [4993.2, 956.89], [4993.83, 956.26], [4993.21, 955.66], [4999.53, 949.22], [5006.2, 955.68], [5006.36, 955.51], [5011.17, 960.18], [5007.7, 963.73], [5017.98, 973.71], [5017.57, 974.13], [5018.31, 974.87], [5022.03, 971.07], [5028.68, 977.52], [5026.17, 980.08], [5025.19, 979.13], [5024.57, 979.75], [5025.61, 980.76], [5022.28, 984.13], [5021.73, 983.59], [5021.18, 984.15], [5023.62, 986.51], [5018.03, 992.2], [5010.13, 1000.27], [4999.09, 1011.51], [4996.73, 1009.22], [4996.06, 1009.89], [4996.61, 1010.43], [4990.07, 1017.1], [4983.37, 1010.61], [4987.49, 1006.4], [4986.85, 1005.78], [4986.19, 1006.46], [4971.67, 992.38], [4972.35, 991.69], [4971.65, 991.01], [4967.63, 995.1], [4960.99, 988.66]],
+   "claims": {"by": "outline"},
+   "eave": {"v": 40.7, "how": "estimate", "src": "OSM 11 層 × 3.6 m＋1.1 m", "pm": 3.7},
+   "top": {"v": 40.7, "how": "estimate", "src": "OSM 11 層 × 3.6 m＋1.1 m", "pm": 3.7},
+   "pieces": [
+    {
+     "ring": [[4967.43, 982.1], [4968.05, 982.7], [4968.83, 981.92], [4966.32, 979.49], [4990.79, 954.55], [4993.2, 956.89], [4993.83, 956.26], [4993.21, 955.66], [4999.53, 949.22], [5011.17, 960.18], [5007.7, 963.73], [5017.98, 973.71], [5017.57, 974.13], [5018.31, 974.87], [5022.03, 971.07], [5028.68, 977.52], [5026.17, 980.08], [5025.19, 979.13], [5024.57, 979.75], [5025.61, 980.76], [5022.28, 984.13], [5021.73, 983.59], [5021.18, 984.15], [5023.62, 986.51], [4999.09, 1011.51], [4996.73, 1009.22], [4996.06, 1009.89], [4996.61, 1010.43], [4990.07, 1017.1], [4983.37, 1010.61], [4987.49, 1006.4], [4986.85, 1005.78], [4986.19, 1006.46], [4971.67, 992.38], [4972.35, 991.69], [4971.65, 991.01], [4967.63, 995.1], [4960.99, 988.66]],
+     "h": {"v": 40.7, "how": "estimate", "src": "OSM 11 層 × 3.6 m＋1.1 m"},
+     "front": {"v": [1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 29, 31, 33, 35, 37], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    }
+   ],
+   "facades": {
+    "main": {"v": {"floor": 3.6, "bay": 3.6, "ribbon": false, "pier": 1.1, "sill": 1.0, "head": 0.6, "ground": 4.0, "par": 1.1, "mull": 1, "lead": 1.0}, "how": "default", "src": "辦公套件預設值；沒有照片，立面是預設，不是實況"}
+   },
+   "colours": {"v": {"wall": "#a9abab", "glass": "#424c50", "base": "#8b8d8e", "roof": "#918e87"}, "how": "default", "src": "辦公套件預設值；沒有照片，立面是預設，不是實況"},
+   "on_outline": {"v": 0.85, "how": "measured", "src": "OSM 外框"}
+  },
+  {
+   "id": "w310415354",
+   "name": "林業技術服務大樓",
+   "slug": "forest_tech",
+   "kind": "office",
+   "status": "ready",
+   "outline": {"osm": ["w310415354"], "src": "OSM 2026-12-29"},
+   "ring": [[2395.1, 2777.96], [2416.13, 2812.64], [2405.58, 2818.96], [2403.01, 2814.73], [2399.45, 2816.86], [2388.35, 2798.54], [2392.1, 2796.28], [2384.75, 2784.17]],
+   "claims": {"by": "outline"},
+   "eave": {"v": 22.2, "how": "measured", "src": "內政部 20 公尺數值地表模型減地形模型（2021-06 至 2022-11 航測）：輪廓內 只有 1 點 22.2 m", "pm": 3},
+   "top": {"v": 22.2, "how": "measured", "src": "內政部 20 公尺數值地表模型減地形模型（2021-06 至 2022-11 航測）：輪廓內 只有 1 點 22.2 m", "pm": 3},
+   "pieces": [
+    {
+     "ring": [[2395.1, 2777.96], [2416.13, 2812.64], [2405.58, 2818.96], [2403.01, 2814.73], [2399.45, 2816.86], [2388.35, 2798.54], [2392.1, 2796.28], [2384.75, 2784.17]],
+     "h": {"v": 22.2, "how": "measured", "src": "內政部 20 公尺數值地表模型減地形模型（2021-06 至 2022-11 航測）：輪廓內 只有 1 點 22.2 m", "pm": 3},
+     "front": {"v": [1, 2, 3, 4, 5, 6, 7], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    }
+   ],
+   "facades": {
+    "main": {"v": {"floor": 3.6, "bay": 18, "ribbon": true, "pier": 1.1, "sill": 1.0, "head": 0.6, "ground": 4.0, "par": 1.1, "mull": 4, "lead": 1.0}, "how": "default", "src": "辦公套件預設值；沒有照片，立面是預設，不是實況"}
+   },
+   "colours": {"v": {"wall": "#c3beb4", "glass": "#424c50", "base": "#a19c93", "roof": "#918e87"}, "how": "default", "src": "辦公套件預設值；沒有照片，立面是預設，不是實況"},
+   "on_outline": {"v": 0.85, "how": "measured", "src": "OSM 外框"}
+  },
+  {
+   "id": "w248053425",
+   "name": "宜蘭分署臺北工作站",
+   "slug": "yilan_forest_office",
+   "kind": "office",
+   "status": "ready",
+   "outline": {"osm": ["w248053425"], "src": "OSM 2026-12-29"},
+   "ring": [[3981.22, 2709.57], [3983.95, 2725.77], [3948.54, 2731.65], [3948.59, 2731.96], [3946.01, 2732.4], [3945.33, 2728.38], [3945.56, 2728.34], [3943.45, 2715.85]],
+   "claims": {"by": "outline"},
+   "eave": {"v": 14.0, "how": "measured", "src": "內政部 20 公尺數值地表模型減地形模型（2021-06 至 2022-11 航測）：輪廓內 2 點 14.0–14.1 m", "pm": 1.5},
+   "top": {"v": 14.0, "how": "measured", "src": "內政部 20 公尺數值地表模型減地形模型（2021-06 至 2022-11 航測）：輪廓內 2 點 14.0–14.1 m", "pm": 1.5},
+   "pieces": [
+    {
+     "ring": [[3981.22, 2709.57], [3983.95, 2725.77], [3946.01, 2732.4], [3943.45, 2715.85]],
+     "h": {"v": 14.0, "how": "measured", "src": "內政部 20 公尺數值地表模型減地形模型（2021-06 至 2022-11 航測）：輪廓內 2 點 14.0–14.1 m", "pm": 1.5},
+     "front": {"v": [0, 2, 3], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    }
+   ],
+   "facades": {
+    "main": {"v": {"floor": 3.6, "bay": 3.6, "ribbon": false, "pier": 1.1, "sill": 1.0, "head": 0.6, "ground": 4.0, "par": 1.1, "mull": 1, "lead": 1.0}, "how": "default", "src": "辦公套件預設值；沒有照片，立面是預設，不是實況"}
+   },
+   "colours": {"v": {"wall": "#a9abab", "glass": "#424c50", "base": "#8b8d8e", "roof": "#918e87"}, "how": "default", "src": "辦公套件預設值；沒有照片，立面是預設，不是實況"},
+   "on_outline": {"v": 0.85, "how": "measured", "src": "OSM 外框"}
+  },
+  {
+   "id": "w271231737",
+   "name": "證券期貨大樓",
+   "slug": "securities_bldg",
+   "kind": "office",
+   "status": "ready",
+   "outline": {"osm": ["w271231737"], "src": "OSM 2026-12-29"},
+   "ring": [[4793.53, 4084.8], [4793.51, 4081.39], [4798.26, 4081.37], [4798.24, 4078.02], [4802.45, 4078.0], [4802.48, 4081.18], [4806.91, 4081.15], [4807.16, 4120.25], [4802.66, 4120.28], [4802.69, 4123.62], [4798.51, 4123.65], [4798.48, 4120.35], [4793.91, 4120.39], [4793.88, 4116.63], [4790.3, 4116.66], [4790.09, 4084.82]],
+   "claims": {"by": "outline"},
+   "eave": {"v": 37.1, "how": "estimate", "src": "OSM 10 層 × 3.6 m＋1.1 m", "pm": 3.7},
+   "top": {"v": 37.1, "how": "estimate", "src": "OSM 10 層 × 3.6 m＋1.1 m", "pm": 3.7},
+   "pieces": [
+    {
+     "ring": [[4793.53, 4084.8], [4793.51, 4081.39], [4798.26, 4081.37], [4798.24, 4078.02], [4802.45, 4078.0], [4802.48, 4081.18], [4806.91, 4081.15], [4807.16, 4120.25], [4802.66, 4120.28], [4802.69, 4123.62], [4798.51, 4123.65], [4798.48, 4120.35], [4793.91, 4120.39], [4793.88, 4116.63], [4790.3, 4116.66], [4790.09, 4084.82]],
+     "h": {"v": 37.1, "how": "estimate", "src": "OSM 10 層 × 3.6 m＋1.1 m"},
+     "front": {"v": [0, 1, 2, 3, 5, 7, 9, 10, 11, 12, 13, 14, 15], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    }
+   ],
+   "facades": {
+    "main": {"v": {"floor": 3.6, "bay": 3.6, "ribbon": false, "pier": 1.1, "sill": 1.0, "head": 0.6, "ground": 4.0, "par": 1.1, "mull": 1, "lead": 1.0}, "how": "default", "src": "辦公套件預設值；沒有照片，立面是預設，不是實況"}
+   },
+   "colours": {"v": {"wall": "#b7afa2", "glass": "#424c50", "base": "#8f877c", "roof": "#918e87"}, "how": "default", "src": "辦公套件預設值；沒有照片，立面是預設，不是實況"},
+   "on_outline": {"v": 0.85, "how": "measured", "src": "OSM 外框"}
+  },
+  {
+   "id": "w602345905",
+   "name": "交通部公路局",
+   "slug": "highway_bureau",
+   "kind": "office",
+   "status": "ready",
+   "outline": {"osm": ["w602345905"], "src": "OSM 2026-12-29"},
+   "ring": [[1078.42, 2475.0], [1076.86, 2467.35], [1095.02, 2463.71], [1097.83, 2457.17], [1110.83, 2426.38], [1115.56, 2428.36], [1115.02, 2429.62], [1133.76, 2437.59], [1133.93, 2438.35], [1134.35, 2440.45], [1135.11, 2444.26], [1135.45, 2446.1], [1137.3, 2455.24], [1140.1, 2454.68], [1141.62, 2454.37], [1144.37, 2467.92], [1140.99, 2468.59], [1143.65, 2481.72], [1129.77, 2484.49], [1129.64, 2483.85], [1081.23, 2493.55], [1080.65, 2490.69], [1079.7, 2490.89], [1076.56, 2475.37]],
+   "claims": {"by": "outline"},
+   "eave": {"v": 44.3, "how": "stated", "src": "OSM 分棟 12 層 × 3.6 m＋1.1 m", "pm": 3.7},
+   "top": {"v": 47.9, "how": "stated", "src": "OSM 分棟 12 層 × 3.6 m＋1.1 m", "pm": 3.7},
+   "pieces": [
+    {
+     "ring": [[1078.42, 2475.0], [1079.6, 2480.82], [1087.85, 2479.17], [1087.79, 2478.84], [1092.59, 2477.88], [1090.61, 2468.13], [1085.94, 2469.07], [1085.24, 2465.67], [1095.02, 2463.71], [1117.25, 2459.26], [1137.3, 2455.24], [1140.1, 2454.68], [1140.99, 2459.04], [1141.7, 2458.89], [1143.32, 2466.84], [1139.48, 2467.6], [1137.68, 2458.71], [1117.6, 2462.74], [1119.6, 2472.61], [1140.05, 2468.51], [1140.1, 2468.78], [1140.99, 2468.59], [1143.65, 2481.72], [1129.77, 2484.49], [1129.64, 2483.85], [1081.23, 2493.55], [1080.65, 2490.69], [1079.7, 2490.89], [1076.56, 2475.37]],
+     "h": {"v": 44.3, "how": "stated", "src": "OSM 分棟 12 層 × 3.6 m＋1.1 m"},
+     "front": {"v": [4, 5, 6, 14, 16, 22, 24, 25, 26, 27, 28], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    },
+    {
+     "ring": [[1097.83, 2457.17], [1099.03, 2457.67], [1111.5, 2428.15], [1115.02, 2429.62], [1133.76, 2437.59], [1133.93, 2438.35], [1125.52, 2440.02], [1123.76, 2444.42], [1121.72, 2448.83], [1117.25, 2459.26], [1095.02, 2463.71]],
+     "h": {"v": 19.1, "how": "stated", "src": "OSM 分棟 5 層 × 3.6 m＋1.1 m"},
+     "front": {"v": [1, 5, 9, 10], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    },
+    {
+     "ring": [[1137.68, 2458.71], [1139.48, 2467.6], [1143.32, 2466.84], [1141.7, 2458.89], [1140.99, 2459.04], [1140.1, 2454.68], [1141.62, 2454.37], [1144.37, 2467.92], [1140.99, 2468.59], [1140.1, 2468.78], [1140.05, 2468.51], [1119.6, 2472.61], [1117.6, 2462.74]],
+     "h": {"v": 47.9, "how": "stated", "src": "OSM 分棟 13 層 × 3.6 m＋1.1 m"},
+     "front": {"v": [3, 7, 8, 10], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    }
+   ],
+   "facades": {
+    "main": {
+     "v": {"floor": 3.6, "bay": 3.6, "ribbon": false, "pier": 1.1, "sill": 1.0, "head": 0.6, "ground": 4.0, "par": 1.1, "mull": 1, "lead": 1.0, "strips": 2},
+     "how": "default",
+     "src": "辦公套件預設值；沒有照片，立面是預設，不是實況"
+    }
+   },
+   "colours": {"v": {"wall": "#c3beb4", "glass": "#424c50", "base": "#a19c93", "roof": "#918e87"}, "how": "default", "src": "辦公套件預設值；沒有照片，立面是預設，不是實況"},
+   "on_outline": {"v": 0.6, "how": "measured", "src": "OSM 分棟（building:part）沒有鋪滿外框，小於 170 m² 的附屬塊不做"}
+  },
+  {
+   "id": "w1299666003",
+   "name": "永和區公所",
+   "slug": "yonghe_office",
+   "kind": "office",
+   "status": "ready",
+   "outline": {"osm": ["w1299666003"], "src": "OSM 2026-12-29"},
+   "ring": [[3507.41, 464.3], [3526.28, 467.28], [3522.78, 489.07], [3529.52, 490.15], [3529.31, 491.44], [3528.23, 498.18], [3521.49, 497.12], [3517.99, 518.93], [3514.84, 518.43], [3514.36, 521.42], [3507.43, 520.32], [3507.24, 521.54], [3506.92, 522.76], [3502.57, 521.64], [3502.96, 519.25], [3503.64, 515.46], [3502.2, 515.23], [3502.46, 513.62], [3504.72, 500.21], [3501.73, 499.73]],
+   "claims": {"by": "outline"},
+   "eave": {"v": 15.5, "how": "estimate", "src": "OSM 4 層 × 3.6 m＋1.1 m", "pm": 3.7},
+   "top": {"v": 15.5, "how": "estimate", "src": "OSM 4 層 × 3.6 m＋1.1 m", "pm": 3.7},
+   "pieces": [
+    {
+     "ring": [[3507.41, 464.3], [3526.28, 467.28], [3522.78, 489.07], [3529.52, 490.15], [3528.23, 498.18], [3521.49, 497.12], [3517.99, 518.93], [3514.84, 518.43], [3514.36, 521.42], [3507.43, 520.32], [3506.92, 522.76], [3502.57, 521.64], [3503.64, 515.46], [3502.2, 515.23], [3504.72, 500.21], [3501.73, 499.73]],
+     "h": {"v": 15.5, "how": "estimate", "src": "OSM 4 層 × 3.6 m＋1.1 m"},
+     "front": {"v": [0, 1, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    }
+   ],
+   "facades": {
+    "main": {"v": {"floor": 3.6, "bay": 18, "ribbon": true, "pier": 1.1, "sill": 1.0, "head": 0.6, "ground": 4.0, "par": 1.1, "mull": 4, "lead": 1.0}, "how": "default", "src": "辦公套件預設值；沒有照片，立面是預設，不是實況"}
+   },
+   "colours": {"v": {"wall": "#c3beb4", "glass": "#424c50", "base": "#a19c93", "roof": "#918e87"}, "how": "default", "src": "辦公套件預設值；沒有照片，立面是預設，不是實況"},
+   "on_outline": {"v": 0.85, "how": "measured", "src": "OSM 外框"}
+  },
+  {
+   "id": "w457037791",
+   "name": "育東大樓",
+   "slug": "yudong_bldg",
+   "kind": "office",
+   "status": "ready",
+   "outline": {"osm": ["w457037791"], "src": "OSM 2026-12-29"},
+   "ring": [[2528.91, 2929.46], [2532.59, 2930.22], [2531.61, 2934.87], [2549.58, 2938.57], [2547.88, 2946.77], [2526.24, 2942.31]],
+   "claims": {"by": "outline"},
+   "eave": {"v": 15.5, "how": "default", "src": "沒有樓層與高度資料：4 層 × 3.6 m＋1.1 m（規格第 9 節）", "pm": 3.7},
+   "top": {"v": 15.5, "how": "default", "src": "沒有樓層與高度資料：4 層 × 3.6 m＋1.1 m（規格第 9 節）", "pm": 3.7},
+   "pieces": [
+    {
+     "ring": [[2528.91, 2929.46], [2532.59, 2930.22], [2531.61, 2934.87], [2549.58, 2938.57], [2547.88, 2946.77], [2526.24, 2942.31]],
+     "h": {"v": 15.5, "how": "default", "src": "沒有樓層與高度資料：4 層 × 3.6 m＋1.1 m（規格第 9 節）"},
+     "front": {"v": [0, 2], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    }
+   ],
+   "facades": {
+    "main": {"v": {"floor": 3.6, "bay": 3.6, "ribbon": false, "pier": 1.1, "sill": 1.0, "head": 0.6, "ground": 4.0, "par": 1.1, "mull": 1, "lead": 1.0}, "how": "default", "src": "辦公套件預設值；沒有照片，立面是預設，不是實況"}
+   },
+   "colours": {"v": {"wall": "#b7afa2", "glass": "#424c50", "base": "#8f877c", "roof": "#918e87"}, "how": "default", "src": "辦公套件預設值；沒有照片，立面是預設，不是實況"},
+   "on_outline": {"v": 0.85, "how": "measured", "src": "OSM 外框"}
+  },
+  {
+   "id": "w299217800",
+   "name": "永和分局",
+   "slug": "yonghe_precinct",
+   "kind": "office",
+   "status": "ready",
+   "outline": {"osm": ["w299217800"], "src": "OSM 2026-12-29"},
+   "ring": [[3490.22, 517.2], [3491.8, 516.41], [3502.96, 519.25], [3502.57, 521.64], [3506.92, 522.76], [3507.24, 521.54], [3514.27, 523.34], [3514.1, 524.01], [3527.44, 527.42], [3526.31, 531.8], [3527.98, 532.22], [3527.39, 534.47], [3526.49, 537.99], [3525.78, 540.72], [3525.21, 542.94], [3523.55, 542.52], [3522.2, 547.69], [3486.57, 538.6], [3484.81, 538.15]],
+   "claims": {"by": "outline"},
+   "eave": {"v": 11.9, "how": "estimate", "src": "OSM 3 層 × 3.6 m＋1.1 m", "pm": 3.7},
+   "top": {"v": 11.9, "how": "estimate", "src": "OSM 3 層 × 3.6 m＋1.1 m", "pm": 3.7},
+   "pieces": [
+    {
+     "ring": [[3490.22, 517.2], [3491.8, 516.41], [3502.96, 519.25], [3502.57, 521.64], [3506.92, 522.76], [3507.24, 521.54], [3514.27, 523.34], [3514.1, 524.01], [3527.44, 527.42], [3526.31, 531.8], [3527.98, 532.22], [3526.49, 537.99], [3525.21, 542.94], [3523.55, 542.52], [3522.2, 547.69], [3484.81, 538.15]],
+     "h": {"v": 11.9, "how": "estimate", "src": "OSM 3 層 × 3.6 m＋1.1 m"},
+     "front": {"v": [2, 6, 8, 10, 11, 12, 13, 14], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    }
+   ],
+   "facades": {
+    "main": {"v": {"floor": 3.6, "bay": 3.6, "ribbon": false, "pier": 1.1, "sill": 1.0, "head": 0.6, "ground": 4.0, "par": 1.1, "mull": 1, "lead": 1.0}, "how": "default", "src": "辦公套件預設值；沒有照片，立面是預設，不是實況"}
+   },
+   "colours": {"v": {"wall": "#c3beb4", "glass": "#424c50", "base": "#a19c93", "roof": "#918e87"}, "how": "default", "src": "辦公套件預設值；沒有照片，立面是預設，不是實況"},
+   "on_outline": {"v": 0.85, "how": "measured", "src": "OSM 外框"}
+  },
+  {
+   "id": "w299216682",
+   "name": "永和戶政事務所",
+   "slug": "yonghe_registry",
+   "kind": "office",
+   "status": "ready",
+   "outline": {"osm": ["w299216682"], "src": "OSM 2026-12-29"},
+   "ring": [[3489.56, 466.7], [3488.75, 450.9], [3500.05, 452.67], [3501.49, 480.79], [3500.45, 480.85], [3500.61, 484.1], [3497.67, 484.24], [3496.7, 490.5], [3494.3, 489.45], [3491.13, 489.6], [3490.73, 484.59], [3490.47, 484.61], [3489.92, 473.71], [3488.29, 473.79], [3487.34, 473.83], [3486.98, 466.83]],
+   "claims": {"by": "outline"},
+   "eave": {"v": 11.9, "how": "estimate", "src": "OSM 3 層 × 3.6 m＋1.1 m", "pm": 3.7},
+   "top": {"v": 11.9, "how": "estimate", "src": "OSM 3 層 × 3.6 m＋1.1 m", "pm": 3.7},
+   "pieces": [
+    {
+     "ring": [[3489.56, 466.7], [3488.75, 450.9], [3500.05, 452.67], [3501.49, 480.79], [3500.45, 480.85], [3500.61, 484.1], [3497.67, 484.24], [3496.7, 490.5], [3494.3, 489.45], [3491.13, 489.6], [3489.92, 473.71], [3487.34, 473.83], [3486.98, 466.83]],
+     "h": {"v": 11.9, "how": "estimate", "src": "OSM 3 層 × 3.6 m＋1.1 m"},
+     "front": {"v": [1, 2, 4, 6, 7, 8, 12], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    }
+   ],
+   "facades": {
+    "main": {"v": {"floor": 3.6, "bay": 18, "ribbon": true, "pier": 1.1, "sill": 1.0, "head": 0.6, "ground": 4.0, "par": 1.1, "mull": 4, "lead": 1.0}, "how": "default", "src": "辦公套件預設值；沒有照片，立面是預設，不是實況"}
+   },
+   "colours": {"v": {"wall": "#c3beb4", "glass": "#424c50", "base": "#a19c93", "roof": "#918e87"}, "how": "default", "src": "辦公套件預設值；沒有照片，立面是預設，不是實況"},
+   "on_outline": {"v": 0.85, "how": "measured", "src": "OSM 外框"}
+  },
+  {
+   "id": "w727235609",
+   "name": "臺北市中正區社會福利綜合大樓",
+   "slug": "zhongzheng_welfare",
+   "kind": "office",
+   "status": "ready",
+   "outline": {"osm": ["w727235609"], "src": "OSM 2026-12-29"},
+   "ring": [[2209.27, 3097.0], [2212.45, 3095.6], [2211.93, 3086.63], [2258.8, 3084.02], [2259.09, 3101.58], [2253.92, 3101.59], [2254.68, 3108.2], [2232.77, 3109.0], [2232.79, 3102.86], [2212.98, 3104.57], [2208.81, 3101.54]],
+   "claims": {"by": "outline"},
+   "eave": {"v": 29.7, "how": "measured", "src": "內政部 20 公尺數值地表模型減地形模型（2021-06 至 2022-11 航測）：輪廓內 2 點 27.0 與 32.4 m 的平均", "pm": 3},
+   "top": {"v": 29.7, "how": "measured", "src": "內政部 20 公尺數值地表模型減地形模型（2021-06 至 2022-11 航測）：輪廓內 2 點 27.0 與 32.4 m 的平均", "pm": 3},
+   "pieces": [
+    {
+     "ring": [[2209.27, 3097.0], [2212.45, 3095.6], [2211.93, 3086.63], [2258.8, 3084.02], [2259.09, 3101.58], [2253.92, 3101.59], [2254.68, 3108.2], [2232.77, 3109.0], [2232.79, 3102.86], [2212.98, 3104.57], [2208.81, 3101.54]],
+     "h": {"v": 29.7, "how": "measured", "src": "內政部 20 公尺數值地表模型減地形模型（2021-06 至 2022-11 航測）：輪廓內 2 點 27.0 與 32.4 m 的平均", "pm": 3},
+     "front": {"v": [0, 1, 7, 9, 10], "how": "measured", "src": "朝可行車道路且距離 60 m 內的牆（data/taipei_osm.json）"}
+    }
+   ],
+   "facades": {
+    "main": {"v": {"floor": 3.6, "bay": 3.6, "ribbon": false, "pier": 1.1, "sill": 1.0, "head": 0.6, "ground": 4.0, "par": 1.1, "mull": 1, "lead": 1.0}, "how": "default", "src": "辦公套件預設值；沒有照片，立面是預設，不是實況"}
+   },
+   "colours": {"v": {"wall": "#a9abab", "glass": "#424c50", "base": "#8b8d8e", "roof": "#918e87"}, "how": "default", "src": "辦公套件預設值；沒有照片，立面是預設，不是實況"},
+   "on_outline": {"v": 0.85, "how": "measured", "src": "OSM 外框"}
+  }
+ ]
+}

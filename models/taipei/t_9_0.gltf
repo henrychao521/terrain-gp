@@ -14,6 +14,9 @@
 	"scene":0,
 	"scenes":[
 		{
+			"extras":{
+				"civic":"tp:14048 tp:14061 tp:14077 tp:29205 tp:29206 tp:34046"
+			},
 			"name":"Scene",
 			"nodes":[
 				0,
@@ -26,11 +29,11 @@
 	"nodes":[
 		{
 			"mesh":0,
-			"name":"buildings_roof_ai_0"
+			"name":"buildings_roof_ai_1"
 		},
 		{
 			"mesh":1,
-			"name":"buildings_roof_ai_1"
+			"name":"buildings_roof_ai_0"
 		},
 		{
 			"mesh":2,
@@ -44,7 +47,7 @@
 	"materials":[
 		{
 			"doubleSided":true,
-			"name":"roof_ai_0",
+			"name":"roof_ai_1",
 			"normalTexture":{
 				"index":0,
 				"scale":0.800000011920929
@@ -59,7 +62,7 @@
 		},
 		{
 			"doubleSided":true,
-			"name":"roof_ai_1",
+			"name":"roof_ai_0",
 			"normalTexture":{
 				"index":2,
 				"scale":0.800000011920929
@@ -97,7 +100,7 @@
 	],
 	"meshes":[
 		{
-			"name":"buildings_roof_ai_0",
+			"name":"buildings_roof_ai_1",
 			"primitives":[
 				{
 					"attributes":{
@@ -124,7 +127,7 @@
 			]
 		},
 		{
-			"name":"buildings_roof_ai_1",
+			"name":"buildings_roof_ai_0",
 			"primitives":[
 				{
 					"attributes":{
@@ -244,16 +247,6 @@
 	"images":[
 		{
 			"mimeType":"image/webp",
-			"name":"roof_ai_0_n",
-			"uri":"tex/roof_ai_0_n.webp"
-		},
-		{
-			"mimeType":"image/webp",
-			"name":"roof_ai_0",
-			"uri":"tex/roof_ai_0.webp"
-		},
-		{
-			"mimeType":"image/webp",
 			"name":"roof_ai_1_n",
 			"uri":"tex/roof_ai_1_n.webp"
 		},
@@ -261,48 +254,22 @@
 			"mimeType":"image/webp",
 			"name":"roof_ai_1",
 			"uri":"tex/roof_ai_1.webp"
+		},
+		{
+			"mimeType":"image/webp",
+			"name":"roof_ai_0_n",
+			"uri":"tex/roof_ai_0_n.webp"
+		},
+		{
+			"mimeType":"image/webp",
+			"name":"roof_ai_0",
+			"uri":"tex/roof_ai_0.webp"
 		}
 	],
 	"accessors":[
 		{
 			"componentType":5126,
-			"count":378,
-			"max":[
-				2205,
-				80.76399993896484,
-				2800
-			],
-			"min":[
-				1832,
-				18.015857696533203,
-				2497
-			],
-			"type":"VEC3"
-		},
-		{
-			"componentType":5126,
-			"count":378,
-			"type":"VEC3"
-		},
-		{
-			"componentType":5126,
-			"count":378,
-			"type":"VEC2"
-		},
-		{
-			"componentType":5123,
-			"count":378,
-			"normalized":true,
-			"type":"VEC4"
-		},
-		{
-			"componentType":5123,
-			"count":876,
-			"type":"SCALAR"
-		},
-		{
-			"componentType":5126,
-			"count":581,
+			"count":564,
 			"max":[
 				2219,
 				75.71829986572266,
@@ -317,28 +284,64 @@
 		},
 		{
 			"componentType":5126,
-			"count":581,
+			"count":564,
 			"type":"VEC3"
 		},
 		{
 			"componentType":5126,
-			"count":581,
+			"count":564,
 			"type":"VEC2"
 		},
 		{
 			"componentType":5123,
-			"count":581,
+			"count":564,
 			"normalized":true,
 			"type":"VEC4"
 		},
 		{
 			"componentType":5123,
-			"count":1449,
+			"count":1416,
 			"type":"SCALAR"
 		},
 		{
 			"componentType":5126,
-			"count":936,
+			"count":357,
+			"max":[
+				2205,
+				80.76399993896484,
+				2800
+			],
+			"min":[
+				1832,
+				18.015857696533203,
+				2497
+			],
+			"type":"VEC3"
+		},
+		{
+			"componentType":5126,
+			"count":357,
+			"type":"VEC3"
+		},
+		{
+			"componentType":5126,
+			"count":357,
+			"type":"VEC2"
+		},
+		{
+			"componentType":5123,
+			"count":357,
+			"normalized":true,
+			"type":"VEC4"
+		},
+		{
+			"componentType":5123,
+			"count":831,
+			"type":"SCALAR"
+		},
+		{
+			"componentType":5126,
+			"count":840,
 			"max":[
 				2202.578857421875,
 				83.56400299072266,
@@ -353,28 +356,28 @@
 		},
 		{
 			"componentType":5126,
-			"count":936,
+			"count":840,
 			"type":"VEC3"
 		},
 		{
 			"componentType":5126,
-			"count":936,
+			"count":840,
 			"type":"VEC2"
 		},
 		{
 			"componentType":5123,
-			"count":936,
+			"count":840,
 			"normalized":true,
 			"type":"VEC4"
 		},
 		{
 			"componentType":5123,
-			"count":1404,
+			"count":1260,
 			"type":"SCALAR"
 		},
 		{
 			"componentType":5126,
-			"count":4912,
+			"count":4732,
 			"max":[
 				2219,
 				80.76399993896484,
@@ -382,58 +385,58 @@
 			],
 			"min":[
 				1758,
-				11.515000343322754,
+				11.84000015258789,
 				2465
 			],
 			"type":"VEC3"
 		},
 		{
 			"componentType":5126,
-			"count":4912,
+			"count":4732,
 			"type":"VEC3"
 		},
 		{
 			"componentType":5126,
-			"count":4912,
+			"count":4732,
 			"type":"VEC2"
 		},
 		{
 			"componentType":5126,
-			"count":4912,
+			"count":4732,
 			"type":"VEC2"
 		},
 		{
 			"componentType":5123,
-			"count":4912,
+			"count":4732,
 			"normalized":true,
 			"type":"VEC4"
 		},
 		{
 			"componentType":5123,
-			"count":7368,
+			"count":7098,
 			"type":"SCALAR"
 		}
 	],
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":4460,
+			"byteLength":5691,
 			"byteOffset":0
 		},
 		{
 			"buffer":0,
-			"byteLength":5831,
-			"byteOffset":4460
+			"byteLength":4124,
+			"byteOffset":5692
 		},
 		{
 			"buffer":0,
-			"byteLength":8688,
-			"byteOffset":10292
+			"byteLength":7882,
+			"byteOffset":9816
 		},
 		{
 			"buffer":0,
-			"byteLength":40802,
-			"byteOffset":18980
+			"byteLength":40466,
+			"byteOffset":17700
 		}
 	],
 	"samplers":[
@@ -444,7 +447,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":59784,
+			"byteLength":58168,
 			"uri":"t_9_0.bin"
 		}
 	]

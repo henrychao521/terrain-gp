@@ -1,0 +1,93 @@
+{
+ "id": "w229029588",
+ "name": "國立臺北科技大學（綠色大門、設計館、校門）",
+ "slug": "ntut",
+ "kind": "own",
+ "status": "ready",
+ "outline": {"osm": ["w229029588"], "src": "臺北市 3D 建物模型（data/taipei.json） 八塊外形合成；OSM 輪廓相對偏移約 (−3.5, −4) m，遊戲路網與其他房子用前者，故採前者"},
+ "ring": [[4799, 4199], [4804, 4199], [4804, 4191], [4825, 4191], [4825, 4199], [4834, 4199], [4834, 4189], [4842, 4189], [4842, 4187.5], [4874, 4187.5], [4874, 4204], [4852, 4204], [4852, 4210], [4842, 4210], [4842, 4208], [4834, 4208], [4834, 4215.5], [4799, 4215.5]],
+ "claims": {"by": "none", "also": ["tp:20403", "tp:12103", "tp:12165", "tp:12164", "tp:20518", "tp:12102", "tp:20402", "tp:20553"]},
+ "az": 225,
+ "on_outline": {"v": 0.85, "how": "estimate", "src": "本館與梯塔之間、背面凹角以後退牆表示"},
+ "eave": {"v": 29.4, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json） 本館"},
+ "top": {"v": 39.2, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json） 梯塔"},
+ "front_height": {"v": 21.2, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json） 南側前突塊"},
+ "east_height": {"v": 32.8, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json） 東棟"},
+ "back_height": {"v": 21.1, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json）"},
+ "storeys": {"v": 6, "how": "measured", "src": "OSM 2026-12-29 building:levels=6；照片相符"},
+ "east_storeys": {"v": 7, "how": "estimate", "src": "32.8 m 以 4.5 m 一層"},
+ "tower_bands": {"v": 8, "how": "photo", "src": "路口斜看設計館 design.jpg（玄史生, CC BY-SA 3.0, 2009，鋼樹未建前），梯塔窗帶數"},
+ "tree": {
+  "verticals": {"v": 8, "how": "photo", "src": "綠色大門 gg.jpg（Galearii~commonswiki, CC BY-SA 3.0, 2011，Wikimedia Commons）：主立管約 2–2.5 m 一支"},
+  "beams": {"v": 6, "how": "photo", "src": "綠色大門 gg.jpg（Galearii~commonswiki, CC BY-SA 3.0, 2011，Wikimedia Commons）：水平橫梁 5–6 道"},
+  "out": {"v": 1.7, "how": "photo", "src": "綠色大門 gg.jpg（Galearii~commonswiki, CC BY-SA 3.0, 2011，Wikimedia Commons），離牆", "pm": 0.4},
+  "over": {"v": 2.4, "how": "photo", "src": "綠色大門 gg.jpg（Galearii~commonswiki, CC BY-SA 3.0, 2011，Wikimedia Commons）、Mapillary 路口 993891658998017（irvinfly, CC BY-SA 4.0），枝梢高出屋頂", "pm": 0.6},
+  "tube": {"v": 0.17, "how": "photo", "src": "綠色大門 gg.jpg（Galearii~commonswiki, CC BY-SA 3.0, 2011，Wikimedia Commons），枝管寬", "pm": 0.04},
+  "branches": {"v": 36, "how": "estimate", "src": "照片中約 40 支；走向逐支以雜湊決定，形狀照整體扇形"}
+ },
+ "fence_line": {"v": [[4882.6, 4177.0], [4804.2, 4189.4], [4794.1, 4196.1], [4794.4, 4220.8], [4794.5, 4225.9], [4794.7, 4302.9]], "how": "measured", "src": "OSM 2026-12-29 w1595239525、w1485678454"},
+ "fence_south": {"v": [[5001.0, 4157.7], [4882.6, 4177.0]], "how": "measured", "src": "OSM 2026-12-29 w360018412"},
+ "fence_low": {"v": 0.7, "how": "photo", "src": "Mapillary 968325675979584、1215253989797405：矮牆上立短柱與欄杆", "pm": 0.2},
+ "fence_top": {"v": 1.6, "how": "photo", "src": "同上", "pm": 0.2},
+ "side_gate": {
+  "axis": {"v": [4794.45, 4220.77], "how": "measured", "src": "OSM 2026-12-29 n13100190264"},
+  "height": {"v": 3.1, "how": "photo", "src": "新生南路側門 west15.jpg（Solomon203, CC BY-SA 4.0, 2015），以磚小屋與行人告示牌比例估", "pm": 0.4},
+  "posts": {"v": [4225.2, 4217.6, 4212.4], "how": "estimate", "src": "新生南路側門 west15.jpg（Solomon203, CC BY-SA 4.0, 2015） 三支門柱；位置以開口 5 m 與 4 m 排在節點兩側"},
+  "width": {"v": 1.5, "how": "photo", "src": "新生南路側門 west15.jpg（Solomon203, CC BY-SA 4.0, 2015）", "pm": 0.3}
+ },
+ "main_gate": {
+  "at": {"v": [5028.6, 4156.2], "how": "estimate", "src": "正校門 mg24.jpg（Solomon203, CC BY-SA 4.0, 2024）、mg18.jpg（bm.iphone, CC BY 2.0, 2018）：石柱在開口東側、警衛室西側；OSM 2026-12-29 開口節點 n2376685711 與警衛室 w315840552 之間"},
+  "height": {"v": 9.5, "how": "photo", "src": "正校門 mg24.jpg（Solomon203, CC BY-SA 4.0, 2024）、mg18.jpg（bm.iphone, CC BY 2.0, 2018），以行人 1.7 m 為尺約 9–10 m", "pm": 0.8},
+  "width": {"v": 1.9, "how": "photo", "src": "正校門 mg24.jpg（Solomon203, CC BY-SA 4.0, 2024）、mg18.jpg（bm.iphone, CC BY 2.0, 2018）", "pm": 0.3}
+ },
+ "name_wall": {"v": [[5001.0, 4157.7], [5013.6, 4155.6]], "how": "measured", "src": "OSM 2026-12-29 w360018412 東端；矮名牌牆見 mg18.jpg"},
+ "name_wall_h": {"v": 1.7, "how": "photo", "src": "mg18.jpg", "pm": 0.3},
+ "gates": [
+  {"at": [5020.4, 4155.8], "az": 176, "opening": {"v": 8.0, "how": "measured", "src": "OSM 2026-12-29：圍牆端 5013.6 至石柱 5027.6，扣中央行人門後估 8 m", "pm": 2.0}},
+  {"at": [4794.45, 4221.4], "az": 270, "opening": {"v": 5.0, "how": "estimate", "src": "新生南路側門 west15.jpg（Solomon203, CC BY-SA 4.0, 2015） 伸縮門寬", "pm": 1.0}}
+ ],
+ "colours": {
+  "concrete": {"v": "#c4c4c0", "how": "photo", "src": "路口斜看設計館 design.jpg（玄史生, CC BY-SA 3.0, 2009，鋼樹未建前）"},
+  "panel": {"v": "#aaa69c", "how": "photo", "src": "路口斜看設計館 design.jpg（玄史生, CC BY-SA 3.0, 2009，鋼樹未建前） 灰色嵌板"},
+  "tile": {"v": "#c9a783", "how": "photo", "src": "路口斜看設計館 design.jpg（玄史生, CC BY-SA 3.0, 2009，鋼樹未建前）、綠色大門 gg.jpg（Galearii~commonswiki, CC BY-SA 3.0, 2011，Wikimedia Commons）"},
+  "glass": {"v": "#3b4245", "how": "photo", "src": "路口斜看設計館 design.jpg（玄史生, CC BY-SA 3.0, 2009，鋼樹未建前）"},
+  "frame": {"v": "#80807a", "how": "photo", "src": "路口斜看設計館 design.jpg（玄史生, CC BY-SA 3.0, 2009，鋼樹未建前）"},
+  "lattice": {"v": "#7d7468", "how": "photo", "src": "路口斜看設計館 design.jpg（玄史生, CC BY-SA 3.0, 2009，鋼樹未建前）"},
+  "roof": {"v": "#97948c", "how": "estimate", "src": "平頂"},
+  "steel": {"v": "#9a9e99", "how": "photo", "src": "綠色大門 gg.jpg（Galearii~commonswiki, CC BY-SA 3.0, 2011，Wikimedia Commons） 事實表 #8E928E，略提亮"},
+  "leaf": {"v": "#5e7a3a", "how": "photo", "src": "綠色大門 gg.jpg（Galearii~commonswiki, CC BY-SA 3.0, 2011，Wikimedia Commons）"},
+  "letter": {"v": "#dcdcd6", "how": "photo", "src": "路口斜看設計館 design.jpg（玄史生, CC BY-SA 3.0, 2009，鋼樹未建前）"},
+  "gate": {"v": "#a99488", "how": "photo", "src": "正校門 mg24.jpg（Solomon203, CC BY-SA 4.0, 2024）、mg18.jpg（bm.iphone, CC BY 2.0, 2018）"},
+  "gate_joint": {"v": "#7d6c63", "how": "photo", "src": "正校門 mg24.jpg（Solomon203, CC BY-SA 4.0, 2024）、mg18.jpg（bm.iphone, CC BY 2.0, 2018）"},
+  "gate_letter": {"v": "#4a3730", "how": "photo", "src": "正校門 mg24.jpg（Solomon203, CC BY-SA 4.0, 2024）、mg18.jpg（bm.iphone, CC BY 2.0, 2018）"},
+  "post": {"v": "#b5b3ab", "how": "photo", "src": "新生南路側門 west15.jpg（Solomon203, CC BY-SA 4.0, 2015）"},
+  "board": {"v": "#5e3a2e", "how": "photo", "src": "新生南路側門 west15.jpg（Solomon203, CC BY-SA 4.0, 2015）"},
+  "gold": {"v": "#c39a4c", "how": "photo", "src": "新生南路側門 west15.jpg（Solomon203, CC BY-SA 4.0, 2015）"},
+  "rail": {"v": "#8f9496", "how": "photo", "src": "Mapillary 968325675979584"}
+ },
+ "text": [
+  {
+   "v": "國立臺北科技大學",
+   "how": "photo",
+   "src": "正校門 mg24.jpg（Solomon203, CC BY-SA 4.0, 2024）、mg18.jpg（bm.iphone, CC BY 2.0, 2018）、新生南路側門 west15.jpg（Solomon203, CC BY-SA 4.0, 2015）、綠色大門 gg.jpg（Galearii~commonswiki, CC BY-SA 3.0, 2011，Wikimedia Commons）"
+  }
+ ],
+ "poses": [
+  {"id": "design", "X": 4771, "Y": 4160, "heading": 42, "pitch": 14, "fov": 62, "eye": 1.5},
+  {"id": "gg", "X": 4785, "Y": 4200, "heading": 72, "pitch": 42, "fov": 75, "eye": 1.5},
+  {"id": "west", "X": 4775, "Y": 4240, "heading": 140, "pitch": 10, "fov": 65, "eye": 1.5},
+  {"id": "mg", "X": 5018, "Y": 4138, "heading": 12, "pitch": 8, "fov": 62, "eye": 1.5},
+  {"id": "side", "X": 4781, "Y": 4218, "heading": 88, "pitch": 2, "fov": 65, "eye": 1.5}
+ ],
+ "photos_seen": [
+  "gg.jpg|Galearii~commonswiki|CC BY-SA 3.0",
+  "design.jpg|玄史生|CC BY-SA 3.0",
+  "mg18.jpg|bm.iphone|CC BY 2.0",
+  "mg24.jpg|Solomon203|CC BY-SA 4.0",
+  "west15.jpg|Solomon203|CC BY-SA 4.0",
+  "ov17.jpg|Solomon203|CC BY-SA 4.0",
+  "Mapillary 993891658998017|irvinfly|CC BY-SA 4.0",
+  "Mapillary 968325675979584|irvinfly|CC BY-SA 4.0",
+  "Mapillary 1215253989797405|hcyen|CC BY-SA 4.0"
+ ]
+}

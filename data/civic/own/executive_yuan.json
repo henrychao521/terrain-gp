@@ -1,0 +1,634 @@
+{
+ "id": "r7814100",
+ "name": "行政院",
+ "slug": "executive_yuan",
+ "kind": "own",
+ "outline": {
+  "osm": [
+   "r7814100"
+  ],
+  "src": "OpenStreetMap 2026-12-29 (ODbL)"
+ },
+ "az": 194.7,
+ "axis": {
+  "v": [
+   3566,
+   4609.5,
+   -14.7
+  ],
+  "how": "measured",
+  "src": "OpenStreetMap 2026-12-29 (ODbL)：原點與正面方向（由東逆時針，度）"
+ },
+ "ring": [
+  [
+   3517.5,
+   4602.04
+  ],
+  [
+   3519.11,
+   4601.63
+  ],
+  [
+   3517.97,
+   4597.27
+  ],
+  [
+   3521.34,
+   4596.4
+  ],
+  [
+   3520.77,
+   4594.24
+  ],
+  [
+   3549.95,
+   4586.67
+  ],
+  [
+   3549.69,
+   4585.65
+  ],
+  [
+   3553.51,
+   4584.66
+  ],
+  [
+   3552.92,
+   4582.39
+  ],
+  [
+   3552.09,
+   4582.6
+  ],
+  [
+   3551.75,
+   4581.3
+  ],
+  [
+   3552.57,
+   4581.1
+  ],
+  [
+   3552.12,
+   4579.4
+  ],
+  [
+   3551.29,
+   4576.18
+  ],
+  [
+   3550.46,
+   4576.4
+  ],
+  [
+   3550.13,
+   4575.15
+  ],
+  [
+   3562.67,
+   4571.9
+  ],
+  [
+   3563.0,
+   4573.14
+  ],
+  [
+   3562.23,
+   4573.35
+  ],
+  [
+   3563.07,
+   4576.55
+  ],
+  [
+   3563.52,
+   4578.26
+  ],
+  [
+   3564.3,
+   4578.05
+  ],
+  [
+   3564.63,
+   4579.35
+  ],
+  [
+   3563.86,
+   4579.55
+  ],
+  [
+   3564.45,
+   4581.82
+  ],
+  [
+   3568.22,
+   4580.84
+  ],
+  [
+   3568.49,
+   4581.86
+  ],
+  [
+   3598.03,
+   4574.18
+  ],
+  [
+   3598.6,
+   4576.33
+  ],
+  [
+   3601.73,
+   4575.53
+  ],
+  [
+   3602.76,
+   4579.45
+  ],
+  [
+   3604.37,
+   4579.03
+  ],
+  [
+   3615.58,
+   4621.7
+  ],
+  [
+   3613.89,
+   4622.14
+  ],
+  [
+   3614.69,
+   4625.18
+  ],
+  [
+   3605.69,
+   4627.51
+  ],
+  [
+   3605.53,
+   4626.93
+  ],
+  [
+   3598.84,
+   4628.66
+  ],
+  [
+   3581.92,
+   4633.05
+  ],
+  [
+   3582.26,
+   4634.35
+  ],
+  [
+   3578.49,
+   4635.32
+  ],
+  [
+   3579.07,
+   4637.52
+  ],
+  [
+   3580.04,
+   4641.2
+  ],
+  [
+   3569.1,
+   4644.04
+  ],
+  [
+   3568.13,
+   4640.36
+  ],
+  [
+   3567.55,
+   4638.14
+  ],
+  [
+   3563.72,
+   4639.13
+  ],
+  [
+   3563.39,
+   4637.86
+  ],
+  [
+   3546.4,
+   4642.27
+  ],
+  [
+   3539.68,
+   4644.02
+  ],
+  [
+   3539.84,
+   4644.61
+  ],
+  [
+   3530.99,
+   4646.91
+  ],
+  [
+   3530.2,
+   4643.87
+  ],
+  [
+   3528.59,
+   4644.29
+  ]
+ ],
+ "holes": [
+  [
+   [
+    3534.86,
+    4607.37
+   ],
+   [
+    3534.59,
+    4606.35
+   ],
+   [
+    3550.45,
+    4602.22
+   ],
+   [
+    3550.78,
+    4603.48
+   ],
+   [
+    3551.26,
+    4605.33
+   ],
+   [
+    3553.98,
+    4604.62
+   ],
+   [
+    3554.62,
+    4607.04
+   ],
+   [
+    3553.21,
+    4607.41
+   ],
+   [
+    3557.28,
+    4622.87
+   ],
+   [
+    3550.76,
+    4624.58
+   ],
+   [
+    3551.72,
+    4628.28
+   ],
+   [
+    3548.7,
+    4629.07
+   ],
+   [
+    3544.4,
+    4630.18
+   ],
+   [
+    3541.08,
+    4631.04
+   ],
+   [
+    3540.79,
+    4629.97
+   ],
+   [
+    3539.74,
+    4630.24
+   ],
+   [
+    3536.95,
+    4619.65
+   ],
+   [
+    3539.16,
+    4619.07
+   ],
+   [
+    3537.73,
+    4613.61
+   ],
+   [
+    3535.52,
+    4614.18
+   ],
+   [
+    3533.8,
+    4607.64
+   ]
+  ],
+  [
+   [
+    3591.51,
+    4591.57
+   ],
+   [
+    3591.78,
+    4592.59
+   ],
+   [
+    3592.9,
+    4592.3
+   ],
+   [
+    3594.61,
+    4598.84
+   ],
+   [
+    3592.37,
+    4599.42
+   ],
+   [
+    3593.8,
+    4604.89
+   ],
+   [
+    3596.05,
+    4604.3
+   ],
+   [
+    3596.33,
+    4605.37
+   ],
+   [
+    3598.83,
+    4614.9
+   ],
+   [
+    3597.71,
+    4615.19
+   ],
+   [
+    3597.99,
+    4616.26
+   ],
+   [
+    3594.82,
+    4617.08
+   ],
+   [
+    3591.11,
+    4618.05
+   ],
+   [
+    3590.14,
+    4614.35
+   ],
+   [
+    3579.67,
+    4617.07
+   ],
+   [
+    3575.6,
+    4601.59
+   ],
+   [
+    3574.31,
+    4601.93
+   ],
+   [
+    3572.86,
+    4596.41
+   ]
+  ]
+ ],
+ "claims": {
+  "by": "outline",
+  "landmarks": []
+ },
+ "storeys": {
+  "v": 3,
+  "how": "stated",
+  "src": "文化部國家文化資產網 19980730000003；中央 4 層（OSM building:levels、照片）"
+ },
+ "eave": {
+  "v": 15.5,
+  "how": "measured",
+  "src": "臺北市 3D 建物 16.2 m、內政部 DSM−DTM 15.5–15.6 m（4 點）",
+  "pm": 0.5
+ },
+ "top": {
+  "v": 21.4,
+  "how": "measured",
+  "src": "臺北市 3D 建物中央塊 21.7 m；照片比例 21.3–21.6 m；不含旗桿",
+  "pm": 0.6
+ },
+ "levels": {
+  "floor2": {
+   "v": 5.0,
+   "how": "photo",
+   "src": "Commons Executive_Yuan_Building_face_20130124.jpg，以中央塊寬 19.1 m（OSM）換算，再依測高（翼樓 15.5、中央 21.7 m）調整",
+   "pm": 0.4
+  },
+  "floor3": {
+   "v": 9.0,
+   "how": "photo",
+   "src": "Commons Executive_Yuan_Building_face_20130124.jpg，以中央塊寬 19.1 m（OSM）換算，再依測高（翼樓 15.5、中央 21.7 m）調整",
+   "pm": 0.4
+  },
+  "gallery_soffit": {
+   "v": 13.35,
+   "how": "photo",
+   "src": "Commons Executive_Yuan_Building_face_20130124.jpg，以中央塊寬 19.1 m（OSM）換算，再依測高（翼樓 15.5、中央 21.7 m）調整",
+   "pm": 0.4
+  },
+  "shoulder": {
+   "v": 18.2,
+   "how": "photo",
+   "src": "Commons Executive_Yuan_Building_face_20130124.jpg，以中央塊寬 19.1 m（OSM）換算，再依測高（翼樓 15.5、中央 21.7 m）調整",
+   "pm": 0.6
+  },
+  "middle": {
+   "v": 20.6,
+   "how": "photo",
+   "src": "Commons Executive_Yuan_Building_face_20130124.jpg，以中央塊寬 19.1 m（OSM）換算，再依測高（翼樓 15.5、中央 21.7 m）調整",
+   "pm": 0.6
+  },
+  "rear": {
+   "v": 19.2,
+   "how": "measured",
+   "src": "臺北市 3D 建物 19.3 m、DSM−DTM 19.1 m（後棟）",
+   "pm": 0.5
+  }
+ },
+ "columns": {
+  "pitch": {
+   "v": 4.05,
+   "how": "photo",
+   "src": "Commons Executive_Yuan_Building-01.2024-09-21.jpg、Commons 行政院大廈.jpg：每翼 6 根，柱距 3.9–4.3 m",
+   "pm": 0.25
+  },
+  "first": {
+   "v": 12.8,
+   "how": "photo",
+   "src": "同上：第一根到中軸",
+   "pm": 0.4
+  }
+ },
+ "recess_half": {
+  "v": 4.7,
+  "how": "photo",
+  "src": "Commons Executive_Yuan_Building_face_20130124.jpg：兩塔之間 9.3 m 的一半",
+  "pm": 0.2
+ },
+ "flagpole": {
+  "v": 28.5,
+  "how": "photo",
+  "src": "Commons Executive_Yuan_Building_face_20130124.jpg：屋頂旗桿約 8 m，只做桿",
+  "pm": 1.0
+ },
+ "porch": {
+  "top": {
+   "v": 6.6,
+   "how": "photo",
+   "src": "Commons Executive_Yuan_Building_face_20130124.jpg，以中央塊寬 19.1 m（OSM）換算，再依測高（翼樓 15.5、中央 21.7 m）調整",
+   "pm": 0.4
+  },
+  "opening_top": {
+   "v": 4.6,
+   "how": "photo",
+   "src": "Commons Executive_Yuan_Building_face_20130124.jpg，以中央塊寬 19.1 m（OSM）換算，再依測高（翼樓 15.5、中央 21.7 m）調整",
+   "pm": 0.3
+  },
+  "floor": {
+   "v": 0.5,
+   "how": "photo",
+   "src": "Commons Executive_Yuan_Building-01.2024-09-21.jpg：四級矮階",
+   "pm": 0.15
+  },
+  "openings": {
+   "v": 3,
+   "how": "photo",
+   "src": "Commons Executive_Yuan_Building_face_20130124.jpg"
+  }
+ },
+ "sides": {
+  "windows": {
+   "v": "pairs every 4.3 m",
+   "how": "estimate",
+   "src": "側面與背面沒有照片：開窗沿用正面的節奏"
+  }
+ },
+ "planting": {
+  "v": "clipped cypress and pine",
+  "how": "photo",
+  "src": "Commons Executive_Yuan_Building-01.2024-09-21.jpg：位置與數量是示意"
+ },
+ "colours": {
+  "brick": {
+   "v": "#94866f",
+   "how": "estimate",
+   "src": "Commons Executive_Yuan_Building-01.2024-09-21.jpg 取樣 #9a8a7d（陰天）、Commons Executive_Yuan_Building-02.2024-09-21.jpg #9c8b75（側面）；偏橄欖黃褐"
+  },
+  "coping": {
+   "v": "#a69883",
+   "how": "estimate",
+   "src": "Commons Executive_Yuan_Building-01.2024-09-21.jpg 壓頂與樓板線"
+  },
+  "column": {
+   "v": "#c3bca4",
+   "how": "photo",
+   "src": "Commons Executive_Yuan_Building-01.2024-09-21.jpg 取樣 #beb79b"
+  },
+  "gallery_wall": {
+   "v": "#8b8176",
+   "how": "estimate",
+   "src": "Commons Executive_Yuan_Building-02.2024-09-21.jpg 外廊內牆（陰影中）"
+  },
+  "wainscot": {
+   "v": "#6b5f54",
+   "how": "estimate",
+   "src": "Commons Executive_Yuan_Building-02.2024-09-21.jpg 外廊牆腳深色帶"
+  },
+  "glass": {
+   "v": "#35383a",
+   "how": "estimate",
+   "src": "Commons Executive_Yuan_Building_face_20130124.jpg"
+  },
+  "frame": {
+   "v": "#5a4a40",
+   "how": "photo",
+   "src": "Commons Executive_Yuan_Building_face_20130124.jpg 深褐窗框"
+  },
+  "porch": {
+   "v": "#86645a",
+   "how": "photo",
+   "src": "Commons Executive_Yuan_Building-01.2024-09-21.jpg 取樣 #7d5b52（雨天），調亮"
+  },
+  "plinth": {
+   "v": "#94776b",
+   "how": "estimate",
+   "src": "Commons Executive_Yuan_Building-02.2024-09-21.jpg 牆腳粉褐石"
+  },
+  "plate": {
+   "v": "#aa9c88",
+   "how": "photo",
+   "src": "Commons Executive_Yuan_Building-01.2024-09-21.jpg 取樣 #b29e89"
+  },
+  "relief": {
+   "v": "#8f8a80",
+   "how": "estimate",
+   "src": "Commons Executive_Yuan_Building_face_20130124.jpg 窗下花板"
+  },
+  "capital": {
+   "v": "#dcdbd4",
+   "how": "photo",
+   "src": "Commons Executive_Yuan_Building_face_20130124.jpg 取樣 #ced4d2"
+  },
+  "letters": {
+   "v": "#c9a84e",
+   "how": "photo",
+   "src": "Commons Executive_Yuan_Building-01.2024-09-21.jpg 金色字"
+  },
+  "hedge": {
+   "v": "#4c6a34",
+   "how": "estimate",
+   "src": "Commons Executive_Yuan_Building-01.2024-09-21.jpg"
+  },
+  "flat_roof": {
+   "v": "#8f8b84",
+   "how": "default",
+   "src": "平屋頂，街上看不到"
+  }
+ },
+ "text": [
+  {
+   "v": "行政院",
+   "how": "photo",
+   "src": "Commons Executive_Yuan_Building_face_20130124.jpg"
+  },
+  {
+   "v": "EXECUTIVE YUAN",
+   "how": "photo",
+   "src": "Commons Executive_Yuan_Building_face_20130124.jpg"
+  }
+ ],
+ "poses": [
+  {
+   "id": "front",
+   "X": 3550.5,
+   "Y": 4550.5,
+   "heading": 14.7,
+   "pitch": 13,
+   "fov": 50,
+   "eye": 1.5
+  },
+  {
+   "id": "oblique",
+   "X": 3517.4,
+   "Y": 4558.2,
+   "heading": 52.7,
+   "pitch": 9,
+   "fov": 50,
+   "eye": 1.5
+  }
+ ],
+ "status": "ready"
+}

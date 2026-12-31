@@ -1,0 +1,538 @@
+{
+ "id": "r2609653",
+ "name": "司法大廈",
+ "slug": "judicial",
+ "kind": "own",
+ "size": "big",
+ "outline": {
+  "osm": [
+   "r2609653"
+  ],
+  "src": "OpenStreetMap 2026-12-29 (ODbL)；門廊依照片移到正中（向北 2 m：正面照兩側窗軸完全對稱，OSM 的門廊偏南 2 m）"
+ },
+ "az": 95.0,
+ "axis": {
+  "v": [
+   2663.4,
+   3682.8,
+   85.1
+  ],
+  "how": "measured",
+  "src": "OpenStreetMap 2026-12-29 (ODbL)：原點與正面方向（由東逆時針，度）"
+ },
+ "ring": [
+  [
+   2617.37,
+   3635.78
+  ],
+  [
+   2695.43,
+   3629.05
+  ],
+  [
+   2699.54,
+   3670.23
+  ],
+  [
+   2714.11,
+   3668.99
+  ],
+  [
+   2715.64,
+   3686.92
+  ],
+  [
+   2701.33,
+   3688.15
+  ],
+  [
+   2705.44,
+   3729.33
+  ],
+  [
+   2627.19,
+   3735.84
+  ],
+  [
+   2623.25,
+   3696.55
+  ],
+  [
+   2621.36,
+   3677.53
+  ]
+ ],
+ "holes": [
+  [
+   [
+    2641.91,
+    3659.32
+   ],
+   [
+    2641.28,
+    3650.53
+   ],
+   [
+    2647.56,
+    3650.08
+   ],
+   [
+    2647.81,
+    3653.47
+   ],
+   [
+    2661.14,
+    3652.53
+   ],
+   [
+    2660.9,
+    3649.17
+   ],
+   [
+    2670.76,
+    3648.46
+   ],
+   [
+    2671.16,
+    3653.88
+   ],
+   [
+    2678.64,
+    3653.36
+   ],
+   [
+    2679.75,
+    3668.76
+   ],
+   [
+    2638.93,
+    3671.66
+   ],
+   [
+    2638.06,
+    3659.59
+   ]
+  ],
+  [
+   [
+    2678.27,
+    3692.82
+   ],
+   [
+    2678.73,
+    3699.07
+   ],
+   [
+    2683.96,
+    3698.69
+   ],
+   [
+    2684.28,
+    3703.22
+   ],
+   [
+    2679.18,
+    3703.59
+   ],
+   [
+    2679.83,
+    3712.36
+   ],
+   [
+    2672.81,
+    3712.86
+   ],
+   [
+    2672.45,
+    3707.85
+   ],
+   [
+    2651.91,
+    3709.34
+   ],
+   [
+    2652.28,
+    3714.47
+   ],
+   [
+    2647.2,
+    3714.83
+   ],
+   [
+    2646.8,
+    3709.33
+   ],
+   [
+    2642.63,
+    3709.63
+   ],
+   [
+    2641.59,
+    3695.46
+   ]
+  ]
+ ],
+ "claims": {
+  "by": "outline",
+  "landmarks": []
+ },
+ "storeys": {
+  "v": 4,
+  "how": "photo",
+  "src": "Commons Judicial_Yuan_Building_20230503.jpg；原 3 層、1977 年加建 1 層（文化部國家文化資產網 19980730000005 等）"
+ },
+ "eave": {
+  "v": 20.2,
+  "how": "measured",
+  "src": "臺北市 3D 建物主體 20.0 m、DSM−DTM 19.0–20.6 m；照片比例 20.4 m",
+  "pm": 0.5
+ },
+ "top": {
+  "v": 32.0,
+  "how": "stated",
+  "src": "國家文化資產網：高 31.8 m；臺北市 3D 建物塔 31.4 m；不含旗桿",
+  "pm": 0.6
+ },
+ "levels": {
+  "stone_top": {
+   "v": 4.0,
+   "how": "photo",
+   "src": "Commons Judicial_Yuan_Building_20230503.jpg，以正面寬 100.8 m（OSM）換算 12.4 px/m",
+   "pm": 0.3
+  },
+  "floor2_sill": {
+   "v": 5.0,
+   "how": "photo",
+   "src": "Commons Judicial_Yuan_Building_20230503.jpg，以正面寬 100.8 m（OSM）換算 12.4 px/m",
+   "pm": 0.3
+  },
+  "floor2_head": {
+   "v": 8.15,
+   "how": "photo",
+   "src": "Commons Judicial_Yuan_Building_20230503.jpg，以正面寬 100.8 m（OSM）換算 12.4 px/m",
+   "pm": 0.3
+  },
+  "floor3_sill": {
+   "v": 10.15,
+   "how": "photo",
+   "src": "Commons Judicial_Yuan_Building_20230503.jpg，以正面寬 100.8 m（OSM）換算 12.4 px/m",
+   "pm": 0.3
+  },
+  "arch_spring": {
+   "v": 12.75,
+   "how": "photo",
+   "src": "Commons Judicial_Yuan_Building_20230503.jpg，以正面寬 100.8 m（OSM）換算 12.4 px/m",
+   "pm": 0.3
+  },
+  "floor3_head": {
+   "v": 13.45,
+   "how": "photo",
+   "src": "Commons Judicial_Yuan_Building_20230503.jpg，以正面寬 100.8 m（OSM）換算 12.4 px/m",
+   "pm": 0.3
+  },
+  "diamonds": {
+   "v": 15.45,
+   "how": "photo",
+   "src": "Commons Judicial_Yuan_Building_20230503.jpg，以正面寬 100.8 m（OSM）換算 12.4 px/m",
+   "pm": 0.3
+  },
+  "floor4_sill": {
+   "v": 16.55,
+   "how": "photo",
+   "src": "Commons Judicial_Yuan_Building_20230503.jpg，以正面寬 100.8 m（OSM）換算 12.4 px/m",
+   "pm": 0.3
+  },
+  "coping": {
+   "v": 19.75,
+   "how": "photo",
+   "src": "Commons Judicial_Yuan_Building_20230503.jpg，以正面寬 100.8 m（OSM）換算 12.4 px/m",
+   "pm": 0.3
+  },
+  "middle": {
+   "v": 17.55,
+   "how": "photo",
+   "src": "Commons Judicial_Yuan_Building_20230503.jpg，以正面寬 100.8 m（OSM）換算 12.4 px/m（中央矮牆）",
+   "pm": 0.4
+  },
+  "gable": {
+   "v": 20.1,
+   "how": "photo",
+   "src": "Commons Judicial_Yuan_Building_20230503.jpg，以正面寬 100.8 m（OSM）換算 12.4 px/m（弧形山頭）",
+   "pm": 0.4
+  }
+ },
+ "window_axes": {
+  "v": 13,
+  "how": "photo",
+  "src": "Commons Judicial_Yuan_Building_20230503.jpg：每側 3｜1｜1 2 2 2 1｜1"
+ },
+ "tower": {
+  "width": {
+   "v": 11.2,
+   "how": "photo",
+   "src": "Commons Judicial_Yuan_Building_20230503.jpg 與 Commons Judicial_Yuan_Building_portes-cochère_20130309.jpg 兩張不同距離的照片聯立：寬 11.3 m、退後 6.2 m；臺北市 3D 建物 10 m",
+   "pm": 0.7
+  },
+  "setback": {
+   "v": 6.2,
+   "how": "photo",
+   "src": "同上",
+   "pm": 1.5
+  },
+  "shaft_top": {
+   "v": 28.1,
+   "how": "photo",
+   "src": "Commons Judicial_Yuan_Building_20230503.jpg（依退後距離換算）",
+   "pm": 0.6
+  },
+  "window_spring": {
+   "v": 26.0,
+   "how": "photo",
+   "src": "同上",
+   "pm": 0.5
+  },
+  "drum_width": {
+   "v": 9.6,
+   "how": "photo",
+   "src": "同上",
+   "pm": 0.5
+  },
+  "drum_top": {
+   "v": 29.7,
+   "how": "photo",
+   "src": "同上",
+   "pm": 0.5
+  },
+  "eave": {
+   "v": 29.95,
+   "how": "photo",
+   "src": "同上",
+   "pm": 0.5
+  },
+  "cap_top": {
+   "v": 31.9,
+   "how": "stated",
+   "src": "國家文化資產網 31.8 m",
+   "pm": 0.5
+  }
+ },
+ "flagpole": {
+  "v": 36.5,
+  "how": "photo",
+  "src": "Commons Judicial_Yuan_Building_20230503.jpg：塔頂旗桿約 4.5 m，只做桿",
+  "pm": 0.8
+ },
+ "porch": {
+  "half_width": {
+   "v": 9.0,
+   "how": "measured",
+   "src": "OpenStreetMap 2026-12-29 (ODbL)：寬 18.0 m"
+  },
+  "front": {
+   "v": 14.2,
+   "how": "measured",
+   "src": "OpenStreetMap 2026-12-29 (ODbL)：突出 14.3 m"
+  },
+  "depth": {
+   "v": 7.7,
+   "how": "measured",
+   "src": "臺北市 3D 建物：寬段深約 7 m，後面是較窄的連接段；Commons 司法大廈遠景_20180324.jpg 一致",
+   "pm": 0.8
+  },
+  "top": {
+   "v": 8.9,
+   "how": "photo",
+   "src": "Commons Judicial_Yuan_Building_central_20230503.jpg 8.9 m；臺北市 3D 建物 9.7 m",
+   "pm": 0.5
+  },
+  "floor": {
+   "v": 0.7,
+   "how": "photo",
+   "src": "Commons Judicial_Yuan_Building_portes-cochère_20130309.jpg：四級石階",
+   "pm": 0.15
+  },
+  "spring": {
+   "v": 4.35,
+   "how": "photo",
+   "src": "Commons Judicial_Yuan_Building_central_20230503.jpg",
+   "pm": 0.25
+  },
+  "arch_width": {
+   "v": 3.6,
+   "how": "photo",
+   "src": "Commons Judicial_Yuan_Building_central_20230503.jpg",
+   "pm": 0.2
+  },
+  "arches": {
+   "v": 3,
+   "how": "photo",
+   "src": "Commons Judicial_Yuan_Building_portes-cochère_20130309.jpg"
+  }
+ },
+ "sides": {
+  "windows": {
+   "v": "front rhythm repeated",
+   "how": "estimate",
+   "src": "南、北、西三面沒有清楚照片：窗軸沿用正面的節奏"
+  }
+ },
+ "tubs_v": {
+  "v": -65.0,
+  "how": "photo",
+  "src": "Commons Judicial_Yuan_Building_20230503.jpg：路邊一列白色圓盆，間距約 3 m；位置沿人行道內側，推估",
+  "pm": 2.0
+ },
+ "planting": {
+  "v": "clipped junipers",
+  "how": "photo",
+  "src": "Commons Judicial_Yuan_Building_20230503.jpg：位置與數量是示意"
+ },
+ "colours": {
+  "tile": {
+   "v": "#7b7a61",
+   "how": "estimate",
+   "src": "Commons Judicial_Yuan_Building_20230503.jpg、Commons Judicial_Yuan_Building_central_20230503.jpg：橄欖綠面磚；取樣含灰縫與反光（#7a715d～#a2998d）"
+  },
+  "stone": {
+   "v": "#d8ccc0",
+   "how": "photo",
+   "src": "Commons Judicial_Yuan_Building_central_20230503.jpg 取樣 #d7cac2"
+  },
+  "trim": {
+   "v": "#c9b6aa",
+   "how": "estimate",
+   "src": "Commons Judicial_Yuan_Building_central_20230503.jpg 粉白石框"
+  },
+  "diamond": {
+   "v": "#7f5c4e",
+   "how": "photo",
+   "src": "Commons Judicial_Yuan_Building_central_20230503.jpg 取樣 #685042／#766053，調亮"
+  },
+  "diamond_line": {
+   "v": "#b39a88",
+   "how": "estimate",
+   "src": "Commons Judicial_Yuan_Building_portes-cochère_20130309.jpg 菱紋淺線"
+  },
+  "glass": {
+   "v": "#33373a",
+   "how": "estimate",
+   "src": "Commons Judicial_Yuan_Building_20230503.jpg"
+  },
+  "frame": {
+   "v": "#8d8a82",
+   "how": "estimate",
+   "src": "Commons Judicial_Yuan_Building_central_20230503.jpg 窗框"
+  },
+  "coping": {
+   "v": "#d9d8d2",
+   "how": "photo",
+   "src": "Commons Judicial_Yuan_Building_20230503.jpg 屋頂白色壓頂"
+  },
+  "cap": {
+   "v": "#b7c4be",
+   "how": "estimate",
+   "src": "Commons Judicial_Yuan_Building_20230503.jpg、Commons 司法大廈遠景_20180324.jpg 塔頂金屬板"
+  },
+  "drum": {
+   "v": "#765a4f",
+   "how": "photo",
+   "src": "Commons Judicial_Yuan_Building_20230503.jpg 取樣 #715950"
+  },
+  "letters": {
+   "v": "#d2a634",
+   "how": "photo",
+   "src": "Commons Judicial_Yuan_Building_portes-cochère_20130309.jpg"
+  },
+  "hedge": {
+   "v": "#3f5a30",
+   "how": "estimate",
+   "src": "Commons Judicial_Yuan_Building_20230503.jpg"
+  },
+  "flat_roof": {
+   "v": "#8f8b84",
+   "how": "default",
+   "src": "平屋頂，街上看不到"
+  }
+ },
+ "text": [
+  {
+   "v": "廈大法司",
+   "how": "photo",
+   "src": "Commons Judicial_Yuan_Building_portes-cochère_20130309.jpg：門廊金字「司法大廈」由右至左書寫"
+  }
+ ],
+ "poses": [
+  {
+   "id": "front",
+   "X": 2745.0,
+   "Y": 3676.0,
+   "heading": 275.0,
+   "pitch": 11,
+   "fov": 62,
+   "eye": 1.5
+  },
+  {
+   "id": "south",
+   "X": 2746.64,
+   "Y": 3623.47,
+   "heading": 317.0,
+   "pitch": 12,
+   "fov": 62,
+   "eye": 1.5
+  }
+ ],
+ "status": "ready",
+ "rear_annex": {
+  "from": {
+   "v": 9.2,
+   "how": "measured",
+   "src": "臺北市 3D 建物 tp:9960（高 17.2 m；外緣離 OSM 後牆 1–3.5 m，取平均）"
+  },
+  "to": {
+   "v": 61.4,
+   "how": "measured",
+   "src": "臺北市 3D 建物 tp:9960（高 17.2 m；外緣離 OSM 後牆 1–3.5 m，取平均）"
+  },
+  "depth": {
+   "v": 2.2,
+   "how": "measured",
+   "src": "臺北市 3D 建物 tp:9960（高 17.2 m；外緣離 OSM 後牆 1–3.5 m，取平均）",
+   "pm": 1.3
+  },
+  "top": {
+   "v": 17.2,
+   "how": "measured",
+   "src": "臺北市 3D 建物 tp:9960（高 17.2 m；外緣離 OSM 後牆 1–3.5 m，取平均）"
+  },
+  "facade": {
+   "v": "plain window rows",
+   "how": "estimate",
+   "src": "沒有照片"
+  }
+ },
+ "parts": [
+  {
+   "id": "tp:9960",
+   "name": "後側淺長量體",
+   "role": "building",
+   "ring": [
+    [
+     2626.24,
+     3726.69
+    ],
+    [
+     2624.1,
+     3726.9
+    ],
+    [
+     2619.0,
+     3674.95
+    ],
+    [
+     2621.14,
+     3674.74
+    ]
+   ]
+  }
+ ]
+}

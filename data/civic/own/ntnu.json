@@ -1,0 +1,127 @@
+{
+ "id": "w1285079717",
+ "name": "國立臺灣師範大學（和平東路門樓、行政大樓、禮堂）",
+ "slug": "ntnu",
+ "kind": "own",
+ "status": "ready",
+ "outline": {"osm": ["w1285079717", "w202262796", "w602357844", "w602357845"], "src": "OSM 2026-12-29"},
+ "ring": [[4183.96, 2358.86], [4230.55, 2354.88], [4229.73, 2342.55], [4243.66, 2341.56], [4244.78, 2352.62], [4292.3, 2349.06], [4293.38, 2364.34], [4283.86, 2365.01], [4283.35, 2361.3], [4259.52, 2363.27], [4241.25, 2365.27], [4240.85, 2366.53], [4238.45, 2366.62], [4237.0, 2366.67], [4236.43, 2365.51], [4213.96, 2367.31], [4213.24, 2366.55], [4194.78, 2367.71], [4195.18, 2371.62], [4185.62, 2372.59]],
+ "parts": [
+  {
+   "id": "hall",
+   "ring": [[4145.83, 2383.4], [4171.15, 2381.56], [4171.13, 2381.36], [4176.15, 2381.01], [4176.44, 2384.96], [4177.28, 2384.91], [4177.63, 2392.53], [4178.4, 2400.17], [4177.72, 2400.22], [4178.05, 2404.8], [4172.94, 2405.18], [4147.57, 2407.02], [4146.34, 2390.38], [4146.11, 2387.2]],
+   "role": "building"
+  },
+  {
+   "id": "lodge_e",
+   "ring": [[4249.29, 2405.59], [4250.21, 2404.51], [4251.45, 2405.49], [4251.46, 2405.72], [4254.8, 2409.45], [4251.64, 2409.59], [4251.66, 2409.92], [4250.54, 2411.09], [4249.5, 2410.03]],
+   "role": "building"
+  },
+  {
+   "id": "lodge_w",
+   "ring": [[4228.61, 2407.66], [4231.66, 2407.52], [4231.63, 2406.91], [4232.64, 2405.81], [4233.79, 2406.82], [4234.0, 2411.25], [4233.02, 2412.39], [4231.84, 2411.34], [4231.83, 2411.12], [4228.78, 2411.26]],
+   "role": "building"
+  }
+ ],
+ "claims": {"by": "outline"},
+ "az": 357,
+ "on_outline": {"v": 0.7, "how": "photo", "src": "禮堂 aud17.jpg（寺人孟子, CC BY-SA 4.0, 2017）：禮堂前廊與方墩、門樓墩柱為斜面或尖端，不逐角貼合 OSM"},
+ "eave": {
+  "v": 14.4,
+  "how": "photo",
+  "src": "行政大樓正面 adm24.jpg（Yu tptw, CC BY-SA 4.0, 2024）、adm13.jpg（lienyuan lee, CC BY 3.0, 2013）、adm26.jpg（Deepblue5042, CC BY-SA 4.0, 2026，Wikimedia Commons），以翼樓跨距 5.9 m（OSM 牆長）為尺量女兒牆",
+  "pm": 0.6
+ },
+ "top": {
+  "v": 17.4,
+  "how": "photo",
+  "src": "行政大樓正面 adm24.jpg（Yu tptw, CC BY-SA 4.0, 2024）、adm13.jpg（lienyuan lee, CC BY 3.0, 2013）、adm26.jpg（Deepblue5042, CC BY-SA 4.0, 2026，Wikimedia Commons） 中央山牆尖",
+  "pm": 0.8
+ },
+ "levels": {
+  "v": [0.9, 3.5, 3.9, 5.3, 7.9, 9.6, 12.1, 12.9],
+  "how": "photo",
+  "src": "行政大樓正面 adm24.jpg（Yu tptw, CC BY-SA 4.0, 2024）、adm13.jpg（lienyuan lee, CC BY 3.0, 2013）、adm26.jpg（Deepblue5042, CC BY-SA 4.0, 2026，Wikimedia Commons）：各層窗台、窗頂與腰線",
+  "pm": 0.3
+ },
+ "pair_pitch": {"v": 2.95, "how": "photo", "src": "行政大樓兩翼 l.jpg、r.jpg（林高志, CC BY-SA 4.0, 2017）：每跨 5.9 m 兩組雙窗", "pm": 0.1},
+ "pavilion": {
+  "v": 14.3,
+  "how": "photo",
+  "src": "行政大樓正面 adm24.jpg（Yu tptw, CC BY-SA 4.0, 2024）、adm13.jpg（lienyuan lee, CC BY 3.0, 2013）、adm26.jpg（Deepblue5042, CC BY-SA 4.0, 2026，Wikimedia Commons） 中央段寬",
+  "pm": 0.5
+ },
+ "oriel": {
+  "width": {"v": 4.3, "how": "photo", "src": "行政大樓正面 adm24.jpg（Yu tptw, CC BY-SA 4.0, 2024）、adm13.jpg（lienyuan lee, CC BY 3.0, 2013）、adm26.jpg（Deepblue5042, CC BY-SA 4.0, 2026，Wikimedia Commons）", "pm": 0.3},
+  "out": {"v": 1.2, "how": "measured", "src": "OSM 2026-12-29 輪廓中央突出 1.1–1.4 m"}
+ },
+ "arch": {
+  "width": {"v": 3.5, "how": "photo", "src": "行政大樓正面 adm24.jpg（Yu tptw, CC BY-SA 4.0, 2024）、adm13.jpg（lienyuan lee, CC BY 3.0, 2013）、adm26.jpg（Deepblue5042, CC BY-SA 4.0, 2026，Wikimedia Commons）", "pm": 0.2},
+  "spring": {"v": 2.5, "how": "photo", "src": "行政大樓正面 adm24.jpg（Yu tptw, CC BY-SA 4.0, 2024）、adm13.jpg（lienyuan lee, CC BY 3.0, 2013）、adm26.jpg（Deepblue5042, CC BY-SA 4.0, 2026，Wikimedia Commons）", "pm": 0.2},
+  "top": {"v": 3.5, "how": "photo", "src": "行政大樓正面 adm24.jpg（Yu tptw, CC BY-SA 4.0, 2024）、adm13.jpg（lienyuan lee, CC BY 3.0, 2013）、adm26.jpg（Deepblue5042, CC BY-SA 4.0, 2026，Wikimedia Commons）", "pm": 0.2}
+ },
+ "hall": {
+  "corner_height": {"v": 11.4, "how": "photo", "src": "禮堂 aud17.jpg（寺人孟子, CC BY-SA 4.0, 2017），以廊寬 15.2 m 為尺", "pm": 0.8},
+  "gable": {"v": 14.6, "how": "photo", "src": "禮堂 aud17.jpg（寺人孟子, CC BY-SA 4.0, 2017）", "pm": 1.0},
+  "porch_height": {"v": 6.6, "how": "photo", "src": "禮堂 aud17.jpg（寺人孟子, CC BY-SA 4.0, 2017）", "pm": 0.5},
+  "eave": {"v": 11.0, "how": "photo", "src": "禮堂 aud17.jpg（寺人孟子, CC BY-SA 4.0, 2017）；OSM 中段 height 12.3 m 介於屋簷與山牆尖之間", "pm": 0.8},
+  "side_height": {"v": 4.4, "how": "default", "src": "OSM building:levels=1 的側廊"}
+ },
+ "gate": {
+  "at": [4241.5, 2409.2],
+  "az": 357,
+  "opening": {"v": 6.9, "how": "photo", "src": "門樓 Mapillary 523484813971212、500210326495353、679233114578303（filipb, CC BY-SA 4.0，傍晚）：中央開口，以門樓總寬 26.2 m（OSM）為尺", "pm": 0.5}
+ },
+ "gatehouse": {
+  "pier": {"v": 10.0, "how": "measured", "src": "OSM 2026-12-29 building:part height=10"},
+  "pier_back": {"v": 8.2, "how": "photo", "src": "門樓 Mapillary 523484813971212、500210326495353、679233114578303（filipb, CC BY-SA 4.0，傍晚）：墩頂由前往後斜降", "pm": 0.4},
+  "beam": {"v": [6.4, 7.9], "how": "photo", "src": "門樓 Mapillary 523484813971212、500210326495353、679233114578303（filipb, CC BY-SA 4.0，傍晚）：中央橫梁下緣與頂", "pm": 0.4},
+  "side_beam": {"v": [6.4, 7.5], "how": "photo", "src": "門樓 Mapillary 523484813971212、500210326495353、679233114578303（filipb, CC BY-SA 4.0，傍晚）", "pm": 0.4},
+  "room": {"v": 7.2, "how": "photo", "src": "門樓 Mapillary 523484813971212、500210326495353、679233114578303（filipb, CC BY-SA 4.0，傍晚）；OSM 寫 9 m，照片側房明顯低於中央橫梁，不採", "pm": 0.5},
+  "front": {"v": [[4254.8, 2409.45], [4228.78, 2411.26]], "how": "measured", "src": "OSM 2026-12-29 兩座警衛室的臨街面"},
+  "piers": {"v": [[3.2, 5.5], [8.0, 9.7], [16.6, 18.3], [20.8, 23.1]], "how": "photo", "src": "門樓 Mapillary 523484813971212、500210326495353、679233114578303（filipb, CC BY-SA 4.0，傍晚），外側兩墩為 OSM 實測"}
+ },
+ "wall_line": {"v": [[4254.93, 2409.37], [4258.89, 2409.25], [4258.94, 2410.45], [4300.06, 2407.15], [4325.04, 2405.03]], "how": "measured", "src": "OSM 2026-12-29 w592105242"},
+ "wall_line_w": {"v": [[4151.86, 2419.14], [4224.92, 2413.2], [4224.91, 2410.99], [4228.65, 2410.97]], "how": "measured", "src": "OSM 2026-12-29 w267355788 和平東路段"},
+ "wall_height": {"v": 1.9, "how": "photo", "src": "Mapillary 679233114578303 門樓左側紅磚牆", "pm": 0.3},
+ "colours": {
+  "brick": {"v": "#874b3d", "how": "photo", "src": "門樓 Mapillary 523484813971212、500210326495353、679233114578303（filipb, CC BY-SA 4.0，傍晚）、行政大樓兩翼 l.jpg、r.jpg（林高志, CC BY-SA 4.0, 2017）"},
+  "brick_dark": {"v": "#6f382d", "how": "photo", "src": "行政大樓正面 adm24.jpg（Yu tptw, CC BY-SA 4.0, 2024）、adm13.jpg（lienyuan lee, CC BY 3.0, 2013）、adm26.jpg（Deepblue5042, CC BY-SA 4.0, 2026，Wikimedia Commons）"},
+  "stone": {
+   "v": "#a09a8d",
+   "how": "photo",
+   "src": "行政大樓正面 adm24.jpg（Yu tptw, CC BY-SA 4.0, 2024）、adm13.jpg（lienyuan lee, CC BY 3.0, 2013）、adm26.jpg（Deepblue5042, CC BY-SA 4.0, 2026，Wikimedia Commons） 事實表 #938B7F，略提亮"
+  },
+  "pier": {"v": "#b9afa0", "how": "photo", "src": "門樓 Mapillary 523484813971212、500210326495353、679233114578303（filipb, CC BY-SA 4.0，傍晚）"},
+  "white": {"v": "#e2e0d8", "how": "photo", "src": "行政大樓正面 adm24.jpg（Yu tptw, CC BY-SA 4.0, 2024）、adm13.jpg（lienyuan lee, CC BY 3.0, 2013）、adm26.jpg（Deepblue5042, CC BY-SA 4.0, 2026，Wikimedia Commons）"},
+  "glass": {
+   "v": "#5a6468",
+   "how": "photo",
+   "src": "行政大樓正面 adm24.jpg（Yu tptw, CC BY-SA 4.0, 2024）、adm13.jpg（lienyuan lee, CC BY 3.0, 2013）、adm26.jpg（Deepblue5042, CC BY-SA 4.0, 2026，Wikimedia Commons） 白窗簾與玻璃混合"
+  },
+  "dark": {"v": "#3a302c", "how": "photo", "src": "行政大樓正面 adm24.jpg（Yu tptw, CC BY-SA 4.0, 2024）、adm13.jpg（lienyuan lee, CC BY 3.0, 2013）、adm26.jpg（Deepblue5042, CC BY-SA 4.0, 2026，Wikimedia Commons） 門洞"},
+  "roof": {"v": "#55525a", "how": "photo", "src": "行政大樓灰瓦，事實表"},
+  "line": {"v": "#4a4845", "how": "photo", "src": "門樓 Mapillary 523484813971212、500210326495353、679233114578303（filipb, CC BY-SA 4.0，傍晚） 黑灰橫線"},
+  "gold": {"v": "#c9a84e", "how": "photo", "src": "禮堂 aud17.jpg（寺人孟子, CC BY-SA 4.0, 2017）"},
+  "letter": {"v": "#8d8475", "how": "photo", "src": "門樓 Mapillary 523484813971212、500210326495353、679233114578303（filipb, CC BY-SA 4.0，傍晚） 橫梁刻字"}
+ },
+ "text": [{"v": "學大範師灣臺立國", "how": "photo", "src": "同上，照片中的排列順序"}, {"v": "堂禮", "how": "photo", "src": "禮堂 aud17.jpg（寺人孟子, CC BY-SA 4.0, 2017）：由右至左"}],
+ "poses": [
+  {"id": "gate", "X": 4243, "Y": 2433, "heading": 184, "pitch": 8, "fov": 66, "eye": 1.5},
+  {"id": "adm", "X": 4240, "Y": 2397, "heading": 182, "pitch": 10, "fov": 66, "eye": 1.5},
+  {"id": "wing", "X": 4262, "Y": 2380, "heading": 245, "pitch": 12, "fov": 66, "eye": 1.5},
+  {"id": "hall", "X": 4206, "Y": 2386, "heading": 282, "pitch": 8, "fov": 62, "eye": 1.5},
+  {"id": "road", "X": 4200, "Y": 2432, "heading": 128, "pitch": 4, "fov": 60, "eye": 1.5}
+ ],
+ "photos_seen": [
+  "adm24.jpg|Yu tptw|CC BY-SA 4.0",
+  "adm13.jpg|lienyuan lee|CC BY 3.0",
+  "adm26.jpg|Deepblue5042|CC BY-SA 4.0",
+  "l.jpg|林高志|CC BY-SA 4.0",
+  "r.jpg|林高志|CC BY-SA 4.0",
+  "aud17.jpg|寺人孟子|CC BY-SA 4.0",
+  "Mapillary 523484813971212|filipb|CC BY-SA 4.0",
+  "Mapillary 500210326495353|filipb|CC BY-SA 4.0",
+  "Mapillary 679233114578303|filipb|CC BY-SA 4.0"
+ ]
+}

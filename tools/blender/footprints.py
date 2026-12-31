@@ -35,7 +35,7 @@ def main():
     for f in sorted(glob.glob('models/taipei/t_*.foot.json')):
         t = json.load(open(f)); name = os.path.basename(f)[:-len('.foot.json')]; tiles[name] = t; print('tile', name, len(t['b']))
     out = {'note': 'Final building footprints of the Blender tiles (tools/blender/footprints.py); [height dm, x, y, ...] in decimetres east / north of TWD97 E 299000 / N 2766400.',
-           'tiles': dict(sorted(tiles.items()))}
+           'tiles': dict(sorted(tiles.items())), **({'civic': cur['civic']} if 'civic' in cur else {})}  # civic: written by build_civic.py prep
     json.dump(out, open(OUT, 'w'), separators=(',', ':'))
     print('wrote', OUT, len(tiles), 'tiles', sum(len(t['b']) for t in tiles.values()), 'buildings', os.path.getsize(OUT) // 1024, 'KB')
 

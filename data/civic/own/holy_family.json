@@ -1,0 +1,304 @@
+{
+ "id": "w358649612",
+ "name": "聖家堂",
+ "slug": "holy_family",
+ "kind": "own",
+ "outline": {
+  "osm": [
+   "w358649612",
+   "n5479705936"
+  ],
+  "src": "OpenStreetMap 2026-12-29 (ODbL)"
+ },
+ "az": 71.5,
+ "ring": [
+  [
+   4826.69,
+   2703.59
+  ],
+  [
+   4827.13,
+   2702.25
+  ],
+  [
+   4837.55,
+   2671.59
+  ],
+  [
+   4840.96,
+   2661.46
+  ],
+  [
+   4853.88,
+   2665.77
+  ],
+  [
+   4849.07,
+   2680.04
+  ],
+  [
+   4873.53,
+   2687.86
+  ],
+  [
+   4868.87,
+   2701.83
+  ],
+  [
+   4844.48,
+   2693.8
+  ],
+  [
+   4839.78,
+   2707.91
+  ]
+ ],
+ "parts": [
+  {
+   "id": "nave",
+   "name": "大殿",
+   "ring": [
+    [
+     4873.53,
+     2687.86
+    ],
+    [
+     4868.87,
+     2701.83
+    ],
+    [
+     4844.48,
+     2693.8
+    ],
+    [
+     4849.07,
+     2680.04
+    ]
+   ]
+  },
+  {
+   "id": "arms",
+   "name": "十字兩臂",
+   "ring": [
+    [
+     4840.96,
+     2661.46
+    ],
+    [
+     4853.88,
+     2665.77
+    ],
+    [
+     4839.78,
+     2707.91
+    ],
+    [
+     4826.69,
+     2703.59
+    ]
+   ]
+  }
+ ],
+ "claims": {
+  "by": "outline",
+  "landmarks": []
+ },
+ "heights": {
+  "eave": {
+   "v": 16.2,
+   "how": "estimate",
+   "src": "Mapillary 1303895290655074（irvinfly，CC BY-SA 4.0，2025-01，黃昏）：簷線與鐘塔、屋脊比較",
+   "pm": 1
+  },
+  "ridge": {
+   "v": 18.0,
+   "how": "measured",
+   "src": "臺北市 3D 建物（taipei.json 8200）；DSM 17.0–17.3",
+   "pm": 0.8
+  },
+  "arm_eave": {
+   "v": 13.4,
+   "how": "estimate",
+   "src": "Mapillary 1303895290655074（irvinfly，CC BY-SA 4.0，2025-01，黃昏） 對大殿簷高比例換算",
+   "pm": 1
+  },
+  "arm_ridge": {
+   "v": 15.2,
+   "how": "measured",
+   "src": "臺北市 3D 建物 8650、8651；DSM 15.4",
+   "pm": 0.6
+  },
+  "lattice_low": {
+   "v": 4.9,
+   "how": "photo",
+   "src": "Mapillary 1141498737537831（hcyen，CC BY-SA 4.0，2024-12，白天，只見左半）",
+   "pm": 0.6
+  },
+  "lattice_top": {
+   "v": 14.4,
+   "how": "photo",
+   "src": "Mapillary 1141498737537831（hcyen，CC BY-SA 4.0，2024-12，白天，只見左半）",
+   "pm": 1
+  },
+  "canopy": {
+   "v": 3.4,
+   "how": "photo",
+   "src": "Mapillary 1141498737537831（hcyen，CC BY-SA 4.0，2024-12，白天，只見左半）",
+   "pm": 0.4
+  },
+  "tower": {
+   "v": 21.7,
+   "how": "measured",
+   "src": "街景仰角與 OSM 位置反推（health/facts.json）",
+   "pm": 2
+  },
+  "cross": {
+   "v": 26.0,
+   "how": "measured",
+   "src": "同上",
+   "pm": 2
+  }
+ },
+ "lean": {
+  "v": 1.4,
+  "how": "photo",
+  "src": "Mapillary 1303895290655074（irvinfly，CC BY-SA 4.0，2025-01，黃昏）：正面兩側褐色邊往上內收，約 2–3 m",
+  "pm": 0.6
+ },
+ "lattice": {
+  "from": {
+   "v": 2.6,
+   "how": "photo",
+   "src": "Mapillary 1141498737537831（hcyen，CC BY-SA 4.0，2024-12，白天，只見左半）",
+   "pm": 0.5
+  },
+  "ribs": {
+   "v": 22,
+   "how": "photo",
+   "src": "Mapillary 1141498737537831（hcyen，CC BY-SA 4.0，2024-12，白天，只見左半） 可見部分每公尺 2 條多，取整"
+  }
+ },
+ "doors": {
+  "width": {
+   "v": 1.7,
+   "how": "photo",
+   "src": "Mapillary 1303895290655074（irvinfly，CC BY-SA 4.0，2025-01，黃昏）",
+   "pm": 0.3
+  },
+  "spacing": {
+   "v": 2.7,
+   "how": "photo",
+   "src": "Mapillary 1303895290655074（irvinfly，CC BY-SA 4.0，2025-01，黃昏）",
+   "pm": 0.3
+  }
+ },
+ "strips": {
+  "v": 9,
+  "how": "photo",
+  "src": "Mapillary 1303895290655074（irvinfly，CC BY-SA 4.0，2025-01，黃昏）：北側牆可數 8–9 條；南側比照，沒看到"
+ },
+ "tower": {
+  "at": {
+   "v": [
+    4867.68,
+    2710.0
+   ],
+   "how": "measured",
+   "src": "OpenStreetMap 2026-12-29 (ODbL) node 5479705936"
+  },
+  "width": {
+   "v": 1.8,
+   "how": "measured",
+   "src": "街景角寬反推（health/facts.json）",
+   "pm": 0.3
+  }
+ },
+ "eave": {
+  "v": 16.2,
+  "how": "estimate",
+  "src": "Mapillary 1303895290655074（irvinfly，CC BY-SA 4.0，2025-01，黃昏）",
+  "pm": 1
+ },
+ "top": {
+  "v": 24.4,
+  "how": "measured",
+  "src": "鐘塔頂 21.7 m 上的十字架橫木；尖端 26 m",
+  "pm": 2
+ },
+ "near_times": {
+  "v": 1.3,
+  "how": "default",
+  "src": "對面是大安森林公園；倍率是我選的"
+ },
+ "colours": {
+  "white": {
+   "v": "#dcd9d0",
+   "how": "photo",
+   "src": "Mapillary 1141498737537831（hcyen，CC BY-SA 4.0，2024-12，白天，只見左半） 陰天牆面目測"
+  },
+  "frame": {
+   "v": "#6a4a40",
+   "how": "estimate",
+   "src": "Mapillary 1303895290655074（irvinfly，CC BY-SA 4.0，2025-01，黃昏） 黃昏"
+  },
+  "dark": {
+   "v": "#3c4048",
+   "how": "estimate",
+   "src": "Mapillary 1303895290655074（irvinfly，CC BY-SA 4.0，2025-01，黃昏）"
+  },
+  "lattice": {
+   "v": "#8f8a72",
+   "how": "photo",
+   "src": "Mapillary 1141498737537831（hcyen，CC BY-SA 4.0，2024-12，白天，只見左半） 鏤空的底"
+  },
+  "pilaster": {
+   "v": "#6a6675",
+   "how": "estimate",
+   "src": "Mapillary 1303895290655074（irvinfly，CC BY-SA 4.0，2025-01，黃昏） 臂端灰紫色直柱"
+  },
+  "tower": {
+   "v": "#75604f",
+   "how": "estimate",
+   "src": "Mapillary 1303895290655074（irvinfly，CC BY-SA 4.0，2025-01，黃昏） 黃昏取樣再提亮"
+  },
+  "cross": {
+   "v": "#8a8680",
+   "how": "estimate",
+   "src": "Mapillary 1303895290655074（irvinfly，CC BY-SA 4.0，2025-01，黃昏）"
+  },
+  "roof": {
+   "v": "#6f6a64",
+   "how": "estimate",
+   "src": "深色薄簷，屋面看不到"
+  },
+  "door": {
+   "v": "#6e4431",
+   "how": "photo",
+   "src": "Mapillary 1303895290655074（irvinfly，CC BY-SA 4.0，2025-01，黃昏） 木門"
+  },
+  "blue": {
+   "v": "#3a5da0",
+   "how": "photo",
+   "src": "Mapillary 1303895290655074（irvinfly，CC BY-SA 4.0，2025-01，黃昏） 中間藍色"
+  }
+ },
+ "poses": [
+  {
+   "id": "ne",
+   "X": 4911,
+   "Y": 2744,
+   "heading": 229,
+   "pitch": 9,
+   "fov": 62
+  },
+  {
+   "id": "front",
+   "X": 4902,
+   "Y": 2706,
+   "heading": 252,
+   "pitch": 10,
+   "fov": 70
+  }
+ ],
+ "status": "ready"
+}

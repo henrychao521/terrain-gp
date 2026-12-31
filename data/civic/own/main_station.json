@@ -1,0 +1,91 @@
+{
+ "id": "w23641610",
+ "name": "臺北車站",
+ "slug": "main_station",
+ "kind": "own",
+ "size": "big",
+ "outline": {
+  "osm": [
+   "w23641610"
+  ],
+  "src": "OpenStreetMap 2026-12-29 (ODbL): the edge of the roof, as a rectangle; \"ring\" is the wall line, \"overhang\" inside it"
+ },
+ "az": 190.5,
+ "ring": [
+  [3097.4, 4719.96],
+  [3237.65, 4694.04],
+  [3258.09, 4804.64],
+  [3117.84, 4830.56]
+ ],
+ "parts": [
+  {
+   "id": "w23641610#rect",
+   "ring": [
+    [3088.66, 4713.95],
+    [3243.66, 4685.3],
+    [3266.83, 4810.65],
+    [3111.82, 4839.3]
+   ]
+  }
+ ],
+ "near_times": {"v": 2, "how": "estimate", "src": "large and seen from far down the roads"},
+ "storeys": {"v": 6, "how": "stated", "src": "zh.wikipedia 臺北車站"},
+ "eave": {"v": 30.0, "how": "measured", "src": "OpenStreetMap height; data/taipei.json 30.0"},
+ "top": {"v": 48.0, "how": "stated", "src": "zh.wikipedia 臺北車站; terrain data 47.8 m highest of 68 points"},
+ "overhang": {"v": 7.5, "how": "estimate", "src": "roof edge 157.6 x 127 m (OSM) against walls of 149 x 110 m (zh.wikipedia); the photo Wikimedia Commons File:Taipei Main Station K 20210115.jpeg shows about the same depth on both sides", "pm": 1.5},
+ "bay": {"v": 4.15, "how": "photo", "src": "Mapillary 1061192730344421, counted and scaled on the roof edge", "pm": 0.2},
+ "window_foot": {"v": 3.6, "how": "photo", "src": "Mapillary 1061192730344421", "pm": 0.4},
+ "corner": {"v": 3.0, "how": "photo", "src": "Mapillary 2221343855170894", "pm": 0.6},
+ "bands": {
+  "foot": {"v": 15.0, "how": "photo", "src": "Mapillary 1146507184836917, scaled on 30 m", "pm": 0.7},
+  "window1": {"v": 17.0, "how": "photo", "src": "Mapillary 1146507184836917", "pm": 0.5},
+  "window1_top": {"v": 19.7, "how": "photo", "src": "Mapillary 1146507184836917", "pm": 0.5},
+  "foot2": {"v": 20.6, "how": "photo", "src": "Mapillary 1146507184836917", "pm": 0.5},
+  "window2": {"v": 22.8, "how": "photo", "src": "Mapillary 1146507184836917", "pm": 0.5},
+  "window2_top": {"v": 26.6, "how": "photo", "src": "Mapillary 1146507184836917", "pm": 0.5},
+  "soffit": {"v": 28.5, "how": "photo", "src": "Mapillary 1146507184836917", "pm": 0.5},
+  "out1": {"v": 1.6, "how": "estimate", "src": "Mapillary 1061192730344421, by eye", "pm": 0.5},
+  "out2": {"v": 2.9, "how": "estimate", "src": "Mapillary 1061192730344421, by eye", "pm": 0.6}
+ },
+ "roof": {
+  "run": {"v": 36.0, "how": "photo", "src": "Wikimedia Commons File:Taipei Main Station K 20210115.jpeg: the flat top is about half as long as the eave", "pm": 4},
+  "parapet_foot": {"v": 43.2, "how": "photo", "src": "Wikimedia Commons File:Taipei Main Station K 20210115.jpeg, about a quarter of the roof is white wall", "pm": 1},
+  "hollow": {"v": 3.0, "how": "photo", "src": "Wikimedia Commons File:Taipei Main Station K 20210115.jpeg, the curve of the outline"}
+ },
+ "canopies": {"v": [ 0.18, 0.5, 0.82 ], "how": "estimate", "src": "three to a side (signs S1-S3, W1-W3); where along the wall is a guess"},
+ "colours": {
+  "wall": {"v": "#a08c84", "how": "photo", "src": "Mapillary 1061192730344421, overcast"},
+  "dark": {"v": "#3b332c", "how": "photo", "src": "Mapillary 1061192730344421"},
+  "bars": {"v": "#8a7860", "how": "photo", "src": "Mapillary 2221343855170894"},
+  "light": {"v": "#c9c6be", "how": "photo", "src": "Wikimedia Commons File:East side, TR Taipei Station 20260718.jpg"},
+  "tile": {"v": "#d9b296", "how": "estimate", "src": "tint over the shared tile picture so that it comes near #b0602f"},
+  "tile_far": {"v": "#b0602f", "how": "photo", "src": "Wikimedia Commons File:Taipei Main Station K 20210115.jpeg at night, lit"},
+  "parapet": {"v": "#ddd6c6", "how": "photo", "src": "Wikimedia Commons File:Taipei Main Station K 20210115.jpeg at night, lit"},
+  "canopy": {"v": "#a5544f", "how": "photo", "src": "Wikimedia Commons File:East side, TR Taipei Station 20260718.jpg"}
+ },
+ "text": [
+  {"v": "臺北車站", "how": "photo", "src": "Wikimedia Commons File:Taipei Main Station K 20210115.jpeg, blue letters in the middle of the south side; also the OSM name"}
+ ],
+ "poses": [
+  {
+   "id": "sw",
+   "X": 3090.0,
+   "Y": 4668.0,
+   "heading": 42,
+   "pitch": 8,
+   "fov": 75
+  },
+  {
+   "id": "s",
+   "X": 3190.0,
+   "Y": 4650.0,
+   "heading": 352,
+   "pitch": 14,
+   "fov": 80
+  }
+ ],
+ "claims": {
+  "by": "outline"
+ },
+ "status": "ready"
+}

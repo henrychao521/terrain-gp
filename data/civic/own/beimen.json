@@ -1,0 +1,80 @@
+{
+ "id": "w238316480",
+ "name": "臺北府城北門（承恩門）",
+ "slug": "beimen",
+ "kind": "own",
+ "outline": {
+  "osm": [
+   "w238316480"
+  ],
+  "src": "OpenStreetMap 2026-12-29 (ODbL): its four corners"
+ },
+ "az": 15,
+ "ring": [
+  [2574.63, 4758.0],
+  [2589.23, 4754.14],
+  [2592.14, 4765.15],
+  [2577.54, 4769.01]
+ ],
+ "eave": {"v": 9.7, "how": "photo", "src": "Wikimedia Commons File:North Side of Taipei City North Gate 20240626.jpg, scaled on the width of 15.1 m, middle of the wall", "pm": 0.6},
+ "wall_corner": {"v": 10.4, "how": "photo", "src": "Wikimedia Commons File:North Side of Taipei City North Gate 20240626.jpg, scaled on the width of 15.1 m", "pm": 0.6},
+ "stone_top": {"v": 5.4, "how": "photo", "src": "Wikimedia Commons File:North Side of Taipei City North Gate 20240626.jpg, scaled on the width of 15.1 m", "pm": 0.4},
+ "ridge": {"v": 12.4, "how": "photo", "src": "Wikimedia Commons File:North Side of Taipei City North Gate 20240626.jpg, scaled on the width of 15.1 m; height model 11.0 m, one point", "pm": 0.6},
+ "top": {"v": 15.2, "how": "photo", "src": "Wikimedia Commons File:North Side of Taipei City North Gate 20240626.jpg, scaled on the width of 15.1 m, tips of the swallow tails; 13.4 m in the plane of the front wall, more because the ridge lies 6 m behind it", "pm": 0.8},
+ "gate_arch": {
+  "width": {"v": 3.9, "how": "photo", "src": "Wikimedia Commons File:North Side of Taipei City North Gate 20240626.jpg, scaled on the width of 15.1 m", "pm": 0.2},
+  "height": {"v": 4.2, "how": "photo", "src": "Wikimedia Commons File:North Side of Taipei City North Gate 20240626.jpg, scaled on the width of 15.1 m", "pm": 0.3}
+ },
+ "window": {
+  "offset": {"v": 3.75, "how": "photo", "src": "Wikimedia Commons File:North Side of Taipei City North Gate 20240626.jpg, scaled on the width of 15.1 m", "pm": 0.2},
+  "width": {"v": 0.85, "how": "photo", "src": "Wikimedia Commons File:North Side of Taipei City North Gate 20240626.jpg, scaled on the width of 15.1 m", "pm": 0.1},
+  "z": {"v": [6.8, 8.1], "how": "photo", "src": "Wikimedia Commons File:North Side of Taipei City North Gate 20240626.jpg, scaled on the width of 15.1 m", "pm": 0.3}
+ },
+ "round_window": {
+  "radius": {"v": 0.65, "how": "photo", "src": "Wikimedia Commons File:North Side of Taipei City North Gate 20240626.jpg, scaled on the width of 15.1 m", "pm": 0.05},
+  "z": {"v": 7.55, "how": "photo", "src": "Wikimedia Commons File:North Side of Taipei City North Gate 20240626.jpg, scaled on the width of 15.1 m", "pm": 0.3}
+ },
+ "overhang": {"v": 0.35, "how": "photo", "src": "Wikimedia Commons File:North Side of Taipei City North Gate 20240626.jpg, scaled on the width of 15.1 m and Wikimedia Commons File:台北城北門North Gate - panoramio.jpg", "pm": 0.2},
+ "ridge_inset": {"v": 3.3, "how": "photo", "src": "Wikimedia Commons File:North Side of Taipei City North Gate 20240626.jpg: the ends of the lower ridge stand 2.9 m in from the corners of the wall", "pm": 0.4},
+ "middle": {"v": 2.4, "how": "photo", "src": "Wikimedia Commons File:North Side of Taipei City North Gate 20240626.jpg: half the width of the raised middle of the roof", "pm": 0.2},
+ "colours": {
+  "stone": {"v": "#7b7265", "how": "photo", "src": "Wikimedia Commons File:North Side of Taipei City North Gate 20240626.jpg"},
+  "joint": {"v": "#5a5349", "how": "photo", "src": "Wikimedia Commons File:North Side of Taipei City North Gate 20240626.jpg"},
+  "wall": {"v": "#7e3233", "how": "photo", "src": "Wikimedia Commons File:North Side of Taipei City North Gate 20240626.jpg"},
+  "tile": {"v": "#b0603f", "how": "photo", "src": "Wikimedia Commons File:North Side of Taipei City North Gate 20240626.jpg"},
+  "tile_tint": {"v": "#c0a294", "how": "estimate", "src": "tint over the shared tile picture"},
+  "ridge": {"v": "#5f6061", "how": "photo", "src": "Wikimedia Commons File:North Side of Taipei City North Gate 20240626.jpg"},
+  "frame": {"v": "#8c4a3a", "how": "photo", "src": "Wikimedia Commons File:North Side of Taipei City North Gate 20240626.jpg"},
+  "plaque": {"v": "#4b443b", "how": "photo", "src": "Wikimedia Commons File:North Side of Taipei City North Gate 20240626.jpg"},
+  "dark": {"v": "#2a2322", "how": "photo", "src": "Wikimedia Commons File:North Side of Taipei City North Gate 20240626.jpg"},
+  "soffit": {"v": "#8a7a6c", "how": "estimate", "src": "light plaster line under the tiles in the photo"}
+ },
+ "text": [
+  {"v": "門恩承", "how": "photo", "src": "Wikimedia Commons File:North Side of Taipei City North Gate 20240626.jpg: 承恩門, set from right to left"}
+ ],
+ "poses": [
+  {
+   "id": "north",
+   "X": 2588.0,
+   "Y": 4786.0,
+   "heading": 192,
+   "pitch": 12,
+   "fov": 62
+  },
+  {
+   "id": "se",
+   "X": 2606.0,
+   "Y": 4744.0,
+   "heading": 305,
+   "pitch": 10,
+   "fov": 60
+  }
+ ],
+ "claims": {
+  "by": "outline",
+  "landmarks": [
+   "臺北府城北門"
+  ]
+ },
+ "status": "ready"
+}

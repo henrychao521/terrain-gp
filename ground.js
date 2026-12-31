@@ -33,6 +33,49 @@
   }
   const tactile = name => !!D && D.j.tactile.includes(name), green = name => name === '信義路二段'; // both seen in the photos of these streets only: tactile paving at the crossings, a green cycle strip behind the kerb
 
+  /* ================= what lies on the ground follows the ground =================
+     The ground is drawn in cells of 10 m, each split along the diagonal (i + 1, j) - (i, j + 1). A flat triangle that spans more than one of those halves is above the ground in one
+     place and under it in another. Two ways to lay a thing on it: fit() bends a mesh where it is off by more than a little, drape() cuts whole areas along the lines of the grid. */
+  // Q: { p: positions, i: triangles, and any of c (3), u (2), g (4): values per vertex }, y being the ground plus what the thing lies above it. A triangle edge that the ground rises above by more than up, or
+  // drops below by more than down (metres), gets a vertex on the line of the grid where that is worst, and so on until it fits. Only the edge itself decides, so the triangles on both its sides get the same one: no gaps
+  function fit(Q, W, H, up, down) { const it = fitting(Q, W, H, up, down); while (!it.next().done); return Q; }
+  function* fitting(Q, W, H, up = 0.01, down = 0.02) { // the same in steps of 2500 triangles
+    const p = Q.p, X0 = W.sx / 2, Z0 = W.sz / 2, kx = (W.nx - 1) / W.sx, kz = (W.nz - 1) / W.sz, more = [['c', 3], ['u', 2], ['g', 4]].filter(([k]) => Q[k] && Q[k].length), mid = new Map(), old = Q.i, I = []; let bw = 0, bt = 0;
+    const lift = []; const above = v => lift[v] === undefined ? lift[v] = p[v * 3 + 1] - H(p[v * 3], p[v * 3 + 2]) : lift[v];
+    const at = (ax, ay, az, dx, dy, dz, t) => { const e = H(ax + dx * t, az + dz * t) - ay - dy * t, w = e > 0 ? e / up : -e / down; if (w > bw + 1e-6) { bw = w; bt = t; } };
+    const cross = (a, b, f) => { const d = b - a; if (Math.abs(d) < 1e-9) return; for (let n = Math.floor(Math.min(a, b)) + 1; n < Math.max(a, b); n++) { const t = (n - a) / d; if (t > 1e-3 && t < 1 - 1e-3) f(t); } };
+    const add = (a, b, t) => { const v = p.length / 3, x = p[a * 3] + (p[b * 3] - p[a * 3]) * t, z = p[a * 3 + 2] + (p[b * 3 + 2] - p[a * 3 + 2]) * t, l = above(a) + (above(b) - above(a)) * t; p.push(x, H(x, z) + l, z); lift[v] = l; for (const [k, n] of more) { const A = Q[k]; for (let q = 0; q < n; q++) A.push(A[a * n + q] + (A[b * n + q] - A[a * n + q]) * t); } return v; };
+    const split = (a, b) => { if (a > b) { const c = a; a = b; b = c; } const ax = p[a * 3], az = p[a * 3 + 2], dx = p[b * 3] - ax, dz = p[b * 3 + 2] - az, u0 = (ax + X0) * kx, v0 = (az + Z0) * kz, u1 = u0 + dx * kx, v1 = v0 + dz * kz, fu = Math.floor(u0), fv = Math.floor(v0);
+      if (fu === Math.floor(u1) && fv === Math.floor(v1) && (u0 + v0 - fu - fv > 1) === (u1 + v1 - fu - fv > 1)) return -1; const la = above(a), ay = p[a * 3 + 1] - la, dy = p[b * 3 + 1] - above(b) - ay; bw = 1; bt = -1; const f = t => at(ax, ay, az, dx, dy, dz, t); cross(u0, u1, f); cross(v0, v1, f); cross(u0 + v0, u1 + v1, f); if (bt < 0) return -1;
+      const k = a * 4194304 + b; let v = mid.get(k); if (v === undefined) mid.set(k, v = add(a, b, bt)); return v; };
+    const tri = (a, b, c, n) => { const d = n < 9 ? split(a, b) : -1, e = n < 9 ? split(b, c) : -1, f = n < 9 ? split(c, a) : -1, m = (d >= 0) + (e >= 0) + (f >= 0); n++;
+      if (m === 3) { tri(a, d, f, n); tri(d, b, e, n); tri(f, e, c, n); tri(d, e, f, n); } else if (m === 2) { if (d < 0) { tri(f, e, c, n); tri(a, b, e, n); tri(a, e, f, n); } else if (e < 0) { tri(a, d, f, n); tri(d, b, c, n); tri(d, c, f, n); } else { tri(d, b, e, n); tri(a, d, e, n); tri(a, e, c, n); } }
+      else if (m) { if (d >= 0) { tri(a, d, c, n); tri(d, b, c, n); } else if (e >= 0) { tri(a, b, e, n); tri(a, e, c, n); } else { tri(a, b, f, n); tri(f, b, c, n); } }
+      else { // the edges fit: a corner of the grid inside may still stand out
+        const ax = p[a * 3], az = p[a * 3 + 2], bx = p[b * 3], bz = p[b * 3 + 2], cx = p[c * 3], cz = p[c * 3 + 2], D = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz); if (n < 9 && Math.abs(D) > 1e-6) for (let i = Math.floor((Math.min(ax, bx, cx) + X0) * kx) + 1, i1 = (Math.max(ax, bx, cx) + X0) * kx; i < i1; i++) for (let j = Math.floor((Math.min(az, bz, cz) + Z0) * kz) + 1, j1 = (Math.max(az, bz, cz) + Z0) * kz; j < j1; j++) {
+          const x = i / kx - X0, z = j / kz - Z0, s = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / D, t = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / D; if (s < 0.01 || t < 0.01 || s + t > 0.99) continue; const h = v => p[v * 3 + 1] - above(v), q = H(x, z) - s * h(a) - t * h(b) - (1 - s - t) * h(c); if (q < up && q > -down) continue;
+          const v = add(add(a, b, t / (s + t)), c, 1 - s - t); tri(a, b, v, n); tri(b, c, v, n); tri(c, a, v, n); return; }
+        I.push(a, b, c); } };
+    for (let t = 0; t < old.length; t += 3) { tri(old[t], old[t + 1], old[t + 2], 0); if (t % 7500 === 7497) yield; } Q.i = I; return Q;
+  }
+  // the part of a polygon (points [u, v, ...] in cells of the grid) on one side of a line: k 0 u = n, 1 v = n, 2 u + v = n; s: which side stays
+  const side = (P, k, n, s) => { const o = []; for (let i = 0, m = P.length; i < m; i++) { const a = P[i], b = P[(i + 1) % m], da = ((k < 2 ? a[k] : a[0] + a[1]) - n) * s, db = ((k < 2 ? b[k] : b[0] + b[1]) - n) * s; if (da >= 0) o.push(a); if (da > 0 && db < 0 || da < 0 && db > 0) { const t = da / (da - db), c = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; if (k < 2) c[k] = n; o.push(c); } } return o; };
+  // areas [{ p: [x, z, ...], c: colour }] as meshes on the ground, lift metres above it, in pieces of 128 cells as the ground itself. Where areas overlap the later one is on top (they do not write depth: see the material)
+  // In steps of some 600 cells (a generator: the result comes with the last one)
+  function* drape(areas, W, H, lift, uvs) { let work = 0;
+    const X0 = W.sx / 2, Z0 = W.sz / 2, kx = (W.nx - 1) / W.sx, kz = (W.nz - 1) / W.sz, GQ = 128, out = new Map(), h = (i, j) => W.H[clamp(j, 0, W.nz - 1) * W.nx + clamp(i, 0, W.nx - 1)];
+    const nor = (i, j) => { const a = (h(i - 1, j) - h(i + 1, j)) * kx / 2, b = (h(i, j - 1) - h(i, j + 1)) * kz / 2, l = Math.hypot(a, 1, b); return [a / l, 1 / l, b / l]; };
+    for (const A of areas) { let P = []; for (let i = 0; i < A.p.length; i += 2) P.push([(A.p[i] + X0) * kx, (A.p[i + 1] + Z0) * kz]); for (const [k, n] of [[0, W.nx - 1], [1, W.nz - 1]]) P = side(side(P, k, 0, 1), k, n, -1); if (P.length < 3) continue; const seen = new Map();
+      const vert = (G, u, v) => { const k = G.id + ':' + Math.round(u * 1e4) + ',' + Math.round(v * 1e4); let q = seen.get(k); if (q !== undefined) return q; seen.set(k, q = G.p.length / 3); const x = u / kx - X0, z = v / kz - Z0, i = Math.min(Math.floor(u), W.nx - 2), j = Math.min(Math.floor(v), W.nz - 2), a = u - i, b = v - j; G.p.push(x, H(x, z) + lift, z); G.c.push(A.c.r, A.c.g, A.c.b); G.u.push(x / uvs, z / uvs);
+        const M = a + b <= 1 ? [[nor(i, j), 1 - a - b], [nor(i + 1, j), a], [nor(i, j + 1), b]] : [[nor(i + 1, j + 1), a + b - 1], [nor(i, j + 1), 1 - a], [nor(i + 1, j), 1 - b]]; let nx = 0, ny = 0, nz = 0; for (const [m, w] of M) { nx += m[0] * w; ny += m[1] * w; nz += m[2] * w; } const l = Math.hypot(nx, ny, nz) || 1; G.n.push(nx / l, ny / l, nz / l); return q; };
+      const put = (D, i, j) => { const E = []; for (const a of D) { const b = E[E.length - 1]; if (!b || Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) > 1e-4) E.push(a); } while (E.length > 2 && Math.abs(E[0][0] - E[E.length - 1][0]) + Math.abs(E[0][1] - E[E.length - 1][1]) < 1e-4) E.pop(); const m = E.length; if (m < 3) return; let s = 0, l = 0, r = 0; for (let q = 0; q < m; q++) { const a = E[q], b = E[(q + 1) % m], c = E[(q + 2) % m], x = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]); s += a[0] * b[1] - b[0] * a[1]; if (x > 1e-9) l++; else if (x < -1e-9) r++; } if (Math.abs(s) < 1e-5) return;
+        const gk = Math.floor(i / GQ) + ',' + Math.floor(j / GQ); let G = out.get(gk); if (!G) out.set(gk, G = { id: out.size, p: [], n: [], c: [], u: [], i: [] }); const V = E.map(a => vert(G, a[0], a[1])), T3 = l && r ? T.ShapeUtils.triangulateShape(E.map(a => new T.Vector2(a[0], a[1])), []) : null; // a bay of the outline makes the piece hollow
+        const face = (a, b, c) => { const x = (E[b][0] - E[a][0]) * (E[c][1] - E[a][1]) - (E[b][1] - E[a][1]) * (E[c][0] - E[a][0]); if (Math.abs(x) > 1e-9) x > 0 ? G.i.push(V[a], V[c], V[b]) : G.i.push(V[a], V[b], V[c]); }; if (T3) for (const t of T3) face(...t); else for (let q = 2; q < m; q++) face(0, q - 1, q); };
+      let v0 = 1e9, v1 = -1e9; for (const a of P) { v0 = Math.min(v0, a[1]); v1 = Math.max(v1, a[1]); } for (let j = Math.floor(v0), rest = P; j < v1; j++) { const S = side(rest, 1, j + 1, -1); rest = side(rest, 1, j + 1, 1); if (S.length < 3) continue; let u0 = 1e9, u1 = -1e9; for (const a of S) { u0 = Math.min(u0, a[0]); u1 = Math.max(u1, a[0]); }
+        for (let i = Math.floor(u0), R = S; i < u1; i++) { const Q = side(R, 0, i + 1, -1); R = side(R, 0, i + 1, 1); if (++work % 600 === 0) yield; if (Q.length > 2) for (const s of [-1, 1]) { const D = side(Q, 2, i + j + 1, s); if (D.length > 2) put(D, i, j); } } } }
+    const made = []; for (const G of out.values()) { if (!G.i.length) continue; const g = new T.BufferGeometry(); for (const [k, a, n] of [['position', G.p, 3], ['normal', G.n, 3], ['color', G.c, 3], ['uv', G.u, 2]]) g.setAttribute(k, new T.Float32BufferAttribute(a, n)); g.setIndex(G.i); made.push(g); yield; } return made;
+  }
+
   /* ================= road surface (shader pieces for roadPatches in game.js) ================= */
   // aG per vertex: 100 - metres to the right and to the left kerb with a concrete gutter (0: none), the lane coordinate (whole numbers on the
   // lane lines) and how much the lanes show (0 in junctions). A geometry without it reads (0, 0, 0, 1): w only counts where z is above 0.
@@ -227,5 +270,5 @@
   function update(x, z) { if (!C || !C.mesh) return; const A = C.at || (C.at = [1e9, 1e9, 1e9, 1e9]); if (C.dirty || Math.hypot(x - A[0], z - A[1]) > (C.coarse ? 12 : 20)) { A[0] = x; A[1] = z; C.dirty = false; covers(x, z); } if (!C.lm) return;
     if (Math.hypot(x - A[2], z - A[3]) > 45) { A[2] = x; A[3] = z; const R = RL(C) + 100; C.job = lay(x - R, z - R, x + R, z + R); lampsShow(x, z); } if (C.job) { const r = C.job.next(); if (r.done) { C.job = null; if (r.value) lampsShow(x, z); } } }
   const setNight = n => { NIGHT.value = n > 0.2 ? 1.2 + 4 * n : 0; };
-  window.TGPGround = { load, init, update, add, pave, grates, pits, pit, treesIn, lamps, lay, kind, tactile, green, road, laneU, dropIn, setNight, nearest: (x, z, m) => C && nearest(x, z, m), get data() { return D; }, get ctx() { return C; }, TOP };
+  window.TGPGround = { fit, fitting, drape, load, init, update, add, pave, grates, pits, pit, treesIn, lamps, lay, kind, tactile, green, road, laneU, dropIn, setNight, nearest: (x, z, m) => C && nearest(x, z, m), get data() { return D; }, get ctx() { return C; }, TOP };
 })();

@@ -1,0 +1,441 @@
+{
+ "id": "w308864115",
+ "name": "真理堂",
+ "slug": "truth_lutheran",
+ "kind": "own",
+ "outline": {
+  "osm": [
+   "w308864115"
+  ],
+  "src": "OpenStreetMap 2026-12-29 (ODbL)"
+ },
+ "az": 85,
+ "ring": [
+  [
+   4780.21,
+   1531.32
+  ],
+  [
+   4790.02,
+   1530.48
+  ],
+  [
+   4826.56,
+   1527.31
+  ],
+  [
+   4833.6,
+   1526.71
+  ],
+  [
+   4833.87,
+   1529.75
+  ],
+  [
+   4834.19,
+   1533.41
+  ],
+  [
+   4827.14,
+   1534.02
+  ],
+  [
+   4824.74,
+   1534.23
+  ],
+  [
+   4825.57,
+   1543.79
+  ],
+  [
+   4827.41,
+   1543.63
+  ],
+  [
+   4827.97,
+   1550.08
+  ],
+  [
+   4826.13,
+   1550.24
+  ],
+  [
+   4826.38,
+   1553.03
+  ],
+  [
+   4810.43,
+   1554.41
+  ],
+  [
+   4810.27,
+   1552.5
+  ],
+  [
+   4806.78,
+   1552.8
+  ],
+  [
+   4802.97,
+   1553.13
+  ],
+  [
+   4803.23,
+   1556.11
+  ],
+  [
+   4797.34,
+   1556.62
+  ],
+  [
+   4797.08,
+   1553.64
+  ],
+  [
+   4795.4,
+   1553.78
+  ],
+  [
+   4791.02,
+   1554.16
+  ],
+  [
+   4789.83,
+   1540.45
+  ],
+  [
+   4781.08,
+   1541.21
+  ]
+ ],
+ "lines": {
+  "south": {
+   "v": [
+    [
+     4780.21,
+     1531.32
+    ],
+    [
+     4833.6,
+     1526.71
+    ]
+   ],
+   "how": "measured",
+   "src": "OpenStreetMap 2026-12-29 (ODbL) 南緣，西端到東端（東面臨新生南路）"
+  }
+ },
+ "claims": {
+  "by": "outline",
+  "landmarks": [],
+  "not": [
+   "tp:7224",
+   "tp:7226"
+  ]
+ },
+ "text": [
+  {
+   "v": "全人關懷大樓",
+   "how": "photo",
+   "src": "c_truth_1 右側石面的樓名；字體是專案字型，不是原字"
+  }
+ ],
+ "on_outline": {
+  "v": 0.9,
+  "how": "default",
+  "src": "門廳內凹、北側小突出沒做"
+ },
+ "plan": {
+  "south": {
+   "v": [
+    0,
+    44.0,
+    0,
+    9.9
+   ],
+   "how": "measured",
+   "src": "OpenStreetMap 2026-12-29 (ODbL) 與其 building:part 的分塊"
+  },
+  "south_front": {
+   "v": [
+    40,
+    46.5,
+    0,
+    6.7
+   ],
+   "how": "measured",
+   "src": "OpenStreetMap 2026-12-29 (ODbL) 與其 building:part 的分塊"
+  },
+  "rear": {
+   "v": [
+    8.8,
+    28.2,
+    9.9,
+    23.7
+   ],
+   "how": "measured",
+   "src": "OpenStreetMap 2026-12-29 (ODbL) 與其 building:part 的分塊"
+  },
+  "north": {
+   "v": [
+    28.1,
+    38.5,
+    9.9,
+    25.6
+   ],
+   "how": "measured",
+   "src": "OpenStreetMap 2026-12-29 (ODbL) 與其 building:part 的分塊"
+  },
+  "front": {
+   "v": [
+    38.4,
+    44.1,
+    6.7,
+    25.6
+   ],
+   "how": "photo",
+   "src": "OpenStreetMap 2026-12-29 (ODbL) 與其 building:part 的分塊；深度由屋頂下緣後退處估",
+   "pm": 2
+  },
+  "pier": {
+   "v": [
+    46.5,
+    53.6,
+    0,
+    6.7
+   ],
+   "how": "measured",
+   "src": "OpenStreetMap 2026-12-29 (ODbL) 與其 building:part 的分塊"
+  },
+  "step": {
+   "v": [
+    14.9,
+    20.8,
+    23.6,
+    26.7
+   ],
+   "how": "measured",
+   "src": "OpenStreetMap 2026-12-29 (ODbL) 與其 building:part 的分塊"
+  }
+ },
+ "heights": {
+  "south": {
+   "v": 51.5,
+   "how": "measured",
+   "src": "DSM 50.5（4800,1540）；以 OSM 外框角點解兩張照片的相機後反算：c_truth_0（Commons，Solomon203，CC BY-SA 4.0，2016-12）與 Mapillary 1301221307823919（2025-01） 52",
+   "pm": 1.2
+  },
+  "west": {
+   "v": 33.5,
+   "how": "estimate",
+   "src": "OSM 14 層，比照北塊每層 2.4 m；沒有照片",
+   "pm": 4
+  },
+  "rear": {
+   "v": 36.0,
+   "how": "photo",
+   "src": "以 OSM 外框角點解兩張照片的相機後反算：c_truth_0（Commons，Solomon203，CC BY-SA 4.0，2016-12）與 Mapillary 1301221307823919（2025-01）",
+   "pm": 2
+  },
+  "front": {
+   "v": 42.3,
+   "how": "photo",
+   "src": "以 OSM 外框角點解兩張照片的相機後反算：c_truth_0（Commons，Solomon203，CC BY-SA 4.0，2016-12）與 Mapillary 1301221307823919（2025-01） 41.0",
+   "pm": 1.6
+  },
+  "pier": {
+   "v": 34.0,
+   "how": "photo",
+   "src": "以 OSM 外框角點解兩張照片的相機後反算：c_truth_0（Commons，Solomon203，CC BY-SA 4.0，2016-12）與 Mapillary 1301221307823919（2025-01） 32.8",
+   "pm": 1.8
+  },
+  "tower": {
+   "v": 53.5,
+   "how": "photo",
+   "src": "以 OSM 外框角點解兩張照片的相機後反算：c_truth_0（Commons，Solomon203，CC BY-SA 4.0，2016-12）與 Mapillary 1301221307823919（2025-01） 52.6；街景仰角另估 58，未定",
+   "pm": 3
+  },
+  "cross": {
+   "v": 50.0,
+   "how": "photo",
+   "src": "以 OSM 外框角點解兩張照片的相機後反算：c_truth_0（Commons，Solomon203，CC BY-SA 4.0，2016-12）與 Mapillary 1301221307823919（2025-01） 47.5–49.6",
+   "pm": 1.5
+  },
+  "canopy": {
+   "v": 5.5,
+   "how": "photo",
+   "src": "以 OSM 外框角點解兩張照片的相機後反算：c_truth_0（Commons，Solomon203，CC BY-SA 4.0，2016-12）與 Mapillary 1301221307823919（2025-01）",
+   "pm": 0.6
+  },
+  "box": {
+   "v": 17.0,
+   "how": "photo",
+   "src": "以 OSM 外框角點解兩張照片的相機後反算：c_truth_0（Commons，Solomon203，CC BY-SA 4.0，2016-12）與 Mapillary 1301221307823919（2025-01） 16.4",
+   "pm": 0.8
+  }
+ },
+ "strip": {
+  "from": {
+   "v": 1.6,
+   "how": "photo",
+   "src": "以 OSM 外框角點解兩張照片的相機後反算：c_truth_0（Commons，Solomon203，CC BY-SA 4.0，2016-12）與 Mapillary 1301221307823919（2025-01）",
+   "pm": 0.5
+  },
+  "to": {
+   "v": 8.3,
+   "how": "photo",
+   "src": "以 OSM 外框角點解兩張照片的相機後反算：c_truth_0（Commons，Solomon203，CC BY-SA 4.0，2016-12）與 Mapillary 1301221307823919（2025-01）",
+   "pm": 0.5
+  }
+ },
+ "box": {
+  "from": {
+   "v": 9.6,
+   "how": "measured",
+   "src": "OpenStreetMap 2026-12-29 (ODbL) 與其 building:part 的分塊"
+  },
+  "to": {
+   "v": 16.1,
+   "how": "measured",
+   "src": "OpenStreetMap 2026-12-29 (ODbL) 與其 building:part 的分塊"
+  },
+  "deep": {
+   "v": 1.9,
+   "how": "measured",
+   "src": "OpenStreetMap 2026-12-29 (ODbL) 與其 building:part 的分塊"
+  }
+ },
+ "wave": {
+  "from": {
+   "v": 36.0,
+   "how": "photo",
+   "src": "以 OSM 外框角點解兩張照片的相機後反算：c_truth_0（Commons，Solomon203，CC BY-SA 4.0，2016-12）與 Mapillary 1301221307823919（2025-01）",
+   "pm": 1.5
+  },
+  "to": {
+   "v": 47.2,
+   "how": "photo",
+   "src": "以 OSM 外框角點解兩張照片的相機後反算：c_truth_0（Commons，Solomon203，CC BY-SA 4.0，2016-12）與 Mapillary 1301221307823919（2025-01）",
+   "pm": 1.0
+  },
+  "line": {
+   "v": [
+    [
+     7.0,
+     45.3
+    ],
+    [
+     9.0,
+     46.3
+    ],
+    [
+     11.8,
+     46.8
+    ],
+    [
+     15.0,
+     46.3
+    ],
+    [
+     18.0,
+     45.5
+    ],
+    [
+     20.5,
+     45.2
+    ],
+    [
+     23.0,
+     45.5
+    ],
+    [
+     26.6,
+     46.8
+    ]
+   ],
+   "how": "photo",
+   "src": "以 OSM 外框角點解兩張照片的相機後反算：c_truth_0（Commons，Solomon203，CC BY-SA 4.0，2016-12）與 Mapillary 1301221307823919（2025-01）；DSM 47.8（4820,1540）",
+   "pm": 1
+  }
+ },
+ "eave": {
+  "v": 42.3,
+  "how": "photo",
+  "src": "以 OSM 外框角點解兩張照片的相機後反算：c_truth_0（Commons，Solomon203，CC BY-SA 4.0，2016-12）與 Mapillary 1301221307823919（2025-01）",
+  "pm": 1.6
+ },
+ "top": {
+  "v": 53.5,
+  "how": "photo",
+  "src": "以 OSM 外框角點解兩張照片的相機後反算：c_truth_0（Commons，Solomon203，CC BY-SA 4.0，2016-12）與 Mapillary 1301221307823919（2025-01）",
+  "pm": 3
+ },
+ "colours": {
+  "stone": {
+   "v": "#7b7772",
+   "how": "photo",
+   "src": "facts.json：灰石 #7F7B76"
+  },
+  "joint": {
+   "v": "#5b5855",
+   "how": "photo",
+   "src": "石板縫"
+  },
+  "glass": {
+   "v": "#8aa0a3",
+   "how": "photo",
+   "src": "facts.json：#8FA6AA（估）"
+  },
+  "tower_glass": {
+   "v": "#77908e",
+   "how": "photo",
+   "src": "facts.json：光塔玻璃 #809799"
+  },
+  "metal": {
+   "v": "#a4a7a7",
+   "how": "photo",
+   "src": "c_truth_0（Commons，Solomon203，CC BY-SA 4.0，2016-12）與 Mapillary 1301221307823919（2025-01）"
+  },
+  "roof": {
+   "v": "#4c4a4a",
+   "how": "estimate",
+   "src": "facts.json：屋頂底 #4C4A4A（估）"
+  },
+  "red": {
+   "v": "#7c3634",
+   "how": "photo",
+   "src": "白天未亮的十字線條"
+  },
+  "window": {
+   "v": "#3f4a4f",
+   "how": "estimate",
+   "src": "北側與背面窗"
+  }
+ },
+ "poses": [
+  {
+   "id": "front",
+   "X": 4884,
+   "Y": 1533,
+   "heading": 275,
+   "pitch": 22,
+   "fov": 62
+  },
+  {
+   "id": "ne",
+   "X": 4886,
+   "Y": 1583,
+   "heading": 242,
+   "pitch": 19,
+   "fov": 62
+  },
+  {
+   "id": "se",
+   "X": 4872,
+   "Y": 1497,
+   "heading": 308,
+   "pitch": 20,
+   "fov": 70
+  }
+ ],
+ "status": "ready"
+}

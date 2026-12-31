@@ -14,6 +14,9 @@
 	"scene":0,
 	"scenes":[
 		{
+			"extras":{
+				"civic":"tp:20357 tp:29003"
+			},
 			"name":"Scene",
 			"nodes":[
 				0,
@@ -302,7 +305,7 @@
 		},
 		{
 			"componentType":5126,
-			"count":3122,
+			"count":3109,
 			"max":[
 				-343,
 				94.8499984741211,
@@ -317,28 +320,28 @@
 		},
 		{
 			"componentType":5126,
-			"count":3122,
+			"count":3109,
 			"type":"VEC3"
 		},
 		{
 			"componentType":5126,
-			"count":3122,
+			"count":3109,
 			"type":"VEC2"
 		},
 		{
 			"componentType":5123,
-			"count":3122,
+			"count":3109,
 			"normalized":true,
 			"type":"VEC4"
 		},
 		{
 			"componentType":5123,
-			"count":6690,
+			"count":6663,
 			"type":"SCALAR"
 		},
 		{
 			"componentType":5126,
-			"count":8376,
+			"count":8352,
 			"max":[
 				-348.3213195800781,
 				64.84379577636719,
@@ -353,28 +356,28 @@
 		},
 		{
 			"componentType":5126,
-			"count":8376,
+			"count":8352,
 			"type":"VEC3"
 		},
 		{
 			"componentType":5126,
-			"count":8376,
+			"count":8352,
 			"type":"VEC2"
 		},
 		{
 			"componentType":5123,
-			"count":8376,
+			"count":8352,
 			"normalized":true,
 			"type":"VEC4"
 		},
 		{
 			"componentType":5123,
-			"count":12564,
+			"count":12528,
 			"type":"SCALAR"
 		},
 		{
 			"componentType":5126,
-			"count":29656,
+			"count":29508,
 			"max":[
 				-343,
 				94.8499984741211,
@@ -389,28 +392,28 @@
 		},
 		{
 			"componentType":5126,
-			"count":29656,
+			"count":29508,
 			"type":"VEC3"
 		},
 		{
 			"componentType":5126,
-			"count":29656,
+			"count":29508,
 			"type":"VEC2"
 		},
 		{
 			"componentType":5126,
-			"count":29656,
+			"count":29508,
 			"type":"VEC2"
 		},
 		{
 			"componentType":5123,
-			"count":29656,
+			"count":29508,
 			"normalized":true,
 			"type":"VEC4"
 		},
 		{
 			"componentType":5123,
-			"count":44484,
+			"count":44262,
 			"type":"SCALAR"
 		}
 	],
@@ -422,18 +425,18 @@
 		},
 		{
 			"buffer":0,
-			"byteLength":25791,
+			"byteLength":25723,
 			"byteOffset":26716
 		},
 		{
 			"buffer":0,
-			"byteLength":61036,
-			"byteOffset":52508
+			"byteLength":60731,
+			"byteOffset":52440
 		},
 		{
 			"buffer":0,
-			"byteLength":219385,
-			"byteOffset":113544
+			"byteLength":225261,
+			"byteOffset":113172
 		}
 	],
 	"samplers":[
@@ -444,7 +447,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":332932,
+			"byteLength":338436,
 			"uri":"t_5_7.bin"
 		}
 	]

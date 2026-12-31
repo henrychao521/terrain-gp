@@ -1,0 +1,138 @@
+{
+ "id": "w198401472",
+ "name": "艋舺龍山寺",
+ "slug": "longshan",
+ "kind": "own",
+ "size": "big",
+ "outline": {
+  "osm": [
+   "w198401472",
+   "w198401479",
+   "w198401478",
+   "w1462833608"
+  ],
+  "src": "OpenStreetMap 2026-12-29 (ODbL): front hall, main hall, rear hall with the wings, gate"
+ },
+ "az": 174.9,
+ "ring": [
+  [1426.01, 3560.48],
+  [1465.61, 3564.03],
+  [1464.52, 3576.19],
+  [1424.92, 3572.64]
+ ],
+ "parts": [
+  {
+   "id": "main",
+   "ring": [
+    [1433.55, 3589.57],
+    [1454.45, 3591.44],
+    [1452.85, 3609.32],
+    [1431.95, 3607.45]
+   ],
+   "role": "building"
+  },
+  {
+   "id": "rear",
+   "ring": [
+    [1419.19, 3626.11],
+    [1419.73, 3620.83],
+    [1420.87, 3610.04],
+    [1424.38, 3575.67],
+    [1431.81, 3576.43],
+    [1428.64, 3607.17],
+    [1426.45, 3606.95],
+    [1425.92, 3610.63],
+    [1425.72, 3613.99],
+    [1456.66, 3616.95],
+    [1457.38, 3609.89],
+    [1453.05, 3609.46],
+    [1456.29, 3577.42],
+    [1464.67, 3578.26],
+    [1459.41, 3630.15]
+   ],
+   "role": "building"
+  }
+ ],
+ "near_times": {"v": 1.5, "how": "estimate", "src": "large and seen from far down the roads"},
+ "on_outline": {"v": 0.55, "how": "estimate", "src": "the front hall stands back between its corner halls, the main hall stands behind a gallery of columns, and the ends of the wings are drawn straight"},
+ "axis": {"v": [ 1445.265, 3568.335, 5.12 ], "how": "measured", "src": "OpenStreetMap 2026-12-29 (ODbL): middle of the front hall, direction of its front (degrees from east)"},
+ "eave": {"v": 5.2, "how": "estimate", "src": "Wikimedia Commons File:Bangka Lungshan Temple (cropped).jpg, scaled on the 39.8 m of the front hall", "pm": 0.8},
+ "top": {"v": 17.0, "how": "estimate", "src": "the tails on the main hall; height model 15.3 m, one point. No published height was found", "pm": 1.5},
+ "heights": {
+  "front_eave": {"v": 5.2, "how": "estimate", "src": "Wikimedia Commons File:Bangka Lungshan Temple (cropped).jpg, scaled on the 39.8 m of the front hall", "pm": 0.8},
+  "front_ridge": {"v": 9.4, "how": "estimate", "src": "Wikimedia Commons File:Bangka Lungshan Temple (cropped).jpg, scaled on the 39.8 m of the front hall", "pm": 1},
+  "passage_eave": {"v": 4.7, "how": "estimate", "src": "Wikimedia Commons File:Bangka Lungshan Temple (cropped).jpg, scaled on the 39.8 m of the front hall", "pm": 0.8},
+  "passage_ridge": {"v": 7.6, "how": "estimate", "src": "Wikimedia Commons File:Bangka Lungshan Temple (cropped).jpg, scaled on the 39.8 m of the front hall", "pm": 1},
+  "corner_eave": {"v": 4.4, "how": "estimate", "src": "Wikimedia Commons File:Bangka Lungshan Temple (cropped).jpg, scaled on the 39.8 m of the front hall", "pm": 0.8},
+  "corner_ridge": {"v": 8.4, "how": "estimate", "src": "Wikimedia Commons File:Bangka Lungshan Temple (cropped).jpg, scaled on the 39.8 m of the front hall", "pm": 1},
+  "main_eave": {"v": 6.3, "how": "estimate", "src": "Wikimedia Commons File:艋舺龍山寺正殿.jpg, by eye against people", "pm": 1},
+  "main_upper": {"v": 9.6, "how": "estimate", "src": "Wikimedia Commons File:艋舺龍山寺正殿.jpg, by eye", "pm": 1},
+  "main_ridge": {"v": 14.0, "how": "estimate", "src": "Wikimedia Commons File:艋舺龍山寺正殿.jpg; height model 15.3 m, one point", "pm": 1.2},
+  "wing_eave": {"v": 4.2, "how": "measured", "src": "height model 5.1 to 7.9 m on the roofs of the wings"},
+  "wing_ridge": {"v": 7.2, "how": "measured", "src": "height model 5.1 to 7.9 m on the roofs of the wings"},
+  "rear_eave": {"v": 4.8, "how": "estimate", "src": "Wikimedia Commons File:龍山寺(空拍).jpg"},
+  "rear_ridge": {"v": 10.0, "how": "estimate", "src": "Wikimedia Commons File:龍山寺(空拍).jpg", "pm": 1.5},
+  "tower_eave": {"v": 8.0, "how": "estimate", "src": "Wikimedia Commons File:Bangka Lungshan Temple (cropped).jpg, scaled on the 39.8 m of the front hall", "pm": 1},
+  "tower_top": {"v": 13.4, "how": "estimate", "src": "Wikimedia Commons File:Bangka Lungshan Temple (cropped).jpg, scaled on the 39.8 m of the front hall", "pm": 1.5},
+  "gate_column": {"v": 5.0, "how": "estimate", "src": "Wikimedia Commons File:Bangka Lungshan Temple (cropped).jpg, scaled on the 39.8 m of the front hall", "pm": 0.5},
+  "gate_ridge": {"v": 9.0, "how": "estimate", "src": "Wikimedia Commons File:Bangka Lungshan Temple (cropped).jpg, scaled on the 39.8 m of the front hall", "pm": 0.8}
+ },
+ "front": {
+  "middle": {"v": 7.2, "how": "photo", "src": "Wikimedia Commons File:Bangka Lungshan Temple (cropped).jpg, scaled on the 39.8 m of the front hall", "pm": 0.6},
+  "passage": {"v": 11.3, "how": "photo", "src": "Wikimedia Commons File:Bangka Lungshan Temple (cropped).jpg, scaled on the 39.8 m of the front hall", "pm": 0.6}
+ },
+ "main": {
+  "rect": {"v": [ -9.8, 11.2, 22.2, 40.1 ], "how": "measured", "src": "OpenStreetMap 2026-12-29 (ODbL)"}
+ },
+ "towers_y": {"v": 19.0, "how": "estimate", "src": "Wikimedia Commons File:Bangka Lungshan Temple (cropped).jpg: they stand behind the front hall and before the main hall", "pm": 4},
+ "gate": {
+  "at": [1446.46, 3544.95],
+  "az": 174.9,
+  "opening": {"v": 3.95, "how": "photo", "src": "Wikimedia Commons File:Bangka Lungshan Temple (cropped).jpg, the middle bay between the stone columns", "pm": 0.4}
+ },
+ "gate_plan": {
+  "x0": {"v": -7.2, "how": "measured", "src": "OpenStreetMap 2026-12-29 (ODbL)"},
+  "x1": {"v": 5.4, "how": "measured", "src": "OpenStreetMap 2026-12-29 (ODbL)"},
+  "y": {"v": -23.4, "how": "measured", "src": "OpenStreetMap 2026-12-29 (ODbL)"},
+  "columns": {"v": [2.45, 4.75], "how": "photo", "src": "Wikimedia Commons File:Bangka Lungshan Temple (cropped).jpg, scaled on the 12.6 m of the roof", "pm": 0.3}
+ },
+ "wall": {
+  "x0": {"v": -20.5, "how": "estimate", "src": "Wikimedia Commons File:Bangka Lungshan Temple (cropped).jpg: the wall runs along the street on both sides of the gate; its ends are not seen"},
+  "x1": {"v": 20.0, "how": "estimate", "src": "Wikimedia Commons File:Bangka Lungshan Temple (cropped).jpg"},
+  "height": {"v": 2.2, "how": "estimate", "src": "Wikimedia Commons File:Bangka Lungshan Temple (cropped).jpg, scaled on the 39.8 m of the front hall", "pm": 0.4}
+ },
+ "colours": {
+  "tile": {"v": "#a85a38", "how": "photo", "src": "Wikimedia Commons File:Bangka Lungshan Temple (cropped).jpg"},
+  "tile_tint": {"v": "#b89a8c", "how": "estimate", "src": "tint over the shared tile picture"},
+  "eave": {"v": "#3e6b52", "how": "photo", "src": "Wikimedia Commons File:Bangka Lungshan Temple, Sanchuan Hall, Taipei City (Taiwan).jpg"},
+  "stone": {"v": "#bdb5a2", "how": "photo", "src": "Wikimedia Commons File:Bangka Lungshan Temple (cropped).jpg"},
+  "ridge": {"v": "#6b7f7c", "how": "photo", "src": "Wikimedia Commons File:Bangka Lungshan Temple (cropped).jpg"},
+  "dark": {"v": "#2c2622", "how": "photo", "src": "Wikimedia Commons File:Bangka Lungshan Temple, Sanchuan Hall, Taipei City (Taiwan).jpg"},
+  "red": {"v": "#8c2f28", "how": "photo", "src": "Wikimedia Commons File:Bangka Lungshan Temple, Sanchuan Hall, Taipei City (Taiwan).jpg"},
+  "gold": {"v": "#a8873f", "how": "photo", "src": "Wikimedia Commons File:Bangka Lungshan Temple (cropped).jpg"},
+  "white": {"v": "#e4dfd0", "how": "photo", "src": "Wikimedia Commons File:Bangka Lungshan Temple (cropped).jpg"},
+  "column": {"v": "#4a4744", "how": "photo", "src": "Wikimedia Commons File:艋舺龍山寺正殿.jpg"}
+ },
+ "poses": [
+  {
+   "id": "street",
+   "X": 1447.0,
+   "Y": 3530.0,
+   "heading": 354,
+   "pitch": 8,
+   "fov": 75
+  },
+  {
+   "id": "corner",
+   "X": 1415.0,
+   "Y": 3538.0,
+   "heading": 40,
+   "pitch": 6,
+   "fov": 75
+  }
+ ],
+ "claims": {
+  "by": "outline"
+ },
+ "status": "ready"
+}

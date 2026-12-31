@@ -1,0 +1,98 @@
+{
+ "id": "w222080307",
+ "name": "西門紅樓",
+ "slug": "red_house",
+ "kind": "own",
+ "outline": {
+  "osm": [
+   "w222080307"
+  ],
+  "src": "OpenStreetMap 2026-12-29 (ODbL): the cross of the market halls and the middle of the octagon; the octagon itself is drawn regular"
+ },
+ "az": 75.4,
+ "ring": [
+  [2152.97, 4127.83],
+  [2148.93, 4134.74],
+  [2141.19, 4136.75],
+  [2134.28, 4132.71],
+  [2132.27, 4124.97],
+  [2136.31, 4118.06],
+  [2144.05, 4116.05],
+  [2150.96, 4120.09]
+ ],
+ "parts": [
+  {
+   "id": "halls_long",
+   "role": "building",
+   "ring": [
+    [2064.33, 4142.01],
+    [2131.58, 4124.48],
+    [2133.61, 4132.27],
+    [2066.36, 4149.8]
+   ]
+  },
+  {
+   "id": "halls_cross",
+   "role": "building",
+   "ring": [
+    [2075.82, 4118.29],
+    [2085.88, 4115.67],
+    [2096.27, 4162.26],
+    [2088.04, 4164.4]
+   ]
+  }
+ ],
+ "on_outline": {"v": 0.8, "how": "estimate", "src": "the two halls cross, so part of their outlines lies inside; the cross hall is drawn with parallel sides"},
+ "octagon": {"v": [ 2142.62, 4126.4, -14.61 ], "how": "measured", "src": "OpenStreetMap 2026-12-29 (ODbL), middle of the east end; degrees of the long axis from east"},
+ "side": {"v": 8.0, "how": "stated", "src": "zh.wikipedia 西門紅樓"},
+ "eave": {"v": 8.8, "how": "photo", "src": "Wikimedia Commons File:西門紅樓八角樓.jpg, scaled on 8 m to a side", "pm": 0.8},
+ "top": {"v": 13.6, "how": "photo", "src": "Wikimedia Commons File:Taipei Taiwan Red-House-Theater-02.jpg; height model 13.2 m", "pm": 0.8},
+ "heights": {
+  "floor": {"v": 4.6, "how": "photo", "src": "Wikimedia Commons File:西門紅樓八角樓.jpg, scaled on 8 m to a side", "pm": 0.4},
+  "cornice": {"v": 8.8, "how": "photo", "src": "Wikimedia Commons File:西門紅樓八角樓.jpg, scaled on 8 m to a side", "pm": 0.8},
+  "parapet": {"v": 10.1, "how": "photo", "src": "Wikimedia Commons File:西門紅樓八角樓.jpg, scaled on 8 m to a side", "pm": 0.8},
+  "gable": {"v": 11.9, "how": "photo", "src": "Wikimedia Commons File:西門紅樓八角樓.jpg, scaled on 8 m to a side", "pm": 0.8},
+  "hall_eave": {"v": 3.9, "how": "estimate", "src": "Wikimedia Commons File:西門紅樓十字樓正門口.jpg, by eye"},
+  "hall_ridge": {"v": 7.4, "how": "estimate", "src": "height model 8.7 to 8.9 m with the glass monitor; Wikimedia Commons File:西門紅樓十字樓正門口.jpg"}
+ },
+ "doors": {"v": [ 7, 0, 6, 1 ], "how": "photo", "src": "Wikimedia Commons File:Red House Theater 20231109.jpg and Wikimedia Commons File:西門紅樓八角樓.jpg: doors with a small roof on the three sides to be seen"},
+ "sign": {"v": 0, "how": "photo", "src": "Wikimedia Commons File:Red House Theater 20231109.jpg"},
+ "halls": {
+  "axes": {"v": [ [ [2065.35, 4145.93], [2133.57, 4128.14] ], [ [2092.49, 4163.24], [2080.46, 4117.08] ] ], "how": "measured", "src": "OpenStreetMap 2026-12-29 (ODbL)"},
+  "width": {"v": [8.05, 9.4], "how": "measured", "src": "OpenStreetMap 2026-12-29 (ODbL); the cross hall 10.4 m at one end, 8.4 m at the other"}
+ },
+ "colours": {
+  "brick": {"v": "#9d6050", "how": "photo", "src": "Wikimedia Commons File:西門紅樓八角樓.jpg, greyed a little more because the game makes strong colours stronger"},
+  "stone": {"v": "#c9c4b8", "how": "photo", "src": "Wikimedia Commons File:西門紅樓八角樓.jpg"},
+  "octagon_roof": {"v": "#6d8278", "how": "photo", "src": "Wikimedia Commons File:Taipei Taiwan Red-House-Theater-02.jpg in daylight: grey green metal"},
+  "glass": {"v": "#2c3336", "how": "photo", "src": "Wikimedia Commons File:西門紅樓八角樓.jpg"},
+  "slate": {"v": "#8a8d88", "how": "photo", "src": "Wikimedia Commons File:Taipei Taiwan Red-House-Theater-02.jpg"},
+  "door": {"v": "#49322d", "how": "photo", "src": "Wikimedia Commons File:西門紅樓八角樓.jpg"},
+  "monitor": {"v": "#7fa09d", "how": "photo", "src": "Wikimedia Commons File:Taipei Taiwan Red-House-Theater-02.jpg"}
+ },
+ "text": [
+  {"v": "西門紅樓", "how": "photo", "src": "Wikimedia Commons File:西門紅樓八角樓.jpg: board over the door"}
+ ],
+ "poses": [
+  {
+   "id": "east",
+   "X": 2163.0,
+   "Y": 4142.0,
+   "heading": 247,
+   "pitch": 14,
+   "fov": 80
+  },
+  {
+   "id": "west",
+   "X": 2058.0,
+   "Y": 4180.0,
+   "heading": 150,
+   "pitch": 6,
+   "fov": 70
+  }
+ ],
+ "claims": {
+  "by": "outline"
+ },
+ "status": "ready"
+}
