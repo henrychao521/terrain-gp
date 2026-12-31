@@ -1,0 +1,84 @@
+{
+ "id": "w189788192",
+ "name": "國父紀念館",
+ "slug": "sys_hall",
+ "kind": "own",
+ "size": "big",
+ "outline": {
+  "osm": [
+   "w189788192",
+   "w1305268835",
+   "w1305268840"
+  ],
+  "src": "OpenStreetMap 2026-12-29 (ODbL): edge of the roof; \"ring\" is the podium"
+ },
+ "az": 181.7,
+ "ring": [
+  [7487.76, 3877.43],
+  [7585.72, 3874.61],
+  [7588.55, 3972.57],
+  [7490.59, 3975.39]
+ ],
+ "axis": {"v": [ 7538.155, 3925.0, -1.65 ], "how": "measured", "src": "OpenStreetMap 2026-12-29 (ODbL): middle of the roof, and direction of its south side"},
+ "near_times": {"v": 1.5, "how": "estimate", "src": "large and seen from far down the roads"},
+ "eave": {"v": 13.4, "how": "photo", "src": "height model 13.4 to 13.9 m along the eave; Wikimedia Commons File:國父紀念館正面.jpg", "pm": 0.6},
+ "top": {"v": 28.6, "how": "measured", "src": "height model, highest of 25 points; 30.4 m in zh.wikipedia"},
+ "heights": {
+  "podium": {"v": 2.3, "how": "photo", "src": "Wikimedia Commons File:國父紀念館正面.jpg, 16 steps", "pm": 0.4},
+  "corner": {"v": 18.2, "how": "photo", "src": "Mapillary 2273486009451526, the point of the corner against the eave", "pm": 1.5},
+  "terrace": {"v": 27.0, "how": "measured", "src": "height model 25.7 to 27.9 m"},
+  "frame": {"v": 23.0, "how": "photo", "src": "Wikimedia Commons File:國父紀念館正面.jpg, camera about 35 m from the columns; the same reckoning puts the eave at 13.8 m. spec corrections 2026-12-30: photo and height model disagree (20 to 24 m)", "pm": 2}
+ },
+ "plan": {
+  "eave": {"v": 51.3, "how": "measured", "src": "OpenStreetMap 2026-12-29 (ODbL)"},
+  "tip": {"v": 54.8, "how": "measured", "src": "OpenStreetMap 2026-12-29 (ODbL)"},
+  "top": {"v": 25.8, "how": "measured", "src": "OpenStreetMap 2026-12-29 (ODbL) (w1305268840)"},
+  "columns": {"v": 46.8, "how": "estimate", "src": "14 to a side at 7.2 m, about 4.5 m inside the edge of the roof"},
+  "wall": {"v": 39.0, "how": "estimate", "src": "Wikimedia Commons File:國父紀念館正面.jpg, the depth of the gallery by eye"},
+  "podium": {"v": 49.0, "how": "estimate", "src": "Wikimedia Commons File:Taipeh Taipei 101 Blick von der Aussichtsplattform auf Sun Yat Sen Memorial 4.jpg, a little inside the edge of the roof"}
+ },
+ "entrance": {
+  "half": {"v": 17.5, "how": "measured", "src": "OpenStreetMap 2026-12-29 (ODbL) (w1305268835)"},
+  "front": {"v": 56.7, "how": "measured", "src": "OpenStreetMap 2026-12-29 (ODbL) (w1305268835)"}
+ },
+ "colours": {
+  "tile": {"v": "#d99b2e", "how": "photo", "src": "Wikimedia Commons File:Taipeh Taipei 101 Blick von der Aussichtsplattform auf Sun Yat Sen Memorial 4.jpg"},
+  "tile_tint": {"v": "#e6d6b8", "how": "estimate", "src": "tint over the shared tile picture"},
+  "terrace": {"v": "#8a4a3a", "how": "photo", "src": "Wikimedia Commons File:Taipeh Taipei 101 Blick von der Aussichtsplattform auf Sun Yat Sen Memorial 4.jpg"},
+  "concrete": {"v": "#a9aca8", "how": "photo", "src": "Wikimedia Commons File:國父紀念館正面.jpg"},
+  "brick": {"v": "#8a3a30", "how": "photo", "src": "Wikimedia Commons File:國父紀念館正面.jpg"},
+  "white": {"v": "#dcdad2", "how": "photo", "src": "Wikimedia Commons File:國父紀念館正面.jpg"},
+  "glass": {"v": "#3b3f42", "how": "photo", "src": "Wikimedia Commons File:國父紀念館正面.jpg"},
+  "plaque": {"v": "#26304a", "how": "photo", "src": "Wikimedia Commons File:國父紀念館正面.jpg"},
+  "gold": {"v": "#cfa84a", "how": "photo", "src": "Wikimedia Commons File:國父紀念館正面.jpg"},
+  "steps": {"v": "#9d9b95", "how": "photo", "src": "Wikimedia Commons File:國父紀念館正面.jpg"}
+ },
+ "text": [
+  {"v": "館念紀父國", "how": "photo", "src": "Wikimedia Commons File:國父紀念館正面.jpg: 國父紀念館, set from right to left"}
+ ],
+ "poses": [
+  {
+   "id": "front",
+   "X": 7534.0,
+   "Y": 3812.0,
+   "heading": 2,
+   "pitch": 9,
+   "fov": 75
+  },
+  {
+   "id": "north",
+   "X": 7480.0,
+   "Y": 4075.0,
+   "heading": 155,
+   "pitch": 5,
+   "fov": 70
+  }
+ ],
+ "claims": {
+  "by": "outline",
+  "landmarks": [
+   "國父紀念館"
+  ]
+ },
+ "status": "ready"
+}

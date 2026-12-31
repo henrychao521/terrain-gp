@@ -15,7 +15,7 @@ import instrument  # noqa: E402
 
 POSE_JS = """([p, w, h]) => { const M = TGP.CITY.taipei, x = p.X - M.sx / 2, z = M.sz / 2 - p.Y, hd = p.heading * Math.PI / 180, W = TGP.W;
   let bk = 0, bd = 1e18; for (let k = 0; k < W.n; k++) { const d = (W.x[k] - x) ** 2 + (W.z[k] - z) ** 2; if (d < bd) { bd = d; bk = k; } }
-  TGP.placeCar(bk, 0); TGP.state.mode = 'shot'; // the car stays here (the shadow map follows it), unseen; tiles and near models follow the camera
+  TGP.placeCar(bk, 0); TGP.state.mode = 'shot'; if (W.roam) { TGP.car.x = x; TGP.car.z = z; } // unseen; the shadow map and, in the free map, the loaded tiles follow the car: far from the circuit there is only bare ground otherwise
   const hide = () => { TGP.carModel.root.visible = false; if (window.TGP_CLEAN) { if (W.lineMesh) W.lineMesh.visible = false; for (const o of (TGP.RACE.cars || [])) { const m = o.model || o.mdl; if (m && m.root) m.root.visible = false; } W.group.traverse(o => { if (o.userData.race) o.visible = false; }); } }; hide(); clearInterval(window.TGP_HIDE); window.TGP_HIDE = setInterval(hide, 100);
   const y = TGP.Sq(x, z, bk) + (p.eye || 1.5), vf = 2 * Math.atan(Math.tan((p.fov || 70) * Math.PI / 360) / (w / h)) * 180 / Math.PI, pt = (p.pitch || 0) * Math.PI / 180;
   window.TGP_CAM = { p: [x, y, z], l: [x + Math.sin(hd) * 10, y + Math.tan(pt) * 10, z - Math.cos(hd) * 10], fov: vf }; return { k: bk, off: Math.sqrt(bd) }; }"""
@@ -54,6 +54,7 @@ def main():
             info = {}
             for p in poses:
                 info[p['id']] = g.pg.evaluate(POSE_JS, [p, w, h])
+                if a.walk: g.pg.wait_for_function("(() => { const W = TGP.W, n = (W.later ? W.later.length : 0) + (W.tileBusy | 0), k = n + ':' + (W.tiles ? W.tiles.length : 0); if (window.TGP_IDLE_K !== k) { window.TGP_IDLE_K = k; window.TGP_IDLE_T = performance.now(); } return !n && performance.now() - window.TGP_IDLE_T > 1500; })()", timeout=120000)  # the tiles there
                 f0 = frame(); time.sleep(a.settle); t0 = time.time()
                 while frame() - f0 < 24 and time.time() - t0 < 12: time.sleep(0.1)  # near models and tile detail follow the camera every 0.3 s of game time: a slow renderer needs longer
                 g.pg.screenshot(path=os.path.join(a.out, p['id'] + '.png'))

@@ -1,0 +1,296 @@
+{
+ "id": "w1157894783",
+ "name": "南門大樓",
+ "slug": "nanmen",
+ "kind": "own",
+ "outline": {
+  "osm": [
+   "w1157894783",
+   "w1157894785"
+  ],
+  "src": "OpenStreetMap 2026-12-29 (ODbL)"
+ },
+ "az": 34,
+ "ring": [
+  [
+   3235.76,
+   3090.22
+  ],
+  [
+   3239.99,
+   3083.96
+  ],
+  [
+   3285.59,
+   3016.39
+  ],
+  [
+   3297.07,
+   3024.05
+  ],
+  [
+   3318.84,
+   3038.58
+  ],
+  [
+   3296.67,
+   3071.46
+  ],
+  [
+   3288.5,
+   3083.57
+  ],
+  [
+   3287.44,
+   3083.81
+  ],
+  [
+   3267.35,
+   3088.28
+  ],
+  [
+   3260.87,
+   3097.87
+  ],
+  [
+   3245.12,
+   3093.07
+  ]
+ ],
+ "parts": [
+  {
+   "id": "w1157894785",
+   "name": "12 層主體",
+   "ring": [
+    [
+     3245.12,
+     3093.07
+    ],
+    [
+     3247.77,
+     3089.15
+    ],
+    [
+     3245.81,
+     3087.84
+    ],
+    [
+     3271.52,
+     3049.74
+    ],
+    [
+     3272.7,
+     3050.53
+    ],
+    [
+     3281.91,
+     3036.87
+    ],
+    [
+     3283.44,
+     3037.9
+    ],
+    [
+     3289.98,
+     3028.21
+    ],
+    [
+     3290.16,
+     3027.92
+    ],
+    [
+     3293.12,
+     3029.9
+    ],
+    [
+     3294.14,
+     3028.4
+    ],
+    [
+     3297.07,
+     3024.05
+    ],
+    [
+     3318.84,
+     3038.58
+    ],
+    [
+     3296.67,
+     3071.46
+    ],
+    [
+     3288.5,
+     3083.57
+    ],
+    [
+     3276.11,
+     3075.3
+    ],
+    [
+     3267.35,
+     3088.28
+    ],
+    [
+     3260.87,
+     3097.87
+    ]
+   ]
+  }
+ ],
+ "claims": {
+  "by": "outline",
+  "landmarks": []
+ },
+ "near_times": {
+  "v": 1.5,
+  "how": "default",
+  "src": "十字路口與羅斯福路上從遠處就看得到；倍率是我選的"
+ },
+ "storeys": {
+  "v": 12,
+  "how": "stated",
+  "src": "數位時代 https://www.bnext.com.tw/article/77019/nanmen-market；OSM building:levels=12"
+ },
+ "levels": {
+  "base": {
+   "v": 8.9,
+   "how": "photo",
+   "src": "Commons c_nanmen_2（Yu tptw，CC BY-SA 4.0，2024-06）：街角白柱上，下方兩層占 205／1031 px；全高 46 m",
+   "pm": 0.8
+  },
+  "floor12": {
+   "v": 39.4,
+   "how": "stated",
+   "src": "遊戲採用的使用執照高度（data/corridors/sv_preset0.json sv0:0048）；照片上第 9 條白橫線落在 40 m 左右，相符",
+   "pm": 1
+  },
+  "frame_top": {
+   "v": 46.0,
+   "how": "estimate",
+   "src": "街景仰角反推 46–47 m（health/facts.json）；照片反算 49–55 m，誤差大；未定",
+   "pm": 4
+  },
+  "box_low": {
+   "v": 17.4,
+   "how": "photo",
+   "src": "Commons c_nanmen_2（Yu tptw，CC BY-SA 4.0，2024-06）：街角缺口的下層玻璃盒頂",
+   "pm": 0.8
+  },
+  "box_foot": {
+   "v": 22.5,
+   "how": "photo",
+   "src": "Commons c_nanmen_2（Yu tptw，CC BY-SA 4.0，2024-06）",
+   "pm": 0.8
+  },
+  "box_top": {
+   "v": 34.8,
+   "how": "photo",
+   "src": "Commons c_nanmen_2（Yu tptw，CC BY-SA 4.0，2024-06）",
+   "pm": 0.8
+  }
+ },
+ "eave": {
+  "v": 46.0,
+  "how": "estimate",
+  "src": "白格框頂；使用執照高度 39.4 m 是樓面，兩者關係未定（corrections.json）",
+  "pm": 4
+ },
+ "top": {
+  "v": 49.5,
+  "how": "estimate",
+  "src": "屋頂機房，Commons c_nanmen_0 空拍（臺北市政府，2023-05）目測",
+  "pm": 2
+ },
+ "machine_house": {
+  "v": 49.5,
+  "how": "estimate",
+  "src": "同上",
+  "pm": 2
+ },
+ "colours": {
+  "frame": {
+   "v": "#dfe4e6",
+   "how": "photo",
+   "src": "Commons c_nanmen_2（Yu tptw，CC BY-SA 4.0，2024-06） 取樣"
+  },
+  "panel": {
+   "v": "#6a4a3a",
+   "how": "photo",
+   "src": "Commons c_nanmen_2（Yu tptw，CC BY-SA 4.0，2024-06） 日照面目測"
+  },
+  "glass": {
+   "v": "#5a6478",
+   "how": "estimate",
+   "src": "health/facts.json；玻璃反射天空"
+  },
+  "dark": {
+   "v": "#343b44",
+   "how": "estimate",
+   "src": "Commons c_nanmen_2（Yu tptw，CC BY-SA 4.0，2024-06） 缺口內側在陰影中"
+  },
+  "grey": {
+   "v": "#8a8c92",
+   "how": "estimate",
+   "src": "Commons c_nanmen_2（Yu tptw，CC BY-SA 4.0，2024-06） 北側灰板"
+  },
+  "stone": {
+   "v": "#c3c6c7",
+   "how": "photo",
+   "src": "Mapillary 1873577957314703（2025）西側灰白牆"
+  },
+  "roof": {
+   "v": "#a5a7a4",
+   "how": "photo",
+   "src": "c_nanmen_0 空拍"
+  },
+  "garden": {
+   "v": "#6f7f4e",
+   "how": "photo",
+   "src": "c_nanmen_0 屋頂綠化"
+  },
+  "sign": {
+   "v": "#dfe6ea",
+   "how": "photo",
+   "src": "Commons c_nanmen_2（Yu tptw，CC BY-SA 4.0，2024-06） 白色燈箱招牌"
+  },
+  "plinth": {
+   "v": "#a9a6a0",
+   "how": "estimate",
+   "src": "Commons c_nanmen_2（Yu tptw，CC BY-SA 4.0，2024-06） 門口鋪面"
+  }
+ },
+ "text": [
+  {
+   "v": "南門市場",
+   "how": "photo",
+   "src": "c_nanmen_1、2 與 Mapillary 946780743706773 的正面招牌"
+  }
+ ],
+ "poses": [
+  {
+   "id": "corner",
+   "X": 3291.0,
+   "Y": 3149.5,
+   "heading": 194,
+   "pitch": 17,
+   "fov": 74
+  },
+  {
+   "id": "sign",
+   "X": 3324,
+   "Y": 3069,
+   "heading": 232,
+   "pitch": 6,
+   "fov": 50
+  },
+  {
+   "id": "roosevelt",
+   "X": 3345,
+   "Y": 3080,
+   "heading": 255,
+   "pitch": 18,
+   "fov": 80
+  }
+ ],
+ "status": "ready"
+}

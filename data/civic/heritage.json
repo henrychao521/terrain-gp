@@ -1,0 +1,3325 @@
+{
+ "kind": "heritage",
+ "items": [
+  {
+   "id": "w209580573",
+   "name": "臺北府城東門（景福門）",
+   "slug": "dongmen",
+   "form": "city_gate",
+   "outline": {
+    "osm": [
+     "w209580573"
+    ],
+    "src": "OpenStreetMap 2026-12-29 (ODbL): the middle and the direction"
+   },
+   "ring": [
+    [3242.48, 3789.61],
+    [3246.98, 3806.63],
+    [3234.02, 3810.05],
+    [3229.52, 3793.03]
+   ],
+   "size": "heritage",
+   "base": {
+    "v": {
+     "width": 17.6,
+     "depth": 13.4
+    },
+    "how": "measured",
+    "src": "OpenStreetMap 2026-12-29 (ODbL)"
+   },
+   "stone_top": {"v": 5.8, "how": "photo", "src": "Wikimedia Commons 臺北府城小南門正面照 (cropped).jpg; scaled on the 13.6 m of the base", "pm": 0.4},
+   "battlement_top": {"v": 7.7, "how": "photo", "src": "Wikimedia Commons 臺北府城小南門正面照 (cropped).jpg; scaled on the 13.6 m of the base", "pm": 0.4},
+   "column_top": {"v": 10.15, "how": "photo", "src": "Wikimedia Commons 臺北府城小南門正面照 (cropped).jpg; scaled on the 13.6 m of the base", "pm": 0.5},
+   "eave": {"v": 11.45, "how": "photo", "src": "Wikimedia Commons 臺北府城小南門正面照 (cropped).jpg; scaled on the 13.6 m of the base", "pm": 0.5},
+   "ridge": {"v": 14.4, "how": "photo", "src": "Wikimedia Commons 臺北府城小南門正面照 (cropped).jpg; scaled on the 13.6 m of the base", "pm": 0.6},
+   "top": {"v": 15.2, "how": "photo", "src": "the ridge, its curled ends reach 0.4 m higher; Wikimedia Commons 景福門1.jpg", "pm": 0.6},
+   "ridge_end": {"v": 15.6, "how": "photo", "src": "Wikimedia Commons 臺北府城小南門正面照 (cropped).jpg; scaled on the 13.6 m of the base", "pm": 0.6},
+   "gate_arch": {
+    "width": {"v": 3.5, "how": "photo", "src": "Wikimedia Commons 臺北府城小南門正面照 (cropped).jpg; scaled on the 13.6 m of the base", "pm": 0.3},
+    "height": {"v": 4.4, "how": "photo", "src": "Wikimedia Commons 臺北府城小南門正面照 (cropped).jpg; scaled on the 13.6 m of the base", "pm": 0.4}
+   },
+   "pavilion_share": {"v": 0.78, "how": "photo", "src": "Wikimedia Commons 臺北府城小南門正面照 (cropped).jpg; scaled on the 13.6 m of the base", "pm": 0.04},
+   "gallery": {"v": 1.7, "how": "estimate", "src": "Wikimedia Commons Taipei City South Gate birdview and Comic Exhibition nobori 20100731 (cropped).jpg"},
+   "columns": {"v": 6, "how": "photo", "src": "Wikimedia Commons 景福門1.jpg"},
+   "columns_side": {"v": 4, "how": "photo", "src": "Wikimedia Commons Taipei City South Gate birdview and Comic Exhibition nobori 20100731 (cropped).jpg"},
+   "eave_width": {"v": 21.8, "how": "photo", "src": "as far outside the base as at the 小南門", "pm": 0.7},
+   "claims": {
+    "by": "outline",
+    "landmarks": [
+     "臺北府城東門"
+    ]
+   },
+   "text": [
+    {"v": "門福景", "how": "photo", "src": "Wikimedia Commons 景福門1.jpg (the plaque reads right to left)"}
+   ],
+   "planters": [],
+   "colours": {
+    "stone": {"v": "#97886f", "how": "photo", "src": "Wikimedia Commons 景福門1.jpg"},
+    "joint": {"v": "#7f725d", "how": "photo", "src": "Wikimedia Commons 景福門1.jpg"},
+    "white": {"v": "#e4e2d8", "how": "photo", "src": "Wikimedia Commons 景福門1.jpg"},
+    "column": {"v": "#8c2f30", "how": "photo", "src": "Wikimedia Commons 景福門1.jpg"},
+    "ridge": {"v": "#c0934a", "how": "photo", "src": "Wikimedia Commons 景福門1.jpg"},
+    "tile": {"v": "#6d9c78", "how": "photo", "src": "Wikimedia Commons 景福門1.jpg"},
+    "tile_tint": {"v": "#e3d3b6", "how": "photo", "src": "Wikimedia Commons 景福門1.jpg"},
+    "plaque": {"v": "#d8cdb4", "how": "photo", "src": "Wikimedia Commons 景福門1.jpg"},
+    "plaque_frame": {"v": "#8f3a34", "how": "photo", "src": "Wikimedia Commons 景福門1.jpg"},
+    "letters": {"v": "#6f6534", "how": "photo", "src": "Wikimedia Commons 景福門1.jpg"},
+    "wall": {"v": "#cbb795", "how": "photo", "src": "Wikimedia Commons 景福門1.jpg"},
+    "door": {"v": "#9a2529", "how": "photo", "src": "Wikimedia Commons 景福門1.jpg"},
+    "beam": {"v": "#41566c", "how": "photo", "src": "Wikimedia Commons 景福門1.jpg"},
+    "bracket": {"v": "#5c6d6e", "how": "photo", "src": "Wikimedia Commons 景福門1.jpg"},
+    "eave_edge": {"v": "#d9d4c4", "how": "photo", "src": "Wikimedia Commons 景福門1.jpg"},
+    "soffit": {"v": "#7d8583", "how": "photo", "src": "Wikimedia Commons 景福門1.jpg"},
+    "hedge": {"v": "#4f7038", "how": "photo", "src": "Wikimedia Commons 景福門1.jpg"}
+   },
+   "poses": [
+    {
+     "id": "front",
+     "X": 3266.4,
+     "Y": 3786.2,
+     "heading": 299,
+     "pitch": 9,
+     "fov": 60
+    }
+   ],
+   "az": 104.8,
+   "status": "ready"
+  },
+  {
+   "id": "w245993047",
+   "name": "臺北府城南門（麗正門）",
+   "slug": "nanmen_gate",
+   "form": "city_gate",
+   "outline": {
+    "osm": [
+     "w245993047"
+    ],
+    "src": "OpenStreetMap 2026-12-29 (ODbL): the middle and the direction; the outline drawn there includes the planters, the base is an estimate after the 東門"
+   },
+   "ring": [
+    [2962.61, 3361.83],
+    [2979.46, 3359.57],
+    [2981.19, 3372.45],
+    [2964.34, 3374.71]
+   ],
+   "size": "heritage",
+   "base": {
+    "v": {
+     "width": 17.0,
+     "depth": 13.0
+    },
+    "how": "estimate",
+    "src": "taken like the 東門, 17.6 x 13.4 m in OSM"
+   },
+   "stone_top": {"v": 5.8, "how": "photo", "src": "Wikimedia Commons 臺北府城小南門正面照 (cropped).jpg; scaled on the 13.6 m of the base", "pm": 0.4},
+   "battlement_top": {"v": 7.7, "how": "photo", "src": "Wikimedia Commons 臺北府城小南門正面照 (cropped).jpg; scaled on the 13.6 m of the base", "pm": 0.4},
+   "column_top": {"v": 10.15, "how": "photo", "src": "Wikimedia Commons 臺北府城小南門正面照 (cropped).jpg; scaled on the 13.6 m of the base", "pm": 0.5},
+   "eave": {"v": 11.45, "how": "photo", "src": "Wikimedia Commons 臺北府城小南門正面照 (cropped).jpg; scaled on the 13.6 m of the base", "pm": 0.5},
+   "ridge": {"v": 14.4, "how": "photo", "src": "Wikimedia Commons 臺北府城小南門正面照 (cropped).jpg; scaled on the 13.6 m of the base", "pm": 0.6},
+   "top": {"v": 15.2, "how": "photo", "src": "the ridge, its curled ends reach 0.4 m higher; Wikimedia Commons Taipei City South Gate birdview and Comic Exhibition nobori 20100731 (cropped).jpg", "pm": 0.6},
+   "ridge_end": {"v": 15.6, "how": "photo", "src": "Wikimedia Commons 臺北府城小南門正面照 (cropped).jpg; scaled on the 13.6 m of the base", "pm": 0.6},
+   "gate_arch": {
+    "width": {"v": 3.5, "how": "photo", "src": "Wikimedia Commons 臺北府城小南門正面照 (cropped).jpg; scaled on the 13.6 m of the base", "pm": 0.3},
+    "height": {"v": 4.4, "how": "photo", "src": "Wikimedia Commons 臺北府城小南門正面照 (cropped).jpg; scaled on the 13.6 m of the base", "pm": 0.4}
+   },
+   "pavilion_share": {"v": 0.78, "how": "photo", "src": "Wikimedia Commons 臺北府城小南門正面照 (cropped).jpg; scaled on the 13.6 m of the base", "pm": 0.04},
+   "gallery": {"v": 1.7, "how": "estimate", "src": "Wikimedia Commons Taipei City South Gate birdview and Comic Exhibition nobori 20100731 (cropped).jpg"},
+   "columns": {"v": 6, "how": "photo", "src": "Wikimedia Commons Taipei City South Gate birdview and Comic Exhibition nobori 20100731 (cropped).jpg"},
+   "columns_side": {"v": 4, "how": "photo", "src": "Wikimedia Commons Taipei City South Gate birdview and Comic Exhibition nobori 20100731 (cropped).jpg"},
+   "eave_width": {"v": 21.8, "how": "photo", "src": "as far outside the base as at the 小南門", "pm": 0.7},
+   "claims": {
+    "by": "outline",
+    "landmarks": [
+     "臺北府城南門"
+    ]
+   },
+   "text": [
+    {"v": "門正麗", "how": "photo", "src": "Wikimedia Commons Taipei City South Gate birdview and Comic Exhibition nobori 20100731 (cropped).jpg (the plaque reads right to left)"}
+   ],
+   "planters": [],
+   "colours": {
+    "stone": {"v": "#77726a", "how": "photo", "src": "Wikimedia Commons Taipei City South Gate birdview and Comic Exhibition nobori 20100731 (cropped).jpg"},
+    "joint": {"v": "#5f5b55", "how": "photo", "src": "Wikimedia Commons Taipei City South Gate birdview and Comic Exhibition nobori 20100731 (cropped).jpg"},
+    "white": {"v": "#e4e2d8", "how": "photo", "src": "Wikimedia Commons Taipei City South Gate birdview and Comic Exhibition nobori 20100731 (cropped).jpg"},
+    "column": {"v": "#8c2f30", "how": "photo", "src": "Wikimedia Commons Taipei City South Gate birdview and Comic Exhibition nobori 20100731 (cropped).jpg"},
+    "ridge": {"v": "#c0934a", "how": "photo", "src": "Wikimedia Commons Taipei City South Gate birdview and Comic Exhibition nobori 20100731 (cropped).jpg"},
+    "tile": {"v": "#6d9c78", "how": "photo", "src": "Wikimedia Commons Taipei City South Gate birdview and Comic Exhibition nobori 20100731 (cropped).jpg"},
+    "tile_tint": {"v": "#e3d3b6", "how": "photo", "src": "Wikimedia Commons Taipei City South Gate birdview and Comic Exhibition nobori 20100731 (cropped).jpg"},
+    "plaque": {"v": "#d8cdb4", "how": "photo", "src": "Wikimedia Commons Taipei City South Gate birdview and Comic Exhibition nobori 20100731 (cropped).jpg"},
+    "plaque_frame": {"v": "#8f3a34", "how": "photo", "src": "Wikimedia Commons Taipei City South Gate birdview and Comic Exhibition nobori 20100731 (cropped).jpg"},
+    "letters": {"v": "#6f6534", "how": "photo", "src": "Wikimedia Commons Taipei City South Gate birdview and Comic Exhibition nobori 20100731 (cropped).jpg"},
+    "wall": {"v": "#cbb795", "how": "photo", "src": "Wikimedia Commons Taipei City South Gate birdview and Comic Exhibition nobori 20100731 (cropped).jpg"},
+    "door": {"v": "#9a2529", "how": "photo", "src": "Wikimedia Commons Taipei City South Gate birdview and Comic Exhibition nobori 20100731 (cropped).jpg"},
+    "beam": {"v": "#41566c", "how": "photo", "src": "Wikimedia Commons Taipei City South Gate birdview and Comic Exhibition nobori 20100731 (cropped).jpg"},
+    "bracket": {"v": "#5c6d6e", "how": "photo", "src": "Wikimedia Commons Taipei City South Gate birdview and Comic Exhibition nobori 20100731 (cropped).jpg"},
+    "eave_edge": {"v": "#d9d4c4", "how": "photo", "src": "Wikimedia Commons Taipei City South Gate birdview and Comic Exhibition nobori 20100731 (cropped).jpg"},
+    "soffit": {"v": "#7d8583", "how": "photo", "src": "Wikimedia Commons Taipei City South Gate birdview and Comic Exhibition nobori 20100731 (cropped).jpg"},
+    "hedge": {"v": "#4f7038", "how": "photo", "src": "Wikimedia Commons Taipei City South Gate birdview and Comic Exhibition nobori 20100731 (cropped).jpg"}
+   },
+   "poses": [
+    {
+     "id": "front",
+     "X": 2961.9,
+     "Y": 3337.7,
+     "heading": 22,
+     "pitch": 9,
+     "fov": 60
+    }
+   ],
+   "az": 187.6,
+   "status": "ready"
+  },
+  {
+   "id": "w246651384",
+   "name": "臺北府城小南門（重熙門）",
+   "slug": "xiaonanmen",
+   "form": "city_gate",
+   "outline": {
+    "osm": [
+     "w246651384"
+    ],
+    "src": "OpenStreetMap 2026-12-29 (ODbL): the middle and the direction"
+   },
+   "ring": [
+    [2262.46, 3559.15],
+    [2274.82, 3553.48],
+    [2280.0, 3564.75],
+    [2267.64, 3570.42]
+   ],
+   "size": "heritage",
+   "base": {
+    "v": {
+     "width": 13.6,
+     "depth": 12.4
+    },
+    "how": "measured",
+    "src": "OpenStreetMap 2026-12-29 (ODbL)"
+   },
+   "stone_top": {"v": 5.8, "how": "photo", "src": "Wikimedia Commons 臺北府城小南門正面照 (cropped).jpg; scaled on the 13.6 m of the base", "pm": 0.4},
+   "battlement_top": {"v": 7.7, "how": "photo", "src": "Wikimedia Commons 臺北府城小南門正面照 (cropped).jpg; scaled on the 13.6 m of the base", "pm": 0.4},
+   "column_top": {"v": 10.15, "how": "photo", "src": "Wikimedia Commons 臺北府城小南門正面照 (cropped).jpg; scaled on the 13.6 m of the base", "pm": 0.5},
+   "eave": {"v": 11.45, "how": "photo", "src": "Wikimedia Commons 臺北府城小南門正面照 (cropped).jpg; scaled on the 13.6 m of the base", "pm": 0.5},
+   "ridge": {"v": 14.4, "how": "photo", "src": "Wikimedia Commons 臺北府城小南門正面照 (cropped).jpg; scaled on the 13.6 m of the base", "pm": 0.6},
+   "top": {"v": 15.2, "how": "photo", "src": "the ridge, its curled ends reach 0.4 m higher; Wikimedia Commons 臺北府城小南門正面照 (cropped).jpg", "pm": 0.6},
+   "ridge_end": {"v": 15.6, "how": "photo", "src": "Wikimedia Commons 臺北府城小南門正面照 (cropped).jpg; scaled on the 13.6 m of the base", "pm": 0.6},
+   "gate_arch": {
+    "width": {"v": 3.5, "how": "photo", "src": "Wikimedia Commons 臺北府城小南門正面照 (cropped).jpg; scaled on the 13.6 m of the base", "pm": 0.3},
+    "height": {"v": 4.4, "how": "photo", "src": "Wikimedia Commons 臺北府城小南門正面照 (cropped).jpg; scaled on the 13.6 m of the base", "pm": 0.4}
+   },
+   "pavilion_share": {"v": 0.78, "how": "photo", "src": "Wikimedia Commons 臺北府城小南門正面照 (cropped).jpg; scaled on the 13.6 m of the base", "pm": 0.04},
+   "gallery": {"v": 1.7, "how": "estimate", "src": "Wikimedia Commons Taipei City South Gate birdview and Comic Exhibition nobori 20100731 (cropped).jpg"},
+   "columns": {"v": 6, "how": "photo", "src": "Wikimedia Commons 臺北府城小南門正面照 (cropped).jpg"},
+   "columns_side": {"v": 4, "how": "photo", "src": "Wikimedia Commons Taipei City South Gate birdview and Comic Exhibition nobori 20100731 (cropped).jpg"},
+   "eave_width": {"v": 18.0, "how": "photo", "src": "Wikimedia Commons 臺北府城小南門正面照 (cropped).jpg; scaled on the 13.6 m of the base", "pm": 0.7},
+   "claims": {
+    "by": "outline",
+    "landmarks": [
+     "臺北府城小南門"
+    ]
+   },
+   "text": [
+    {"v": "門熙重", "how": "photo", "src": "Wikimedia Commons 臺北府城小南門正面照 (cropped).jpg (the plaque reads right to left)"}
+   ],
+   "planters": [],
+   "colours": {
+    "stone": {"v": "#827c70", "how": "photo", "src": "Wikimedia Commons 臺北府城小南門正面照 (cropped).jpg"},
+    "joint": {"v": "#6a655c", "how": "photo", "src": "Wikimedia Commons 臺北府城小南門正面照 (cropped).jpg"},
+    "white": {"v": "#e4e2d8", "how": "photo", "src": "Wikimedia Commons 臺北府城小南門正面照 (cropped).jpg"},
+    "column": {"v": "#8c2f30", "how": "photo", "src": "Wikimedia Commons 臺北府城小南門正面照 (cropped).jpg"},
+    "ridge": {"v": "#c0934a", "how": "photo", "src": "Wikimedia Commons 臺北府城小南門正面照 (cropped).jpg"},
+    "tile": {"v": "#6d9c78", "how": "photo", "src": "Wikimedia Commons 臺北府城小南門正面照 (cropped).jpg"},
+    "tile_tint": {"v": "#e3d3b6", "how": "photo", "src": "Wikimedia Commons 臺北府城小南門正面照 (cropped).jpg"},
+    "plaque": {"v": "#d8cdb4", "how": "photo", "src": "Wikimedia Commons 臺北府城小南門正面照 (cropped).jpg"},
+    "plaque_frame": {"v": "#8f3a34", "how": "photo", "src": "Wikimedia Commons 臺北府城小南門正面照 (cropped).jpg"},
+    "letters": {"v": "#6f6534", "how": "photo", "src": "Wikimedia Commons 臺北府城小南門正面照 (cropped).jpg"},
+    "wall": {"v": "#cbb795", "how": "photo", "src": "Wikimedia Commons 臺北府城小南門正面照 (cropped).jpg"},
+    "door": {"v": "#9a2529", "how": "photo", "src": "Wikimedia Commons 臺北府城小南門正面照 (cropped).jpg"},
+    "beam": {"v": "#41566c", "how": "photo", "src": "Wikimedia Commons 臺北府城小南門正面照 (cropped).jpg"},
+    "bracket": {"v": "#5c6d6e", "how": "photo", "src": "Wikimedia Commons 臺北府城小南門正面照 (cropped).jpg"},
+    "eave_edge": {"v": "#d9d4c4", "how": "photo", "src": "Wikimedia Commons 臺北府城小南門正面照 (cropped).jpg"},
+    "soffit": {"v": "#7d8583", "how": "photo", "src": "Wikimedia Commons 臺北府城小南門正面照 (cropped).jpg"},
+    "hedge": {"v": "#4f7038", "how": "photo", "src": "Wikimedia Commons 臺北府城小南門正面照 (cropped).jpg"}
+   },
+   "poses": [
+    {
+     "id": "front",
+     "X": 2253.2,
+     "Y": 3537.0,
+     "heading": 39,
+     "pitch": 9,
+     "fov": 60
+    }
+   ],
+   "az": 204.7,
+   "status": "ready"
+  },
+  {
+   "id": "r12255916",
+   "name": "臺北機廠總辦公室（國家鐵道博物館）",
+   "slug": "railway_workshop",
+   "form": "workshop_office",
+   "outline": {
+    "osm": [
+     "w477903364",
+     "w1341826581",
+     "w1341826575",
+     "w1341826579",
+     "w1342705709"
+    ],
+    "src": "OpenStreetMap 2026-12-29 (ODbL): office and its parts, the chimney"
+   },
+   "axis": {
+    "v": {
+     "deg": 23.2,
+     "x": 7826.56,
+     "y": 4677.84
+    },
+    "how": "measured",
+    "src": "OpenStreetMap 2026-12-29 (ODbL), direction of the walls and middle of the outline"
+   },
+   "ring": [
+    [7786.41, 4685.3],
+    [7794.37, 4666.87],
+    [7792.89, 4666.23],
+    [7795.59, 4659.97],
+    [7797.82, 4660.92],
+    [7798.97, 4658.25],
+    [7798.22, 4657.93],
+    [7798.72, 4656.77],
+    [7830.52, 4670.35],
+    [7833.21, 4671.5],
+    [7839.0, 4673.97],
+    [7839.36, 4673.16],
+    [7843.67, 4675.0],
+    [7843.32, 4675.82],
+    [7863.98, 4684.65],
+    [7863.72, 4685.25],
+    [7866.71, 4686.54],
+    [7866.47, 4687.08],
+    [7865.32, 4689.76],
+    [7863.04, 4695.04],
+    [7862.45, 4696.41],
+    [7861.37, 4698.91],
+    [7829.05, 4685.11],
+    [7828.51, 4686.37],
+    [7826.85, 4690.21],
+    [7826.28, 4691.51],
+    [7821.04, 4689.27],
+    [7821.6, 4687.97],
+    [7823.26, 4684.13],
+    [7823.8, 4682.87],
+    [7806.05, 4675.29],
+    [7803.29, 4681.69],
+    [7806.82, 4683.2],
+    [7804.91, 4687.63],
+    [7801.37, 4686.12],
+    [7799.35, 4690.82],
+    [7793.18, 4688.2],
+    [7792.57, 4689.61],
+    [7787.27, 4687.34],
+    [7787.88, 4685.92]
+   ],
+   "parts": [
+    {
+     "id": "w1342705709",
+     "ring": [
+      [7849.15, 4522.64],
+      [7849.16, 4521.49],
+      [7850.0, 4520.7],
+      [7851.15, 4520.71],
+      [7851.96, 4521.55],
+      [7851.94, 4522.69],
+      [7851.11, 4523.49],
+      [7849.95, 4523.48]
+     ],
+     "role": "building"
+    }
+   ],
+   "eave": {"v": 9.0, "how": "estimate", "src": "two storeys in Wikimedia Commons 國家鐵道博物館-總辦公室.jpg", "pm": 0.6},
+   "low": {"v": 4.2, "how": "estimate", "src": "one storey (OSM building:levels 1)"},
+   "bay": {"v": 4.2, "how": "photo", "src": "Wikimedia Commons 國家鐵道博物館-總辦公室.jpg, about; two windows to a bay", "pm": 0.6},
+   "on_outline": {"v": 0.55, "how": "estimate", "src": "small steps of the outline (under 1.6 m) are drawn straight"},
+   "top": {"v": 45.0, "how": "measured", "src": "OpenStreetMap 2026-12-29 (ODbL), height of the chimney"},
+   "chimney": {
+    "height": {"v": 45.0, "how": "measured", "src": "OpenStreetMap 2026-12-29 (ODbL)"}
+   },
+   "letters": {
+    "height": {"v": 1.25, "how": "photo", "src": "Wikimedia Commons 國家鐵道博物館-總辦公室.jpg", "pm": 0.3},
+    "middle": {"v": 2.3, "how": "photo", "src": "Wikimedia Commons 國家鐵道博物館-總辦公室.jpg: over the porch"}
+   },
+   "text": [
+    {"v": "臺北機廠", "how": "photo", "src": "Wikimedia Commons 國家鐵道博物館-總辦公室.jpg"}
+   ],
+   "claims": {
+    "by": "outline",
+    "also": [
+     "tp:26415",
+     "tp:30939"
+    ]
+   },
+   "forecourt": {
+    "out": {"v": 33.0, "how": "measured", "src": "OpenStreetMap 2026-12-29 (ODbL): gate node 臺北機廠正門 34 m before the office"},
+    "middle": {"v": 2.3, "how": "estimate", "src": "on the axis of the porch, as in Wikimedia Commons 國家鐵道博物館-總辦公室.jpg"},
+    "island": {"v": 8.0, "how": "photo", "src": "Wikimedia Commons 國家鐵道博物館-總辦公室.jpg, scaled on posts of 2.7 m", "pm": 1.5},
+    "gap": {"v": 5.6, "how": "photo", "src": "Wikimedia Commons 國家鐵道博物館-總辦公室.jpg", "pm": 1},
+    "post": {"v": 2.7, "how": "estimate", "src": "Wikimedia Commons 國家鐵道博物館-總辦公室.jpg"},
+    "wall": {"v": 1.75, "how": "estimate", "src": "Wikimedia Commons 國家鐵道博物館-總辦公室.jpg"},
+    "side": {"v": 9.0, "how": "estimate", "src": "Wikimedia Commons 國家鐵道博物館-總辦公室.jpg shows the wall going on to both sides"}
+   },
+   "colours": {
+    "wall": {"v": "#bdbbb2", "how": "photo", "src": "Wikimedia Commons 國家鐵道博物館-總辦公室.jpg"},
+    "trim": {"v": "#adaaa0", "how": "photo", "src": "Wikimedia Commons 國家鐵道博物館-總辦公室.jpg"},
+    "glass": {"v": "#56616a", "how": "photo", "src": "Wikimedia Commons 國家鐵道博物館-總辦公室.jpg"},
+    "dark": {"v": "#3a3e40", "how": "photo", "src": "Wikimedia Commons 國家鐵道博物館-總辦公室.jpg"},
+    "letters": {"v": "#a3403a", "how": "photo", "src": "Wikimedia Commons 國家鐵道博物館-總辦公室.jpg"},
+    "post": {"v": "#b9b7b0", "how": "photo", "src": "Wikimedia Commons 國家鐵道博物館-總辦公室.jpg"},
+    "grille": {"v": "#7a776f", "how": "photo", "src": "Wikimedia Commons 國家鐵道博物館-總辦公室.jpg"},
+    "chimney": {"v": "#a89f92", "how": "photo", "src": "Wikimedia Commons 國家鐵道博物館-總辦公室.jpg"}
+   },
+   "poses": [
+    {
+     "id": "gate",
+     "X": 7808.0,
+     "Y": 4735.0,
+     "heading": 157,
+     "pitch": 5,
+     "fov": 65
+    }
+   ],
+   "status": "ready"
+  },
+  {
+   "id": "w350932858",
+   "name": "空總臺灣當代文化實驗場 行政大樓",
+   "slug": "clab",
+   "form": "clab",
+   "outline": {
+    "osm": [
+     "w350932858"
+    ],
+    "src": "OpenStreetMap 2026-12-29 (ODbL): the outline is a simple shape; the middle stands before it in the photo"
+   },
+   "axis": {
+    "v": {
+     "deg": -1.72,
+     "x": 5475.68,
+     "y": 3869.3
+    },
+    "how": "measured",
+    "src": "OpenStreetMap 2026-12-29 (ODbL), direction of the walls and middle of the outline"
+   },
+   "ring": [
+    [5404.96, 3847.17],
+    [5544.84, 3843.09],
+    [5546.4, 3892.97],
+    [5525.32, 3893.47],
+    [5524.4, 3864.29],
+    [5426.66, 3867.23],
+    [5427.53, 3894.85],
+    [5406.47, 3895.5]
+   ],
+   "eave": {"v": 10.1, "how": "estimate", "src": "Wikimedia Commons 空軍總司令部舊址.jpg：簷高與中央段的比例，中央段 12.3 m", "pm": 1},
+   "ridge": {"v": 14.3, "how": "measured", "src": "內政部 20 公尺數值地表模型減地形模型（2021-06 至 2022-11 航測）：輪廓內 9 點 11.7–14.5 m，最高的幾點是屋脊", "pm": 1},
+   "top": {"v": 14.3, "how": "measured", "src": "內政部 20 公尺數值地表模型減地形模型（2021-06 至 2022-11 航測）：輪廓內 最高 14.5 m；旗桿不計", "pm": 1.5},
+   "middle": {
+    "width": {"v": 31.3, "how": "measured", "src": "OpenStreetMap 2026-12-29 (ODbL) w350932870 戰情大樓, a building of its own before the long one; it is the white-framed middle of the photo by its place and width; 34.6 m read from Wikimedia Commons 空軍總司令部舊址.jpg", "pm": 1},
+    "height": {"v": 12.3, "how": "estimate", "src": "內政部 20 公尺數值地表模型減地形模型（2021-06 至 2022-11 航測）：輪廓內 9 點中位數 12.3 m（先前憑照片估 9.6 m，太矮）", "pm": 1},
+    "out": {"v": 17.6, "how": "measured", "src": "OpenStreetMap 2026-12-29 (ODbL) w350932870 戰情大樓, a building of its own before the long one; it is the white-framed middle of the photo by its place and width"},
+    "pitch": {"v": 2.5, "how": "photo", "src": "Wikimedia Commons 空軍總司令部舊址.jpg, scaled on a height of 12.3 m", "pm": 0.3},
+    "glass": {"v": 7.9, "how": "photo", "src": "Wikimedia Commons 空軍總司令部舊址.jpg, scaled on a height of 12.3 m", "pm": 0.7},
+    "canopy": {"v": 16.7, "how": "photo", "src": "Wikimedia Commons 空軍總司令部舊址.jpg, scaled on a height of 12.3 m", "pm": 1.3}
+   },
+   "poles": {"v": 4, "how": "photo", "src": "Wikimedia Commons 空軍總司令部舊址.jpg"},
+   "posts": {
+    "v": {
+     "x": -0.3,
+     "y": -114.4,
+     "gap": 14.0,
+     "w": 3.6,
+     "h": 4.4
+    },
+    "how": "estimate",
+    "src": "gate node of OSM on 仁愛路 on the axis of the house; sizes read from Wikimedia Commons Taiwan Contemporary Culture Lab - Future Vision Lab.jpg"
+   },
+   "claims": {
+    "by": "none",
+    "also": ["osm:w350932870"], "landmarks": ["@5475.0,3855.0"]
+   },
+   "colours": {
+    "wall": {"v": "#8a4744", "how": "photo", "src": "Wikimedia Commons 空軍總司令部舊址.jpg"},
+    "white": {"v": "#dfdfdb", "how": "photo", "src": "Wikimedia Commons 空軍總司令部舊址.jpg"},
+    "glass": {"v": "#4a545b", "how": "photo", "src": "Wikimedia Commons 空軍總司令部舊址.jpg"},
+    "tile": {"v": "#9a4f45", "how": "photo", "src": "Wikimedia Commons 空軍總司令部舊址.jpg"},
+    "stone": {"v": "#8f8d88", "how": "photo", "src": "Wikimedia Commons 空軍總司令部舊址.jpg"}
+   },
+   "poses": [
+    {
+     "id": "gate",
+     "X": 5476.0,
+     "Y": 3747.0,
+     "heading": 0,
+     "pitch": 3,
+     "fov": 60
+    }
+   ],
+   "status": "ready"
+  },
+  {
+   "id": "r5177809",
+   "name": "華山1914文創園區 高塔區",
+   "slug": "huashan_tower",
+   "form": "winery",
+   "outline": {
+    "osm": [
+     "w197752239",
+     "w1307690185",
+     "w1307690186",
+     "w1307690187",
+     "w1307690188",
+     "w198342352"
+    ],
+    "src": "OpenStreetMap 2026-12-29 (ODbL): the building, its parts and the chimney"
+   },
+   "axis": {
+    "v": {
+     "deg": 13.18,
+     "x": 4434.03,
+     "y": 4375.55
+    },
+    "how": "measured",
+    "src": "OpenStreetMap 2026-12-29 (ODbL), direction of the walls and middle of the outline"
+   },
+   "ring": [
+    [4410.07, 4383.78],
+    [4413.33, 4369.92],
+    [4415.02, 4362.78],
+    [4424.85, 4365.06],
+    [4431.18, 4366.54],
+    [4431.39, 4365.68],
+    [4431.84, 4363.77],
+    [4456.51, 4369.53],
+    [4453.81, 4380.96],
+    [4458.0, 4381.94],
+    [4457.51, 4383.97],
+    [4453.33, 4382.99],
+    [4453.22, 4383.47],
+    [4432.52, 4378.65],
+    [4431.62, 4382.51],
+    [4430.93, 4382.34],
+    [4429.53, 4388.31],
+    [4415.05, 4384.94]
+   ],
+   "parts": [
+    {
+     "id": "w198342352",
+     "ring": [
+      [4357.55, 4451.25],
+      [4357.58, 4450.31],
+      [4358.41, 4449.86],
+      [4359.21, 4450.34],
+      [4359.19, 4451.28],
+      [4358.36, 4451.73]
+     ],
+     "role": "building"
+    }
+   ],
+   "eave": {"v": 12.6, "how": "photo", "src": "Wikimedia Commons Huashan 1914, Syntrend and Jinshan e01 20150701.jpg, scaled on the 10.1 m of the south side", "pm": 0.8},
+   "ridge": {"v": 14.6, "how": "photo", "src": "Wikimedia Commons Huashan 1914, Syntrend and Jinshan e01 20150701.jpg", "pm": 0.8},
+   "top": {"v": 46.4, "how": "measured", "src": "47.0 m less the thin rim, OpenStreetMap 2026-12-29 (ODbL), height of the chimney"},
+   "hall_eave": {"v": 7.2, "how": "photo", "src": "Wikimedia Commons 原台北酒廠高塔區與研究股.jpg", "pm": 0.6},
+   "hall_ridge": {"v": 10.4, "how": "photo", "src": "Wikimedia Commons 原台北酒廠高塔區與研究股.jpg", "pm": 0.7},
+   "low_eave": {"v": 3.2, "how": "photo", "src": "Wikimedia Commons 原台北酒廠高塔區與研究股.jpg", "pm": 0.4},
+   "low_ridge": {"v": 5.9, "how": "photo", "src": "Wikimedia Commons 原台北酒廠高塔區與研究股.jpg", "pm": 0.5},
+   "chimney": {
+    "height": {"v": 47.0, "how": "measured", "src": "OpenStreetMap 2026-12-29 (ODbL)"}
+   },
+   "on_outline": {"v": 0.85, "how": "estimate", "src": "the entrance roof at the east end is left out"},
+   "colours": {
+    "concrete": {"v": "#a3a29e", "how": "photo", "src": "Wikimedia Commons 原台北酒廠高塔區與研究股.jpg"},
+    "brick": {"v": "#93523f", "how": "photo", "src": "Wikimedia Commons 原台北酒廠高塔區與研究股.jpg"},
+    "tile": {"v": "#6a6864", "how": "photo", "src": "Wikimedia Commons 原台北酒廠高塔區與研究股.jpg"},
+    "glass": {"v": "#4c5254", "how": "photo", "src": "Wikimedia Commons 原台北酒廠高塔區與研究股.jpg"},
+    "chimney": {"v": "#b5ab9d", "how": "photo", "src": "Wikimedia Commons 原台北酒廠高塔區與研究股.jpg"}
+   },
+   "poses": [
+    {
+     "id": "lawn",
+     "X": 4400.0,
+     "Y": 4335.0,
+     "heading": 35,
+     "pitch": 8,
+     "fov": 65
+    }
+   ],
+   "status": "ready"
+  },
+  {
+   "id": "w197752248",
+   "name": "華山1914文創園區 四連棟、烏梅劇院",
+   "slug": "huashan_sheds",
+   "form": "sheds",
+   "claims": {
+    "by": "outline",
+    "also": [
+     "tp:20461"
+    ]
+   },
+   "trim": {
+    "v": {
+     "w1307690220": [
+      1.9,
+      0,
+      1,
+      1.2
+     ],
+     "w1307690219": [
+      2.0,
+      0,
+      4.2,
+      0
+     ],
+     "w197752248": [
+      1.8,
+      0,
+      5.2,
+      0
+     ],
+     "w1307690218": [
+      2.1,
+      0,
+      2.4,
+      0
+     ],
+     "w1307690217": [
+      1.3,
+      0.7,
+      0.2,
+      0.8
+     ],
+     "w197752242": [
+      0.4,
+      0.8,
+      2.0,
+      0.8
+     ]
+    },
+    "how": "measured",
+    "src": "OpenStreetMap 2026-12-29 (ODbL), porches and steps at the ends of the sheds"
+   },
+   "top": {"v": 9.0, "how": "photo", "src": "Wikimedia Commons 原台北酒廠烏梅酒廠.jpg, the stepped gable", "pm": 0.8},
+   "outline": {
+    "osm": [
+     "w1307690220",
+     "w1307690219",
+     "w197752248",
+     "w1307690218",
+     "w1307690217",
+     "w197752242"
+    ],
+    "src": "OpenStreetMap 2026-12-29 (ODbL)"
+   },
+   "axis": {
+    "v": {
+     "deg": 11.45,
+     "x": 4472.76,
+     "y": 4442.88
+    },
+    "how": "measured",
+    "src": "OpenStreetMap 2026-12-29 (ODbL), direction of the walls and middle of the outline"
+   },
+   "parts": [
+    {
+     "id": "w1307690220",
+     "ring": [
+      [4443.33, 4473.81],
+      [4444.35, 4469.44],
+      [4446.18, 4469.87],
+      [4447.66, 4463.6],
+      [4497.27, 4475.16],
+      [4501.75, 4476.21],
+      [4500.28, 4482.47],
+      [4501.29, 4482.71],
+      [4500.26, 4487.08],
+      [4499.25, 4486.84],
+      [4497.71, 4493.38],
+      [4490.16, 4491.63],
+      [4489.99, 4492.37],
+      [4486.19, 4491.49],
+      [4486.37, 4490.74],
+      [4455.01, 4483.42],
+      [4454.83, 4484.18],
+      [4450.87, 4483.25],
+      [4451.04, 4482.5],
+      [4443.6, 4480.78],
+      [4445.14, 4474.24]
+     ],
+     "role": "building"
+    },
+    {
+     "id": "w1307690219",
+     "ring": [
+      [4447.31, 4456.92],
+      [4448.32, 4452.64],
+      [4450.13, 4453.07],
+      [4451.58, 4446.95],
+      [4487.75, 4455.37],
+      [4496.88, 4457.5],
+      [4495.1, 4465.09],
+      [4499.4, 4466.1],
+      [4497.27, 4475.16],
+      [4447.66, 4463.6],
+      [4449.12, 4457.35]
+     ],
+     "role": "building"
+    },
+    {
+     "id": "w197752248",
+     "ring": [
+      [4451.21, 4440.37],
+      [4452.26, 4435.92],
+      [4454.07, 4436.34],
+      [4455.48, 4430.39],
+      [4485.53, 4437.39],
+      [4491.66, 4438.82],
+      [4490.35, 4444.4],
+      [4492.64, 4444.42],
+      [4494.3, 4451.25],
+      [4488.73, 4451.19],
+      [4487.75, 4455.37],
+      [4451.58, 4446.95],
+      [4453.02, 4440.78]
+     ],
+     "role": "building"
+    },
+    {
+     "id": "w1307690218",
+     "ring": [
+      [4455.17, 4423.56],
+      [4456.24, 4419.04],
+      [4458.05, 4419.46],
+      [4459.5, 4413.3],
+      [4486.9, 4419.69],
+      [4484.36, 4430.48],
+      [4485.75, 4430.81],
+      [4486.72, 4432.37],
+      [4485.53, 4437.39],
+      [4455.48, 4430.39],
+      [4456.98, 4423.98]
+     ],
+     "role": "building"
+    },
+    {
+     "id": "w1307690217",
+     "ring": [
+      [4436.48, 4506.71],
+      [4437.35, 4503.02],
+      [4438.31, 4503.24],
+      [4440.4, 4494.38],
+      [4439.43, 4494.15],
+      [4440.33, 4490.36],
+      [4441.29, 4490.58],
+      [4441.48, 4489.81],
+      [4454.95, 4492.94],
+      [4455.11, 4492.22],
+      [4458.73, 4493.06],
+      [4458.56, 4493.78],
+      [4463.58, 4494.96],
+      [4459.37, 4512.83],
+      [4454.35, 4511.66],
+      [4454.12, 4512.6],
+      [4450.52, 4511.76],
+      [4450.73, 4510.81],
+      [4437.27, 4507.67],
+      [4437.45, 4506.94]
+     ],
+     "role": "building"
+    },
+    {
+     "id": "w197752242",
+     "ring": [
+      [4459.37, 4512.83],
+      [4463.58, 4494.96],
+      [4478.68, 4498.47],
+      [4478.84, 4497.75],
+      [4482.24, 4498.55],
+      [4482.08, 4499.27],
+      [4495.5, 4502.39],
+      [4495.31, 4503.17],
+      [4497.21, 4503.62],
+      [4496.31, 4507.41],
+      [4494.42, 4506.96],
+      [4492.34, 4515.83],
+      [4494.23, 4516.27],
+      [4493.36, 4519.96],
+      [4491.46, 4519.52],
+      [4491.29, 4520.26],
+      [4477.87, 4517.13],
+      [4477.64, 4518.08],
+      [4474.0, 4517.23],
+      [4474.22, 4516.29]
+     ],
+     "role": "building"
+    }
+   ],
+   "at": [4473, 4465],
+   "eave": {"v": 5.0, "how": "photo", "src": "Wikimedia Commons 原台北酒廠烏梅酒廠.jpg, scaled on people of 1.7 m", "pm": 0.6},
+   "ridge": {"v": 8.3, "how": "photo", "src": "Wikimedia Commons 原台北酒廠烏梅酒廠.jpg", "pm": 0.8},
+   "gable_wall": {"v": 0.45, "how": "estimate", "src": "Wikimedia Commons 原台北酒廠烏梅酒廠.jpg"},
+   "on_outline": {"v": 0.5, "how": "estimate", "src": "the sheds are drawn as rectangles, without porches and steps"},
+   "colours": {
+    "wall": {"v": "#a5856a", "how": "photo", "src": "Wikimedia Commons 原台北酒廠烏梅酒廠.jpg"},
+    "tile": {"v": "#64625e", "how": "photo", "src": "Wikimedia Commons 原台北酒廠烏梅酒廠.jpg"},
+    "glass": {"v": "#4b4a47", "how": "photo", "src": "Wikimedia Commons 原台北酒廠烏梅酒廠.jpg"}
+   },
+   "poses": [
+    {
+     "id": "lane",
+     "X": 4500.0,
+     "Y": 4400.0,
+     "heading": 350,
+     "pitch": 5,
+     "fov": 75
+    }
+   ],
+   "status": "ready"
+  },
+  {
+   "id": "w319875831",
+   "name": "國立臺灣博物館鐵道部園區 廳舍",
+   "slug": "railway_dept",
+   "form": "railway_office",
+   "outline": {
+    "osm": [
+     "w319875831",
+     "w550662349"
+    ],
+    "src": "OpenStreetMap 2026-12-29 (ODbL)"
+   },
+   "axis": {
+    "v": {
+     "deg": -3.47,
+     "x": 2579.35,
+     "y": 4886.55
+    },
+    "how": "measured",
+    "src": "OpenStreetMap 2026-12-29 (ODbL), direction of the walls and middle of the outline"
+   },
+   "ring": [
+    [2545.48, 4871.61],
+    [2549.18, 4862.12],
+    [2553.62, 4848.91],
+    [2589.64, 4861.63],
+    [2593.08, 4862.92],
+    [2596.02, 4865.24],
+    [2598.29, 4868.67],
+    [2598.85, 4871.48],
+    [2613.22, 4917.38],
+    [2589.66, 4924.19],
+    [2577.77, 4885.48],
+    [2575.26, 4882.69]
+   ],
+   "parts": [
+    {
+     "id": "w550662349",
+     "ring": [
+      [2544.61, 4902.28],
+      [2546.24, 4898.98],
+      [2550.17, 4897.57],
+      [2553.65, 4899.24],
+      [2554.87, 4902.87],
+      [2553.35, 4906.48],
+      [2549.28, 4907.85],
+      [2545.88, 4906.1]
+     ],
+     "role": "building"
+    }
+   ],
+   "size": "own",
+   "eave": {"v": 8.0, "how": "estimate", "src": "two storeys in Wikimedia Commons 總督府交通局鐵道部.jpg; 6.5 to 6.9 m in data/taipei.json is the mean of wings and roofs", "pm": 0.6},
+   "ridge": {"v": 13.0, "how": "estimate", "src": "terrain data gives no point; Wikimedia Commons 總督府交通局鐵道部.jpg", "pm": 1},
+   "top": {"v": 13.6, "how": "estimate", "src": "the gable, Wikimedia Commons 總督府交通局鐵道部.jpg", "pm": 1},
+   "floor": {"v": 4.15, "how": "photo", "src": "Wikimedia Commons 總督府交通局鐵道部.jpg", "pm": 0.4},
+   "wing_depth": {"v": 24.0, "how": "measured", "src": "OpenStreetMap 2026-12-29 (ODbL)"},
+   "bay": {"v": 3.9, "how": "photo", "src": "Wikimedia Commons 總督府交通局鐵道部.jpg, arches of the right wing", "pm": 0.4},
+   "dormers": {"v": 3, "how": "photo", "src": "Wikimedia Commons 總督府交通局鐵道部.jpg"},
+   "tower": {
+    "width": {"v": 4.2, "how": "photo", "src": "Wikimedia Commons 總督府交通局鐵道部.jpg", "pm": 0.4},
+    "offset": {"v": 7.0, "how": "photo", "src": "Wikimedia Commons 總督府交通局鐵道部.jpg", "pm": 0.5},
+    "brick": {"v": 8.0, "how": "photo", "src": "Wikimedia Commons 總督府交通局鐵道部.jpg", "pm": 0.5},
+    "eave": {"v": 11.3, "how": "photo", "src": "Wikimedia Commons 總督府交通局鐵道部.jpg", "pm": 0.6},
+    "top": {"v": 13.0, "how": "photo", "src": "Wikimedia Commons 總督府交通局鐵道部.jpg", "pm": 0.7}
+   },
+   "porch": {
+    "bow": {"v": 2.2, "how": "measured", "src": "OpenStreetMap 2026-12-29 (ODbL): the bow of the outline"},
+    "height": {"v": 6.0, "how": "photo", "src": "Wikimedia Commons 總督府交通局鐵道部.jpg", "pm": 0.4}
+   },
+   "gable": {
+    "top": {"v": 13.6, "how": "estimate", "src": "Wikimedia Commons 總督府交通局鐵道部.jpg", "pm": 0.8},
+    "eave": {"v": 9.6, "how": "estimate", "src": "Wikimedia Commons 總督府交通局鐵道部.jpg", "pm": 0.6}
+   },
+   "claims": {
+    "by": "outline"
+   },
+   "on_outline": {"v": 0.75, "how": "estimate", "src": "the inner corner of the two wings is not seen from a road and drawn roughly"},
+   "colours": {
+    "brick": {"v": "#a4553f", "how": "photo", "src": "Wikimedia Commons 總督府交通局鐵道部.jpg"},
+    "stone": {"v": "#bdb5a4", "how": "photo", "src": "Wikimedia Commons 總督府交通局鐵道部.jpg"},
+    "tile": {"v": "#62676b", "how": "photo", "src": "Wikimedia Commons 總督府交通局鐵道部.jpg"},
+    "plaster": {"v": "#d9d4c8", "how": "photo", "src": "Wikimedia Commons 總督府交通局鐵道部.jpg"},
+    "green": {"v": "#3f6a55", "how": "photo", "src": "Wikimedia Commons 總督府交通局鐵道部.jpg"},
+    "timber": {"v": "#5a4437", "how": "photo", "src": "Wikimedia Commons 總督府交通局鐵道部.jpg"},
+    "copper": {"v": "#6f8f7c", "how": "photo", "src": "Wikimedia Commons 總督府交通局鐵道部.jpg"}
+   },
+   "poses": [
+    {
+     "id": "corner",
+     "X": 2630.0,
+     "Y": 4840.0,
+     "heading": 308,
+     "pitch": 7,
+     "fov": 70
+    },
+    {
+     "id": "close",
+     "X": 2612.0,
+     "Y": 4852.0,
+     "heading": 308,
+     "pitch": 14,
+     "fov": 60
+    }
+   ],
+   "status": "ready"
+  },
+  {
+   "id": "w548623142",
+   "name": "原臺北鐵道工場（台鐵舊禮堂）",
+   "slug": "taipei_works",
+   "form": "brick_hall",
+   "outline": {
+    "osm": [
+     "w548623142"
+    ],
+    "src": "OpenStreetMap 2026-12-29 (ODbL)"
+   },
+   "axis": {
+    "v": {
+     "deg": -12.51,
+     "x": 2535.12,
+     "y": 4982.21
+    },
+    "how": "measured",
+    "src": "OpenStreetMap 2026-12-29 (ODbL), direction of the walls and middle of the outline"
+   },
+   "ring": [
+    [2516.78, 4970.2],
+    [2546.66, 4963.57],
+    [2553.46, 4994.22],
+    [2523.58, 5000.85]
+   ],
+   "half": {"v": 15.45, "how": "measured", "src": "OpenStreetMap 2026-12-29 (ODbL)"},
+   "eave": {"v": 6.2, "how": "estimate", "src": "Wikimedia Commons Old Taipei Railway Workshop 20240518.jpg, scaled on the 30.6 m of the front", "pm": 0.6},
+   "gable": {"v": 9.0, "how": "estimate", "src": "Wikimedia Commons Old Taipei Railway Workshop 20240518.jpg", "pm": 0.7},
+   "top": {"v": 11.6, "how": "estimate", "src": "the gable without its ornament", "pm": 0.6},
+   "crest": {"v": 12.0, "how": "estimate", "src": "Wikimedia Commons Old Taipei Railway Workshop 20240518.jpg (the round gable, without the finial)", "pm": 1},
+   "nave_share": {"v": 0.62, "how": "photo", "src": "Wikimedia Commons Old Taipei Railway Workshop 20240518.jpg", "pm": 0.05},
+   "claims": {
+    "by": "none",
+    "landmarks": [
+     "原臺北鐵道工場（台鐵舊禮堂）"
+    ]
+   },
+   "colours": {
+    "brick": {"v": "#85493f", "how": "photo", "src": "Wikimedia Commons Old Taipei Railway Workshop 20240518.jpg"},
+    "white": {"v": "#d8d5cc", "how": "photo", "src": "Wikimedia Commons Old Taipei Railway Workshop 20240518.jpg"},
+    "glass": {"v": "#3c4042", "how": "photo", "src": "Wikimedia Commons Old Taipei Railway Workshop 20240518.jpg"},
+    "roof": {"v": "#6d6a66", "how": "photo", "src": "Wikimedia Commons Old Taipei Railway Workshop 20240518.jpg"}
+   },
+   "poses": [
+    {
+     "id": "s",
+     "X": 2545.0,
+     "Y": 4940.0,
+     "heading": 348,
+     "pitch": 8,
+     "fov": 75
+    }
+   ],
+   "status": "ready"
+  },
+  {
+   "id": "r8376918",
+   "name": "國家圖書館",
+   "slug": "national_library",
+   "form": "reading_box",
+   "top": {"v": 25.8, "how": "estimate", "src": "the box and what stands on its roof", "pm": 1},
+   "outline": {
+    "osm": [
+     "r8376918",
+     "w597021976"
+    ],
+    "src": "OpenStreetMap 2026-12-29 (ODbL)"
+   },
+   "axis": {
+    "v": {
+     "deg": -14.5,
+     "x": 3128.6,
+     "y": 3641.77
+    },
+    "how": "measured",
+    "src": "OpenStreetMap 2026-12-29 (ODbL), direction of the walls and middle of the outline"
+   },
+   "ring": [
+    [3093.15, 3598.42],
+    [3095.65, 3597.77],
+    [3109.93, 3594.11],
+    [3108.72, 3589.41],
+    [3115.23, 3587.74],
+    [3114.29, 3584.11],
+    [3115.62, 3583.77],
+    [3118.67, 3582.99],
+    [3134.39, 3578.95],
+    [3136.31, 3578.44],
+    [3136.35, 3578.6],
+    [3137.23, 3581.98],
+    [3140.34, 3593.96],
+    [3149.11, 3627.7],
+    [3158.8, 3664.91],
+    [3155.01, 3665.88],
+    [3157.27, 3674.54],
+    [3161.06, 3673.57],
+    [3162.49, 3679.07],
+    [3159.45, 3679.85],
+    [3160.46, 3683.78],
+    [3163.52, 3682.99],
+    [3164.05, 3685.0],
+    [3138.98, 3691.45],
+    [3135.92, 3692.23],
+    [3138.12, 3700.66],
+    [3120.86, 3705.1],
+    [3113.55, 3676.96],
+    [3113.27, 3675.85],
+    [3112.36, 3676.08],
+    [3095.7, 3611.4],
+    [3096.48, 3611.2]
+   ],
+   "holes": [
+    [
+     [3124.01, 3603.89],
+     [3133.16, 3601.63],
+     [3134.15, 3602.12],
+     [3135.09, 3605.89],
+     [3134.66, 3606.78],
+     [3125.51, 3609.01],
+     [3124.45, 3608.49],
+     [3123.44, 3604.79]
+    ],
+    [
+     [3139.13, 3661.98],
+     [3148.27, 3659.73],
+     [3149.42, 3660.24],
+     [3150.82, 3665.56],
+     [3150.39, 3666.37],
+     [3141.17, 3668.86],
+     [3139.78, 3668.38],
+     [3138.55, 3663.47]
+    ]
+   ],
+   "size": "own",
+   "eave": {"v": 24.6, "how": "measured", "src": "data/corridors 22.3 to 24.9 m"},
+   "box_foot": {"v": 17.3, "how": "photo", "src": "Wikimedia Commons 臺北市國家圖書館2022-06-25.jpg, scaled on the height", "pm": 0.8},
+   "slit_pitch": {"v": 3.4, "how": "photo", "src": "Wikimedia Commons 臺北市國家圖書館2022-06-25.jpg", "pm": 0.3},
+   "recess": {"v": 5.0, "how": "photo", "src": "Wikimedia Commons 臺北市國家圖書館2022-06-25.jpg", "pm": 1},
+   "platform": {"v": 2.2, "how": "photo", "src": "Wikimedia Commons 臺北市國家圖書館2022-06-25.jpg", "pm": 0.3},
+   "column_pitch": {"v": 11.0, "how": "estimate", "src": "Wikimedia Commons 臺北市國家圖書館2022-06-25.jpg and Wikimedia Commons ROC National Central Library headquarters 20060622.jpg"},
+   "entrance": {
+    "y": {"v": 0.0, "how": "estimate", "src": "middle of the long front in Wikimedia Commons ROC National Central Library headquarters 20060622.jpg"},
+    "width": {"v": 20.0, "how": "photo", "src": "Wikimedia Commons 臺北市國家圖書館2022-06-25.jpg", "pm": 1.5},
+    "z": {"v": [10.2, 15.6], "how": "photo", "src": "Wikimedia Commons 臺北市國家圖書館2022-06-25.jpg", "pm": 0.6},
+    "out": {"v": 1.5, "how": "estimate", "src": "Wikimedia Commons 臺北市國家圖書館2022-06-25.jpg"},
+    "stairs": {"v": 18.0, "how": "photo", "src": "Wikimedia Commons 臺北市國家圖書館2022-06-25.jpg", "pm": 1.5}
+   },
+   "text": [
+    {"v": "館書圖家國", "how": "photo", "src": "Wikimedia Commons 臺北市國家圖書館2022-06-25.jpg (stone at the stairs, right to left)"}
+   ],
+   "claims": {
+    "by": "outline",
+    "min_overlap": 0.45
+   },
+   "on_outline": {"v": 0.9, "how": "estimate", "src": "default"},
+   "colours": {
+    "tile": {"v": "#a07c75", "how": "photo", "src": "Wikimedia Commons 臺北市國家圖書館2022-06-25.jpg"},
+    "white": {"v": "#c9c5bc", "how": "photo", "src": "Wikimedia Commons 臺北市國家圖書館2022-06-25.jpg"},
+    "glass": {"v": "#3a4044", "how": "photo", "src": "Wikimedia Commons 臺北市國家圖書館2022-06-25.jpg"},
+    "stairs": {"v": "#96604f", "how": "photo", "src": "Wikimedia Commons 臺北市國家圖書館2022-06-25.jpg"}
+   },
+   "poses": [
+    {
+     "id": "front",
+     "X": 3215.0,
+     "Y": 3618.0,
+     "heading": 284,
+     "pitch": 6,
+     "fov": 70
+    }
+   ],
+   "status": "ready"
+  },
+  {
+   "id": "w1050800283",
+   "name": "臺北賓館 本館",
+   "slug": "guest_house",
+   "form": "guest_house",
+   "outline": {
+    "osm": [
+     "w1050800283"
+    ],
+    "src": "OpenStreetMap 2026-12-29 (ODbL)"
+   },
+   "axis": {
+    "v": {
+     "deg": -15.71,
+     "x": 3142.97,
+     "y": 3917.25
+    },
+    "how": "measured",
+    "src": "OpenStreetMap 2026-12-29 (ODbL), direction of the walls and middle of the outline"
+   },
+   "ring": [
+    [3113.3, 3910.57],
+    [3119.15, 3908.86],
+    [3119.58, 3910.36],
+    [3132.65, 3906.58],
+    [3132.27, 3905.21],
+    [3135.05, 3904.46],
+    [3134.74, 3903.41],
+    [3135.81, 3903.14],
+    [3135.68, 3902.71],
+    [3135.0, 3900.28],
+    [3134.38, 3898.04],
+    [3133.92, 3896.44],
+    [3135.08, 3896.09],
+    [3137.33, 3895.42],
+    [3139.7, 3894.71],
+    [3141.29, 3894.24],
+    [3141.67, 3895.64],
+    [3142.34, 3898.12],
+    [3142.95, 3900.37],
+    [3143.18, 3901.22],
+    [3147.14, 3900.29],
+    [3147.52, 3901.89],
+    [3159.94, 3898.62],
+    [3159.51, 3896.93],
+    [3168.34, 3894.54],
+    [3172.09, 3906.2],
+    [3168.12, 3907.39],
+    [3169.74, 3912.76],
+    [3170.3, 3914.59],
+    [3170.76, 3916.12],
+    [3172.63, 3922.28],
+    [3158.62, 3926.55],
+    [3157.72, 3923.18],
+    [3132.58, 3929.97],
+    [3133.91, 3934.82],
+    [3132.39, 3935.2],
+    [3132.63, 3936.95],
+    [3132.03, 3938.62],
+    [3130.73, 3939.81],
+    [3129.0, 3940.26],
+    [3127.26, 3939.85],
+    [3125.93, 3938.7],
+    [3125.28, 3937.04],
+    [3121.73, 3937.95],
+    [3120.67, 3934.39],
+    [3119.48, 3934.7],
+    [3119.01, 3933.2],
+    [3116.83, 3925.4],
+    [3116.38, 3923.83],
+    [3115.44, 3920.6],
+    [3118.47, 3919.87],
+    [3117.36, 3915.62],
+    [3114.84, 3916.25],
+    [3114.4, 3914.57]
+   ],
+   "eave": {"v": 10.2, "how": "estimate", "src": "photo gov/photos/tgh_front.jpg, Wikimedia Commons", "pm": 0.8},
+   "ridge": {"v": 17.0, "how": "measured", "src": "data/taipei.json 14.0 to 19.4 m, terrain data 15.9 to 18.7 m"},
+   "top": {"v": 19.0, "how": "estimate", "src": "photo gov/photos/tgh_bird.jpg, Wikimedia Commons", "pm": 1.5},
+   "floor": {"v": 5.0, "how": "estimate", "src": "photo gov/photos/tgh_front.jpg, Wikimedia Commons", "pm": 0.4},
+   "steep": {"v": 3.6, "how": "estimate", "src": "photo gov/photos/tgh_front.jpg, Wikimedia Commons", "pm": 0.5},
+   "bay": {"v": 3.6, "how": "estimate", "src": "photo gov/photos/tgh_front.jpg, Wikimedia Commons"},
+   "roofs": {"v": [ [ -26.6, -13.0, -7.0, 9.4, 1, 5 ], [ 8.6, -13.2, 26.8, 12.9, 1, 5 ], [ -8, -13.0, 10, 9.4, 1, 0 ], [ -26.5, 9.4, -13.5, 14.3, 0.6, 0 ] ], "how": "estimate", "src": "rectangles that fill the outline"},
+   "pavilion": {"v": [ -3.1, -15.5, 4.6, -8 ], "how": "estimate", "src": "photo gov/photos/tgh_front.jpg, Wikimedia Commons"},
+   "tower": {
+    "at": {"v": [ 26.2, -10.2, 9.4 ], "how": "measured", "src": "OpenStreetMap 2026-12-29 (ODbL), the square part at the south-east corner, the tower in photo gov/photos/tgh_bird.jpg, Wikimedia Commons"},
+    "eave": {"v": 14.6, "how": "estimate", "src": "photo gov/photos/tgh_bird.jpg, Wikimedia Commons", "pm": 1}
+   },
+   "claims": {
+    "by": "none",
+    "also": ["osm:w1050800284"], "landmarks": [
+     "洋館 (本館)"
+    ]
+   },
+   "on_outline": {"v": 0.9, "how": "estimate", "src": "default"},
+   "colours": {
+    "stone": {"v": "#c2c0b8", "how": "photo", "src": "photo gov/photos/tgh_front.jpg, Wikimedia Commons"},
+    "dark": {"v": "#3d4245", "how": "photo", "src": "photo gov/photos/tgh_front.jpg, Wikimedia Commons"},
+    "slate": {"v": "#5f646b", "how": "photo", "src": "photo gov/photos/tgh_front.jpg, Wikimedia Commons"},
+    "metal": {"v": "#857f78", "how": "photo", "src": "photo gov/photos/tgh_front.jpg, Wikimedia Commons"},
+    "copper": {"v": "#7f9a8c", "how": "photo", "src": "photo gov/photos/tgh_front.jpg, Wikimedia Commons"}
+   },
+   "poses": [
+    {
+     "id": "garden",
+     "X": 3125.0,
+     "Y": 3862.0,
+     "heading": 20,
+     "pitch": 10,
+     "fov": 70
+    }
+   ],
+   "status": "ready"
+  },
+  {
+   "id": "r10907762",
+   "name": "臺北賓館 圍牆與大門",
+   "slug": "guest_house_wall",
+   "form": "stone_wall",
+   "top": {"v": 4.9, "how": "estimate", "src": "the gate posts; nothing in the photo to scale on", "pm": 0.5},
+   "outline": {
+    "osm": [
+     "w138997890",
+     "w267939050"
+    ],
+    "src": "OpenStreetMap 2026-12-29 (ODbL): wall and gate line"
+   },
+   "at": [3060, 3880],
+   "line": {"v": [ [3045.87, 3895.75], [3046.68, 3898.83], [3055.74, 3933.1], [3058.97, 3945.25], [3060.09, 3949.57], [3076.78, 4014.06], [3080.11, 4026.92], [3086.1, 4030.09], [3096.15, 4027.55], [3254.96, 3987.43], [3258.22, 3982.62], [3254.47, 3967.95], [3250.94, 3954.19], [3235.18, 3892.76], [3234.86, 3891.49], [3230.29, 3873.72], [3230.03, 3872.68], [3227.96, 3864.61], [3222.96, 3859.91], [3222.19, 3859.61], [3217.8, 3857.84], [3210.57, 3853.36], [3208.61, 3852.15], [3207.31, 3850.88], [3197.18, 3841.04], [3190.35, 3838.8], [3147.19, 3850.49], [3144.98, 3851.09], [3142.11, 3851.88], [3124.28, 3856.8], [3061.44, 3874.15], [3057.1, 3875.35] ], "how": "measured", "src": "OpenStreetMap 2026-12-29 (ODbL)"},
+   "line_side": "left",
+   "gate_line": {"v": [ [3045.9, 3895.7], [3057.1, 3875.4] ], "how": "measured", "src": "OpenStreetMap 2026-12-29 (ODbL)"},
+   "height": {"v": 3.6, "how": "estimate", "src": "photo gov/photos/tgh_wall.jpg, Wikimedia Commons; nothing in the photo to scale on", "pm": 0.4},
+   "thick": {"v": 0.5, "how": "estimate", "src": "photo gov/photos/tgh_wall.jpg, Wikimedia Commons"},
+   "bay": {"v": 4.6, "how": "photo", "src": "photo gov/photos/tgh_wall.jpg, Wikimedia Commons", "pm": 0.5},
+   "gate_width": {"v": 5.4, "how": "estimate", "src": "photo gov/photos/tgh_gate.jpg, Wikimedia Commons", "pm": 0.6},
+   "post_height": {"v": 4.6, "how": "estimate", "src": "photo gov/photos/tgh_gate.jpg, Wikimedia Commons", "pm": 0.5},
+   "side_gate": {"v": 1.6, "how": "estimate", "src": "photo gov/photos/tgh_gate.jpg, Wikimedia Commons"},
+   "gate": {
+    "at": [3051.5, 3885.55],
+    "az": 241.1,
+    "opening": {"v": 5.4, "how": "estimate", "src": "photo gov/photos/tgh_gate.jpg, Wikimedia Commons"}
+   },
+   "claims": {
+    "by": "none"
+   },
+   "colours": {
+    "stone": {"v": "#a3a19e", "how": "photo", "src": "photo gov/photos/tgh_wall.jpg, Wikimedia Commons"},
+    "post": {"v": "#a5a6a3", "how": "photo", "src": "photo gov/photos/tgh_wall.jpg, Wikimedia Commons"},
+    "gold": {"v": "#9d8142", "how": "photo", "src": "photo gov/photos/tgh_wall.jpg, Wikimedia Commons"}
+   },
+   "poses": [
+    {
+     "id": "gate",
+     "X": 3033.0,
+     "Y": 3874.0,
+     "heading": 58,
+     "pitch": 5,
+     "fov": 65
+    }
+   ],
+   "status": "ready"
+  },
+  {
+   "id": "w1053359195",
+   "name": "中正紀念堂 園區迴廊圍牆",
+   "slug": "cks_wall",
+   "form": "park_wall",
+   "top": {"v": 11.1, "how": "stated", "src": "the corner pavilions; official figures of the 國立中正紀念堂管理處 as noted in fact sheet culture/facts.json"},
+   "outline": {
+    "osm": [
+     "w1053359202",
+     "w1053359195",
+     "w1053359196",
+     "w1053359199",
+     "w1053359200",
+     "w1053359201",
+     "w1053359197"
+    ],
+    "src": "OpenStreetMap 2026-12-29 (ODbL): the walks and the corner pavilions"
+   },
+   "at": [3745, 3330],
+   "walks": {
+    "v": [
+     {
+      "outside": [
+       [3729.83, 3478.39],
+       [3592.65, 3551.29],
+       [3574.55, 3558.25],
+       [3555.6, 3563.06],
+       [3500.19, 3592.45]
+      ],
+      "inside": [
+       [3727.41, 3474.01],
+       [3590.32, 3546.86],
+       [3573.43, 3553.55],
+       [3554.34, 3558.1],
+       [3497.91, 3588.11]
+      ]
+     },
+     {
+      "outside": [
+       [3718.53, 3104.69],
+       [3866.96, 3385.24]
+      ],
+      "inside": [
+       [3714.11, 3107.03],
+       [3862.54, 3387.58]
+      ]
+     },
+     {
+      "outside": [
+       [3587.34, 3152.96],
+       [3695.13, 3097.98]
+      ],
+      "inside": [
+       [3589.72, 3157.36],
+       [3697.42, 3102.43]
+      ]
+     },
+     {
+      "outside": [
+       [3860.43, 3408.98],
+       [3754.13, 3465.51]
+      ],
+      "inside": [
+       [3858.09, 3404.57],
+       [3751.78, 3461.09]
+      ]
+     }
+    ],
+    "how": "measured",
+    "src": "OpenStreetMap 2026-12-29 (ODbL), the long covered walks"
+   },
+   "parts": [
+    {
+     "id": "w1053359202",
+     "ring": [
+      [3497.86, 3588.09],
+      [3554.34, 3558.08],
+      [3567.01, 3555.1],
+      [3573.46, 3553.57],
+      [3583.96, 3549.4],
+      [3590.28, 3546.88],
+      [3610.65, 3536.06],
+      [3623.1, 3529.45],
+      [3650.74, 3514.76],
+      [3722.65, 3476.54],
+      [3718.88, 3469.53],
+      [3721.39, 3468.18],
+      [3724.62, 3466.48],
+      [3726.82, 3465.3],
+      [3727.05, 3465.75],
+      [3726.17, 3466.21],
+      [3728.06, 3469.72],
+      [3728.95, 3469.25],
+      [3729.18, 3469.69],
+      [3726.09, 3471.34],
+      [3729.86, 3478.35],
+      [3592.65, 3551.27],
+      [3574.5, 3558.24],
+      [3555.59, 3563.06],
+      [3500.21, 3592.49],
+      [3499.11, 3590.42]
+     ],
+     "role": "building"
+    },
+    {
+     "id": "w1053359195",
+     "ring": [
+      [3705.91, 3108.63],
+      [3708.31, 3107.32],
+      [3710.33, 3106.28],
+      [3711.5, 3108.47],
+      [3718.56, 3104.72],
+      [3866.98, 3385.18],
+      [3860.38, 3388.7],
+      [3861.56, 3390.9],
+      [3859.41, 3392.03],
+      [3857.13, 3393.24],
+      [3853.59, 3386.66],
+      [3860.22, 3383.14],
+      [3821.55, 3310.03],
+      [3809.57, 3287.4],
+      [3760.7, 3195.01],
+      [3748.78, 3172.48],
+      [3721.76, 3121.39],
+      [3716.5, 3111.45],
+      [3709.44, 3115.21]
+     ],
+     "role": "building"
+    },
+    {
+     "id": "w1053359196",
+     "ring": [
+      [3586.7, 3161.25],
+      [3590.68, 3159.14],
+      [3587.38, 3152.99],
+      [3695.1, 3098.01],
+      [3698.64, 3104.59],
+      [3701.29, 3103.2],
+      [3702.46, 3105.36],
+      [3703.67, 3107.62],
+      [3698.94, 3110.13],
+      [3696.61, 3111.37],
+      [3693.04, 3104.74],
+      [3659.37, 3121.86],
+      [3647.41, 3127.96],
+      [3593.71, 3155.27],
+      [3597.04, 3161.4],
+      [3595.08, 3162.43],
+      [3591.72, 3164.23],
+      [3589.06, 3165.63],
+      [3588.76, 3165.07],
+      [3590.09, 3164.36],
+      [3588.2, 3160.86],
+      [3586.87, 3161.56]
+     ],
+     "role": "building"
+    },
+    {
+     "id": "w1053359199",
+     "ring": [
+      [3744.47, 3455.92],
+      [3750.56, 3452.69],
+      [3752.42, 3451.7],
+      [3756.18, 3458.73],
+      [3785.5, 3443.14],
+      [3816.8, 3426.52],
+      [3825.17, 3422.07],
+      [3853.7, 3406.91],
+      [3849.93, 3399.89],
+      [3852.3, 3398.63],
+      [3856.6, 3396.48],
+      [3857.77, 3398.64],
+      [3858.9, 3400.76],
+      [3856.69, 3401.94],
+      [3860.47, 3408.95],
+      [3754.13, 3465.46],
+      [3750.36, 3458.44],
+      [3746.83, 3460.32],
+      [3746.59, 3459.87],
+      [3747.92, 3459.17],
+      [3746.03, 3455.66],
+      [3744.71, 3456.37]
+     ],
+     "role": "building"
+    },
+    {
+     "id": "w1053359200",
+     "ring": [
+      [3854.02, 3393.77],
+      [3856.25, 3393.72],
+      [3857.13, 3393.24],
+      [3859.41, 3392.03],
+      [3861.56, 3390.9],
+      [3862.43, 3390.43],
+      [3863.08, 3389.52],
+      [3863.73, 3388.62],
+      [3863.79, 3390.84],
+      [3867.33, 3397.43],
+      [3869.15, 3398.71],
+      [3866.91, 3398.77],
+      [3860.73, 3402.05],
+      [3859.44, 3403.86],
+      [3859.38, 3401.65],
+      [3857.77, 3398.64],
+      [3856.6, 3396.48],
+      [3855.84, 3395.07]
+     ],
+     "role": "building"
+    },
+    {
+     "id": "w1053359201",
+     "ring": [
+      [3487.39, 3589.71],
+      [3489.05, 3589.68],
+      [3489.62, 3589.66],
+      [3490.06, 3589.43],
+      [3495.8, 3586.37],
+      [3497.1, 3584.56],
+      [3497.16, 3586.78],
+      [3497.86, 3588.09],
+      [3499.11, 3590.42],
+      [3500.21, 3592.49],
+      [3500.7, 3593.36],
+      [3502.52, 3594.65],
+      [3500.28, 3594.71],
+      [3494.11, 3597.99],
+      [3493.77, 3598.46],
+      [3492.81, 3599.8],
+      [3492.75, 3597.59],
+      [3489.21, 3591.01]
+     ],
+     "role": "building"
+    },
+    {
+     "id": "w1053359197",
+     "ring": [
+      [3698.75, 3100.58],
+      [3700.99, 3100.53],
+      [3707.17, 3097.24],
+      [3707.81, 3096.33],
+      [3708.46, 3095.43],
+      [3708.52, 3097.65],
+      [3712.06, 3104.23],
+      [3713.88, 3105.52],
+      [3711.65, 3105.57],
+      [3710.33, 3106.28],
+      [3708.31, 3107.32],
+      [3705.91, 3108.63],
+      [3705.47, 3108.86],
+      [3704.17, 3110.67],
+      [3704.11, 3108.46],
+      [3703.67, 3107.62],
+      [3702.46, 3105.36],
+      [3701.34, 3103.28],
+      [3701.29, 3103.2],
+      [3700.57, 3101.88]
+     ],
+     "role": "building"
+    }
+   ],
+   "pavilions": [
+    "w1053359200",
+    "w1053359201",
+    "w1053359197"
+   ],
+   "height": {"v": 5.5, "how": "stated", "src": "official figures of the 國立中正紀念堂管理處 as noted in fact sheet culture/facts.json"},
+   "bay": {"v": 4.5, "how": "stated", "src": "official figures of the 國立中正紀念堂管理處 as noted in fact sheet culture/facts.json"},
+   "window": {"v": 1.7, "how": "estimate", "src": "no photo at hand; one window to each bay is stated"},
+   "roof_rise": {"v": 1.5, "how": "estimate", "src": "no photo at hand"},
+   "pavilion_height": {"v": 11.1, "how": "stated", "src": "official figures of the 國立中正紀念堂管理處 as noted in fact sheet culture/facts.json"},
+   "pavilion_turn": {"v": -27.6, "how": "measured", "src": "OpenStreetMap 2026-12-29 (ODbL)"},
+   "claims": {"solid": true, 
+    "by": "none",
+    "also": ["sv0:1457", "sv0:1458", "sv0:1460", "tpe3d:10073", "osm:w1053359200", "osm:w1053359201"]
+   },
+   "on_outline": {"v": 0.7, "how": "estimate", "src": "the short turned ends of the walks are left out"},
+   "colours": {
+    "white": {"v": "#dedcd4", "how": "estimate", "src": "white walls and blue tiles are stated; the shade is that of the memorial hall"},
+    "tile": {"v": "#33507f", "how": "estimate", "src": "white walls and blue tiles are stated; the shade is that of the memorial hall"},
+    "tint": {"v": "#ffffff", "how": "estimate", "src": "white walls and blue tiles are stated; the shade is that of the memorial hall"},
+    "lattice": {"v": "#4f5b66", "how": "estimate", "src": "white walls and blue tiles are stated; the shade is that of the memorial hall"},
+    "plinth": {"v": "#b7b3a8", "how": "estimate", "src": "white walls and blue tiles are stated; the shade is that of the memorial hall"}
+   },
+   "poses": [
+    {
+     "id": "xinyi",
+     "X": 3660.0,
+     "Y": 3540.0,
+     "heading": 240,
+     "pitch": 2,
+     "fov": 60
+    },
+    {
+     "id": "hangzhou",
+     "X": 3818.0,
+     "Y": 3270.0,
+     "heading": 300,
+     "pitch": 2,
+     "fov": 70
+    }
+   ],
+   "status": "ready"
+  },
+  {
+   "id": "w1052759775",
+   "name": "國家音樂廳",
+   "slug": "concert_hall",
+   "form": "concert_hall",
+   "size": "own",
+   "outline": {
+    "osm": [
+     "w1052759775"
+    ],
+    "src": "OpenStreetMap 2026-12-29 (ODbL): the outline follows the eaves"
+   },
+   "axis": {
+    "v": {
+     "deg": -28.13,
+     "x": 3397.52,
+     "y": 3581.26
+    },
+    "how": "measured",
+    "src": "OpenStreetMap 2026-12-29 (ODbL), direction of the walls and middle of the outline"
+   },
+   "ring": [
+    [3338.26, 3579.28],
+    [3338.76, 3579.13],
+    [3348.91, 3575.89],
+    [3355.08, 3572.6],
+    [3349.9, 3562.95],
+    [3344.59, 3557.31],
+    [3350.2, 3556.0],
+    [3352.15, 3555.54],
+    [3367.17, 3547.56],
+    [3366.93, 3547.1],
+    [3366.22, 3545.79],
+    [3360.8, 3535.71],
+    [3370.07, 3530.78],
+    [3379.33, 3525.85],
+    [3384.75, 3535.94],
+    [3385.45, 3537.26],
+    [3385.71, 3537.72],
+    [3400.69, 3529.74],
+    [3402.15, 3528.4],
+    [3406.36, 3524.47],
+    [3407.45, 3528.56],
+    [3408.14, 3532.0],
+    [3412.61, 3540.32],
+    [3413.32, 3541.64],
+    [3419.94, 3538.13],
+    [3426.57, 3532.9],
+    [3428.71, 3531.21],
+    [3429.54, 3533.79],
+    [3432.13, 3541.81],
+    [3435.19, 3547.5],
+    [3446.51, 3568.57],
+    [3449.82, 3574.72],
+    [3454.9, 3580.98],
+    [3456.77, 3583.44],
+    [3454.04, 3584.3],
+    [3446.12, 3586.84],
+    [3439.49, 3590.35],
+    [3440.19, 3591.66],
+    [3440.66, 3592.54],
+    [3440.91, 3592.98],
+    [3442.79, 3596.49],
+    [3444.45, 3599.57],
+    [3445.5, 3600.68],
+    [3449.75, 3605.21],
+    [3442.18, 3606.97],
+    [3417.94, 3619.86],
+    [3393.65, 3632.77],
+    [3387.97, 3638.05],
+    [3386.55, 3632.02],
+    [3386.21, 3630.52],
+    [3384.54, 3627.43],
+    [3382.66, 3623.93],
+    [3381.25, 3621.31],
+    [3375.08, 3624.6],
+    [3366.31, 3631.51],
+    [3362.89, 3620.92],
+    [3352.98, 3602.47],
+    [3345.21, 3588.01]
+   ],
+   "terrace": {"v": 5.5, "how": "photo", "src": "Wikimedia Commons CKS Panorama.jpg", "pm": 0.6},
+   "column_top": {"v": 14.6, "how": "photo", "src": "Wikimedia Commons CKS Panorama.jpg", "pm": 0.8},
+   "eave": {"v": 17.8, "how": "photo", "src": "Wikimedia Commons CKS Panorama.jpg", "pm": 0.8},
+   "low_ridge": {"v": 35.5, "how": "photo", "src": "Wikimedia Commons CKS Panorama.jpg", "pm": 1.5},
+   "high_eave": {"v": 28.0, "how": "photo", "src": "Wikimedia Commons CKS Panorama.jpg", "pm": 1.2},
+   "ridge": {"v": 44.7, "how": "stated", "src": "46 m stated for both halls (docs of the game: 兩廳院 106 x 86 x 46 m)"},
+   "top": {"v": 46.0, "how": "stated", "src": "46 m stated for both halls (docs of the game: 兩廳院 106 x 86 x 46 m)"},
+   "arms": {
+    "long": {"v": [46.6, 23.5], "how": "measured", "src": "OpenStreetMap 2026-12-29 (ODbL) less the overhang"},
+    "wide": {"v": [30.0, 40.5], "how": "measured", "src": "OpenStreetMap 2026-12-29 (ODbL) less the overhang"}
+   },
+   "terrace_out": {"v": 4.6, "how": "estimate", "src": "as far out as the eaves"},
+   "gallery": {"v": 4.5, "how": "estimate", "src": "Wikimedia Commons CKS Panorama.jpg"},
+   "column_pitch": {"v": 5.6, "how": "photo", "src": "Wikimedia Commons CKS Panorama.jpg", "pm": 0.6},
+   "overhang": {"v": 4.6, "how": "estimate", "src": "Wikimedia Commons CKS Panorama.jpg"},
+   "upper": {"v": [28.0, 26.0], "how": "photo", "src": "Wikimedia Commons National Theater and Concert Hall & Liberty Square 20230501.jpg, width against the lower eave", "pm": 2},
+   "low_inset": {"v": 11.0, "how": "photo", "src": "Wikimedia Commons CKS Panorama.jpg", "pm": 2},
+   "high_inset": {"v": 10.0, "how": "photo", "src": "Wikimedia Commons CKS Panorama.jpg", "pm": 2},
+   "tile_kind": "tile_gold",
+   "claims": {
+    "by": "none",
+    "landmarks": [
+     "國家音樂廳"
+    ]
+   },
+   "on_outline": {"v": 0.4, "how": "estimate", "src": "the outline is that of the eaves with its raised corners; the terrace is drawn straight"},
+   "colours": {
+    "column": {"v": "#a33134", "how": "photo", "src": "Wikimedia Commons CKS Panorama.jpg"},
+    "terrace": {"v": "#cfccc4", "how": "photo", "src": "Wikimedia Commons CKS Panorama.jpg"},
+    "wall": {"v": "#c9bda4", "how": "photo", "src": "Wikimedia Commons CKS Panorama.jpg"},
+    "bracket": {"v": "#4f6f68", "how": "photo", "src": "Wikimedia Commons CKS Panorama.jpg"},
+    "tile": {"v": "#c27a3f", "how": "photo", "src": "Wikimedia Commons CKS Panorama.jpg"},
+    "tile_tint": {"v": "#d98a62", "how": "photo", "src": "Wikimedia Commons CKS Panorama.jpg"},
+    "gable": {"v": "#ccd2d0", "how": "photo", "src": "Wikimedia Commons CKS Panorama.jpg"},
+    "soffit": {"v": "#4d6a62", "how": "photo", "src": "Wikimedia Commons CKS Panorama.jpg"},
+    "edge": {"v": "#9a3a38", "how": "photo", "src": "Wikimedia Commons CKS Panorama.jpg"}
+   },
+   "poses": [
+    {
+     "id": "plaza",
+     "X": 3320.0,
+     "Y": 3500.0,
+     "heading": 45,
+     "pitch": 10,
+     "fov": 80
+    },
+    {
+     "id": "gate",
+     "X": 3275.0,
+     "Y": 3580.0,
+     "heading": 90,
+     "pitch": 10,
+     "fov": 65
+    }
+   ],
+   "status": "ready"
+  },
+  {
+   "id": "w553687451",
+   "name": "國立歷史博物館",
+   "slug": "history_museum",
+   "form": "palace_museum",
+   "size": "own",
+   "outline": {
+    "osm": [
+     "w553687451"
+    ],
+    "src": "OpenStreetMap 2026-12-29 (ODbL)"
+   },
+   "axis": {
+    "v": {
+     "deg": 15.59,
+     "x": 2584.73,
+     "y": 2968.45
+    },
+    "how": "measured",
+    "src": "OpenStreetMap 2026-12-29 (ODbL), direction of the walls and middle of the outline"
+   },
+   "ring": [
+    [2544.37, 2962.33],
+    [2545.02, 2959.93],
+    [2548.72, 2946.95],
+    [2588.29, 2959.05],
+    [2625.1, 2969.96],
+    [2621.08, 2986.49],
+    [2615.08, 2984.85],
+    [2607.07, 2982.66],
+    [2606.68, 2984.44],
+    [2595.02, 2989.95],
+    [2593.0, 2986.74],
+    [2553.78, 2975.81],
+    [2555.28, 2969.86],
+    [2547.35, 2967.5],
+    [2548.26, 2963.45]
+   ],
+   "eave": {"v": 5.6, "how": "estimate", "src": "the long outer wall, Wikimedia Commons ROC-NHM 20240102.jpg", "pm": 0.6},
+   "front_wall": {"v": 5.6, "how": "estimate", "src": "Wikimedia Commons ROC-NHM 20240102.jpg", "pm": 0.6},
+   "top": {"v": 26.6, "how": "measured", "src": "data/taipei.json (city building outlines and heights), main house"},
+   "main": {
+    "rect": {"v": [ -15.0, -0.5, 16.0, 15.0 ], "how": "estimate", "src": "behind the gatehouse, Wikimedia Commons ROC-NHM 20240102.jpg"},
+    "floors": {"v": [ [ 0, 6.0, 0, "plain" ], [ 6.6, 10.6, 0.4, "gallery" ], [ 11.4, 15.2, 2.0, "gallery" ], [ 16.0, 18.9, 3.0, "plain" ] ], "how": "estimate", "src": "storeys counted in Wikimedia Commons ROC-NHM 20230528.jpg"},
+    "eave": {"v": 18.8, "how": "estimate", "src": "Wikimedia Commons ROC-NHM 20240102.jpg", "pm": 1},
+    "inset": {"v": 6.4, "how": "estimate", "src": "Wikimedia Commons ROC-NHM 20240102.jpg"}
+   },
+   "wings": {"v": [ [ 19.0, -7.5, 33.5, 5.5, 9.6, 14.6, "x" ], [ -36.0, -7.0, -20.0, 5.0, 8.8, 13.0, "x" ] ], "how": "estimate", "src": "Wikimedia Commons ROC-NHM 20240102.jpg, Wikimedia Commons ROC-NHM 20230528.jpg"},
+   "gatehouse": {
+    "rect": {"v": [ -10.6, -12.4, 11.8, -4.5 ], "how": "photo", "src": "Wikimedia Commons 國立歷史博物館,2024年.jpg, scaled on six columns; the middle from the entrance node of OSM", "pm": 1.5},
+    "eave": {"v": 9.8, "how": "photo", "src": "Wikimedia Commons 國立歷史博物館,2024年.jpg", "pm": 0.7},
+    "ridge": {"v": 13.8, "how": "photo", "src": "Wikimedia Commons ROC-NHM 20240102.jpg", "pm": 1},
+    "pier": {"v": 3.4, "how": "photo", "src": "Wikimedia Commons 國立歷史博物館,2024年.jpg", "pm": 0.4},
+    "columns": {"v": 6, "how": "photo", "src": "Wikimedia Commons 國立歷史博物館,2024年.jpg"}
+   },
+   "claims": {
+    "by": "none",
+    "landmarks": [
+     "國立歷史博物館"
+    ]
+   },
+   "on_outline": {"v": 0.85, "how": "estimate", "src": "the gatehouse stands before the outline"},
+   "colours": {
+    "wall": {"v": "#8a3b3b", "how": "photo", "src": "Wikimedia Commons ROC-NHM 20240102.jpg"},
+    "white": {"v": "#dad7ce", "how": "photo", "src": "Wikimedia Commons ROC-NHM 20240102.jpg"},
+    "tile": {"v": "#4f8f7e", "how": "photo", "src": "Wikimedia Commons ROC-NHM 20240102.jpg"},
+    "tile_tint": {"v": "#b4bcae", "how": "photo", "src": "Wikimedia Commons ROC-NHM 20240102.jpg"},
+    "dark": {"v": "#3d2f2c", "how": "photo", "src": "Wikimedia Commons ROC-NHM 20240102.jpg"},
+    "column": {"v": "#a23436", "how": "photo", "src": "Wikimedia Commons ROC-NHM 20240102.jpg"}
+   },
+   "poses": [
+    {
+     "id": "front",
+     "X": 2597.0,
+     "Y": 2928.0,
+     "heading": 342,
+     "pitch": 12,
+     "fov": 80
+    }
+   ],
+   "status": "ready"
+  },
+  {
+   "id": "w197611923",
+   "name": "二二八國家紀念館",
+   "slug": "memorial_228",
+   "form": "corner_hall",
+   "outline": {
+    "osm": [
+     "w197611923"
+    ],
+    "src": "OpenStreetMap 2026-12-29 (ODbL)"
+   },
+   "axis": {
+    "v": {
+     "deg": 14.11,
+     "x": 2873.65,
+     "y": 2963.09
+    },
+    "how": "measured",
+    "src": "OpenStreetMap 2026-12-29 (ODbL), direction of the walls and middle of the outline"
+   },
+   "ring": [
+    [2849.58, 2968.72],
+    [2858.35, 2938.61],
+    [2856.72, 2938.39],
+    [2857.54, 2933.27],
+    [2873.79, 2937.59],
+    [2871.85, 2945.45],
+    [2868.87, 2944.63],
+    [2864.2, 2963.45],
+    [2869.35, 2964.28],
+    [2873.11, 2970.49],
+    [2872.01, 2974.25],
+    [2888.51, 2977.54],
+    [2889.33, 2973.24],
+    [2897.72, 2975.42],
+    [2892.51, 2992.9],
+    [2856.82, 2983.88],
+    [2857.66, 2980.33],
+    [2852.82, 2970.35]
+   ],
+   "eave": {"v": 12.4, "how": "measured", "src": "data/taipei.json (city building outlines and heights)"},
+   "top": {"v": 13.9, "how": "photo", "src": "Wikimedia Commons Former Taiwan Education Hall aerial photography.jpg", "pm": 0.6},
+   "tower": {
+    "height": {"v": 13.9, "how": "photo", "src": "Wikimedia Commons Former Taiwan Education Hall aerial photography.jpg", "pm": 0.6},
+    "width": {"v": 4.4, "how": "photo", "src": "Wikimedia Commons Former Taiwan Education Hall aerial photography.jpg", "pm": 0.5}
+   },
+   "floors": {"v": [ 0.0, 4.4, 8.7 ], "how": "photo", "src": "Wikimedia Commons 臺灣教育會館.jpg", "pm": 0.4},
+   "corner": {"v": [ [-18.4, 12.1], [-11.3, 20.6] ], "how": "measured", "src": "OpenStreetMap 2026-12-29 (ODbL)"},
+   "bow": {
+    "half": {"v": 6.2, "how": "photo", "src": "Wikimedia Commons Former Taiwan Education Hall aerial photography.jpg", "pm": 0.6},
+    "out": {"v": 3.4, "how": "photo", "src": "Wikimedia Commons Former Taiwan Education Hall aerial photography.jpg", "pm": 0.7},
+    "low": {"v": 9.0, "how": "photo", "src": "Wikimedia Commons 臺灣教育會館.jpg", "pm": 0.5},
+    "step": {"v": 1.7, "how": "photo", "src": "Wikimedia Commons Former Taiwan Education Hall aerial photography.jpg", "pm": 0.4}
+   },
+   "bay": {"v": 4.6, "how": "photo", "src": "Wikimedia Commons Former Taiwan Education Hall aerial photography.jpg", "pm": 0.5},
+   "claims": {
+    "by": "none",
+    "landmarks": [
+     "二二八國家紀念館"
+    ]
+   },
+   "on_outline": {"v": 0.7, "how": "estimate", "src": "the corner itself is bowed; the outline cuts it straight"},
+   "colours": {
+    "wall": {"v": "#9a7c62", "how": "photo", "src": "Wikimedia Commons Former Taiwan Education Hall aerial photography.jpg"},
+    "stone": {"v": "#b3a694", "how": "photo", "src": "Wikimedia Commons Former Taiwan Education Hall aerial photography.jpg"},
+    "dark": {"v": "#3a322c", "how": "photo", "src": "Wikimedia Commons Former Taiwan Education Hall aerial photography.jpg"},
+    "roof": {"v": "#b0705a", "how": "photo", "src": "Wikimedia Commons Former Taiwan Education Hall aerial photography.jpg"},
+    "glass": {"v": "#4a4340", "how": "photo", "src": "Wikimedia Commons Former Taiwan Education Hall aerial photography.jpg"}
+   },
+   "poses": [
+    {
+     "id": "corner",
+     "X": 2832.0,
+     "Y": 2997.0,
+     "heading": 128,
+     "pitch": 8,
+     "fov": 75
+    }
+   ],
+   "status": "ready"
+  },
+  {
+   "id": "w205900064",
+   "name": "臺北市立圖書館總館",
+   "slug": "city_library",
+   "form": "checked_tower",
+   "size": "own",
+   "outline": {
+    "osm": [
+     "w205900064"
+    ],
+    "src": "OpenStreetMap 2026-12-29 (ODbL)"
+   },
+   "axis": {
+    "v": {
+     "deg": -2.79,
+     "x": 5326.05,
+     "y": 2717.93
+    },
+    "how": "measured",
+    "src": "OpenStreetMap 2026-12-29 (ODbL), direction of the walls and middle of the outline"
+   },
+   "ring": [
+    [5307.27, 2710.0],
+    [5316.4, 2709.36],
+    [5314.15, 2704.85],
+    [5314.44, 2701.54],
+    [5324.82, 2701.06],
+    [5323.11, 2698.0],
+    [5324.05, 2694.3],
+    [5342.54, 2693.39],
+    [5344.82, 2696.63],
+    [5344.8, 2730.06],
+    [5332.44, 2730.36],
+    [5332.12, 2742.15],
+    [5310.71, 2742.46],
+    [5308.51, 2717.82]
+   ],
+   "storeys": {"v": 11, "how": "measured", "src": "OpenStreetMap 2026-12-29 (ODbL) building:levels; Wikimedia Commons Taipei Public Library (Main Library).JPG"},
+   "eave": {"v": 50.0, "how": "measured", "src": "內政部 20 公尺數值地表模型減地形模型（2021-06 至 2022-11 航測）：輪廓內 4 點 49.9、51.3、54.6、55.8 m，低的是屋面；先前以每層 3.6 m 推得 39.6 m，太矮", "pm": 1.5},
+   "top": {"v": 53.4, "how": "measured", "src": "內政部 20 公尺數值地表模型減地形模型（2021-06 至 2022-11 航測）：輪廓內 高的兩點 54.6、55.8 m；樓梯間位置見 Wikimedia Commons Taipei Main Public Library 2020-03-26.jpg", "pm": 2.5},
+   "strip": {"v": 3.1, "how": "photo", "src": "Wikimedia Commons Taipei Main Public Library 2020-03-26.jpg", "pm": 0.4},
+   "stair": {
+    "at": {"v": 0.78, "how": "photo", "src": "Wikimedia Commons Taipei Main Public Library 2020-03-26.jpg", "pm": 0.08},
+    "width": {"v": 4.4, "how": "photo", "src": "Wikimedia Commons Taipei Main Public Library 2020-03-26.jpg", "pm": 0.6}
+   },
+   "sign": {
+    "edge": {"v": 0, "how": "photo", "src": "Wikimedia Commons Taipei Main Public Library 2019-04-25.jpg"},
+    "at": {"v": 0.17, "how": "photo", "src": "Wikimedia Commons Taipei Main Public Library 2019-04-25.jpg"},
+    "top": {"v": 36.6, "how": "photo", "src": "Wikimedia Commons Taipei Main Public Library 2019-04-25.jpg, scaled on eaves of 50 m", "pm": 2}
+   },
+   "text": [
+    {"v": "臺北市立圖書館", "how": "photo", "src": "Wikimedia Commons Taipei Main Public Library 2019-04-25.jpg"}
+   ],
+   "claims": {
+    "by": "outline"
+   },
+   "colours": {
+    "cream": {"v": "#d3c8b2", "how": "photo", "src": "Wikimedia Commons Taipei Main Public Library 2020-03-26.jpg"},
+    "tan": {"v": "#c3aa84", "how": "photo", "src": "Wikimedia Commons Taipei Main Public Library 2020-03-26.jpg"},
+    "brown": {"v": "#8b6650", "how": "photo", "src": "Wikimedia Commons Taipei Main Public Library 2020-03-26.jpg"},
+    "dark": {"v": "#3f4445", "how": "photo", "src": "Wikimedia Commons Taipei Main Public Library 2020-03-26.jpg"},
+    "sill": {"v": "#7f7d78", "how": "photo", "src": "Wikimedia Commons Taipei Main Public Library 2020-03-26.jpg"},
+    "plaque": {"v": "#6a5f57", "how": "photo", "src": "Wikimedia Commons Taipei Main Public Library 2020-03-26.jpg"},
+    "stair": {"v": "#6f9d9b", "how": "photo", "src": "Wikimedia Commons Taipei Main Public Library 2020-03-26.jpg"}
+   },
+   "poses": [
+    {
+     "id": "crossing",
+     "X": 5285.0,
+     "Y": 2672.0,
+     "heading": 42,
+     "pitch": 20,
+     "fov": 80
+    }
+   ],
+   "status": "ready"
+  },
+  {
+   "id": "w137077752",
+   "name": "台北世貿一館",
+   "slug": "twtc_hall1",
+   "form": "stepped",
+   "skin": "stripes",
+   "size": "big",
+   "outline": {
+    "osm": [
+     "w137077752"
+    ],
+    "src": "OpenStreetMap 2026-12-29 (ODbL)"
+   },
+   "axis": {
+    "v": {
+     "deg": -4.97,
+     "x": 7734.16,
+     "y": 3265.07
+    },
+    "how": "measured",
+    "src": "OpenStreetMap 2026-12-29 (ODbL), direction of the walls and middle of the outline"
+   },
+   "ring": [
+    [7628.42, 3341.62],
+    [7665.15, 3321.21],
+    [7667.12, 3314.28],
+    [7646.82, 3278.16],
+    [7640.27, 3276.32],
+    [7648.15, 3271.86],
+    [7652.4, 3269.46],
+    [7659.09, 3265.67],
+    [7660.74, 3264.73],
+    [7667.6, 3261.13],
+    [7667.42, 3251.29],
+    [7660.76, 3251.41],
+    [7660.64, 3245.49],
+    [7660.48, 3236.49],
+    [7660.38, 3231.15],
+    [7667.04, 3231.02],
+    [7666.86, 3221.63],
+    [7666.72, 3214.51],
+    [7659.95, 3214.64],
+    [7659.85, 3209.45],
+    [7659.69, 3200.49],
+    [7659.59, 3195.26],
+    [7666.36, 3195.13],
+    [7666.19, 3186.19],
+    [7668.65, 3186.14],
+    [7668.52, 3179.73],
+    [7675.14, 3179.61],
+    [7675.09, 3177.04],
+    [7702.01, 3176.55],
+    [7712.48, 3176.36],
+    [7730.57, 3176.02],
+    [7732.72, 3178.09],
+    [7732.64, 3173.78],
+    [7732.53, 3167.27],
+    [7734.96, 3164.75],
+    [7760.1, 3164.29],
+    [7762.63, 3166.72],
+    [7762.76, 3173.21],
+    [7762.83, 3177.41],
+    [7764.79, 3175.39],
+    [7782.95, 3175.04],
+    [7793.53, 3174.85],
+    [7820.55, 3174.36],
+    [7820.59, 3176.65],
+    [7827.16, 3176.53],
+    [7827.27, 3182.95],
+    [7829.65, 3182.9],
+    [7829.82, 3192.1],
+    [7836.83, 3191.97],
+    [7836.92, 3196.99],
+    [7837.1, 3206.12],
+    [7837.2, 3211.26],
+    [7837.24, 3213.74],
+    [7837.29, 3216.26],
+    [7830.28, 3216.4],
+    [7830.36, 3220.62],
+    [7830.5, 3227.99],
+    [7837.51, 3227.86],
+    [7837.61, 3233.2],
+    [7837.77, 3242.21],
+    [7837.89, 3248.13],
+    [7830.88, 3248.26],
+    [7831.16, 3263.03],
+    [7838.16, 3262.9],
+    [7838.28, 3268.95],
+    [7838.44, 3277.92],
+    [7838.54, 3283.18],
+    [7831.54, 3283.31],
+    [7831.69, 3291.89],
+    [7831.84, 3299.9],
+    [7838.86, 3299.78],
+    [7838.96, 3304.98],
+    [7839.12, 3313.87],
+    [7839.22, 3319.27],
+    [7832.22, 3319.41],
+    [7832.52, 3335.74],
+    [7839.52, 3335.61],
+    [7839.63, 3340.99],
+    [7839.8, 3349.84],
+    [7839.9, 3355.18],
+    [7832.88, 3355.3],
+    [7831.58, 3355.33],
+    [7831.6, 3356.07],
+    [7831.63, 3358.14],
+    [7831.66, 3359.88],
+    [7831.71, 3362.58],
+    [7831.74, 3363.71],
+    [7822.58, 3363.88],
+    [7814.73, 3364.02],
+    [7733.01, 3365.53],
+    [7725.32, 3365.68],
+    [7720.35, 3365.77],
+    [7716.05, 3365.85],
+    [7715.77, 3350.73],
+    [7698.32, 3334.02],
+    [7680.77, 3317.2],
+    [7654.66, 3331.71],
+    [7655.94, 3333.99],
+    [7643.91, 3340.68],
+    [7642.64, 3338.41],
+    [7630.44, 3345.19],
+    [7630.04, 3344.48]
+   ],
+   "masses": {"v": [ [ 9.2, [ [7684, 3188], [7680, 3188], [7677, 3185], [7675, 3177], [7702, 3177], [7702, 3185], [7684, 3186] ] ], [ 17.1, [ [7669, 3187], [7669, 3180], [7676, 3180], [7677, 3185], [7680, 3188], [7678, 3188], [7678, 3190], [7674, 3187] ] ], [ 12.4, [ [7666, 3195], [7666, 3186], [7674, 3187], [7678, 3190], [7677, 3195] ] ], [ 26.6, [ [7678, 3188], [7686, 3188], [7686, 3194], [7689, 3197], [7687, 3197], [7687, 3199], [7683, 3196], [7678, 3196] ] ], [ 26.6, [ [7677, 3200], [7666, 3200], [7666, 3195], [7677, 3195] ] ], [ 17.1, [ [7666, 3195], [7666, 3200], [7660, 3200], [7660, 3195] ] ], [ 36.0, [ [7696, 3208], [7693, 3205], [7687, 3205], [7687, 3197], [7695, 3197], [7695, 3203], [7698, 3206], [7696, 3206] ] ], [ 12.4, [ [7667, 3209], [7660, 3209], [7660, 3200], [7666, 3200] ] ], [ 40.7, [ [7696, 3214], [7696, 3206], [7704, 3206], [7704, 3214] ] ], [ 26.6, [ [7667, 3215], [7667, 3209], [7677, 3209], [7677, 3214] ] ], [ 17.1, [ [7667, 3209], [7667, 3215], [7660, 3215], [7660, 3209] ] ], [ 18.1, [ [7667, 3209], [7666, 3200], [7677, 3200], [7677, 3196], [7684, 3196], [7687, 3199], [7687, 3204], [7685, 3204], [7685, 3231], [7676, 3231], [7677, 3209] ] ], [ 31.3, [ [7694, 3231], [7685, 3231], [7685, 3204], [7693, 3205], [7696, 3208], [7696, 3212], [7694, 3213] ] ], [ 12.4, [ [7676, 3231], [7667, 3231], [7667, 3215], [7676, 3214] ] ], [ 40.7, [ [7696, 3230], [7696, 3236], [7685, 3236], [7685, 3231] ] ], [ 36.0, [ [7676, 3236], [7676, 3231], [7685, 3231], [7685, 3236] ] ], [ 26.6, [ [7676, 3231], [7676, 3236], [7667, 3236], [7667, 3231] ] ], [ 17.1, [ [7667, 3231], [7667, 3236], [7660, 3236], [7660, 3231] ] ], [ 26.9, [ [7685, 3245], [7676, 3245], [7676, 3236], [7685, 3236] ] ], [ 21.8, [ [7676, 3245], [7667, 3245], [7667, 3236], [7676, 3236] ] ], [ 12.4, [ [7660, 3236], [7667, 3236], [7667, 3245], [7661, 3245] ] ], [ 40.7, [ [7686, 3251], [7685, 3245], [7696, 3245], [7696, 3251] ] ], [ 36.0, [ [7685, 3245], [7686, 3251], [7676, 3251], [7676, 3245] ] ], [ 26.6, [ [7676, 3245], [7676, 3251], [7667, 3251], [7667, 3245] ] ], [ 17.1, [ [7661, 3245], [7667, 3245], [7667, 3251], [7661, 3251] ] ], [ 12.4, [ [7677, 3256], [7668, 3261], [7667, 3251], [7676, 3251] ] ], [ 17.1, [ [7677, 3261], [7668, 3266], [7668, 3261], [7677, 3256] ] ], [ 17.9, [ [7686, 3262], [7668, 3272], [7668, 3266], [7677, 3261], [7676, 3251], [7686, 3251] ] ], [ 27.1, [ [7668, 3284], [7668, 3272], [7686, 3262], [7686, 3251], [7695, 3251], [7695, 3266], [7686, 3266], [7686, 3284], [7680, 3284] ] ], [ 40.7, [ [7705, 3271], [7686, 3272], [7686, 3266], [7705, 3266] ] ], [ 17.1, [ [7647, 3278], [7640, 3276], [7668, 3261], [7668, 3266] ] ], [ 40.7, [ [7686, 3286], [7686, 3281], [7705, 3281], [7705, 3286] ] ], [ 21.8, [ [7667, 3314], [7647, 3278], [7659, 3272], [7660, 3297], [7674, 3311] ] ], [ 40.7, [ [7689, 3304], [7687, 3304], [7668, 3286], [7668, 3284], [7680, 3284], [7689, 3293] ] ], [ 17.1, [ [7667, 3314], [7674, 3311], [7678, 3314], [7665, 3321] ] ], [ 12.4, [ [7678, 3314], [7681, 3317], [7630, 3345], [7628, 3342], [7629, 3341] ] ], [ 17.1, [ [7783, 3179], [7783, 3175], [7794, 3175], [7794, 3179] ] ], [ 17.1, [ [7819, 3188], [7816, 3186], [7819, 3182], [7819, 3177], [7827, 3177], [7827, 3184], [7822, 3184] ] ], [ 12.4, [ [7819, 3192], [7819, 3188], [7822, 3184], [7830, 3183], [7830, 3192] ] ], [ 12.4, [ [7765, 3175], [7783, 3175], [7783, 3179], [7762, 3179] ] ], [ 12.4, [ [7713, 3181], [7712, 3176], [7731, 3176], [7735, 3180], [7733, 3180] ] ], [ 17.1, [ [7702, 3181], [7702, 3177], [7712, 3176], [7713, 3181] ] ], [ 9.2, [ [7812, 3186], [7812, 3183], [7794, 3184], [7794, 3175], [7821, 3174], [7821, 3177], [7819, 3177], [7819, 3182], [7816, 3186] ] ], [ 12.4, [ [7740, 3185], [7735, 3180], [7760, 3180], [7756, 3184] ] ], [ 26.6, [ [7785, 3185], [7774, 3186], [7774, 3180], [7785, 3179] ] ], [ 26.6, [ [7722, 3186], [7711, 3187], [7711, 3181], [7722, 3181] ] ], [ 17.1, [ [7756, 3189], [7740, 3189], [7740, 3185], [7756, 3184] ] ], [ 21.8, [ [7756, 3189], [7756, 3184], [7760, 3180], [7774, 3180], [7774, 3186], [7785, 3185], [7785, 3179], [7794, 3179], [7794, 3184], [7812, 3183], [7812, 3186], [7810, 3186], [7811, 3191], [7807, 3195], [7803, 3195], [7803, 3193], [7785, 3193], [7785, 3188], [7765, 3189] ] ], [ 21.8, [ [7689, 3197], [7686, 3194], [7686, 3188], [7684, 3188], [7684, 3186], [7702, 3185], [7702, 3181], [7711, 3181], [7711, 3187], [7722, 3186], [7722, 3181], [7735, 3180], [7740, 3185], [7740, 3189], [7711, 3190], [7711, 3194], [7693, 3195], [7693, 3197] ] ], [ 26.6, [ [7810, 3195], [7807, 3195], [7811, 3191], [7810, 3186], [7818, 3186], [7819, 3193], [7813, 3194], [7810, 3197] ] ], [ 36.0, [ [7776, 3195], [7765, 3195], [7765, 3189], [7776, 3189] ] ], [ 36.0, [ [7731, 3195], [7720, 3196], [7720, 3190], [7731, 3189] ] ], [ 21.8, [ [7756, 3198], [7740, 3198], [7740, 3189], [7756, 3189] ] ], [ 27.1, [ [7756, 3198], [7756, 3189], [7765, 3189], [7765, 3195], [7776, 3195], [7776, 3189], [7785, 3188], [7785, 3193], [7803, 3193], [7802, 3200], [7798, 3204], [7794, 3204], [7794, 3202], [7776, 3202], [7776, 3198], [7767, 3198] ] ], [ 27.0, [ [7693, 3197], [7693, 3195], [7711, 3194], [7711, 3190], [7720, 3190], [7720, 3196], [7731, 3195], [7731, 3189], [7740, 3189], [7740, 3198], [7720, 3199], [7721, 3203], [7703, 3203], [7703, 3206], [7698, 3206], [7695, 3203], [7695, 3197] ] ], [ 36.0, [ [7801, 3206], [7801, 3204], [7798, 3204], [7802, 3200], [7802, 3195], [7810, 3195], [7810, 3203], [7804, 3203] ] ], [ 40.5, [ [7767, 3204], [7756, 3204], [7756, 3198], [7767, 3198] ] ], [ 26.6, [ [7756, 3204], [7740, 3204], [7740, 3198], [7756, 3198] ] ], [ 40.7, [ [7740, 3198], [7740, 3204], [7730, 3205], [7730, 3198] ] ], [ 17.1, [ [7830, 3197], [7830, 3192], [7837, 3192], [7837, 3197] ] ], [ 26.6, [ [7830, 3197], [7819, 3197], [7819, 3192], [7830, 3192] ] ], [ 12.4, [ [7837, 3206], [7830, 3206], [7830, 3197], [7837, 3197] ] ], [ 17.1, [ [7830, 3211], [7830, 3206], [7837, 3206], [7837, 3211] ] ], [ 26.6, [ [7820, 3212], [7820, 3206], [7830, 3206], [7830, 3211] ] ], [ 12.4, [ [7830, 3228], [7822, 3228], [7821, 3212], [7837, 3211], [7837, 3216], [7830, 3216], [7830, 3221] ] ], [ 31.3, [ [7756, 3207], [7740, 3207], [7740, 3204], [7756, 3204] ] ], [ 40.7, [ [7801, 3212], [7793, 3212], [7793, 3204], [7801, 3204], [7801, 3206] ] ], [ 18.1, [ [7822, 3228], [7813, 3228], [7812, 3201], [7810, 3201], [7810, 3197], [7813, 3194], [7819, 3193], [7819, 3197], [7830, 3197], [7830, 3206], [7820, 3206], [7821, 3212] ] ], [ 31.3, [ [7801, 3211], [7801, 3206], [7804, 3203], [7810, 3203], [7810, 3201], [7812, 3201], [7813, 3228], [7804, 3228], [7803, 3211] ] ], [ 36.0, [ [7813, 3234], [7813, 3228], [7822, 3228], [7822, 3233] ] ], [ 40.7, [ [7813, 3234], [7802, 3234], [7802, 3229], [7813, 3228] ] ], [ 17.1, [ [7831, 3233], [7830, 3228], [7838, 3228], [7838, 3233] ] ], [ 26.6, [ [7822, 3233], [7822, 3228], [7830, 3228], [7831, 3233] ] ], [ 12.4, [ [7838, 3242], [7831, 3242], [7831, 3233], [7838, 3233] ] ], [ 21.8, [ [7831, 3242], [7822, 3243], [7822, 3233], [7831, 3233] ] ], [ 17.1, [ [7831, 3242], [7838, 3242], [7838, 3248], [7831, 3248] ] ], [ 26.6, [ [7822, 3248], [7822, 3243], [7831, 3242], [7831, 3248] ] ], [ 27.0, [ [7822, 3243], [7813, 3243], [7813, 3234], [7822, 3233] ] ], [ 36.0, [ [7813, 3249], [7813, 3243], [7822, 3243], [7822, 3248] ] ], [ 40.7, [ [7802, 3249], [7802, 3243], [7813, 3243], [7813, 3249] ] ], [ 17.9, [ [7813, 3249], [7822, 3248], [7822, 3263], [7813, 3263] ] ], [ 31.3, [ [7804, 3249], [7813, 3249], [7813, 3263], [7804, 3264] ] ], [ 40.7, [ [7716, 3262], [7710, 3262], [7710, 3250], [7715, 3250] ] ], [ 12.4, [ [7831, 3263], [7822, 3263], [7822, 3248], [7831, 3248] ] ], [ 17.1, [ [7831, 3269], [7831, 3263], [7838, 3263], [7838, 3269] ] ], [ 26.6, [ [7822, 3269], [7822, 3263], [7831, 3263], [7831, 3269] ] ], [ 12.4, [ [7838, 3278], [7831, 3278], [7831, 3269], [7838, 3269] ] ], [ 21.8, [ [7831, 3278], [7823, 3278], [7822, 3269], [7831, 3269] ] ], [ 36.0, [ [7813, 3269], [7813, 3263], [7822, 3263], [7822, 3269] ] ], [ 40.7, [ [7813, 3269], [7803, 3270], [7803, 3264], [7813, 3263] ] ], [ 36.1, [ [7689, 3293], [7680, 3284], [7686, 3284], [7686, 3286], [7705, 3286], [7705, 3281], [7686, 3281], [7686, 3272], [7705, 3271], [7705, 3266], [7695, 3266], [7696, 3245], [7685, 3245], [7685, 3236], [7696, 3236], [7696, 3230], [7694, 3231], [7694, 3213], [7704, 3213], [7703, 3203], [7721, 3203], [7720, 3199], [7730, 3198], [7730, 3205], [7740, 3204], [7740, 3207], [7756, 3207], [7756, 3204], [7767, 3204], [7767, 3198], [7776, 3198], [7776, 3202], [7794, 3202], [7793, 3212], [7803, 3211], [7804, 3228], [7802, 3229], [7802, 3234], [7813, 3234], [7813, 3243], [7802, 3243], [7802, 3249], [7804, 3249], [7803, 3270], [7813, 3269], [7813, 3278], [7803, 3279], [7803, 3284], [7805, 3284], [7805, 3300], [7795, 3301], [7795, 3320], [7805, 3320], [7806, 3338], [7744, 3339], [7744, 3346], [7734, 3337], [7723, 3337], [7723, 3314], [7712, 3304], [7689, 3304] ] ], [ 31.3, [ [7823, 3278], [7813, 3278], [7813, 3269], [7822, 3269] ] ], [ 40.7, [ [7711, 3273], [7716, 3273], [7716, 3285], [7711, 3285] ] ], [ 17.1, [ [7832, 3283], [7831, 3278], [7838, 3278], [7839, 3283] ] ], [ 26.6, [ [7823, 3283], [7823, 3278], [7831, 3278], [7832, 3283] ] ], [ 12.4, [ [7832, 3300], [7823, 3300], [7823, 3283], [7832, 3283], [7832, 3292] ] ], [ 31.6, [ [7814, 3284], [7813, 3278], [7823, 3278], [7823, 3283] ] ], [ 40.7, [ [7803, 3284], [7803, 3279], [7813, 3278], [7814, 3284], [7805, 3284] ] ], [ 21.8, [ [7823, 3300], [7814, 3300], [7814, 3284], [7823, 3283] ] ], [ 31.3, [ [7814, 3300], [7805, 3300], [7805, 3284], [7814, 3284] ] ], [ 40.7, [ [7716, 3296], [7712, 3301], [7709, 3298], [7713, 3293] ] ], [ 36.0, [ [7814, 3305], [7814, 3300], [7823, 3300], [7823, 3305] ] ], [ 17.1, [ [7832, 3305], [7832, 3300], [7839, 3300], [7839, 3305] ] ], [ 26.6, [ [7823, 3305], [7823, 3300], [7832, 3300], [7832, 3305] ] ], [ 12.4, [ [7839, 3314], [7832, 3314], [7832, 3305], [7839, 3305] ] ], [ 21.8, [ [7832, 3314], [7823, 3314], [7823, 3305], [7832, 3305] ] ], [ 40.7, [ [7805, 3306], [7805, 3300], [7814, 3300], [7814, 3305] ] ], [ 31.3, [ [7823, 3314], [7814, 3314], [7814, 3305], [7823, 3305] ] ], [ 36.0, [ [7814, 3314], [7805, 3314], [7805, 3306], [7814, 3305] ] ], [ 45.4, [ [7805, 3320], [7795, 3320], [7795, 3300], [7805, 3300], [7805, 3314] ] ], [ 40.7, [ [7723, 3314], [7723, 3320], [7706, 3304], [7712, 3304] ] ], [ 32.3, [ [7723, 3320], [7723, 3327], [7699, 3304], [7706, 3304] ] ], [ 19.1, [ [7674, 3310], [7660, 3297], [7659, 3272], [7668, 3266], [7668, 3286], [7742, 3357], [7822, 3356], [7823, 3364], [7725, 3366], [7725, 3347], [7681, 3306] ] ], [ 17.1, [ [7832, 3319], [7832, 3314], [7839, 3314], [7839, 3319] ] ], [ 26.6, [ [7823, 3320], [7823, 3314], [7832, 3314], [7832, 3319] ] ], [ 12.4, [ [7833, 3336], [7824, 3336], [7823, 3320], [7832, 3319] ] ], [ 17.1, [ [7833, 3336], [7840, 3336], [7840, 3341], [7833, 3341] ] ], [ 26.6, [ [7833, 3341], [7822, 3341], [7822, 3336], [7833, 3336] ] ], [ 12.4, [ [7840, 3350], [7833, 3350], [7833, 3341], [7840, 3341] ] ], [ 17.1, [ [7833, 3350], [7840, 3350], [7840, 3355], [7833, 3355] ] ], [ 26.6, [ [7822, 3356], [7822, 3350], [7833, 3350], [7833, 3355] ] ], [ 36.0, [ [7814, 3320], [7814, 3314], [7823, 3314], [7823, 3320] ] ], [ 40.7, [ [7805, 3320], [7805, 3314], [7814, 3314], [7814, 3320] ] ], [ 31.3, [ [7723, 3327], [7723, 3333], [7693, 3304], [7699, 3304] ] ], [ 26.6, [ [7693, 3304], [7723, 3333], [7723, 3339], [7687, 3304], [7689, 3304] ] ], [ 27.1, [ [7805, 3320], [7814, 3320], [7815, 3347], [7744, 3348], [7744, 3339], [7806, 3338] ] ], [ 17.1, [ [7725, 3347], [7725, 3366], [7720, 3366], [7720, 3348], [7680, 3311], [7676, 3313], [7674, 3311], [7681, 3306] ] ], [ 12.4, [ [7720, 3348], [7720, 3366], [7716, 3366], [7716, 3351], [7676, 3313], [7680, 3311] ] ], [ 18.1, [ [7822, 3356], [7744, 3357], [7744, 3348], [7815, 3347], [7814, 3320], [7823, 3320], [7824, 3336], [7822, 3336], [7822, 3341], [7833, 3341], [7833, 3350], [7822, 3350] ] ], [ 40.7, [ [7742, 3357], [7723, 3339], [7723, 3337], [7734, 3337], [7744, 3346], [7744, 3357] ] ] ], "how": "measured", "src": "data/taipei.json (city building outlines and heights)"},
+   "base": {"v": 7.7, "how": "measured", "src": "data/taipei.json (city building outlines and heights), the lowest blocks"},
+   "eave": {"v": 7.7, "how": "measured", "src": "data/taipei.json (city building outlines and heights), the lowest blocks; the hall steps up to 36.1 m"},
+   "top": {"v": 45.4, "how": "measured", "src": "data/taipei.json (city building outlines and heights)"},
+   "storey": {"v": 5.4, "how": "estimate", "src": "Wikimedia Commons From Manhattan World Trade Building to Grand Hyatt Taipei 20090418.jpg"},
+   "stripe": {"v": [5.4, 2.2], "how": "photo", "src": "Wikimedia Commons Taipei International Convention Center 20161126a.jpg (the convention centre next to it has the same tiles)", "pm": 0.8},
+   "ribbons": {"v": [ [ 2.0, 5.8, 9 ] ], "how": "estimate", "src": "ground floor glass, not seen in a photo"},
+   "skylights": {"v": [ [ [ [7778, 3301], [7722, 3302], [7721, 3230], [7777, 3229] ], 36.1, 45.4, 0.35 ] ], "how": "measured", "src": "data/taipei.json (city building outlines and heights); the form after Wikimedia Commons From Manhattan World Trade Building to Grand Hyatt Taipei 20090418.jpg"},
+   "far_tolerance": {"v": 0.4, "how": "estimate", "src": "thinned for the far model"},
+   "far_least": {"v": 150, "how": "estimate", "src": "left out of the far model below this area"},
+   "porches": {"v": [ [ [ [7705, 3167], [7688, 3167], [7688, 3161], [7701, 3161], [7706, 3165] ], 5.2 ] ], "how": "measured", "src": "data/taipei.json (city building outlines and heights); that this low block before the south front is a porch is a guess"},
+   "claims": {
+    "by": "outline",
+    "also": [
+     "tp:30255"
+    ]
+   },
+   "on_outline": {"v": 0.9, "how": "estimate", "src": "default"},
+   "colours": {
+    "wall": {"v": "#b19893", "how": "photo", "src": "Wikimedia Commons From Manhattan World Trade Building to Grand Hyatt Taipei 20090418.jpg"},
+    "wall2": {"v": "#947d79", "how": "photo", "src": "Wikimedia Commons From Manhattan World Trade Building to Grand Hyatt Taipei 20090418.jpg"},
+    "glass": {"v": "#36424f", "how": "photo", "src": "Wikimedia Commons From Manhattan World Trade Building to Grand Hyatt Taipei 20090418.jpg"},
+    "roof": {"v": "#4d8463", "how": "photo", "src": "Wikimedia Commons From Manhattan World Trade Building to Grand Hyatt Taipei 20090418.jpg"},
+    "end": {"v": "#cfc7b8", "how": "photo", "src": "Wikimedia Commons From Manhattan World Trade Building to Grand Hyatt Taipei 20090418.jpg"}
+   },
+   "poses": [
+    {
+     "id": "xinyi",
+     "X": 7655.0,
+     "Y": 3118.0,
+     "heading": 35,
+     "pitch": 8,
+     "fov": 80
+    }
+   ],
+   "status": "ready"
+  },
+  {
+   "id": "w136814399",
+   "name": "臺北國際會議中心",
+   "slug": "convention_center",
+   "form": "stepped",
+   "skin": "stripes",
+   "size": "own",
+   "outline": {
+    "osm": [
+     "w136814399"
+    ],
+    "src": "OpenStreetMap 2026-12-29 (ODbL)"
+   },
+   "axis": {
+    "v": {
+     "deg": -1.01,
+     "x": 7584.6,
+     "y": 3212.36
+    },
+    "how": "measured",
+    "src": "OpenStreetMap 2026-12-29 (ODbL), direction of the walls and middle of the outline"
+   },
+   "ring": [
+    [7531.49, 3197.69],
+    [7532.05, 3197.68],
+    [7532.0, 3194.9],
+    [7536.35, 3190.41],
+    [7544.55, 3190.27],
+    [7544.54, 3189.57],
+    [7547.54, 3189.52],
+    [7547.56, 3190.22],
+    [7559.56, 3190.0],
+    [7559.45, 3183.84],
+    [7559.35, 3178.7],
+    [7560.84, 3177.17],
+    [7568.31, 3177.04],
+    [7578.81, 3176.85],
+    [7586.29, 3176.72],
+    [7588.1, 3176.68],
+    [7588.03, 3172.67],
+    [7588.0, 3170.6],
+    [7590.74, 3167.75],
+    [7602.53, 3167.55],
+    [7605.39, 3170.29],
+    [7605.43, 3172.37],
+    [7605.5, 3176.38],
+    [7607.36, 3176.34],
+    [7614.74, 3176.22],
+    [7625.25, 3176.03],
+    [7632.81, 3175.89],
+    [7634.35, 3177.37],
+    [7634.44, 3182.5],
+    [7634.54, 3187.82],
+    [7634.61, 3191.44],
+    [7635.36, 3191.43],
+    [7636.9, 3192.9],
+    [7637.71, 3238.04],
+    [7636.22, 3239.58],
+    [7632.46, 3239.64],
+    [7632.53, 3243.35],
+    [7631.04, 3244.88],
+    [7626.62, 3244.95],
+    [7626.69, 3248.75],
+    [7625.21, 3250.28],
+    [7617.59, 3250.41],
+    [7617.67, 3255.01],
+    [7616.19, 3256.53],
+    [7608.8, 3256.66],
+    [7607.43, 3256.69],
+    [7589.01, 3257.01],
+    [7587.73, 3257.04],
+    [7580.25, 3257.18],
+    [7578.71, 3255.7],
+    [7578.63, 3251.1],
+    [7571.27, 3251.24],
+    [7569.74, 3249.76],
+    [7569.66, 3245.97],
+    [7565.94, 3246.04],
+    [7565.2, 3246.05],
+    [7563.66, 3244.57],
+    [7563.6, 3240.86],
+    [7559.05, 3240.94],
+    [7556.66, 3238.67],
+    [7556.6, 3235.0],
+    [7555.11, 3235.03],
+    [7550.56, 3230.66],
+    [7550.43, 3222.96],
+    [7545.81, 3223.04],
+    [7541.41, 3218.81],
+    [7541.24, 3209.71],
+    [7536.7, 3209.79],
+    [7532.19, 3205.46],
+    [7532.08, 3199.71],
+    [7531.52, 3199.72]
+   ],
+   "masses": {"v": [ [ 39.6, [ [7584, 3188], [7577, 3188], [7576, 3194], [7569, 3194], [7568, 3188], [7561, 3188], [7559, 3190], [7559, 3184], [7561, 3183], [7568, 3182], [7569, 3188], [7576, 3188], [7577, 3182], [7584, 3182], [7585, 3184], [7601, 3184], [7603, 3182], [7610, 3181], [7611, 3187], [7618, 3187], [7619, 3181], [7626, 3181], [7627, 3183], [7627, 3188], [7619, 3187], [7618, 3193], [7611, 3193], [7610, 3187], [7603, 3187], [7602, 3190], [7585, 3190] ] ], [ 44.3, [ [7561, 3224], [7556, 3224], [7557, 3193], [7559, 3193], [7559, 3197], [7561, 3199], [7567, 3199], [7569, 3197], [7569, 3193], [7576, 3193], [7577, 3199], [7584, 3199], [7585, 3189], [7601, 3189], [7601, 3196], [7603, 3198], [7609, 3198], [7611, 3196], [7611, 3192], [7616, 3192], [7614, 3194], [7616, 3245], [7612, 3245], [7612, 3241], [7610, 3239], [7603, 3239], [7602, 3248], [7586, 3249], [7586, 3242], [7584, 3240], [7578, 3240], [7576, 3242], [7576, 3246], [7559, 3246], [7557, 3244], [7556, 3235], [7561, 3235] ] ], [ 51.2, [ [7634, 3191], [7635, 3193], [7635, 3244], [7622, 3245], [7621, 3243], [7620, 3193], [7624, 3192] ] ], [ 39.5, [ [7612, 3246], [7611, 3251], [7604, 3252], [7603, 3249], [7579, 3252], [7577, 3251], [7577, 3247], [7565, 3247], [7564, 3241], [7577, 3241], [7578, 3246], [7603, 3243], [7604, 3246], [7611, 3246], [7612, 3240], [7626, 3240], [7626, 3244], [7621, 3246] ] ], [ 33.6, [ [7619, 3182], [7618, 3188], [7611, 3188], [7610, 3182], [7585, 3185], [7584, 3182], [7577, 3183], [7576, 3189], [7569, 3189], [7568, 3183], [7561, 3183], [7559, 3185], [7559, 3179], [7561, 3177], [7567, 3177], [7569, 3179], [7569, 3183], [7576, 3183], [7577, 3177], [7584, 3177], [7585, 3179], [7601, 3179], [7603, 3176], [7610, 3176], [7611, 3182], [7618, 3182], [7619, 3176], [7626, 3176], [7626, 3182] ] ], [ 33.6, [ [7578, 3246], [7579, 3252], [7586, 3252], [7587, 3249], [7604, 3249], [7605, 3251], [7612, 3251], [7613, 3245], [7621, 3245], [7621, 3249], [7620, 3251], [7613, 3251], [7612, 3258], [7605, 3258], [7604, 3254], [7587, 3255], [7586, 3259], [7579, 3259], [7578, 3252], [7571, 3252], [7570, 3246] ] ], [ 27.5, [ [7541, 3195], [7545, 3190], [7558, 3190], [7558, 3193], [7550, 3193], [7549, 3195], [7549, 3226], [7545, 3226], [7541, 3222], [7541, 3212] ] ], [ 38.3, [ [7550, 3195], [7551, 3193], [7557, 3193], [7555, 3195], [7556, 3239], [7554, 3239], [7550, 3234], [7550, 3226] ] ], [ 49.0, [ [7578, 3237], [7580, 3235], [7587, 3235], [7587, 3247], [7580, 3247], [7578, 3241] ] ], [ 49.0, [ [7615, 3246], [7607, 3245], [7608, 3235], [7615, 3235], [7616, 3240] ] ], [ 49.0, [ [7577, 3189], [7579, 3187], [7586, 3187], [7586, 3199], [7579, 3199], [7578, 3193] ] ], [ 49.0, [ [7559, 3189], [7568, 3187], [7568, 3199], [7561, 3199], [7560, 3193] ] ], [ 49.0, [ [7616, 3197], [7614, 3198], [7606, 3197], [7607, 3187], [7614, 3187], [7616, 3192] ] ], [ 49.0, [ [7601, 3179], [7588, 3179], [7588, 3171], [7591, 3168], [7603, 3168], [7606, 3176], [7603, 3176] ] ], [ 45.4, [ [7619, 3187], [7627, 3188], [7627, 3176], [7634, 3177], [7635, 3191], [7620, 3193], [7621, 3240], [7616, 3240], [7615, 3234], [7614, 3198], [7616, 3197] ] ] ], "how": "measured", "src": "data/taipei.json (city building outlines and heights)"},
+   "base": {"v": 21.7, "how": "measured", "src": "data/taipei.json (city building outlines and heights), the lowest block"},
+   "eave": {"v": 21.7, "how": "measured", "src": "data/taipei.json (city building outlines and heights)"},
+   "top": {"v": 51.2, "how": "measured", "src": "data/taipei.json (city building outlines and heights); OSM says 48.95 m"},
+   "storey": {"v": 5.4, "how": "estimate", "src": "Wikimedia Commons Taipei International Convention Center 20161126a.jpg"},
+   "stripe": {"v": [5.4, 2.3], "how": "photo", "src": "Wikimedia Commons Taipei International Convention Center 20161126a.jpg", "pm": 0.6},
+   "ribbons": {"v": [ [ 2.4, 8.0, 7 ], [ 12.0, 14.6, 7 ], [ 24.0, 26.4, 8 ], [ 29.6, 32.0, 8 ], [ 35.0, 37.4, 9 ], [ 40.6, 43.0, 12 ] ], "how": "photo", "src": "Wikimedia Commons Taipei International Convention Center 20161126a.jpg, rows counted, heights scaled on 45 m", "pm": 1},
+   "far_tolerance": {"v": 1.2, "how": "estimate", "src": "thinned for the far model"},
+   "far_least": {"v": 420, "how": "estimate", "src": "left out of the far model below this area"},
+   "claims": {
+    "by": "outline"
+   },
+   "on_outline": {"v": 0.9, "how": "estimate", "src": "default"},
+   "colours": {
+    "wall": {"v": "#b39a96", "how": "photo", "src": "Wikimedia Commons Taipei International Convention Center 20161126a.jpg"},
+    "wall2": {"v": "#957e7b", "how": "photo", "src": "Wikimedia Commons Taipei International Convention Center 20161126a.jpg"},
+    "glass": {"v": "#39424a", "how": "photo", "src": "Wikimedia Commons Taipei International Convention Center 20161126a.jpg"},
+    "roof": {"v": "#a0685a", "how": "photo", "src": "Wikimedia Commons Taipei International Convention Center 20161126a.jpg"}
+   },
+   "poses": [
+    {
+     "id": "keelung",
+     "X": 7515.0,
+     "Y": 3165.0,
+     "heading": 55,
+     "pitch": 14,
+     "fov": 80
+    }
+   ],
+   "status": "ready"
+  },
+  {
+   "id": "w229059792",
+   "name": "臺北文創大樓",
+   "slug": "creative_tower",
+   "form": "stepped",
+   "skin": "slabs",
+   "size": "own",
+   "outline": {
+    "osm": [
+     "w229059792",
+     "w644804938",
+     "w644804939",
+     "w644804940",
+     "w644804943",
+     "w644804956",
+     "w644804957",
+     "w644804958",
+     "w644804950",
+     "w644804953",
+     "w644804955",
+     "w644804959",
+     "w644804962",
+     "w644804963"
+    ],
+    "src": "OpenStreetMap 2026-12-29 (ODbL)"
+   },
+   "axis": {
+    "v": {
+     "deg": 2.38,
+     "x": 7638.4,
+     "y": 4431.5
+    },
+    "how": "measured",
+    "src": "OpenStreetMap 2026-12-29 (ODbL), direction of the walls and middle of the outline"
+   },
+   "ring": [
+    [7556.09, 4430.6],
+    [7556.35, 4430.6],
+    [7556.24, 4427.76],
+    [7559.77, 4428.28],
+    [7563.59, 4428.88],
+    [7566.94, 4429.19],
+    [7573.17, 4429.16],
+    [7576.79, 4428.74],
+    [7580.37, 4428.05],
+    [7583.88, 4427.08],
+    [7587.3, 4425.84],
+    [7590.61, 4424.32],
+    [7593.88, 4422.59],
+    [7597.07, 4420.5],
+    [7599.87, 4418.3],
+    [7602.37, 4415.84],
+    [7603.63, 4414.65],
+    [7604.84, 4413.17],
+    [7607.09, 4410.33],
+    [7609.1, 4407.31],
+    [7610.88, 4404.14],
+    [7612.39, 4400.84],
+    [7613.63, 4397.44],
+    [7617.33, 4397.46],
+    [7615.0, 4403.87],
+    [7617.56, 4405.56],
+    [7620.34, 4407.21],
+    [7623.03, 4408.36],
+    [7625.91, 4409.45],
+    [7626.78, 4409.71],
+    [7628.87, 4410.33],
+    [7631.88, 4410.97],
+    [7633.11, 4411.14],
+    [7634.93, 4411.39],
+    [7637.07, 4411.48],
+    [7639.45, 4411.47],
+    [7642.73, 4411.35],
+    [7645.71, 4410.92],
+    [7647.85, 4410.54],
+    [7650.12, 4409.95],
+    [7652.46, 4409.18],
+    [7654.75, 4408.46],
+    [7655.96, 4407.98],
+    [7658.72, 4406.62],
+    [7661.26, 4404.71],
+    [7664.41, 4402.36],
+    [7669.53, 4404.61],
+    [7673.92, 4406.35],
+    [7677.94, 4407.78],
+    [7682.63, 4409.41],
+    [7687.16, 4410.65],
+    [7691.5, 4411.64],
+    [7695.88, 4412.5],
+    [7700.92, 4413.16],
+    [7707.82, 4413.89],
+    [7720.23, 4413.94],
+    [7720.74, 4436.81],
+    [7719.25, 4436.79],
+    [7719.28, 4437.48],
+    [7717.3, 4439.51],
+    [7715.44, 4441.42],
+    [7713.04, 4444.33],
+    [7711.07, 4447.01],
+    [7709.32, 4449.68],
+    [7707.9, 4451.93],
+    [7706.12, 4449.32],
+    [7704.23, 4447.01],
+    [7701.96, 4444.76],
+    [7699.75, 4442.91],
+    [7697.41, 4441.21],
+    [7694.94, 4439.61],
+    [7691.63, 4442.16],
+    [7688.48, 4445.1],
+    [7686.0, 4447.78],
+    [7684.06, 4450.2],
+    [7682.32, 4453.02],
+    [7680.58, 4456.64],
+    [7679.39, 4459.78],
+    [7674.73, 4458.62],
+    [7669.72, 4457.71],
+    [7664.43, 4457.09],
+    [7660.01, 4457.0],
+    [7654.7, 4456.91],
+    [7629.93, 4457.34],
+    [7619.58, 4457.97],
+    [7610.4, 4458.58],
+    [7599.94, 4459.58],
+    [7588.84, 4460.8],
+    [7580.58, 4461.84],
+    [7572.29, 4463.16],
+    [7565.45, 4464.27],
+    [7558.76, 4465.56],
+    [7558.73, 4464.97],
+    [7557.39, 4465.05],
+    [7556.71, 4443.31],
+    [7556.56, 4438.28],
+    [7556.46, 4434.61],
+    [7556.07, 4434.62]
+   ],
+   "masses": {"v": [ [ 12.3, [ [7582.08, 4432.12], [7584.52, 4431.87], [7586.85, 4431.51], [7589.47, 4430.93], [7592.04, 4430.2], [7594.57, 4429.34], [7597.06, 4428.34], [7599.47, 4427.21], [7601.83, 4425.94], [7604.11, 4424.56], [7606.31, 4423.05], [7608.42, 4421.43], [7610.44, 4419.69], [7612.37, 4417.85], [7614.19, 4415.9], [7615.91, 4413.86], [7617.51, 4411.73], [7618.98, 4409.51], [7620.34, 4407.21], [7623.03, 4408.36], [7625.91, 4409.45], [7626.78, 4409.71], [7625.35, 4411.9], [7623.82, 4413.95], [7622.03, 4415.94], [7619.44, 4418.53], [7618.04, 4419.83], [7616.39, 4421.26], [7614.61, 4422.7], [7612.52, 4424.08], [7610.61, 4425.28], [7608.87, 4426.24], [7606.68, 4427.36], [7605.08, 4428.06], [7603.71, 4428.65], [7601.62, 4429.42], [7599.49, 4430.09], [7597.48, 4430.62], [7595.75, 4430.97], [7593.18, 4431.46], [7590.86, 4431.63], [7587.25, 4431.9], [7584.45, 4432.1] ] ], [ 17.0, [ [7593.18, 4431.46], [7595.75, 4430.97], [7597.48, 4430.62], [7599.49, 4430.09], [7601.62, 4429.42], [7603.71, 4428.65], [7605.08, 4428.06], [7606.68, 4427.36], [7608.87, 4426.24], [7610.61, 4425.28], [7612.52, 4424.08], [7614.61, 4422.7], [7616.39, 4421.26], [7618.04, 4419.83], [7619.44, 4418.53], [7622.03, 4415.94], [7623.82, 4413.95], [7625.35, 4411.9], [7626.78, 4409.71], [7628.87, 4410.33], [7631.88, 4410.97], [7633.11, 4411.14], [7630.55, 4414.31], [7628.34, 4416.69], [7626.13, 4418.87], [7623.69, 4420.81], [7621.15, 4422.65], [7618.36, 4424.53], [7615.69, 4425.98], [7612.88, 4427.43], [7610.75, 4428.46], [7608.45, 4429.2], [7606.69, 4429.5], [7603.82, 4430.02], [7600.51, 4430.6], [7598.49, 4430.94], [7595.72, 4431.21] ] ], [ 21.7, [ [7608.45, 4429.2], [7610.75, 4428.46], [7612.88, 4427.43], [7615.69, 4425.98], [7618.36, 4424.53], [7621.15, 4422.65], [7623.69, 4420.81], [7626.13, 4418.87], [7628.34, 4416.69], [7630.55, 4414.31], [7633.11, 4411.14], [7634.93, 4411.39], [7637.07, 4411.48], [7639.45, 4411.47], [7637.91, 4413.22], [7636.36, 4414.96], [7634.17, 4417.04], [7632.0, 4418.81], [7629.99, 4420.33], [7627.66, 4421.92], [7625.43, 4423.37], [7623.15, 4424.74], [7620.8, 4426.0], [7619.98, 4426.35], [7617.91, 4426.93], [7615.43, 4427.55], [7612.6, 4428.32], [7611.12, 4428.72] ] ], [ 26.4, [ [7620.8, 4426.0], [7623.15, 4424.74], [7625.43, 4423.37], [7627.66, 4421.92], [7629.99, 4420.33], [7632.0, 4418.81], [7634.17, 4417.04], [7636.36, 4414.96], [7637.91, 4413.22], [7639.45, 4411.47], [7642.73, 4411.35], [7645.71, 4410.92], [7644.22, 4412.47], [7642.81, 4413.96], [7641.15, 4415.4], [7638.73, 4417.22], [7636.58, 4418.69], [7635.14, 4419.7], [7633.22, 4420.9], [7631.45, 4421.84], [7630.06, 4422.49], [7627.03, 4423.69], [7623.77, 4424.85] ] ], [ 31.1, [ [7627.03, 4423.69], [7630.06, 4422.49], [7631.45, 4421.84], [7633.22, 4420.9], [7635.14, 4419.7], [7636.58, 4418.69], [7638.73, 4417.22], [7641.15, 4415.4], [7642.81, 4413.96], [7644.22, 4412.47], [7645.71, 4410.92], [7647.85, 4410.54], [7650.12, 4409.95], [7652.46, 4409.18], [7651.66, 4409.88], [7650.64, 4410.87], [7649.69, 4411.86], [7648.68, 4412.85], [7647.6, 4413.79], [7646.24, 4414.75], [7642.51, 4416.82], [7638.98, 4418.56], [7634.49, 4420.59], [7630.21, 4422.52] ] ], [ 35.8, [ [7646.24, 4414.75], [7647.6, 4413.79], [7648.68, 4412.85], [7649.69, 4411.86], [7650.64, 4410.87], [7651.66, 4409.88], [7652.46, 4409.18], [7654.75, 4408.46], [7655.96, 4407.98], [7658.72, 4406.62], [7656.19, 4408.57], [7652.86, 4410.79], [7649.56, 4412.84] ] ], [ 45.2, [ [7556.09, 4430.6], [7556.35, 4430.6], [7558.17, 4430.39], [7560.4, 4430.72], [7562.5, 4431.04], [7564.99, 4431.31], [7567.37, 4431.54], [7570.74, 4431.87], [7574.27, 4432.06], [7577.89, 4432.13], [7582.08, 4432.12], [7584.45, 4432.1], [7579.5, 4432.54], [7574.46, 4432.98], [7570.23, 4433.28], [7566.12, 4433.61], [7561.4, 4433.94], [7558.0, 4434.11], [7558.01, 4434.59], [7556.46, 4434.61], [7556.07, 4434.62] ] ], [ 49.9, [ [7556.46, 4434.61], [7558.01, 4434.59], [7558.0, 4434.11], [7561.4, 4433.94], [7566.12, 4433.61], [7570.23, 4433.28], [7574.46, 4432.98], [7579.5, 4432.54], [7584.45, 4432.1], [7587.25, 4431.9], [7590.86, 4431.63], [7593.18, 4431.46], [7595.72, 4431.21], [7598.49, 4430.94], [7596.36, 4431.37], [7594.46, 4431.7], [7591.1, 4432.24], [7587.59, 4432.86], [7584.87, 4433.28], [7581.14, 4433.91], [7577.13, 4434.58], [7573.94, 4435.16], [7570.6, 4435.72], [7567.58, 4436.2], [7564.84, 4436.67], [7562.44, 4437.07], [7560.24, 4437.46], [7558.07, 4437.7], [7558.11, 4438.18], [7556.56, 4438.28] ] ], [ 54.6, [ [7556.56, 4438.28], [7558.11, 4438.18], [7558.07, 4437.7], [7560.24, 4437.46], [7562.44, 4437.07], [7564.84, 4436.67], [7567.58, 4436.2], [7570.6, 4435.72], [7573.94, 4435.16], [7577.13, 4434.58], [7581.14, 4433.91], [7584.87, 4433.28], [7587.59, 4432.86], [7591.1, 4432.24], [7594.46, 4431.7], [7596.36, 4431.37], [7598.49, 4430.94], [7600.51, 4430.6], [7603.82, 4430.02], [7606.69, 4429.5], [7608.45, 4429.2], [7611.12, 4428.72], [7608.78, 4429.32], [7606.49, 4429.96], [7603.06, 4430.86], [7595.22, 4432.97], [7591.77, 4433.9], [7588.54, 4434.73], [7585.71, 4435.49], [7582.4, 4436.33], [7578.57, 4437.37], [7575.39, 4438.15], [7571.97, 4439.09], [7568.8, 4439.96], [7566.16, 4440.71], [7563.7, 4441.36], [7560.9, 4442.11], [7558.13, 4442.77], [7558.16, 4443.25], [7556.71, 4443.31] ] ], [ 59.3, [ [7556.71, 4443.31], [7558.16, 4443.25], [7558.13, 4442.77], [7560.9, 4442.11], [7563.7, 4441.36], [7566.16, 4440.71], [7568.8, 4439.96], [7571.97, 4439.09], [7575.39, 4438.15], [7578.57, 4437.37], [7582.4, 4436.33], [7585.71, 4435.49], [7588.54, 4434.73], [7591.77, 4433.9], [7595.22, 4432.97], [7603.06, 4430.86], [7606.49, 4429.96], [7608.78, 4429.32], [7611.12, 4428.72], [7612.6, 4428.32], [7615.43, 4427.55], [7617.91, 4426.93], [7619.98, 4426.35], [7616.96, 4427.48], [7612.72, 4429.08], [7605.94, 4431.64], [7592.13, 4436.86], [7584.9, 4439.6], [7577.76, 4442.33], [7571.12, 4444.78], [7565.05, 4447.05], [7558.51, 4449.48], [7558.73, 4464.97], [7557.39, 4465.05] ] ], [ 64.0, [ [7558.51, 4449.48], [7565.05, 4447.05], [7571.12, 4444.78], [7577.76, 4442.33], [7584.9, 4439.6], [7592.13, 4436.86], [7605.94, 4431.64], [7612.72, 4429.08], [7616.96, 4427.48], [7619.98, 4426.35], [7620.8, 4426.0], [7623.77, 4424.85], [7627.03, 4423.69], [7630.21, 4422.52], [7634.49, 4420.59], [7638.98, 4418.56], [7642.51, 4416.82], [7646.24, 4414.75], [7649.56, 4412.84], [7652.86, 4410.79], [7656.19, 4408.57], [7658.72, 4406.62], [7661.26, 4404.71], [7664.41, 4402.36], [7669.53, 4404.61], [7673.92, 4406.35], [7677.94, 4407.78], [7682.63, 4409.41], [7687.16, 4410.65], [7691.5, 4411.64], [7695.88, 4412.5], [7700.92, 4413.16], [7707.82, 4413.89], [7720.23, 4413.94], [7720.74, 4436.81], [7719.25, 4436.79], [7719.28, 4437.48], [7713.78, 4437.54], [7709.62, 4437.72], [7705.22, 4438.04], [7701.16, 4438.53], [7697.81, 4439.01], [7694.94, 4439.61], [7692.48, 4440.22], [7689.66, 4440.99], [7686.97, 4441.78], [7684.29, 4442.8], [7681.39, 4443.94], [7678.85, 4445.02], [7676.48, 4446.05], [7673.39, 4447.66], [7671.01, 4448.97], [7668.36, 4450.67], [7666.29, 4452.08], [7663.94, 4453.82], [7661.96, 4455.44], [7660.01, 4457.0], [7654.7, 4456.91], [7629.93, 4457.34], [7619.58, 4457.97], [7610.4, 4458.58], [7599.94, 4459.58], [7588.84, 4460.8], [7580.58, 4461.84], [7572.29, 4463.16], [7565.45, 4464.27], [7558.76, 4465.56], [7558.73, 4464.97] ] ], [ 68.7, [ [7596.76, 4458.75], [7597.71, 4456.11], [7598.58, 4453.45], [7599.38, 4450.75], [7600.09, 4448.04], [7600.73, 4445.3], [7601.29, 4442.56], [7601.77, 4439.79], [7602.18, 4437.02], [7602.52, 4434.21], [7604.01, 4436.23], [7605.21, 4437.71], [7606.32, 4438.75], [7608.64, 4440.57], [7611.11, 4442.2], [7613.73, 4443.55], [7616.49, 4444.6], [7619.36, 4445.36], [7622.28, 4445.79], [7625.24, 4445.9], [7628.29, 4445.8], [7631.1, 4445.48], [7633.88, 4444.87], [7636.57, 4443.98], [7639.16, 4442.81], [7641.6, 4441.4], [7643.9, 4439.72], [7644.86, 4438.51], [7645.77, 4437.05], [7646.59, 4435.56], [7647.33, 4434.01], [7647.97, 4432.42], [7648.51, 4430.8], [7648.96, 4429.14], [7649.31, 4427.47], [7649.55, 4425.78], [7649.68, 4423.71], [7649.65, 4413.87], [7654.01, 4411.14], [7658.28, 4408.2], [7661.84, 4405.62], [7664.77, 4403.29], [7669.83, 4405.52], [7675.41, 4407.77], [7680.61, 4409.64], [7684.93, 4411.0], [7689.93, 4412.2], [7695.17, 4413.17], [7699.64, 4413.82], [7704.67, 4414.45], [7710.59, 4414.81], [7719.61, 4414.77], [7720.08, 4436.38], [7713.14, 4436.49], [7706.68, 4436.87], [7701.02, 4437.52], [7696.49, 4438.31], [7690.49, 4439.69], [7685.55, 4441.19], [7679.04, 4443.72], [7673.07, 4446.75], [7668.39, 4449.56], [7663.92, 4452.51], [7659.64, 4455.88], [7651.9, 4455.88], [7643.1, 4455.88], [7635.52, 4455.99], [7627.87, 4456.35], [7619.41, 4456.77], [7611.18, 4457.43], [7602.8, 4458.14] ] ] ], "how": "measured", "src": "OpenStreetMap 2026-12-29 (ODbL) building:levels, 4.7 m each, which gives the 59.2, 64.1 and 68.7 m of data/taipei.json (city building outlines and heights)"},
+   "base": {"v": 7.6, "how": "measured", "src": "data/taipei.json (city building outlines and heights)"},
+   "eave": {"v": 7.6, "how": "measured", "src": "data/taipei.json (city building outlines and heights), the lowest part"},
+   "top": {"v": 68.7, "how": "measured", "src": "data/taipei.json (city building outlines and heights)"},
+   "storey": {"v": 4.9, "how": "photo", "src": "Wikimedia Commons Taipei New Horizon face 20170715.jpg: one slab to a storey", "pm": 0.2},
+   "fin": {"v": 5.2, "how": "photo", "src": "Wikimedia Commons Taipei New Horizon face 20170715.jpg", "pm": 0.6},
+   "red": {"v": [ [ -82.4, -0.45, -79.2, -0.15, 60.0 ] ], "how": "photo", "src": "Wikimedia Commons Taipei New Horizon face 20170715.jpg"},
+   "far_tolerance": {"v": 1.2, "how": "estimate", "src": "thinned for the far model"},
+   "far_least": {"v": 60, "how": "estimate", "src": "left out of the far model below this area"},
+   "claims": {
+    "by": "outline"
+   },
+   "on_outline": {"v": 0.9, "how": "estimate", "src": "default"},
+   "colours": {
+    "wall": {"v": "#a6a7a5", "how": "photo", "src": "Wikimedia Commons Taipei New Horizon face 20170715.jpg"},
+    "wall2": {"v": "#8d8f8e", "how": "photo", "src": "Wikimedia Commons Taipei New Horizon face 20170715.jpg"},
+    "glass": {"v": "#4a5a66", "how": "photo", "src": "Wikimedia Commons Taipei New Horizon face 20170715.jpg"},
+    "roof": {"v": "#8f9189", "how": "photo", "src": "Wikimedia Commons Taipei New Horizon face 20170715.jpg"},
+    "end": {"v": "#c9cac8", "how": "photo", "src": "Wikimedia Commons Taipei New Horizon face 20170715.jpg"},
+    "red": {"v": "#b0393c", "how": "photo", "src": "Wikimedia Commons Taipei New Horizon face 20170715.jpg"}
+   },
+   "poses": [
+    {
+     "id": "east",
+     "X": 7735.0,
+     "Y": 4375.0,
+     "heading": 300,
+     "pitch": 20,
+     "fov": 85
+    }
+   ],
+   "status": "ready"
+  },
+  {
+   "id": "r3067837",
+   "name": "松山文創園區 製菸工廠",
+   "slug": "tobacco_factory",
+   "form": "factory",
+   "size": "own",
+   "outline": {
+    "osm": [
+     "r3067837",
+     "w228920408"
+    ],
+    "src": "OpenStreetMap 2026-12-29 (ODbL)"
+   },
+   "axis": {
+    "v": {
+     "deg": -1.06,
+     "x": 7557.32,
+     "y": 4329.88
+    },
+    "how": "measured",
+    "src": "OpenStreetMap 2026-12-29 (ODbL), direction of the walls and middle of the outline"
+   },
+   "ring": [
+    [7473.95, 4285.37],
+    [7638.97, 4282.37],
+    [7640.68, 4374.34],
+    [7475.67, 4377.38],
+    [7475.41, 4363.56],
+    [7475.33, 4359.49],
+    [7474.28, 4302.98],
+    [7474.21, 4298.92]
+   ],
+   "holes": [
+    [
+     [7492.1, 4306.07],
+     [7492.08, 4302.19],
+     [7507.69, 4302.09],
+     [7507.8, 4319.03],
+     [7505.28, 4319.05],
+     [7505.25, 4315.57],
+     [7503.25, 4315.59],
+     [7503.04, 4314.19],
+     [7502.37, 4312.77],
+     [7501.32, 4311.56],
+     [7499.74, 4310.81],
+     [7497.85, 4310.5],
+     [7495.51, 4310.69],
+     [7493.99, 4311.26],
+     [7492.66, 4312.33],
+     [7491.65, 4314.14],
+     [7491.34, 4315.66],
+     [7491.33, 4316.18],
+     [7486.75, 4316.21],
+     [7486.68, 4306.1]
+    ],
+    [
+     [7489.92, 4342.48],
+     [7490.0, 4345.78],
+     [7492.02, 4345.77],
+     [7492.34, 4347.19],
+     [7492.92, 4348.52],
+     [7493.85, 4349.65],
+     [7495.13, 4350.46],
+     [7496.6, 4351.0],
+     [7498.32, 4351.25],
+     [7499.76, 4351.12],
+     [7501.2, 4350.56],
+     [7502.88, 4348.98],
+     [7503.49, 4347.8],
+     [7503.99, 4346.58],
+     [7504.25, 4345.29],
+     [7505.7, 4345.27],
+     [7505.64, 4342.27],
+     [7508.3, 4342.24],
+     [7508.52, 4359.33],
+     [7504.76, 4359.38],
+     [7493.03, 4359.53],
+     [7492.99, 4355.7],
+     [7487.54, 4355.78],
+     [7487.37, 4342.53]
+    ],
+    [
+     [7525.1, 4301.5],
+     [7562.0, 4300.82],
+     [7562.17, 4309.1],
+     [7579.77, 4308.82],
+     [7579.76, 4300.54],
+     [7615.37, 4299.89],
+     [7620.61, 4305.19],
+     [7622.12, 4305.19],
+     [7622.43, 4321.04],
+     [7616.44, 4321.19],
+     [7616.51, 4325.39],
+     [7616.6, 4331.42],
+     [7616.67, 4335.83],
+     [7622.68, 4335.79],
+     [7622.95, 4353.32],
+     [7619.45, 4357.12],
+     [7580.76, 4357.78],
+     [7580.8, 4349.64],
+     [7562.86, 4349.88],
+     [7562.9, 4358.23],
+     [7526.6, 4358.99],
+     [7522.1, 4355.13],
+     [7521.76, 4337.62],
+     [7527.49, 4337.59],
+     [7527.41, 4333.47],
+     [7527.27, 4327.24],
+     [7527.18, 4323.06],
+     [7521.34, 4322.97],
+     [7520.99, 4305.46]
+    ]
+   ],
+   "parts": [
+    {
+     "id": "w228920408",
+     "ring": [
+      [7428.02, 4327.84],
+      [7433.65, 4327.76],
+      [7433.61, 4324.84],
+      [7437.02, 4324.78],
+      [7436.66, 4299.43],
+      [7455.91, 4299.16],
+      [7455.85, 4294.96],
+      [7463.8, 4294.84],
+      [7463.87, 4299.05],
+      [7474.21, 4298.92],
+      [7474.28, 4302.98],
+      [7464.11, 4303.12],
+      [7464.24, 4312.25],
+      [7449.94, 4312.44],
+      [7450.11, 4324.61],
+      [7449.93, 4324.62],
+      [7450.13, 4338.97],
+      [7450.46, 4338.96],
+      [7450.64, 4350.92],
+      [7465.21, 4350.72],
+      [7465.33, 4359.63],
+      [7475.33, 4359.49],
+      [7475.41, 4363.56],
+      [7465.28, 4363.7],
+      [7465.34, 4368.12],
+      [7457.51, 4368.22],
+      [7457.44, 4363.82],
+      [7437.98, 4364.09],
+      [7437.63, 4339.14],
+      [7433.85, 4339.19],
+      [7433.81, 4336.36],
+      [7428.13, 4336.45]
+     ],
+     "role": "building"
+    }
+   ],
+   "eave": {"v": 9.6, "how": "estimate", "src": "two storeys in Wikimedia Commons 松山菸廠製菸工廠北面.jpg; 11.2 m in data/taipei.json (city building outlines and heights) is the mean of the roof", "pm": 0.6},
+   "ridge": {"v": 11.9, "how": "estimate", "src": "low roofs; Wikimedia Commons 松山菸廠製菸工廠北面.jpg", "pm": 0.7},
+   "top": {"v": 11.9, "how": "estimate", "src": "low roofs", "pm": 0.7},
+   "office": {"v": 8.0, "how": "estimate", "src": "two storeys (OSM)", "pm": 0.8},
+   "bay": {"v": 4.1, "how": "photo", "src": "Wikimedia Commons 松山菸廠製菸工廠北面.jpg", "pm": 0.4},
+   "window": {"v": 2.9, "how": "photo", "src": "Wikimedia Commons 松山菸廠製菸工廠北面.jpg", "pm": 0.3},
+   "roofs": {"v": [ [ -82.5, -46, 82.5, -29, "x" ], [ -82.5, 28.5, 82.5, 46, "x" ], [ 59.2, -29, 82.5, 28.5, "y" ], [ -82.5, -29, -70.3, 28.5, "y" ], [ -49.2, -29, -35.8, 28.5, "y" ], [ 5.2, -29, 23, 28.5, "y" ], [ -70.3, -11.8, -49.2, 11.4, "x" ] ], "how": "measured", "src": "OpenStreetMap 2026-12-29 (ODbL), the wings between the yards"},
+   "claims": {
+    "by": "outline"
+   },
+   "colours": {
+    "wall": {"v": "#aba597", "how": "photo", "src": "Wikimedia Commons 松山菸廠製菸工廠北面.jpg"},
+    "dark": {"v": "#3b3b3a", "how": "photo", "src": "Wikimedia Commons 松山菸廠製菸工廠北面.jpg"},
+    "tile": {"v": "#5f5e5c", "how": "photo", "src": "Wikimedia Commons 松山菸廠製菸工廠北面.jpg"},
+    "trim": {"v": "#6e5a48", "how": "photo", "src": "Wikimedia Commons 松山菸廠製菸工廠北面.jpg"}
+   },
+   "poses": [
+    {
+     "id": "plaza",
+     "X": 7500.0,
+     "Y": 4260.0,
+     "heading": 25,
+     "pitch": 5,
+     "fov": 80
+    }
+   ],
+   "status": "ready"
+  },
+  {
+   "id": "w228920407",
+   "name": "松山文創園區 一至五號倉庫",
+   "slug": "tobacco_depots",
+   "form": "depots",
+   "outline": {
+    "osm": [
+     "w228920407",
+     "w228920409",
+     "w229056578",
+     "w229056585",
+     "w229056579"
+    ],
+    "src": "OpenStreetMap 2026-12-29 (ODbL)"
+   },
+   "at": [7495, 4436],
+   "parts": [
+    {
+     "id": "w228920407",
+     "ring": [
+      [7446.75, 4401.91],
+      [7466.34, 4401.55],
+      [7467.65, 4471.47],
+      [7448.07, 4471.83]
+     ],
+     "role": "building"
+    },
+    {
+     "id": "w228920409",
+     "ring": [
+      [7475.82, 4401.37],
+      [7493.06, 4401.05],
+      [7494.41, 4471.05],
+      [7477.15, 4471.37]
+     ],
+     "role": "building"
+    },
+    {
+     "id": "w229056578",
+     "ring": [
+      [7493.06, 4401.05],
+      [7508.88, 4400.76],
+      [7510.21, 4470.75],
+      [7494.41, 4471.05]
+     ],
+     "role": "building"
+    },
+    {
+     "id": "w229056585",
+     "ring": [
+      [7508.88, 4400.76],
+      [7524.85, 4400.45],
+      [7526.2, 4470.45],
+      [7510.21, 4470.75]
+     ],
+     "role": "building"
+    },
+    {
+     "id": "w229056579",
+     "ring": [
+      [7524.85, 4400.45],
+      [7541.31, 4400.14],
+      [7542.66, 4470.14],
+      [7526.2, 4470.45]
+     ],
+     "role": "building"
+    }
+   ],
+   "eave": {"v": 8.0, "how": "photo", "src": "Wikimedia Commons 松山菸廠鍋爐房.jpg, scaled on the 10.8 m of the ridge", "pm": 0.6},
+   "ridge": {"v": 10.8, "how": "measured", "src": "data/taipei.json (city building outlines and heights)"},
+   "top": {"v": 10.8, "how": "measured", "src": "data/taipei.json (city building outlines and heights)"},
+   "claims": {
+    "by": "outline",
+    "also": [
+     "tp:26438"
+    ]
+   },
+   "colours": {
+    "wall": {"v": "#a8a699", "how": "photo", "src": "Wikimedia Commons 松山菸廠鍋爐房.jpg"},
+    "tile": {"v": "#65635f", "how": "photo", "src": "Wikimedia Commons 松山菸廠鍋爐房.jpg"},
+    "glass": {"v": "#4d5558", "how": "photo", "src": "Wikimedia Commons 松山菸廠鍋爐房.jpg"}
+   },
+   "poses": [
+    {
+     "id": "south",
+     "X": 7490.0,
+     "Y": 4380.0,
+     "heading": 0,
+     "pitch": 5,
+     "fov": 80
+    }
+   ],
+   "status": "ready"
+  },
+  {
+   "id": "w49186446",
+   "name": "臺北體育館",
+   "slug": "gymnasium",
+   "form": "gymnasium",
+   "outline": {
+    "osm": [
+     "w49186446"
+    ],
+    "src": "OpenStreetMap 2026-12-29 (ODbL)"
+   },
+   "axis": {
+    "v": {
+     "deg": -0.73,
+     "x": 6690.09,
+     "y": 5151.88
+    },
+    "how": "measured",
+    "src": "OpenStreetMap 2026-12-29 (ODbL), direction of the walls and middle of the outline"
+   },
+   "ring": [
+    [6663.71, 5122.62],
+    [6715.43, 5121.81],
+    [6716.56, 5180.94],
+    [6690.21, 5181.44],
+    [6663.61, 5181.94]
+   ],
+   "block": {"v": [ -26.4, -29.6, 25.9, 29.5 ], "how": "measured", "src": "OpenStreetMap 2026-12-29 (ODbL)"},
+   "top": {"v": 43.2, "how": "measured", "src": "data/taipei.json (city building outlines and heights)"},
+   "eave": {"v": 38.6, "how": "photo", "src": "Wikimedia Commons Taipei Gymnasium 20151031.jpg, against the 43.2 m of the corner tower", "pm": 1},
+   "text": [
+    {"v": "臺北體育館", "how": "photo", "src": "Wikimedia Commons Taipei Gymnasium 20151031.jpg"}
+   ],
+   "claims": {
+    "by": "outline"
+   },
+   "colours": {
+    "wall": {"v": "#a9a9a5", "how": "photo", "src": "Wikimedia Commons Taipei Gymnasium 20151031.jpg"},
+    "dark": {"v": "#6d6b69", "how": "photo", "src": "Wikimedia Commons Taipei Gymnasium 20151031.jpg"},
+    "red": {"v": "#c2352f", "how": "photo", "src": "Wikimedia Commons Taipei Gymnasium 20151031.jpg"},
+    "yellow": {"v": "#d8ae3a", "how": "photo", "src": "Wikimedia Commons Taipei Gymnasium 20151031.jpg"},
+    "glass": {"v": "#454746", "how": "photo", "src": "Wikimedia Commons Taipei Gymnasium 20151031.jpg"},
+    "sign": {"v": "#7f8181", "how": "photo", "src": "Wikimedia Commons Taipei Gymnasium 20151031.jpg"}
+   },
+   "poses": [
+    {
+     "id": "nanjing",
+     "X": 6655.0,
+     "Y": 5222.0,
+     "heading": 155,
+     "pitch": 20,
+     "fov": 85
+    }
+   ],
+   "status": "ready"
+  },
+  {
+   "id": "r7369202",
+   "name": "臺北田徑場",
+   "slug": "stadium",
+   "form": "stadium",
+   "size": "own",
+   "near_times": {"v": 1.5, "how": "estimate", "src": "seen across the open field"},
+   "outline": {
+    "osm": [
+     "r7369202"
+    ],
+    "src": "OpenStreetMap 2026-12-29 (ODbL)"
+   },
+   "axis": {
+    "v": {
+     "deg": -0.41,
+     "x": 6670.46,
+     "y": 4984.48
+    },
+    "how": "measured",
+    "src": "OpenStreetMap 2026-12-29 (ODbL), direction of the walls and middle of the outline"
+   },
+   "ring": [
+    [6587.93, 4940.77],
+    [6592.07, 4922.81],
+    [6597.17, 4910.66],
+    [6605.41, 4897.17],
+    [6616.16, 4886.73],
+    [6629.51, 4899.49],
+    [6638.59, 4891.18],
+    [6650.55, 4884.4],
+    [6665.0, 4880.27],
+    [6678.71, 4879.42],
+    [6690.91, 4881.66],
+    [6703.95, 4886.49],
+    [6717.56, 4896.67],
+    [6724.12, 4889.38],
+    [6732.14, 4895.77],
+    [6739.85, 4906.33],
+    [6745.92, 4918.08],
+    [6749.39, 4932.01],
+    [6752.99, 5025.34],
+    [6751.3, 5040.63],
+    [6747.25, 5052.63],
+    [6739.7, 5064.8],
+    [6730.52, 5075.69],
+    [6722.12, 5069.52],
+    [6714.02, 5076.0],
+    [6705.84, 5081.53],
+    [6699.72, 5084.67],
+    [6690.96, 5088.01],
+    [6681.84, 5089.53],
+    [6670.77, 5089.22],
+    [6660.26, 5087.85],
+    [6649.19, 5083.5],
+    [6640.11, 5078.09],
+    [6634.14, 5072.97],
+    [6621.46, 5086.95],
+    [6610.87, 5078.4],
+    [6600.25, 5063.82],
+    [6595.09, 5050.6],
+    [6590.86, 5034.38]
+   ],
+   "centre": {"v": [6666.0, 4985.0], "how": "measured", "src": "data/taipei.json (city building outlines and heights), middle of the stands"},
+   "field": {"v": [55.0, 89.0], "how": "measured", "src": "data/taipei.json (city building outlines and heights), inner edge of the stands"},
+   "stand_high": {"v": 13.5, "how": "estimate", "src": "Wikimedia Commons Taipei Stadium 台北田徑場 - panoramio.jpg", "pm": 2},
+   "stand_low": {"v": 6.5, "how": "measured", "src": "data/taipei.json (city building outlines and heights), 4.5 and 10.4 m at the two ends"},
+   "top": {"v": 33.4, "how": "estimate", "src": "the roofs: 30.4 m (east) and 41.6 m (west) in data/taipei.json (city building outlines and heights); drawn lower in the west, where 41.6 m would be twice what Wikimedia Commons Taipei Stadium 台北田徑場 - panoramio.jpg shows", "pm": 4},
+   "eave": {"v": 13.5, "how": "estimate", "src": "Wikimedia Commons Taipei Stadium 台北田徑場 - panoramio.jpg", "pm": 2},
+   "roofs": {
+    "v": [
+     {
+      "outer": [
+       [6606, 5117],
+       [6578, 5090],
+       [6570, 5059],
+       [6566, 4988],
+       [6566, 4945],
+       [6573, 4913],
+       [6600, 4883]
+      ],
+      "inner": [
+       [6627, 5084],
+       [6618, 5071],
+       [6613, 5058],
+       [6610, 5013],
+       [6609, 4948],
+       [6613, 4930],
+       [6622, 4914]
+      ],
+      "z": [32, 23],
+      "fields": 10
+     },
+     {
+      "outer": [
+       [6719, 4893],
+       [6735, 4914],
+       [6743, 4942],
+       [6746, 5012],
+       [6746, 5043],
+       [6738, 5077],
+       [6725, 5096]
+      ],
+      "inner": [
+       [6707, 4909],
+       [6714, 4919],
+       [6723, 4945],
+       [6726, 5000],
+       [6726, 5041],
+       [6721, 5064],
+       [6712, 5082]
+      ],
+      "z": [27.5, 20.5],
+      "fields": 10
+     }
+    ],
+    "how": "measured",
+    "src": "data/taipei.json (city building outlines and heights), plan; heights an estimate, see top; the number of fields after Wikimedia Commons 台灣台北田徑場.jpg"
+   },
+   "claims": {
+    "by": "outline",
+    "also": [
+     "tp:25865",
+     "tp:30996",
+     "tp:23911",
+     "tp:25461",
+     "tp:25867",
+     "tp:30992",
+     "tp:30993",
+     "tp:30994",
+     "tp:30995",
+     "tp:30997",
+     "tp:30998",
+     "tp:30999",
+     "tp:33496",
+     "tp:33497",
+     "tp:33498",
+     "tp:33499"
+    ]
+   },
+   "on_outline": {"v": 0, "how": "estimate", "src": "the outline runs inside the stands of the city data, which are drawn"},
+   "colours": {
+    "skin": {"v": "#dcdedc", "how": "photo", "src": "Wikimedia Commons 台灣台北田徑場.jpg"},
+    "concrete": {"v": "#a8a59c", "how": "photo", "src": "Wikimedia Commons 台灣台北田徑場.jpg"},
+    "steel": {"v": "#c3c6c6", "how": "photo", "src": "Wikimedia Commons 台灣台北田徑場.jpg"},
+    "seats": {"v": "#3f68a2", "how": "photo", "src": "Wikimedia Commons 台灣台北田徑場.jpg"},
+    "seats2": {"v": "#b9bcbc", "how": "photo", "src": "Wikimedia Commons 台灣台北田徑場.jpg"}
+   },
+   "poses": [
+    {
+     "id": "beining",
+     "X": 6762.0,
+     "Y": 4950.0,
+     "heading": 300,
+     "pitch": 12,
+     "fov": 85
+    },
+    {
+     "id": "bade",
+     "X": 6640.0,
+     "Y": 4835.0,
+     "heading": 20,
+     "pitch": 8,
+     "fov": 80
+    }
+   ],
+   "status": "ready"
+  },
+  {
+   "id": "w313678735",
+   "name": "城市舞台、臺北市藝文推廣處",
+   "slug": "city_stage",
+   "form": "city_stage",
+   "outline": {
+    "osm": [
+     "w313678735",
+     "w136053365"
+    ],
+    "src": "OpenStreetMap 2026-12-29 (ODbL)"
+   },
+   "axis": {
+    "v": {
+     "deg": -0.31,
+     "x": 6659.3,
+     "y": 4854.94
+    },
+    "how": "measured",
+    "src": "OpenStreetMap 2026-12-29 (ODbL), direction of the walls and middle of the outline"
+   },
+   "at": [6690, 4855],
+   "parts": [
+    {
+     "id": "w313678735",
+     "ring": [
+      [6629.88, 4843.88],
+      [6688.59, 4843.56],
+      [6688.62, 4846.86],
+      [6688.63, 4862.75],
+      [6688.72, 4865.99],
+      [6630.0, 4866.31],
+      [6629.94, 4854.22]
+     ],
+     "role": "building"
+    },
+    {
+     "id": "w136053365",
+     "ring": [
+      [6696.42, 4843.56],
+      [6745.75, 4843.45],
+      [6745.8, 4865.84],
+      [6696.46, 4865.95],
+      [6696.44, 4862.73],
+      [6696.43, 4846.85]
+     ],
+     "role": "building"
+    }
+   ],
+   "hall": {"v": [ -29.4, -11.2, 29.4, 11.2 ], "how": "measured", "src": "OpenStreetMap 2026-12-29 (ODbL)"},
+   "foot_height": {"v": 6.5, "how": "photo", "src": "Wikimedia Commons stage_m2, scaled on the people and scooters", "pm": 1},
+   "eave": {"v": 18.5, "how": "estimate", "src": "five to six storeys in Wikimedia Commons stage_m2; the 9.7 m of the city data do not agree with the photos", "pm": 2},
+   "lean": {"v": 2.4, "how": "photo", "src": "Wikimedia Commons stage_m2", "pm": 0.6},
+   "plates": {"v": [22, 6], "how": "photo", "src": "Wikimedia Commons stage_m2"},
+   "fly_tower": {"v": [ 4.7, -10.0, 23.7, 11.0, 24.7 ], "how": "measured", "src": "data/taipei.json (city building outlines and heights)"},
+   "office_storey": {"v": 4.2, "how": "estimate", "src": "Wikimedia Commons stage_m4"},
+   "office_height": {"v": 34.3, "how": "measured", "src": "data/taipei.json (city building outlines and heights)"},
+   "offices": {"v": [ [ 37.1, -11.2, 78.2, 11.0, 34.3 ], [ 78.2, -11.2, 86.5, 11.0, 35.4 ], [ 66.7, -6.9, 72.7, 10.0, 42.3 ] ], "how": "measured", "src": "data/taipei.json (city building outlines and heights) and OpenStreetMap"},
+   "top": {"v": 42.3, "how": "measured", "src": "data/taipei.json (city building outlines and heights)"},
+   "claims": {
+    "by": "outline"
+   },
+   "on_outline": {"v": 0.7, "how": "estimate", "src": "the plates lean over the outline to the road"},
+   "colours": {
+    "brick": {"v": "#6f695f", "how": "photo", "src": "Wikimedia Commons stage_m2"},
+    "plate": {"v": "#7d7b7f", "how": "photo", "src": "Wikimedia Commons stage_m2"},
+    "plate_dark": {"v": "#454146", "how": "photo", "src": "Wikimedia Commons stage_m2"},
+    "office": {"v": "#7c6a58", "how": "photo", "src": "Wikimedia Commons stage_m2"},
+    "glass": {"v": "#33363a", "how": "photo", "src": "Wikimedia Commons stage_m2"}
+   },
+   "poses": [
+    {
+     "id": "bade",
+     "X": 6620.0,
+     "Y": 4830.0,
+     "heading": 75,
+     "pitch": 12,
+     "fov": 85
+    }
+   ],
+   "status": "ready"
+  },
+  {
+   "id": "w217690234",
+   "name": "臺北當代藝術館",
+   "slug": "moca",
+   "form": "brick_school",
+   "size": "own",
+   "outline": {
+    "osm": [
+     "w217690234"
+    ],
+    "src": "OpenStreetMap 2026-12-29 (ODbL)"
+   },
+   "axis": {
+    "v": {
+     "deg": -14.2,
+     "x": 3369.44,
+     "y": 5102.84
+    },
+    "how": "measured",
+    "src": "OpenStreetMap 2026-12-29 (ODbL), direction of the walls and middle of the outline"
+   },
+   "ring": [
+    [3305.64, 5106.57],
+    [3318.64, 5103.28],
+    [3319.5, 5106.66],
+    [3347.05, 5099.71],
+    [3346.36, 5096.97],
+    [3386.56, 5086.83],
+    [3387.26, 5089.57],
+    [3415.29, 5082.5],
+    [3414.58, 5079.74],
+    [3427.73, 5076.42],
+    [3433.25, 5098.05],
+    [3417.51, 5102.02],
+    [3415.81, 5095.36],
+    [3390.37, 5101.79],
+    [3391.88, 5107.7],
+    [3351.68, 5117.84],
+    [3350.17, 5111.92],
+    [3324.78, 5118.33],
+    [3326.6, 5125.42],
+    [3311.42, 5129.25]
+   ],
+   "eave": {"v": 8.5, "how": "photo", "src": "Wikimedia Commons 台北當代藝術館建築.jpg", "pm": 0.7},
+   "ridge": {"v": 12.9, "how": "measured", "src": "data/taipei.json (city building outlines and heights)"},
+   "top": {"v": 16.2, "how": "photo", "src": "Wikimedia Commons 台北當代藝術館建築.jpg, the clock tower", "pm": 1.2},
+   "front": {"v": -11.3, "how": "measured", "src": "OpenStreetMap 2026-12-29 (ODbL)"},
+   "bay": {"v": 3.0, "how": "photo", "src": "Wikimedia Commons 台北當代藝術館建築.jpg", "pm": 0.4},
+   "porch": {
+    "half": {"v": 4.4, "how": "photo", "src": "Wikimedia Commons 台北當代藝術館建築.jpg", "pm": 0.4},
+    "out": {"v": 3.6, "how": "photo", "src": "Wikimedia Commons 台北當代藝術館建築.jpg", "pm": 0.6},
+    "height": {"v": 6.2, "how": "photo", "src": "Wikimedia Commons 台北當代藝術館建築.jpg", "pm": 0.5}
+   },
+   "wings": {"v": [ [ -49.4, -8.5, -20.9, 4.1, "SN" ], [ 20.5, -8.5, 49.4, 4.1, "SN" ], [ -20.9, -11.3, 20.5, 10.2, "SENW" ], [ -62.8, -12.0, -49.4, 11.4, "SENW" ], [ 49.4, -11.3, 63.0, 11.0, "SENW" ] ], "how": "measured", "src": "OpenStreetMap 2026-12-29 (ODbL)"},
+   "claims": {
+    "by": "none",
+    "landmarks": [
+     "台北當代藝術館"
+    ],
+    "not": [
+     "tp:18334",
+     "tp:18741"
+    ]
+   },
+   "on_outline": {"v": 0.85, "how": "estimate", "src": "the notches at the back are drawn straight"},
+   "colours": {
+    "brick": {"v": "#b2593f", "how": "photo", "src": "Wikimedia Commons 台北當代藝術館建築.jpg"},
+    "stone": {"v": "#cdc7b6", "how": "photo", "src": "Wikimedia Commons 台北當代藝術館建築.jpg"},
+    "tile": {"v": "#66726b", "how": "photo", "src": "Wikimedia Commons 台北當代藝術館建築.jpg"},
+    "glass": {"v": "#4d5656", "how": "photo", "src": "Wikimedia Commons 台北當代藝術館建築.jpg"},
+    "frame": {"v": "#d8d5ca", "how": "photo", "src": "Wikimedia Commons 台北當代藝術館建築.jpg"}
+   },
+   "poses": [
+    {
+     "id": "changan",
+     "X": 3357.0,
+     "Y": 5055.0,
+     "heading": 12,
+     "pitch": 6,
+     "fov": 85
+    }
+   ],
+   "status": "ready"
+  },
+  {
+   "id": "w245622041",
+   "name": "國立臺灣藝術教育館",
+   "slug": "arts_education",
+   "form": "arts_court",
+   "outline": {
+    "osm": [
+     "w245622041"
+    ],
+    "src": "OpenStreetMap 2026-12-29 (ODbL)"
+   },
+   "axis": {
+    "v": {
+     "deg": 1.01,
+     "x": 2672.86,
+     "y": 3086.88
+    },
+    "how": "measured",
+    "src": "OpenStreetMap 2026-12-29 (ODbL), direction of the walls and middle of the outline"
+   },
+   "ring": [
+    [2642.43, 3082.85],
+    [2642.84, 3059.99],
+    [2643.0, 3050.05],
+    [2662.25, 3050.39],
+    [2662.13, 3056.31],
+    [2649.94, 3056.09],
+    [2649.82, 3063.71],
+    [2659.68, 3063.88],
+    [2659.35, 3082.9],
+    [2648.93, 3082.72],
+    [2648.75, 3092.6],
+    [2661.28, 3092.82],
+    [2671.35, 3093.0],
+    [2691.62, 3093.36],
+    [2691.83, 3082.07],
+    [2687.19, 3081.99],
+    [2687.49, 3064.69],
+    [2696.71, 3064.84],
+    [2696.85, 3057.15],
+    [2683.91, 3056.93],
+    [2684.01, 3051.19],
+    [2703.3, 3051.53],
+    [2702.28, 3108.47],
+    [2697.03, 3108.38],
+    [2697.05, 3106.68],
+    [2684.96, 3106.47],
+    [2684.85, 3113.5],
+    [2694.2, 3113.67],
+    [2698.08, 3113.74],
+    [2697.9, 3123.7],
+    [2692.87, 3123.61],
+    [2692.92, 3121.24],
+    [2663.18, 3120.72],
+    [2663.26, 3115.7],
+    [2643.99, 3115.36],
+    [2644.14, 3107.15],
+    [2642.96, 3107.13],
+    [2643.39, 3082.87]
+   ],
+   "eave": {"v": 7.7, "how": "measured", "src": "data/taipei.json (city building outlines and heights)"},
+   "gatehouse": {
+    "rect": {"v": [ -11.3, -37.8, 10.5, -27.0 ], "how": "measured", "src": "OpenStreetMap 2026-12-29 (ODbL), the gap in the front of the outline; depth after Wikimedia Commons 臺灣藝術教育館南海書院.jpg"},
+    "eave": {"v": 9.2, "how": "photo", "src": "Wikimedia Commons National Taiwan Arts Education Center headquarter 20221219.jpg", "pm": 0.8},
+    "ridge": {"v": 13.2, "how": "photo", "src": "Wikimedia Commons National Taiwan Arts Education Center headquarter 20221219.jpg", "pm": 1}
+   },
+   "temple": {"v": [ 1.5, 13.5, 4.2, 13.0, 17.0 ], "how": "estimate", "src": "Wikimedia Commons 臺灣藝術教育館南海書院.jpg"},
+   "top": {"v": 16.6, "how": "estimate", "src": "Wikimedia Commons 臺灣藝術教育館南海書院.jpg", "pm": 1.5},
+   "claims": {
+    "by": "outline",
+    "also": [
+     "jz:0413"
+    ]
+   },
+   "on_outline": {"v": 0.9, "how": "estimate", "src": "default"},
+   "colours": {
+    "wall": {"v": "#a5a29b", "how": "photo", "src": "Wikimedia Commons National Taiwan Arts Education Center headquarter 20221219.jpg"},
+    "column": {"v": "#b3342f", "how": "photo", "src": "Wikimedia Commons National Taiwan Arts Education Center headquarter 20221219.jpg"},
+    "tile": {"v": "#c98238", "how": "photo", "src": "Wikimedia Commons National Taiwan Arts Education Center headquarter 20221219.jpg"},
+    "tile_tint": {"v": "#d99468", "how": "photo", "src": "Wikimedia Commons National Taiwan Arts Education Center headquarter 20221219.jpg"},
+    "glass": {"v": "#4a4f50", "how": "photo", "src": "Wikimedia Commons National Taiwan Arts Education Center headquarter 20221219.jpg"},
+    "trim": {"v": "#5f7d78", "how": "photo", "src": "Wikimedia Commons National Taiwan Arts Education Center headquarter 20221219.jpg"}
+   },
+   "poses": [
+    {
+     "id": "pond",
+     "X": 2674.0,
+     "Y": 3022.0,
+     "heading": 0,
+     "pitch": 8,
+     "fov": 70
+    }
+   ],
+   "status": "ready"
+  },
+  {
+   "id": "w245622033",
+   "name": "南海劇場",
+   "slug": "nanhai_theatre",
+   "form": "white_theatre",
+   "outline": {
+    "osm": [
+     "w245622033"
+    ],
+    "src": "OpenStreetMap 2026-12-29 (ODbL)"
+   },
+   "axis": {
+    "v": {
+     "deg": -13.05,
+     "x": 2643.09,
+     "y": 2990.77
+    },
+    "how": "measured",
+    "src": "OpenStreetMap 2026-12-29 (ODbL), direction of the walls and middle of the outline"
+   },
+   "ring": [
+    [2623.53, 2984.43],
+    [2628.96, 2978.3],
+    [2645.96, 2971.71],
+    [2662.64, 2982.19],
+    [2662.36, 3001.81],
+    [2644.76, 3009.83],
+    [2634.57, 3002.12],
+    [2624.89, 3002.33]
+   ],
+   "eave": {"v": 9.4, "how": "photo", "src": "Wikimedia Commons 臺灣藝術教育館南海劇場.jpg, against the 14.9 m of the top", "pm": 0.8},
+   "top": {"v": 14.9, "how": "measured", "src": "data/taipei.json (city building outlines and heights)"},
+   "door_edge": {"v": 3, "how": "photo", "src": "Wikimedia Commons 臺灣藝術教育館南海劇場.jpg, seen from the east; the road along the left is 南海路"},
+   "platform": {"v": 2.0, "how": "photo", "src": "Wikimedia Commons 臺灣藝術教育館南海劇場.jpg", "pm": 0.4},
+   "stairs_half": {"v": 5.2, "how": "photo", "src": "Wikimedia Commons 臺灣藝術教育館南海劇場.jpg", "pm": 0.7},
+   "claims": {
+    "by": "outline"
+   },
+   "colours": {
+    "wall": {"v": "#d6d6d1", "how": "photo", "src": "Wikimedia Commons 臺灣藝術教育館南海劇場.jpg"},
+    "red": {"v": "#8d4442", "how": "photo", "src": "Wikimedia Commons 臺灣藝術教育館南海劇場.jpg"},
+    "tile": {"v": "#4d7d62", "how": "photo", "src": "Wikimedia Commons 臺灣藝術教育館南海劇場.jpg"},
+    "green": {"v": "#3f7a5e", "how": "photo", "src": "Wikimedia Commons 臺灣藝術教育館南海劇場.jpg"}
+   },
+   "poses": [
+    {
+     "id": "gate",
+     "X": 2690.0,
+     "Y": 2965.0,
+     "heading": 305,
+     "pitch": 8,
+     "fov": 70
+    }
+   ],
+   "status": "ready"
+  },
+  {
+   "id": "w252994060",
+   "name": "臺北當代工藝設計分館",
+   "slug": "craft_tower",
+   "form": "round_tower",
+   "size": "own",
+   "outline": {
+    "osm": [
+     "w252994060"
+    ],
+    "src": "OpenStreetMap 2026-12-29 (ODbL)"
+   },
+   "axis": {
+    "v": {
+     "deg": 11.33,
+     "x": 2698.57,
+     "y": 3009.57
+    },
+    "how": "measured",
+    "src": "OpenStreetMap 2026-12-29 (ODbL), direction of the walls and middle of the outline"
+   },
+   "ring": [
+    [2678.65, 3005.88],
+    [2681.99, 3000.69],
+    [2682.17, 2994.88],
+    [2687.42, 2993.78],
+    [2690.28, 2990.02],
+    [2711.36, 2995.5],
+    [2711.49, 2997.11],
+    [2715.95, 3000.67],
+    [2715.65, 3006.49],
+    [2718.5, 3011.5],
+    [2718.4, 3014.31],
+    [2708.53, 3025.78],
+    [2706.84, 3025.09],
+    [2706.22, 3029.13],
+    [2701.13, 3028.54],
+    [2701.83, 3024.11],
+    [2696.43, 3023.57],
+    [2696.35, 3025.05],
+    [2695.27, 3025.12],
+    [2694.51, 3028.41],
+    [2689.36, 3024.6],
+    [2684.78, 3024.14]
+   ],
+   "body": {"v": 14.6, "how": "photo", "src": "Wikimedia Commons Nanhai Academy main gate 20220626.jpg, heights scaled on the 35.6 m of the city data", "pm": 1.5},
+   "middle": {"v": [0, 0.5], "how": "measured", "src": "OpenStreetMap 2026-12-29 (ODbL)"},
+   "tiers": {"v": [ [14.6, 16.0], [18.6, 21.2], [19.4, 25.0], [12.6, 27.6], [15.2, 30.4], [0.8, 35.6] ], "how": "photo", "src": "Wikimedia Commons Nanhai Academy main gate 20220626.jpg: foot and top of the lattice ring, lower eave, drum, upper eave, tip; radius, height", "pm": 1.5},
+   "porch": {"v": [ -7.5, -18.6, 6.5, -14.0 ], "how": "photo", "src": "Wikimedia Commons Nanhai Academy main gate 20220626.jpg", "pm": 1},
+   "porch_height": {"v": 13.2, "how": "photo", "src": "Wikimedia Commons Nanhai Academy main gate 20220626.jpg", "pm": 1.2},
+   "top": {"v": 35.6, "how": "measured", "src": "data/taipei.json (city building outlines and heights)"},
+   "eave": {"v": 14.6, "how": "photo", "src": "Wikimedia Commons Nanhai Academy main gate 20220626.jpg", "pm": 1.5},
+   "claims": {
+    "by": "outline",
+    "landmarks": [
+     "臺北當代工藝設計分館"
+    ]
+   },
+   "on_outline": {"v": 0.8, "how": "estimate", "src": "the porch stands before the outline"},
+   "colours": {
+    "stone": {"v": "#b8ae98", "how": "photo", "src": "Wikimedia Commons Nanhai Academy main gate 20220626.jpg"},
+    "red": {"v": "#99333b", "how": "photo", "src": "Wikimedia Commons Nanhai Academy main gate 20220626.jpg"},
+    "tile": {"v": "#4f6b62", "how": "photo", "src": "Wikimedia Commons Nanhai Academy main gate 20220626.jpg"},
+    "white": {"v": "#cfcbc0", "how": "photo", "src": "Wikimedia Commons Nanhai Academy main gate 20220626.jpg"},
+    "dark": {"v": "#3a2f30", "how": "photo", "src": "Wikimedia Commons Nanhai Academy main gate 20220626.jpg"}
+   },
+   "poses": [
+    {
+     "id": "nanhai",
+     "X": 2672.0,
+     "Y": 2955.0,
+     "heading": 28,
+     "pitch": 18,
+     "fov": 80
+    }
+   ],
+   "status": "ready"
+  },
+  {
+   "id": "w253142536",
+   "name": "國立臺灣博物館土銀展示館",
+   "slug": "landbank",
+   "form": "bank_hall",
+   "outline": {
+    "osm": [
+     "w253142536"
+    ],
+    "src": "OpenStreetMap 2026-12-29 (ODbL)"
+   },
+   "axis": {
+    "v": {
+     "deg": -1.01,
+     "x": 2904.77,
+     "y": 4313.72
+    },
+    "how": "measured",
+    "src": "OpenStreetMap 2026-12-29 (ODbL), direction of the walls and middle of the outline"
+   },
+   "ring": [
+    [2881.92, 4299.22],
+    [2884.66, 4296.13],
+    [2906.52, 4295.73],
+    [2926.95, 4295.35],
+    [2927.62, 4330.98],
+    [2912.37, 4331.25],
+    [2912.19, 4321.79],
+    [2898.83, 4322.04],
+    [2899.02, 4331.78],
+    [2882.53, 4332.08]
+   ],
+   "eave": {"v": 15.5, "how": "estimate", "src": "three to four storeys in Wikimedia Commons 勸業銀行舊廈轉角照.jpg; the 12.7 m of the city data look too low", "pm": 1.2},
+   "column_top": {"v": 11.6, "how": "photo", "src": "Wikimedia Commons 勸業銀行舊廈轉角照.jpg, share of the height", "pm": 0.8},
+   "recess": {"v": 3.0, "how": "photo", "src": "Wikimedia Commons 勸業銀行舊廈轉角照.jpg", "pm": 0.6},
+   "column": {"v": 0.8, "how": "photo", "src": "Wikimedia Commons 勸業銀行舊廈斜照.jpg", "pm": 0.1},
+   "colonnades": {"v": [ [ [ -19.8, -18.0, 22.5, -18.0 ], 8, 5.2, 5.4 ], [ [ -22.6, 18.0, -22.6, -14.9 ], 5, 4.6, 4.8 ] ], "how": "photo", "src": "Wikimedia Commons 勸業銀行舊廈轉角照.jpg and Wikimedia Commons 勸業銀行舊廈斜照.jpg"},
+   "penthouse": {"v": [ -9, -3, 14, 7, 19.0 ], "how": "photo", "src": "Wikimedia Commons 勸業銀行舊廈轉角照.jpg", "pm": 1.5},
+   "top": {"v": 19.0, "how": "photo", "src": "Wikimedia Commons 勸業銀行舊廈轉角照.jpg", "pm": 1.5},
+   "claims": {
+    "by": "none",
+    "landmarks": [
+     "國立臺灣博物館土銀展示館"
+    ]
+   },
+   "on_outline": {"v": 0.5, "how": "estimate", "src": "between the columns the wall stands back"},
+   "colours": {
+    "stone": {"v": "#a9a493", "how": "photo", "src": "Wikimedia Commons 勸業銀行舊廈轉角照.jpg"},
+    "dark": {"v": "#33312d", "how": "photo", "src": "Wikimedia Commons 勸業銀行舊廈轉角照.jpg"},
+    "roof": {"v": "#8f8b80", "how": "photo", "src": "Wikimedia Commons 勸業銀行舊廈轉角照.jpg"}
+   },
+   "poses": [
+    {
+     "id": "corner",
+     "X": 2868.0,
+     "Y": 4284.0,
+     "heading": 48,
+     "pitch": 10,
+     "fov": 80
+    }
+   ],
+   "status": "ready"
+  }
+ ]
+}

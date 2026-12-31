@@ -1,0 +1,52 @@
+{
+ "id": "w254120013",
+ "name": "中央銀行（第一、第二大樓）",
+ "slug": "cbc",
+ "kind": "own",
+ "status": "ready",
+ "outline": {"osm": ["w254120013", "w607348077"], "src": "OSM 2026-12-29，含 building:part"},
+ "ring": [[3121.9, 3270.31], [3122.88, 3268.88], [3129.62, 3258.86], [3127.17, 3257.23], [3134.24, 3246.75], [3130.22, 3244.07], [3135.22, 3236.65], [3139.24, 3239.33], [3146.2, 3229.0], [3148.54, 3230.55], [3153.39, 3223.36], [3150.65, 3221.54], [3153.62, 3217.14], [3156.35, 3218.97], [3158.26, 3220.24], [3159.09, 3219.0], [3176.88, 3230.88], [3175.84, 3232.43], [3177.36, 3233.44], [3175.71, 3235.9], [3177.31, 3236.96], [3146.29, 3282.96], [3144.69, 3281.9], [3143.0, 3284.4], [3141.5, 3283.38], [3140.51, 3284.84], [3122.84, 3273.05], [3123.82, 3271.6]],
+ "parts": [
+  {
+   "id": "second",
+   "ring": [[3068.89, 3260.63], [3072.03, 3256.46], [3086.57, 3254.64], [3087.36, 3260.73], [3088.18, 3261.38], [3090.77, 3261.32], [3096.17, 3265.38], [3096.33, 3267.58], [3097.51, 3268.45], [3103.23, 3267.68], [3103.67, 3271.23], [3106.57, 3295.4], [3102.63, 3295.87], [3102.75, 3296.9], [3078.36, 3299.81], [3078.25, 3298.96], [3073.85, 3299.48]],
+   "role": "building"
+  }
+ ],
+ "claims": {"by": "outline"},
+ "az": 56,
+ "on_outline": {"v": 0.6, "how": "photo", "src": "照片 cb_front.jpg、cb1.jpg、cb_two.jpg、cb_c.jpg（Wikimedia Commons，作者見 photos_seen）：OSM 外框含底層柱廊與三側兩層高的雨庇（building:part 2 層），柱廊的牆在後面；背面小凸塊合併"},
+ "axis1": {"v": [3149.4, 3251.3, 34], "how": "measured", "src": "OSM 2026-12-29 w607348061"},
+ "axis2": {"v": [3086.6, 3278.8, -7.3], "how": "measured", "src": "OSM 2026-12-29 w607348073"},
+ "eave": {"v": 39.0, "how": "measured", "src": "事實表：第一大樓 39 m；臺北市 3D 建物模型（data/taipei.json） 40 m", "pm": 1.0},
+ "top": {"v": 40.5, "how": "measured", "src": "事實表：第二大樓 40.5 m", "pm": 1.0},
+ "first": {
+  "shoulder": {"v": 35.2, "how": "photo", "src": "照片 cb_front.jpg、cb1.jpg、cb_two.jpg、cb_c.jpg（Wikimedia Commons，作者見 photos_seen），塔身肩線；其上頂冠內縮", "pm": 0.7},
+  "podium": {"v": 11.5, "how": "photo", "src": "照片 cb_front.jpg、cb1.jpg、cb_two.jpg、cb_c.jpg（Wikimedia Commons，作者見 photos_seen）", "pm": 0.6},
+  "porch": {"v": 6.8, "how": "photo", "src": "照片 cb_front.jpg、cb1.jpg、cb_two.jpg、cb_c.jpg（Wikimedia Commons，作者見 photos_seen）", "pm": 0.5},
+  "long": {"v": 29, "how": "photo", "src": "照片 cb_front.jpg、cb1.jpg、cb_two.jpg、cb_c.jpg（Wikimedia Commons，作者見 photos_seen），長邊直槽逐條數"},
+  "short": {"v": 9, "how": "photo", "src": "照片 cb_front.jpg、cb1.jpg、cb_two.jpg、cb_c.jpg（Wikimedia Commons，作者見 photos_seen），短邊"}
+ },
+ "second": {
+  "podium": {"v": 8.0, "how": "photo", "src": "照片 cb_front.jpg、cb1.jpg、cb_two.jpg、cb_c.jpg（Wikimedia Commons，作者見 photos_seen）", "pm": 0.6},
+  "field": {"v": 33.6, "how": "photo", "src": "照片 cb_front.jpg、cb1.jpg、cb_two.jpg、cb_c.jpg（Wikimedia Commons，作者見 photos_seen），凸出面頂", "pm": 0.7},
+  "pitch": {"v": 1.75, "how": "photo", "src": "照片 cb_front.jpg、cb1.jpg、cb_two.jpg、cb_c.jpg（Wikimedia Commons，作者見 photos_seen）：長邊 19 槽、短邊 13 槽", "pm": 0.1},
+  "rows": {"v": 7, "how": "photo", "src": "照片 cb_front.jpg、cb1.jpg、cb_two.jpg、cb_c.jpg（Wikimedia Commons，作者見 photos_seen）"}
+ },
+ "colours": {
+  "stone": {"v": "#c4c2bd", "how": "photo", "src": "照片 cb_front.jpg、cb1.jpg、cb_two.jpg、cb_c.jpg（Wikimedia Commons，作者見 photos_seen）"},
+  "shade": {"v": "#aeaca7", "how": "photo", "src": "照片 cb_front.jpg、cb1.jpg、cb_two.jpg、cb_c.jpg（Wikimedia Commons，作者見 photos_seen） 凹面"},
+  "slot": {"v": "#35373a", "how": "photo", "src": "照片 cb_front.jpg、cb1.jpg、cb_two.jpg、cb_c.jpg（Wikimedia Commons，作者見 photos_seen）"},
+  "panel": {"v": "#6d5f58", "how": "photo", "src": "照片 cb_front.jpg、cb1.jpg、cb_two.jpg、cb_c.jpg（Wikimedia Commons，作者見 photos_seen） 第二大樓槽內嵌板"},
+  "gold": {"v": "#c39a4c", "how": "photo", "src": "照片 cb_front.jpg、cb1.jpg、cb_two.jpg、cb_c.jpg（Wikimedia Commons，作者見 photos_seen）"},
+  "roof": {"v": "#9d9b96", "how": "estimate", "src": "平頂"},
+  "hedge": {"v": "#40573a", "how": "photo", "src": "照片 cb_front.jpg、cb1.jpg、cb_two.jpg、cb_c.jpg（Wikimedia Commons，作者見 photos_seen）"}
+ },
+ "text": [{"v": "中央銀行", "how": "photo", "src": "照片 cb_front.jpg、cb1.jpg、cb_two.jpg、cb_c.jpg（Wikimedia Commons，作者見 photos_seen）：基座金字"}],
+ "poses": [
+  {"id": "ne", "X": 3200, "Y": 3310, "heading": 232, "pitch": 10, "fov": 70, "eye": 1.5},
+  {"id": "north", "X": 3090, "Y": 3345, "heading": 175, "pitch": 12, "fov": 62, "eye": 1.5},
+  {"id": "air", "X": 3060, "Y": 3185, "heading": 28, "pitch": -4, "fov": 60, "eye": 40}
+ ],
+ "photos_seen": ["cb_front.jpg|Yu tptw|CC BY-SA 4.0", "cb1.jpg|林高志|CC BY-SA 4.0", "cb_two.jpg|玄史生|CC0", "cb_c.jpg|林高志|CC BY-SA 4.0"]
+}

@@ -1,0 +1,1144 @@
+{
+ "id": "r206817",
+ "name": "總統府",
+ "slug": "zongtongfu",
+ "kind": "own",
+ "size": "big",
+ "outline": {
+  "osm": [
+   "r206817"
+  ],
+  "src": "OpenStreetMap 2026-12-29 (ODbL)"
+ },
+ "az": 94.3,
+ "axis": {
+  "v": [
+   2662.6,
+   3903.0,
+   85.7
+  ],
+  "how": "measured",
+  "src": "OpenStreetMap 2026-12-29 (ODbL): 建物長軸；原點與方位角（由東逆時針，度）"
+ },
+ "ring": [
+  [
+   2611.66,
+   3854.65
+  ],
+  [
+   2611.74,
+   3853.31
+  ],
+  [
+   2612.23,
+   3852.08
+  ],
+  [
+   2613.1,
+   3851.04
+  ],
+  [
+   2614.25,
+   3850.32
+  ],
+  [
+   2615.55,
+   3849.99
+  ],
+  [
+   2615.42,
+   3848.81
+  ],
+  [
+   2619.96,
+   3848.35
+  ],
+  [
+   2619.44,
+   3842.95
+  ],
+  [
+   2629.56,
+   3842.09
+  ],
+  [
+   2629.69,
+   3843.97
+  ],
+  [
+   2682.54,
+   3839.5
+  ],
+  [
+   2682.42,
+   3837.63
+  ],
+  [
+   2694.16,
+   3836.72
+  ],
+  [
+   2694.57,
+   3842.03
+  ],
+  [
+   2699.59,
+   3841.66
+  ],
+  [
+   2699.69,
+   3843.02
+  ],
+  [
+   2700.73,
+   3843.09
+  ],
+  [
+   2702.05,
+   3843.54
+  ],
+  [
+   2703.16,
+   3844.39
+  ],
+  [
+   2703.96,
+   3845.53
+  ],
+  [
+   2704.33,
+   3846.87
+  ],
+  [
+   2704.27,
+   3848.27
+  ],
+  [
+   2703.76,
+   3849.56
+  ],
+  [
+   2702.82,
+   3850.67
+  ],
+  [
+   2701.56,
+   3851.41
+  ],
+  [
+   2700.41,
+   3851.71
+  ],
+  [
+   2700.53,
+   3852.85
+  ],
+  [
+   2696.87,
+   3853.17
+  ],
+  [
+   2699.88,
+   3889.44
+  ],
+  [
+   2703.55,
+   3889.08
+  ],
+  [
+   2703.99,
+   3894.49
+  ],
+  [
+   2702.52,
+   3894.61
+  ],
+  [
+   2702.83,
+   3898.42
+  ],
+  [
+   2703.07,
+   3901.56
+  ],
+  [
+   2703.32,
+   3904.69
+  ],
+  [
+   2703.66,
+   3909.05
+  ],
+  [
+   2705.19,
+   3908.93
+  ],
+  [
+   2705.65,
+   3914.57
+  ],
+  [
+   2702.0,
+   3914.9
+  ],
+  [
+   2705.02,
+   3951.23
+  ],
+  [
+   2708.35,
+   3950.97
+  ],
+  [
+   2708.46,
+   3952.09
+  ],
+  [
+   2709.5,
+   3952.1
+  ],
+  [
+   2710.85,
+   3952.47
+  ],
+  [
+   2712.0,
+   3953.26
+  ],
+  [
+   2712.85,
+   3954.37
+  ],
+  [
+   2713.3,
+   3955.69
+  ],
+  [
+   2713.3,
+   3957.08
+  ],
+  [
+   2712.86,
+   3958.4
+  ],
+  [
+   2711.98,
+   3959.55
+  ],
+  [
+   2710.77,
+   3960.36
+  ],
+  [
+   2709.33,
+   3960.81
+  ],
+  [
+   2709.46,
+   3962.12
+  ],
+  [
+   2704.06,
+   3962.68
+  ],
+  [
+   2704.45,
+   3966.69
+  ],
+  [
+   2694.18,
+   3967.72
+  ],
+  [
+   2693.77,
+   3963.63
+  ],
+  [
+   2642.98,
+   3968.93
+  ],
+  [
+   2643.41,
+   3972.95
+  ],
+  [
+   2632.53,
+   3974.15
+  ],
+  [
+   2631.93,
+   3968.67
+  ],
+  [
+   2627.73,
+   3969.09
+  ],
+  [
+   2627.59,
+   3967.82
+  ],
+  [
+   2626.25,
+   3967.77
+  ],
+  [
+   2624.98,
+   3967.31
+  ],
+  [
+   2623.91,
+   3966.48
+  ],
+  [
+   2623.17,
+   3965.37
+  ],
+  [
+   2622.81,
+   3964.07
+  ],
+  [
+   2622.86,
+   3962.73
+  ],
+  [
+   2623.34,
+   3961.47
+  ],
+  [
+   2624.18,
+   3960.43
+  ],
+  [
+   2625.32,
+   3959.69
+  ],
+  [
+   2626.62,
+   3959.34
+  ],
+  [
+   2626.48,
+   3958.18
+  ],
+  [
+   2630.72,
+   3957.73
+  ],
+  [
+   2628.94,
+   3939.74
+  ],
+  [
+   2627.17,
+   3921.84
+  ],
+  [
+   2624.6,
+   3922.06
+  ],
+  [
+   2624.31,
+   3919.21
+  ],
+  [
+   2624.01,
+   3916.28
+  ],
+  [
+   2625.72,
+   3916.09
+  ],
+  [
+   2624.97,
+   3908.98
+  ],
+  [
+   2624.23,
+   3901.87
+  ],
+  [
+   2622.53,
+   3902.03
+  ],
+  [
+   2622.22,
+   3899.0
+  ],
+  [
+   2621.93,
+   3896.23
+  ],
+  [
+   2624.58,
+   3895.89
+  ],
+  [
+   2621.0,
+   3859.25
+  ],
+  [
+   2616.47,
+   3859.61
+  ],
+  [
+   2616.38,
+   3858.49
+  ],
+  [
+   2615.02,
+   3858.42
+  ],
+  [
+   2613.76,
+   3857.94
+  ],
+  [
+   2612.73,
+   3857.08
+  ],
+  [
+   2612.0,
+   3855.96
+  ]
+ ],
+ "holes": [
+  [
+   [
+    2643.89,
+    3867.92
+   ],
+   [
+    2645.77,
+    3865.82
+   ],
+   [
+    2645.27,
+    3860.49
+   ],
+   [
+    2671.72,
+    3858.08
+   ],
+   [
+    2672.2,
+    3863.09
+   ],
+   [
+    2674.34,
+    3864.97
+   ],
+   [
+    2680.17,
+    3864.44
+   ],
+   [
+    2682.47,
+    3889.25
+   ],
+   [
+    2680.5,
+    3891.15
+   ],
+   [
+    2643.56,
+    3894.71
+   ],
+   [
+    2641.35,
+    3893.17
+   ],
+   [
+    2639.06,
+    3868.45
+   ]
+  ],
+  [
+   [
+    2646.31,
+    3919.16
+   ],
+   [
+    2683.25,
+    3915.48
+   ],
+   [
+    2685.54,
+    3916.96
+   ],
+   [
+    2687.68,
+    3941.72
+   ],
+   [
+    2682.38,
+    3942.28
+   ],
+   [
+    2680.58,
+    3944.47
+   ],
+   [
+    2681.12,
+    3949.61
+   ],
+   [
+    2664.55,
+    3951.34
+   ],
+   [
+    2654.71,
+    3952.38
+   ],
+   [
+    2654.15,
+    3947.06
+   ],
+   [
+    2651.87,
+    3945.28
+   ],
+   [
+    2647.06,
+    3945.78
+   ],
+   [
+    2644.45,
+    3921.09
+   ]
+  ]
+ ],
+ "parts": [
+  {
+   "id": "w368582924",
+   "name": "塔樓",
+   "ring": [
+    [
+     2688.79,
+     3901.16
+    ],
+    [
+     2689.93,
+     3901.05
+    ],
+    [
+     2689.85,
+     3899.94
+    ],
+    [
+     2690.97,
+     3899.85
+    ],
+    [
+     2690.92,
+     3898.73
+    ],
+    [
+     2694.35,
+     3898.48
+    ],
+    [
+     2694.39,
+     3899.65
+    ],
+    [
+     2695.65,
+     3899.56
+    ],
+    [
+     2695.7,
+     3900.76
+    ],
+    [
+     2696.95,
+     3900.65
+    ],
+    [
+     2697.19,
+     3903.96
+    ],
+    [
+     2695.93,
+     3904.09
+    ],
+    [
+     2696.02,
+     3905.33
+    ],
+    [
+     2694.8,
+     3905.43
+    ],
+    [
+     2694.85,
+     3906.71
+    ],
+    [
+     2691.66,
+     3906.94
+    ],
+    [
+     2691.57,
+     3905.71
+    ],
+    [
+     2690.36,
+     3905.82
+    ],
+    [
+     2690.25,
+     3904.58
+    ],
+    [
+     2689.05,
+     3904.69
+    ]
+   ]
+  },
+  {
+   "id": "w1416563946",
+   "name": "西北角樓",
+   "ring": [
+    [
+     2631.85,
+     3959.38
+    ],
+    [
+     2640.88,
+     3958.46
+    ],
+    [
+     2641.81,
+     3967.42
+    ],
+    [
+     2632.77,
+     3968.34
+    ]
+   ]
+  },
+  {
+   "id": "w1416563947",
+   "name": "東北角樓",
+   "ring": [
+    [
+     2693.77,
+     3954.2
+    ],
+    [
+     2702.8,
+     3953.28
+    ],
+    [
+     2703.72,
+     3962.22
+    ],
+    [
+     2694.69,
+     3963.15
+    ]
+   ]
+  },
+  {
+   "id": "w1416563948",
+   "name": "西南角樓",
+   "ring": [
+    [
+     2620.69,
+     3848.65
+    ],
+    [
+     2629.75,
+     3847.9
+    ],
+    [
+     2630.5,
+     3856.86
+    ],
+    [
+     2621.45,
+     3857.62
+    ]
+   ]
+  },
+  {
+   "id": "w1416563949",
+   "name": "東南角樓",
+   "ring": [
+    [
+     2684.92,
+     3842.89
+    ],
+    [
+     2693.97,
+     3842.17
+    ],
+    [
+     2694.69,
+     3851.14
+    ],
+    [
+     2685.65,
+     3851.85
+    ]
+   ]
+  },
+  {
+   "id": "w1416563941",
+   "name": "西側中央樓",
+   "ring": [
+    [
+     2625.07,
+     3901.98
+    ],
+    [
+     2638.6,
+     3900.56
+    ],
+    [
+     2640.06,
+     3914.34
+    ],
+    [
+     2626.53,
+     3915.77
+    ]
+   ]
+  },
+  {
+   "id": "w1416563951",
+   "name": "中庭之間的矮樓",
+   "ring": [
+    [
+     2642.06,
+     3899.91
+    ],
+    [
+     2643.86,
+     3897.93
+    ],
+    [
+     2643.56,
+     3894.71
+    ],
+    [
+     2680.5,
+     3891.15
+    ],
+    [
+     2680.85,
+     3894.47
+    ],
+    [
+     2683.23,
+     3895.96
+    ],
+    [
+     2684.89,
+     3910.43
+    ],
+    [
+     2682.89,
+     3912.19
+    ],
+    [
+     2683.25,
+     3915.48
+    ],
+    [
+     2646.31,
+     3919.16
+    ],
+    [
+     2646.01,
+     3915.89
+    ],
+    [
+     2643.67,
+     3914.4
+    ]
+   ]
+  },
+  {
+   "id": "w1416563952",
+   "name": "中庭之間的弧頂樓",
+   "ring": [
+    [
+     2663.2,
+     3896.32
+    ],
+    [
+     2680.4,
+     3894.58
+    ],
+    [
+     2682.17,
+     3911.95
+    ],
+    [
+     2664.98,
+     3913.68
+    ]
+   ]
+  },
+  {
+   "id": "w1416563942",
+   "name": "中庭之間的斜頂樓",
+   "ring": [
+    [
+     2644.85,
+     3898.18
+    ],
+    [
+     2662.05,
+     3896.44
+    ],
+    [
+     2663.83,
+     3913.81
+    ],
+    [
+     2646.64,
+     3915.55
+    ]
+   ]
+  }
+ ],
+ "claims": {
+  "by": "outline",
+  "landmarks": []
+ },
+ "storeys": {
+  "v": 5,
+  "how": "stated",
+  "src": "總統府網站"
+ },
+ "near_times": {
+  "v": 2,
+  "how": "default",
+  "src": "遠景軸線長 400 m，近版距離加倍（與臺北車站、市政府同一規則）"
+ },
+ "levels": {
+  "base": {
+   "v": 3.7,
+   "how": "photo",
+   "src": "Commons Taipei_Taiwan_Presidential-Office-Building-01.jpg",
+   "pm": 0.7
+  },
+  "floor3": {
+   "v": 7.5,
+   "how": "photo",
+   "src": "Commons Taipei_Taiwan_Presidential-Office-Building-01.jpg",
+   "pm": 0.7
+  },
+  "floor4": {
+   "v": 12.2,
+   "how": "photo",
+   "src": "Commons Taipei_Taiwan_Presidential-Office-Building-01.jpg",
+   "pm": 0.7
+  },
+  "balcony5": {
+   "v": 18.7,
+   "how": "photo",
+   "src": "Commons Taipei_Taiwan_Presidential-Office-Building-01.jpg",
+   "pm": 0.7
+  }
+ },
+ "eave": {
+  "v": 23.4,
+  "how": "photo",
+  "src": "Commons Taipei_Taiwan_Presidential-Office-Building-01.jpg",
+  "pm": 0.7
+ },
+ "ridge": {
+  "v": 25.6,
+  "how": "photo",
+  "src": "Commons Taipei_Taiwan_Presidential-Office-Building-01.jpg",
+  "pm": 0.7
+ },
+ "top": {
+  "v": 60,
+  "how": "stated",
+  "src": "總統府網站；OSM height=60（塔頂，不含旗杆）"
+ },
+ "turret": {
+  "v": 27.3,
+  "how": "photo",
+  "src": "Commons Taipei_Taiwan_Presidential-Office-Building-01.jpg",
+  "pm": 0.7
+ },
+ "corner_parapet": {
+  "v": 28.4,
+  "how": "photo",
+  "src": "Commons Taipei_Taiwan_Presidential-Office-Building-01.jpg",
+  "pm": 0.7
+ },
+ "corner_top": {
+  "v": 30.9,
+  "how": "photo",
+  "src": "Commons Taipei_Taiwan_Presidential-Office-Building-01.jpg",
+  "pm": 0.7
+ },
+ "tower": {
+  "width": {
+   "v": 10.0,
+   "how": "photo",
+   "src": "Commons Taipei_Taiwan_Presidential-Office-Building-01.jpg；OSM 輪廓 8.2 m，以照片為準",
+   "pm": 0.6
+  },
+  "crown_width": {
+   "v": 11.6,
+   "how": "photo",
+   "src": "Commons Taipei_Taiwan_Presidential-Office-Building-01.jpg",
+   "pm": 0.6
+  },
+  "brick_top": {
+   "v": 44.0,
+   "how": "photo",
+   "src": "Commons Taipei_Taiwan_Presidential-Office-Building-01.jpg",
+   "pm": 1.0
+  },
+  "round_window_stage": {
+   "v": 45.4,
+   "how": "photo",
+   "src": "Commons Taipei_Taiwan_Presidential-Office-Building-01.jpg",
+   "pm": 1.0
+  },
+  "column_stage": {
+   "v": 48.0,
+   "how": "photo",
+   "src": "Commons Taipei_Taiwan_Presidential-Office-Building-01.jpg",
+   "pm": 1.0
+  },
+  "top_stage": {
+   "v": 54.3,
+   "how": "photo",
+   "src": "Commons Taipei_Taiwan_Presidential-Office-Building-01.jpg",
+   "pm": 1.0
+  },
+  "roof_foot": {
+   "v": 57.0,
+   "how": "photo",
+   "src": "Commons Taipei_Taiwan_Presidential-Office-Building-01.jpg",
+   "pm": 1.0
+  },
+  "height": {
+   "v": 60,
+   "how": "stated",
+   "src": "總統府網站；OSM height=60"
+  }
+ },
+ "bays": {
+  "v": 7,
+  "how": "photo",
+  "src": "Commons Taipei_Taiwan_Presidential-Office-Building-01.jpg；Commons ROC_Presidential_Building_East_Side_Birdview.jpg"
+ },
+ "bay_width": {
+  "v": 5.2,
+  "how": "measured",
+  "src": "OpenStreetMap 2026-12-29 (ODbL): 側翼 36.4 m ÷ 7"
+ },
+ "veranda_depth": {
+  "v": 2.6,
+  "how": "estimate",
+  "src": "外廊近照 Commons 總統府拱廊.jpg 目測"
+ },
+ "attic_setback": {
+  "v": 1.4,
+  "how": "estimate",
+  "src": "鳥瞰照 Commons ROC_Presidential_Building_East_Side_Birdview.jpg 目測"
+ },
+ "turret_width": {
+  "v": 6.5,
+  "how": "photo",
+  "src": "Commons Taipei_Taiwan_Presidential-Office-Building-01.jpg",
+  "pm": 0.4
+ },
+ "portico": {
+  "width": {
+   "v": 15.6,
+   "how": "photo",
+   "src": "Commons Taipei_Taiwan_Presidential-Office-Building-01.jpg（已扣近大遠小；OSM 棚頂 11.9 m）",
+   "pm": 1.0
+  },
+  "top": {
+   "v": 9.8,
+   "how": "photo",
+   "src": "Commons Taipei_Taiwan_Presidential-Office-Building-01.jpg",
+   "pm": 0.6
+  },
+  "floor": {
+   "v": 1.1,
+   "how": "photo",
+   "src": "Commons Taipei_Taiwan_Presidential-Office-Building-01.jpg",
+   "pm": 0.4
+  },
+  "front": {
+   "v": 53.3,
+   "how": "measured",
+   "src": "OpenStreetMap 2026-12-29 (ODbL): way 548610154 外緣到長軸"
+  },
+  "arch_width": {
+   "v": 3.5,
+   "how": "photo",
+   "src": "Commons Taipei_Taiwan_Presidential-Office-Building-01.jpg",
+   "pm": 0.3
+  },
+  "arch_top": {
+   "v": 6.4,
+   "how": "photo",
+   "src": "Commons Taipei_Taiwan_Presidential-Office-Building-01.jpg",
+   "pm": 0.4
+  }
+ },
+ "corner_porch": {
+  "radius": {
+   "v": 4.35,
+   "how": "measured",
+   "src": "OpenStreetMap 2026-12-29 (ODbL): way 1416563944 等四處"
+  },
+  "top": {
+   "v": 4.9,
+   "how": "photo",
+   "src": "Commons Presidential_Building_of_Taiwan_2022-11-29.jpg",
+   "pm": 0.4
+  },
+  "columns": {
+   "v": 8,
+   "how": "photo",
+   "src": "同上，成對排列；看不到的背側兩根是推估"
+  }
+ },
+ "west_porch": {
+  "radius": {
+   "v": 7.1,
+   "how": "measured",
+   "src": "OpenStreetMap 2026-12-29 (ODbL): way 1416563938"
+  },
+  "top": {
+   "v": 7.8,
+   "how": "estimate",
+   "src": "Commons 總統府西大門現況.jpg 比例"
+  },
+  "columns": {
+   "v": 6,
+   "how": "photo",
+   "src": "Commons 總統府西大門現況.jpg"
+  }
+ },
+ "rear": {
+  "facade": {
+   "v": "brick, windows, white courses",
+   "how": "estimate",
+   "src": "西面側翼與南北兩側沒有清楚照片：開窗數為推估"
+  }
+ },
+ "west_block": {
+  "wall_top": {
+   "v": 27.0,
+   "how": "estimate",
+   "src": "Commons ROC_Presidential_Building_East_Side_Birdview.jpg 目測"
+  },
+  "roof_top": {
+   "v": 31.0,
+   "how": "estimate",
+   "src": "Commons ROC_Presidential_Building_East_Side_Birdview.jpg 目測"
+  }
+ },
+ "spine": {
+  "height": {
+   "v": 15.0,
+   "how": "estimate",
+   "src": "OSM building:levels=3，每層 5 m 推估"
+  },
+  "hall_top": {
+   "v": 20.0,
+   "how": "estimate",
+   "src": "OSM building:levels=4＋弧頂，街上看不到"
+  }
+ },
+ "ventilators": {
+  "v": 2,
+  "how": "photo",
+  "src": "Commons Taipei_Taiwan_Presidential-Office-Building-01.jpg；每翼"
+ },
+ "colours": {
+  "brick": {
+   "v": "#80443c",
+   "how": "photo",
+   "src": "Commons Taipei_Taiwan_Presidential-Office-Building 正面（2014 陰天）塔身取樣 #773d36，依遊戲陰天色板換算（README「顏色」）"
+  },
+  "trim": {
+   "v": "#cfc8ba",
+   "how": "estimate",
+   "src": "Commons Taipei_Taiwan_Presidential-Office-Building-01.jpg 取樣 #888077（含陰影）後調亮"
+  },
+  "plaster": {
+   "v": "#dcdad3",
+   "how": "estimate",
+   "src": "Commons 總統府拱廊.jpg 外廊內牆"
+  },
+  "roof": {
+   "v": "#b2c09d",
+   "how": "photo",
+   "src": "同上照片取樣 #a5b18f，同樣換算；OSM roof:colour #bed0bd"
+  },
+  "portico": {
+   "v": "#a59b82",
+   "how": "estimate",
+   "src": "Commons Taipei_Taiwan_Presidential-Office-Building-01.jpg 取樣 #867c67（陰影）"
+  },
+  "tower_roof": {
+   "v": "#a59f9e",
+   "how": "photo",
+   "src": "Commons Taipei_Taiwan_Presidential-Office-Building-01.jpg 取樣"
+  },
+  "glass": {
+   "v": "#2c2a29",
+   "how": "photo",
+   "src": "Commons Taipei_Taiwan_Presidential-Office-Building-01.jpg"
+  },
+  "frame": {
+   "v": "#4a3a34",
+   "how": "photo",
+   "src": "Commons 總統府拱廊.jpg"
+  },
+  "steps": {
+   "v": "#a7a39a",
+   "how": "photo",
+   "src": "Commons Taipei_Taiwan_Presidential-Office-Building-01.jpg"
+  },
+  "court": {
+   "v": "#d6cfbd",
+   "how": "photo",
+   "src": "Mapillary 街景 2020 中庭側牆"
+  },
+  "flat_roof": {
+   "v": "#8f8b84",
+   "how": "estimate",
+   "src": "Commons ROC_Presidential_Building_East_Side_Birdview.jpg"
+  }
+ },
+ "text": [],
+ "poses": [
+  {
+   "id": "kaidao",
+   "X": 2862,
+   "Y": 3888,
+   "heading": 274.5,
+   "pitch": 7,
+   "fov": 52,
+   "eye": 1.5
+  },
+  {
+   "id": "chongqing_s",
+   "X": 2712,
+   "Y": 3800,
+   "heading": 338,
+   "pitch": 13,
+   "fov": 85,
+   "eye": 1.5
+  }
+ ],
+ "status": "ready"
+}

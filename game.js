@@ -388,6 +388,7 @@ function loadTaipei() {
       const lms = boxIndex(env.landmarks.map(l => [...boxOf(l.p), l.p])), inLm = (x, z) => lms(x, z).some(l => pointInPoly(x, z, l[4]));
       blds = blds.filter(b => { const p = b.p, m = p.length / 2; let gx = 0, gz = 0; for (let i = 0; i < m; i++) { gx += p[i * 2]; gz += p[i * 2 + 1]; } return !inLm(gx / m, gz / m); });
     }
+    if (fp && fp.civic) for (const b of fp.civic) blds.push({ h: b[0] / 10, p: dW(b.slice(1)), civic: true }); // institutions no building of the list stands for (tools/blender/civic): something to run into, also inside a landmark's outline
     // the photo readings at the kerb (xsec.json) were written in the world coordinates of the 5600 x 4200 m map
     if (xsec) for (const r of xsec) { r[0] += (OLD_MAP[0] - sx) / 2; r[1] += (sz - OLD_MAP[1]) / 2; }
     // Blender-built scenery tiles replace the generated buildings and landmarks inside their bounds
@@ -645,7 +646,7 @@ const TONE = { wb: [0.97, 1, 1.03], sat: 1.04, con: 1.48, mid: 0.38 }; // con, m
 // colour calibration against Mapillary street photos of the 中正紀念堂 loop (Mask2Former classes, work/calib): the overcast
 // sky was 23 L* darker than the photos, sidewalks 28 brighter, façades 13 brighter and warmer, foliage far too yellow (b* +28).
 // Multipliers on the materials (linear colour); TONE above is the light global part. Re-measured with calib_fit.py --eval.
-const CAL = { exp: 0.82, skyGain: 2.3, sky: [1.0, 1.01, 1.04], walk: [0.34, 0.34, 0.35], bld: [0.37, 0.385, 0.43], street: [0.58, 0.575, 0.57], veg: [0.8, 0.74, 1.4], vegModel: [0.8, 0.77, 0.76] }; // vegModel: the tree models share one material with the trunk: no blue lift there (it went violet)
+const CAL = { exp: 0.82, skyGain: 2.3, sky: [1.0, 1.01, 1.04], walk: [0.34, 0.34, 0.35], bld: [0.37, 0.385, 0.43], civic: [0.58, 0.575, 0.57], street: [0.58, 0.575, 0.57], veg: [0.8, 0.74, 1.4], vegModel: [0.8, 0.77, 0.76] }; // vegModel: the tree models share one material with the trunk: no blue lift there (it went violet)
 const calTint = (c, k) => c.setRGB(c.r * CAL[k][0], c.g * CAL[k][1], c.b * CAL[k][2]);
 function toneChunk() {
   const f = v => (+v).toFixed(5);
@@ -821,7 +822,7 @@ function setupPost() {
   if (POST.comp || !THREE.EffectComposer || !THREE.UnrealBloomPass || !renderer.capabilities.isWebGL2) return !!POST.comp;
   try {
     const sz = renderer.getDrawingBufferSize(new THREE.Vector2());
-    const rtt = new THREE.WebGLMultisampleRenderTarget(sz.x, sz.y, { format: THREE.RGBAFormat }); rtt.samples = 4;
+    const rtt = new THREE.WebGLMultisampleRenderTarget(sz.x, sz.y, { format: THREE.RGBAFormat, stencilBuffer: true }); rtt.samples = 4; // stencil: only to get a 24 bit depth buffer (without it three r128 asks for 16 bits, and a course 5 cm in front of a wall flickers from 20 m on)
     const comp = new THREE.EffectComposer(renderer, rtt);
     comp.addPass(new THREE.RenderPass(scene, camera));
     POST.bloom = new THREE.UnrealBloomPass(new THREE.Vector2(sz.x, sz.y), 0.2, 0.45, 0.86); comp.addPass(POST.bloom);
@@ -1760,22 +1761,16 @@ function facadeLight() { // the photos' own overcast daylight, scaled with the s
   const P = ATMO_P[ATMO.tod] || ATMO_P.day, k = P.lum * (ATMO.rain ? 0.7 : 1);
   for (const m of FACADE.mats) m.color.setScalar(k);
 }
-function taipeiScenery(grp) {
+function taipeiScenery(grp, inSteps) { // inSteps(generator, what to do with its result): work of the next frames, a little in each
   const env = W.M.env, D = W.dist, HWg = W.hwGrid, n = W.n;
-  // --- green areas, draped just above the ground
-  { const pos = [], col = [], idx = [], c = new THREE.Color(), shade = { forest: 0x6b6a58, wood: 0x6b6a58, park: 0x928c78, garden: 0x928c78, grass: 0xa09882, pitch: 0x8b8a72, playground: 0xa08e78 };
-    for (const g of env.green) {
-      const p = g.p, m = p.length / 2; if (m < 3) continue;
-      const contour = []; for (let i = 0; i < m; i++) contour.push(new THREE.Vector2(p[i * 2], p[i * 2 + 1]));
-      if (THREE.ShapeUtils.isClockWise(contour)) contour.reverse();
-      let tris; try { tris = THREE.ShapeUtils.triangulateShape(contour, []); } catch (e) { continue; }
-      c.copy(lin(shade[g.kind] ?? 0x5f8f3e)); const b = pos.length / 3;
-      for (const v of contour) { pos.push(v.x, Hq(v.x, v.y) + 0.04, v.y); col.push(c.r, c.g, c.b); }
-      for (const t of tris) idx.push(b + t[0], b + t[2], b + t[1]);
-    }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-    g.setAttribute('uv', new THREE.Float32BufferAttribute(pos.filter((v, i) => i % 3 !== 1).map(v => v / 6), 2)); g.setIndex(idx); g.computeVertexNormals();
-    const gm = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: TEX.grass, vertexColors: true, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 })); gm.receiveShadow = true; grp.add(gm); W.green = gm;
+  // --- green areas, cut along the lines of the ground's own triangles (TGPGround.drape). They used to be flat between the corners of their outline: over a hundred metres that is decimetres
+  // above the ground here and metres under it there, and a street through a park was hidden by lawn. The carriageway is drawn after them (renderOrder) and they leave no depth behind, so it is
+  // on top wherever the ground itself does not hide it
+  { const c = new THREE.Color(), areas = [], shade = { forest: 0x6b6a58, wood: 0x6b6a58, park: 0x928c78, garden: 0x928c78, grass: 0xa09882, pitch: 0x8b8a72, playground: 0xa08e78 };
+    for (const g of env.green) { const p = g.p, m = p.length; if (m < 6) continue; let a = 0; for (let i = 0; i < m; i += 2) { const j = (i + 2) % m; a += p[i] * p[j + 1] - p[j] * p[i + 1]; } areas.push({ p, a: Math.abs(a), c: lin(shade[g.kind] ?? shade.grass) }); }
+    areas.sort((a, b) => b.a - a.a); // a pitch in a park is seen on top of the park
+    const mat = new THREE.MeshStandardMaterial({ map: TEX.grass, vertexColors: true, roughness: 0.95, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+    W.green = []; const lay = r => { W.green = r.map(g => { const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.renderOrder = 1; grp.add(m); return m; }); }; inSteps(() => TGPGround.drape(areas, W, Hq, 0.015, 6), lay); // a quarter of a second in one go, a second on a phone
   }
   // --- traffic lights at the circuit's signalised junctions: pole on the right-hand kerb, mast arm over the road, green name sign
   W.masts = []; if (!W.roam) { const sig = []; // free driving has working lights at every junction (roam.js)
@@ -1911,7 +1906,7 @@ function cornerMarkers(grp) {
   }
 }
 const TILE_CACHE = new Map(), TILE_MAX = 60; // computers keep the tiles that were left behind, the last used at the end, up to so many (phones: none, roamTiles)
-function dropTile(sc) { sc.traverse(o => { if (o.isInstancedMesh) window.TGPStreet ? TGPStreet.loose(o) : o.dispose(); else if (o.geometry) o.geometry.dispose(); }); } // the pictures are shared between the tiles and stay
+function dropTile(sc) { sc.userData.gone = true; sc.traverse(o => { if (o.isInstancedMesh) window.TGPStreet ? TGPStreet.loose(o) : o.dispose(); else if (o.geometry) o.geometry.dispose(); }); } // the pictures are shared between the tiles and stay
 function trimTiles() { // the tiles used longest ago go, with the photo walls that only they have; never one that stands in the world or is on its way
   if (TILE_CACHE.size <= TILE_MAX) return;
   const used = new Set(W.tiles.map(T => T.t.file)); if (W.roam) for (const f of W.tileLoad || []) used.add(f); else for (const t of W.activeTiles || []) used.add(t.file);
@@ -1996,7 +1991,7 @@ if (window.THREE.GLTFLoader) TGPRoadCar.loader = gltfLoader;
 function streetWalls(file) {
   if (!window.TGPStreet || !STREET_TILES) return Promise.resolve(null);
   return STREET_TILES.then(set => !set.has(file.replace(/^.*\/|\.gltf$/g, '')) ? null : Promise.all([TGPStreet.load(), fetch(file.replace(/\.gltf$/, '.walls.json')).then(r => { if (!r.ok) throw new Error('walls ' + r.status); return r.json(); }),
-    fetch(file.replace(/^(.*)\/([^/]+)\.gltf$/, '$1/street/photo/$2.photo.json')).then(r => r.ok ? r.json() : null).catch(() => null)]).then(a => { if (a[2]) a[1].photo = Object.assign(a[2], { dir: 'photo/' + file.replace(/^.*\/|\.gltf$/g, ''), small: COARSE }); return a[1]; }));
+    fetch(file.replace(/^(.*)\/([^/]+)\.gltf$/, '$1/street/photo/$2.photo.json')).then(r => r.ok ? r.json() : null).catch(() => null)]).then(a => { if (a[2]) a[1].photo = Object.assign(a[2], { dir: 'photo/' + file.replace(/^.*\/|\.gltf$/g, ''), small: COARSE }); return window.TGPCivic ? TGPCivic.fronts(file, a[1]) : a[1]; }));
 }
 let STREET_TILES = null; // which tiles have a walls file, asked for with the first one
 function loadTile(file, M, retry = 4) {
@@ -2016,7 +2011,7 @@ function loadTile(file, M, retry = 4) {
       if (walls) { const st = TGPStreet.build(walls, M, tileParts(), walls.photo); sc.add(st.group); sc.userData.detail.push(...st.detail); sc.userData.street = st.stats; }
       return sc;
     });
-  }).catch(e => { // more tries, each a little later (0.8, 1.6, 3.2, 6.4 s), rather than a missing block of the city
+  }).then(sc => { if (window.TGPCivic) TGPCivic.attach(sc, file, M, { loader: gltfLoader, wait, coarse: COARSE, tint: c => calTint(c, 'civic') }); return sc; }).catch(e => { // more tries, each a little later (0.8, 1.6, 3.2, 6.4 s), rather than a missing block of the city
     TILE_CACHE.delete(file); if (!retry) throw e;
     return wait(800 * 2 ** (4 - retry)).then(() => loadTile(file, M, retry - 1));
   }));
@@ -2107,6 +2102,7 @@ function updateTiles(dt) {
   if ((tileT -= dt) > 0) return; tileT = 0.3;
   updateLods(); if (window.TGPKerb) TGPKerb.update(camera, W.group, COARSE || qLevel === 'low'); if (window.TGPPark) TGPPark.update(camera); if (window.TGPFurniture) TGPFurniture.update(camera); if (W.roam && W.tiles) roamTiles(car.x, car.z);
   if (!W.tiles || !W.tiles.length) return;
+  if (window.TGPCivic) TGPCivic.update(W.tiles, camera, Math.max(0.5, lodK));
   for (const T of W.tiles) {
     const near = Math.hypot(camera.position.x - T.cx, camera.position.z - T.cz) - T.r < detailR;
     if (near !== T.near) { T.near = near; for (const o of T.sc.userData.detail) o.visible = near; }
@@ -2210,7 +2206,7 @@ function buildMeshes() {
       }
     });
     const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, map: TEX.asphalt, color: W.real ? new THREE.Color(0.93, 0.99, 1.08) : new THREE.Color(1, 1, 1), roughness: 0.92, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
-    mesh.receiveShadow = true; grp.add(mesh);
+    mesh.receiveShadow = true; mesh.renderOrder = 2; grp.add(mesh); // after the lawns (taipeiScenery)
   });
   // --- circuit ribbons
   const S = new Float32Array(n + 1); for (let k = 1; k <= n; k++) S[k] = S[k - 1] + W.ds;
@@ -2244,6 +2240,7 @@ function buildMeshes() {
     return tmpC.copy(asph).lerp(asph2, shade[k] * 0.4).multiplyScalar(1 - rub * 0.22 - streak * 0.32 + edge).clone();
   }, 0.05, null, false,
     W.asphalt = roadPatches(new THREE.MeshStandardMaterial({ vertexColors: true, map: TEX.asphalt2, normalMap: TEX.asphaltN, normalScale: new THREE.Vector2(0.16, 0.16), roughness: 0.8, envMapIntensity: 0.5, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), !!W.real), 6);
+  road.renderOrder = 2;
   if (W.apronL) { // beginners' corner apron: plain asphalt from the road edge to the moved barrier, above the sidewalk
     const apC = lin(0x707074);
     for (const [A, H, sd] of [[W.apronL, W.hwL, 1], [W.apronR, W.hwR, -1]])
@@ -2411,7 +2408,7 @@ function buildMeshes() {
   }
   if (W.real) {
     const street = [], park = [], occ = M.occ, HWg = W.hwGrid;
-    const free = (x, z) => { const i = Math.floor((x + W.sx / 2) / occ.cs), j = Math.floor((z + W.sz / 2) / occ.cs); return i >= 0 && j >= 0 && i < occ.rw && j < occ.rh && !occ.a[j * occ.rw + i]; };
+    const free = (x, z) => { const i = Math.floor((x + W.sx / 2) / occ.cs), j = Math.floor((z + W.sz / 2) / occ.cs); return i >= 0 && j >= 0 && i < occ.rw && j < occ.rh && !occ.a[j * occ.rw + i] && !inBuilding(x, z, 0); }; // the raster of 4 m misses thin buildings and the ends of others
     const kerb = (x, z) => { let b = 1e18, k = 0; for (let i = 0; i < n; i++) { const d = (X[i] - x) ** 2 + (Z[i] - z) ** 2; if (d < b) { b = d; k = i; } } // a surveyed tree on ground our wider carriageway covers stands at its kerb
       const l = (x - X[k]) * W.lx[k] + (z - Z[k]) * W.lz[k], s = l > 0 ? 1 : -1, t = s * ((l > 0 ? W.hwL[k] : W.hwR[k]) + 1.75); return Math.abs(l) > Math.abs(t) * 0.35 ? [X[k] + W.lx[k] * t, Z[k] + W.lz[k] * t] : null; };
     for (let [x, z, pk, kind, h, r] of M.env.trees) {
@@ -2448,12 +2445,12 @@ function buildMeshes() {
       if (fp) nearLod(grp, fp, park.map(item(null)), kinds, cap >> 1, R);
       q4.identity();
     }
-    taipeiScenery(grp);
+    const first = []; taipeiScenery(grp, (make, done) => first.push(bit(make, done)));
     if (window.TGPFootbridge && W.M.foot) TGPFootbridge.build({ grp, data: W.M.foot, sx: W.sx, sz: W.sz, H: Hq, blocked: (x, z) => !clutterFree(x, z, 0.3) });
     const ours = W.M.occ && W.M.env; // the rest in this order, a little at a time: each has to know where the ones before it stand
-    const line = [bit(() => TGPGround.lamps(street.concat(park)), r => { W.lit = r; }), // the city's own lamps, before what has to stand clear of them
+    const line = [...first, bit(() => TGPGround.lamps(street.concat(park)), r => { W.lit = r; }), // the city's own lamps, before what has to stand clear of them
       () => { if (W.lit) rest(); }, () => { if (ours) buildClutter(grp, street); }]; // C: clutter at the crossings
-    if (ours && window.TGPFurniture) line.push(bit(() => TGPFurniture.build({ W, grp, roam: W.roam, H: Hq, G: Gq, edge: (x, z) => gridSample(W.dist, x, z) - gridSample(W.hwGrid, x, z), nearest: nearestSample, inBld: inBuilding, trees: street.concat(park), taken: CLUTTER.spots, crossings: W.M.env.crossings, masts: W.masts, green: W.green, coarse: COARSE || qLevel === 'low' , last: it => later.push(bit(() => it)) }), s => CLUTTER.spots.push(...s))); // shelters, cabinets, signs, YouBike docks at their real places
+    if (ours && window.TGPFurniture) line.push(bit(() => TGPFurniture.build({ W, grp, roam: W.roam, H: Hq, G: Gq, edge: (x, z) => gridSample(W.dist, x, z) - gridSample(W.hwGrid, x, z), nearest: nearestSample, inBld: inBuilding, trees: street.concat(park), taken: CLUTTER.spots, crossings: W.M.env.crossings, masts: W.masts, coarse: COARSE || qLevel === 'low' , last: it => later.push(bit(() => it)) }), s => CLUTTER.spots.push(...s))); // shelters, cabinets, signs, YouBike docks at their real places
     if (ours && window.TGPLife) line.push(() => TGPLife.build({ noCars: W.roam, open: !setup.walls, inBld: (x, z) => inBuilding(x, z, 0), W, grp, spots: CLUTTER.spots, free: clutterFree, onDeck, edge: (x, z) => Math.abs(x) > W.sx / 2 - 5 || Math.abs(z) > W.sz / 2 - 5 ? -99 : gridSample(W.dist, x, z) - gridSample(W.hwGrid, x, z), H: Hq, G: Gq, Gr, coarse: COARSE || qLevel === 'low' })); // people and side-street cars
     line.push(() => { if (W.M.skyline) skylineImpostors(grp, W.M.skyline); FACADE.promise = loadFacadePhotos(grp); }, () => { if (!W.lit) rest(); });
     later.unshift(...line.map(f => () => { if (W.group === grp) return f(); }));
@@ -4632,7 +4629,7 @@ const CREDITS = () => { const gov = '政府資料開放授權條款第 1 版', b
     [`臺北市的公開圖資（${gov}）`, ['行道樹、公園樹木、路燈：臺北市政府工務局公園路燈工程管理處', '人手孔、樹穴、人行道桿類與箱類設施、公共管線設施：臺北市政府工務局、工務局新建工程處', '站牌、候車亭、計程車招呼站：臺北市公共運輸處', '標誌與號誌：臺北市交通管制工程處；YouBike 站點：臺北市政府交通局', '路邊停車格位：臺北市停車管理工程處', '行人專用清潔箱：臺北市政府環境保護局', '消防栓：臺北自來水事業處；捷運出入口：臺北大眾捷運股份有限公司；郵筒：中華郵政股份有限公司',
       ...(rows.length ? [`<details><summary>逐份清單（${rows.length} 份）</summary><ul>${rows.map(r => `<li>${esc(r[0])}，${esc(r[1])}：<a href="${esc(r[2])}" target="_blank" rel="noopener">${esc(r[2])}</a></li>`).join('')}</ul></details>`] : [])]],
     ['照片（CC BY-SA 4.0）', [`沿街立面、招牌與外牆貼圖：Mapillary 貢獻者（${by('models/taipei/street/photo/CREDITS.md')}）`, `照片外牆（實驗功能）：Mapillary 貢獻者（${by('data/facades/CREDITS.md')}）`, `樹葉：Mapillary 貢獻者（${by('models/props/leaves/CREDITS.md')}）`, '人行道鋪面、標線與路旁設施的樣式：判讀自 Mapillary 貢獻者的街景照片']],
-    ['模型', [`車輛：${Object.values(TGPRoadCar.CARS).map(c => esc(c.name + '，' + c.by)).join('；')}（${by('models/cars/CREDITS.md')}，已修改；與各車廠無關）`, '行人、騎士與警察：Microsoft Rocketbox Avatar Library，Copyright (c) Microsoft Corporation（<a href="models/people/LICENSE" target="_blank" rel="noopener">MIT</a>）']],
+    ['模型', [`車輛：${Object.values(TGPRoadCar.CARS).map(c => esc(c.name + '，' + c.by)).join('；')}（${by('models/cars/CREDITS.md')}，已修改；與各車廠無關）`, ...(window.TGPCivic ? [...TGPCivic.credits, `學校與公共機構的參考照片：作者與授權（${by('data/civic/CREDITS.md')}）`] : []), '行人、騎士與警察：Microsoft Rocketbox Avatar Library，Copyright (c) Microsoft Corporation（<a href="models/people/LICENSE" target="_blank" rel="noopener">MIT</a>）']],
     ['AI 生成', ['部分公寓立面、屋頂、柏油、樹皮與棕櫚葉貼圖', `電台音樂（Google Flow Music，${by('audio/radio/CREDITS.md')}）`]],
     ['程式', ['three.js（MIT）、Rapier，Dimforge（Apache-2.0）']], ['請注意', ['設施的外觀、牌面、朝向，以及人、車的位置有許多是推測，不能當作實際交通管制或停車的依據。']]]; };
 function showCredits() { if (state.mode === 'race' || state.mode === 'lights') openMenu(); $('#credList').innerHTML = CREDITS().map(([h, L]) => `<h3>${h}</h3><ul>${L.map(l => `<li>${l}</li>`).join('')}</ul>`).join(''); $('#credits').hidden = false; $('#credList').scrollTop = 0; $('#credClose').focus(); }

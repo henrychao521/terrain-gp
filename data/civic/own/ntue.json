@@ -1,0 +1,76 @@
+{
+ "id": "w324901033",
+ "name": "國立臺北教育大學（校門、行政大樓、篤行樓）",
+ "slug": "ntue",
+ "kind": "own",
+ "status": "ready",
+ "outline": {"osm": ["w324901033", "w324901029", "w324901031", "w324901030"], "src": "OSM 2026-12-29"},
+ "ring": [[5962.69, 2205.92], [5966.74, 2205.7], [5971.61, 2205.43], [5977.45, 2205.11], [5985.18, 2204.69], [5987.41, 2204.57], [5987.77, 2211.19], [5975.26, 2211.88], [5963.06, 2212.55]],
+ "parts": [
+  {
+   "id": "admin",
+   "ring": [[5973.14, 2143.69], [5981.4, 2143.21], [5982.36, 2163.63], [5992.94, 2163.15], [5992.67, 2157.36], [6001.17, 2156.97], [6001.42, 2162.2], [6012.67, 2161.68], [6011.72, 2141.16], [6022.08, 2140.56], [6023.04, 2170.15], [5974.16, 2172.4]],
+   "role": "building"
+  },
+  {
+   "id": "duxing",
+   "ring": [[5914.93, 2154.67], [5960.42, 2151.69], [5961.69, 2170.92], [5953.85, 2171.53], [5951.05, 2171.76], [5937.64, 2172.8], [5926.12, 2173.45], [5927.39, 2195.61], [5917.69, 2196.27]],
+   "role": "building"
+  },
+  {"id": "library", "ring": [[5971.95, 2123.26], [6020.91, 2120.44], [6022.08, 2140.56], [6011.72, 2141.16], [5981.4, 2143.21], [5973.14, 2143.69]], "role": "building"}
+ ],
+ "claims": {"by": "outline", "also": ["tp:14446", "tp:14532", "tp:14545", "tp:14546", "tp:14553", "tp:14448"]},
+ "az": 357,
+ "on_outline": {"v": 0.9, "how": "default", "src": "預設"},
+ "eave": {"v": 7.6, "how": "photo", "src": "校門正面 gate.jpg（Yu tptw, CC BY-SA 4.0，Wikimedia Commons），以 OSM 門寬 24.8 m 為尺：肩部", "pm": 0.3},
+ "top": {"v": 31.4, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json） tp:14446 篤行樓；8 層", "pm": 1.0},
+ "admin_height": {"v": 27.6, "how": "measured", "src": "臺北市 3D 建物模型（data/taipei.json） 行政大樓與圖書館；7 層"},
+ "storeys": {"v": 7, "how": "measured", "src": "OSM 2026-12-29 building:levels=7"},
+ "duxing_storeys": {"v": 8, "how": "measured", "src": "OSM 2026-12-29 building:levels=8；篤行樓 adm.jpg（阿道, CC BY-SA 4.0）"},
+ "bay": {"v": 3.9, "how": "photo", "src": "篤行樓 adm.jpg（阿道, CC BY-SA 4.0），以層高為尺", "pm": 0.4},
+ "gatehouse": {
+  "middle": {"v": 9.3, "how": "photo", "src": "校門正面 gate.jpg（Yu tptw, CC BY-SA 4.0，Wikimedia Commons），以 OSM 門寬 24.8 m 為尺", "pm": 0.3},
+  "shoulder": {"v": 7.6, "how": "photo", "src": "校門正面 gate.jpg（Yu tptw, CC BY-SA 4.0，Wikimedia Commons），以 OSM 門寬 24.8 m 為尺", "pm": 0.3},
+  "middle_at": {"v": [4.9, 19.6], "how": "photo", "src": "校門正面 gate.jpg（Yu tptw, CC BY-SA 4.0，Wikimedia Commons），以 OSM 門寬 24.8 m 為尺", "pm": 0.3},
+  "plinth": {"v": 1.75, "how": "photo", "src": "校門正面 gate.jpg（Yu tptw, CC BY-SA 4.0，Wikimedia Commons），以 OSM 門寬 24.8 m 為尺", "pm": 0.15}
+ },
+ "arch": {
+  "half": {"v": 4.2, "how": "photo", "src": "校門正面 gate.jpg（Yu tptw, CC BY-SA 4.0，Wikimedia Commons），以 OSM 門寬 24.8 m 為尺；事實表淨寬 7.6 m 未計柱基外側", "pm": 0.3},
+  "spring": {"v": 4.5, "how": "photo", "src": "校門正面 gate.jpg（Yu tptw, CC BY-SA 4.0，Wikimedia Commons），以 OSM 門寬 24.8 m 為尺", "pm": 0.2},
+  "rise": {"v": 1.15, "how": "photo", "src": "校門正面 gate.jpg（Yu tptw, CC BY-SA 4.0，Wikimedia Commons），以 OSM 門寬 24.8 m 為尺", "pm": 0.2},
+  "ring": {"v": 0.85, "how": "photo", "src": "校門正面 gate.jpg（Yu tptw, CC BY-SA 4.0，Wikimedia Commons），以 OSM 門寬 24.8 m 為尺", "pm": 0.1}
+ },
+ "side_door": {
+  "width": {"v": 2.2, "how": "photo", "src": "校門正面 gate.jpg（Yu tptw, CC BY-SA 4.0，Wikimedia Commons），以 OSM 門寬 24.8 m 為尺", "pm": 0.2},
+  "height": {"v": 3.9, "how": "photo", "src": "校門正面 gate.jpg（Yu tptw, CC BY-SA 4.0，Wikimedia Commons），以 OSM 門寬 24.8 m 為尺", "pm": 0.2},
+  "at": {"v": 7.55, "how": "photo", "src": "校門正面 gate.jpg（Yu tptw, CC BY-SA 4.0，Wikimedia Commons），以 OSM 門寬 24.8 m 為尺，離中線", "pm": 0.2}
+ },
+ "column": {"v": 0.52, "how": "photo", "src": "校門正面 gate.jpg（Yu tptw, CC BY-SA 4.0，Wikimedia Commons），以 OSM 門寬 24.8 m 為尺 圓柱直徑", "pm": 0.08},
+ "gate": {"at": [5975.5, 2208.5], "az": 357, "opening": {"v": 8.4, "how": "photo", "src": "校門正面 gate.jpg（Yu tptw, CC BY-SA 4.0，Wikimedia Commons），以 OSM 門寬 24.8 m 為尺", "pm": 0.5}},
+ "fence_e": {"v": [[6164.71, 2209.42], [6069.62, 2212.73], [6018.22, 2214.52], [5989.5, 2216.2]], "how": "measured", "src": "OSM 2026-12-29 w198269015，東段"},
+ "fence_w": {"v": [[5961.5, 2217.9], [5920.75, 2220.29], [5904.26, 2221.27], [5904.7, 2192.71]], "how": "measured", "src": "OSM 2026-12-29 w198269015，西段"},
+ "fence_h": {"v": [0.55, 1.7], "how": "photo", "src": "和平東路人行道 mus.jpg（Yu tptw, CC BY-SA 4.0）：矮牆、磚柱灰頂、灰色欄杆", "pm": 0.2},
+ "colours": {
+  "brick": {"v": "#94604f", "how": "photo", "src": "2026-12-31 並排比對後由 #a0594a 改偏褐、降飽和（遊戲裡偏洋紅；照片色相 14～17 度、飽和 0.34～0.49）；hall.jpg 雨天、校門正面 gate.jpg（Yu tptw, CC BY-SA 4.0，Wikimedia Commons），以 OSM 門寬 24.8 m 為尺 陰面與日照取中"},
+  "brick2": {"v": "#8c5448", "how": "photo", "src": "2026-12-31 並排比對後由 #94493f 改淡；篤行樓 adm.jpg（阿道, CC BY-SA 4.0） 行政大樓磚色 #9A4E44"},
+  "course": {"v": "#9b8d83", "how": "photo", "src": "校門正面 gate.jpg（Yu tptw, CC BY-SA 4.0，Wikimedia Commons），以 OSM 門寬 24.8 m 為尺 灰線"},
+  "stone": {"v": "#8b8985", "how": "photo", "src": "校門正面 gate.jpg（Yu tptw, CC BY-SA 4.0，Wikimedia Commons），以 OSM 門寬 24.8 m 為尺 拱圈"},
+  "dark": {"v": "#53514f", "how": "photo", "src": "校門正面 gate.jpg（Yu tptw, CC BY-SA 4.0，Wikimedia Commons），以 OSM 門寬 24.8 m 為尺 壓頂線腳"},
+  "plinth": {"v": "#7d7f80", "how": "photo", "src": "校門正面 gate.jpg（Yu tptw, CC BY-SA 4.0，Wikimedia Commons），以 OSM 門寬 24.8 m 為尺"},
+  "glass": {"v": "#5b6468", "how": "photo", "src": "篤行樓 adm.jpg（阿道, CC BY-SA 4.0）"},
+  "sill": {"v": "#b7b1a8", "how": "photo", "src": "篤行樓 adm.jpg（阿道, CC BY-SA 4.0）"},
+  "roof": {"v": "#8f8b84", "how": "estimate", "src": "平頂"},
+  "gold": {"v": "#c9a24a", "how": "photo", "src": "校門正面 gate.jpg（Yu tptw, CC BY-SA 4.0，Wikimedia Commons），以 OSM 門寬 24.8 m 為尺"},
+  "rail": {"v": "#83898c", "how": "photo", "src": "和平東路人行道 mus.jpg（Yu tptw, CC BY-SA 4.0）"}
+ },
+ "text": [
+  {"v": "國立臺北教育大學", "how": "photo", "src": "校門正面 gate.jpg（Yu tptw, CC BY-SA 4.0，Wikimedia Commons），以 OSM 門寬 24.8 m 為尺"},
+  {"v": "National Taipei University of Education", "how": "photo", "src": "校門正面 gate.jpg（Yu tptw, CC BY-SA 4.0，Wikimedia Commons），以 OSM 門寬 24.8 m 為尺"}
+ ],
+ "poses": [
+  {"id": "gate", "X": 5976, "Y": 2238, "heading": 178, "pitch": 6, "fov": 58, "eye": 1.5},
+  {"id": "obl", "X": 5950, "Y": 2232, "heading": 140, "pitch": 6, "fov": 62, "eye": 1.5},
+  {"id": "road", "X": 6040, "Y": 2226, "heading": 258, "pitch": 4, "fov": 60, "eye": 1.5}
+ ],
+ "photos_seen": ["gate.jpg|Yu tptw|CC BY-SA 4.0", "mus.jpg|Yu tptw|CC BY-SA 4.0", "adm.jpg|阿道|CC BY-SA 4.0", "Mapillary 450208667776606|hcyen|CC BY-SA 4.0"]
+}

@@ -14,6 +14,9 @@
 	"scene":0,
 	"scenes":[
 		{
+			"extras":{
+				"civic":"tp:3508 tp:3747"
+			},
 			"name":"Scene",
 			"nodes":[
 				0,
@@ -21,7 +24,12 @@
 				2,
 				3,
 				4,
-				5
+				5,
+				6,
+				7,
+				8,
+				9,
+				10
 			]
 		}
 	],
@@ -40,14 +48,34 @@
 		},
 		{
 			"mesh":3,
-			"name":"buildings_back_wall"
+			"name":"buildings_facade_ai_red_brick_old"
 		},
 		{
 			"mesh":4,
-			"name":"bridges_deck"
+			"name":"buildings_roof"
 		},
 		{
 			"mesh":5,
+			"name":"buildings_tile_orange"
+		},
+		{
+			"mesh":6,
+			"name":"buildings_lattice"
+		},
+		{
+			"mesh":7,
+			"name":"buildings_gold"
+		},
+		{
+			"mesh":8,
+			"name":"buildings_back_wall"
+		},
+		{
+			"mesh":9,
+			"name":"bridges_deck"
+		},
+		{
+			"mesh":10,
 			"name":"bridges_concrete"
 		}
 	],
@@ -94,6 +122,71 @@
 				],
 				"metallicFactor":0,
 				"roughnessFactor":0.800000011920929
+			}
+		},
+		{
+			"doubleSided":true,
+			"name":"facade_ai_red_brick_old",
+			"normalTexture":{
+				"index":4,
+				"scale":0.800000011920929
+			},
+			"pbrMetallicRoughness":{
+				"baseColorTexture":{
+					"index":5
+				},
+				"metallicFactor":0,
+				"roughnessFactor":0.800000011920929
+			}
+		},
+		{
+			"doubleSided":true,
+			"name":"roof",
+			"pbrMetallicRoughness":{
+				"baseColorTexture":{
+					"index":6
+				},
+				"metallicFactor":0,
+				"roughnessFactor":0.800000011920929
+			}
+		},
+		{
+			"doubleSided":true,
+			"name":"tile_orange",
+			"pbrMetallicRoughness":{
+				"baseColorTexture":{
+					"index":7
+				},
+				"metallicFactor":0,
+				"roughnessFactor":0.3499999940395355
+			}
+		},
+		{
+			"doubleSided":true,
+			"name":"lattice",
+			"pbrMetallicRoughness":{
+				"baseColorFactor":[
+					0.14830249547958374,
+					0.009423207491636276,
+					0.0038618729449808598,
+					1
+				],
+				"metallicFactor":0,
+				"roughnessFactor":0.6000000238418579
+			}
+		},
+		{
+			"doubleSided":true,
+			"name":"gold",
+			"pbrMetallicRoughness":{
+				"baseColorFactor":[
+					0.6993935704231262,
+					0.3876228630542755,
+					0.02899118699133396,
+					1
+				],
+				"metallicFactor":0.800000011920929,
+				"roughnessFactor":0.30000001192092896
 			}
 		},
 		{
@@ -202,15 +295,14 @@
 			]
 		},
 		{
-			"name":"buildings_back_wall",
+			"name":"buildings_facade_ai_red_brick_old",
 			"primitives":[
 				{
 					"attributes":{
 						"POSITION":15,
 						"NORMAL":16,
 						"TEXCOORD_0":17,
-						"TEXCOORD_1":18,
-						"COLOR_0":19
+						"COLOR_0":18
 					},
 					"extensions":{
 						"KHR_draco_mesh_compression":{
@@ -219,26 +311,25 @@
 								"POSITION":0,
 								"NORMAL":1,
 								"TEXCOORD_0":2,
-								"TEXCOORD_1":3,
-								"COLOR_0":4
+								"COLOR_0":3
 							}
 						}
 					},
-					"indices":20,
+					"indices":19,
 					"material":3,
 					"mode":4
 				}
 			]
 		},
 		{
-			"name":"bridges_deck",
+			"name":"buildings_roof",
 			"primitives":[
 				{
 					"attributes":{
-						"POSITION":21,
-						"NORMAL":22,
-						"TEXCOORD_0":23,
-						"COLOR_0":24
+						"POSITION":20,
+						"NORMAL":21,
+						"TEXCOORD_0":22,
+						"COLOR_0":23
 					},
 					"extensions":{
 						"KHR_draco_mesh_compression":{
@@ -251,21 +342,21 @@
 							}
 						}
 					},
-					"indices":25,
+					"indices":24,
 					"material":4,
 					"mode":4
 				}
 			]
 		},
 		{
-			"name":"bridges_concrete",
+			"name":"buildings_tile_orange",
 			"primitives":[
 				{
 					"attributes":{
-						"POSITION":26,
-						"NORMAL":27,
-						"TEXCOORD_0":28,
-						"COLOR_0":29
+						"POSITION":25,
+						"NORMAL":26,
+						"TEXCOORD_0":27,
+						"COLOR_0":28
 					},
 					"extensions":{
 						"KHR_draco_mesh_compression":{
@@ -278,7 +369,144 @@
 							}
 						}
 					},
-					"indices":30,
+					"indices":29,
+					"material":5,
+					"mode":4
+				}
+			]
+		},
+		{
+			"name":"buildings_lattice",
+			"primitives":[
+				{
+					"attributes":{
+						"POSITION":30,
+						"NORMAL":31,
+						"TEXCOORD_0":32,
+						"COLOR_0":33
+					},
+					"extensions":{
+						"KHR_draco_mesh_compression":{
+							"bufferView":6,
+							"attributes":{
+								"POSITION":0,
+								"NORMAL":1,
+								"TEXCOORD_0":2,
+								"COLOR_0":3
+							}
+						}
+					},
+					"indices":34,
+					"material":6,
+					"mode":4
+				}
+			]
+		},
+		{
+			"name":"buildings_gold",
+			"primitives":[
+				{
+					"attributes":{
+						"POSITION":35,
+						"NORMAL":36,
+						"TEXCOORD_0":37,
+						"COLOR_0":38
+					},
+					"extensions":{
+						"KHR_draco_mesh_compression":{
+							"bufferView":7,
+							"attributes":{
+								"POSITION":0,
+								"NORMAL":1,
+								"TEXCOORD_0":2,
+								"COLOR_0":3
+							}
+						}
+					},
+					"indices":39,
+					"material":7,
+					"mode":4
+				}
+			]
+		},
+		{
+			"name":"buildings_back_wall",
+			"primitives":[
+				{
+					"attributes":{
+						"POSITION":40,
+						"NORMAL":41,
+						"TEXCOORD_0":42,
+						"TEXCOORD_1":43,
+						"COLOR_0":44
+					},
+					"extensions":{
+						"KHR_draco_mesh_compression":{
+							"bufferView":8,
+							"attributes":{
+								"POSITION":0,
+								"NORMAL":1,
+								"TEXCOORD_0":2,
+								"TEXCOORD_1":3,
+								"COLOR_0":4
+							}
+						}
+					},
+					"indices":45,
+					"material":8,
+					"mode":4
+				}
+			]
+		},
+		{
+			"name":"bridges_deck",
+			"primitives":[
+				{
+					"attributes":{
+						"POSITION":46,
+						"NORMAL":47,
+						"TEXCOORD_0":48,
+						"COLOR_0":49
+					},
+					"extensions":{
+						"KHR_draco_mesh_compression":{
+							"bufferView":9,
+							"attributes":{
+								"POSITION":0,
+								"NORMAL":1,
+								"TEXCOORD_0":2,
+								"COLOR_0":3
+							}
+						}
+					},
+					"indices":50,
+					"material":9,
+					"mode":4
+				}
+			]
+		},
+		{
+			"name":"bridges_concrete",
+			"primitives":[
+				{
+					"attributes":{
+						"POSITION":51,
+						"NORMAL":52,
+						"TEXCOORD_0":53,
+						"COLOR_0":54
+					},
+					"extensions":{
+						"KHR_draco_mesh_compression":{
+							"bufferView":10,
+							"attributes":{
+								"POSITION":0,
+								"NORMAL":1,
+								"TEXCOORD_0":2,
+								"COLOR_0":3
+							}
+						}
+					},
+					"indices":55,
 					"material":2,
 					"mode":4
 				}
@@ -317,6 +545,38 @@
 				}
 			},
 			"sampler":0
+		},
+		{
+			"extensions":{
+				"EXT_texture_webp":{
+					"source":4
+				}
+			},
+			"sampler":0
+		},
+		{
+			"extensions":{
+				"EXT_texture_webp":{
+					"source":5
+				}
+			},
+			"sampler":0
+		},
+		{
+			"extensions":{
+				"EXT_texture_webp":{
+					"source":6
+				}
+			},
+			"sampler":0
+		},
+		{
+			"extensions":{
+				"EXT_texture_webp":{
+					"source":7
+				}
+			},
+			"sampler":0
 		}
 	],
 	"images":[
@@ -339,12 +599,32 @@
 			"mimeType":"image/webp",
 			"name":"roof_ai_0",
 			"uri":"tex/roof_ai_0.webp"
+		},
+		{
+			"mimeType":"image/webp",
+			"name":"facade_ai_red_brick_old_n",
+			"uri":"tex/facade_ai_red_brick_old_n.webp"
+		},
+		{
+			"mimeType":"image/webp",
+			"name":"facade_ai_red_brick_old",
+			"uri":"tex/facade_ai_red_brick_old.webp"
+		},
+		{
+			"mimeType":"image/webp",
+			"name":"roof",
+			"uri":"tex/roof.webp"
+		},
+		{
+			"mimeType":"image/webp",
+			"name":"tile_orange",
+			"uri":"tex/tile_orange.webp"
 		}
 	],
 	"accessors":[
 		{
 			"componentType":5126,
-			"count":911,
+			"count":926,
 			"max":[
 				-3142,
 				69.12449645996094,
@@ -359,28 +639,28 @@
 		},
 		{
 			"componentType":5126,
-			"count":911,
+			"count":926,
 			"type":"VEC3"
 		},
 		{
 			"componentType":5126,
-			"count":911,
+			"count":926,
 			"type":"VEC2"
 		},
 		{
 			"componentType":5123,
-			"count":911,
+			"count":926,
 			"normalized":true,
 			"type":"VEC4"
 		},
 		{
 			"componentType":5123,
-			"count":1965,
+			"count":1998,
 			"type":"SCALAR"
 		},
 		{
 			"componentType":5126,
-			"count":914,
+			"count":918,
 			"max":[
 				-3149,
 				81.75090026855469,
@@ -395,28 +675,28 @@
 		},
 		{
 			"componentType":5126,
-			"count":914,
+			"count":918,
 			"type":"VEC3"
 		},
 		{
 			"componentType":5126,
-			"count":914,
+			"count":918,
 			"type":"VEC2"
 		},
 		{
 			"componentType":5123,
-			"count":914,
+			"count":918,
 			"normalized":true,
 			"type":"VEC4"
 		},
 		{
 			"componentType":5123,
-			"count":1974,
+			"count":1980,
 			"type":"SCALAR"
 		},
 		{
 			"componentType":5126,
-			"count":2472,
+			"count":2520,
 			"max":[
 				-3159.024658203125,
 				58.226646423339844,
@@ -431,28 +711,208 @@
 		},
 		{
 			"componentType":5126,
-			"count":2472,
+			"count":2520,
 			"type":"VEC3"
 		},
 		{
 			"componentType":5126,
-			"count":2472,
+			"count":2520,
 			"type":"VEC2"
 		},
 		{
 			"componentType":5123,
-			"count":2472,
+			"count":2520,
 			"normalized":true,
 			"type":"VEC4"
 		},
 		{
 			"componentType":5123,
-			"count":3708,
+			"count":3780,
 			"type":"SCALAR"
 		},
 		{
 			"componentType":5126,
-			"count":8920,
+			"count":32,
+			"max":[
+				-3388.199951171875,
+				18.5,
+				-821.5999755859375
+			],
+			"min":[
+				-3417.60009765625,
+				3.4110679626464844,
+				-994.2000122070312
+			],
+			"type":"VEC3"
+		},
+		{
+			"componentType":5126,
+			"count":32,
+			"type":"VEC3"
+		},
+		{
+			"componentType":5126,
+			"count":32,
+			"type":"VEC2"
+		},
+		{
+			"componentType":5123,
+			"count":32,
+			"normalized":true,
+			"type":"VEC4"
+		},
+		{
+			"componentType":5123,
+			"count":48,
+			"type":"SCALAR"
+		},
+		{
+			"componentType":5126,
+			"count":8,
+			"max":[
+				-3388.199951171875,
+				18.5,
+				-821.5999755859375
+			],
+			"min":[
+				-3417.60009765625,
+				13.0632963180542,
+				-994.2000122070312
+			],
+			"type":"VEC3"
+		},
+		{
+			"componentType":5126,
+			"count":8,
+			"type":"VEC3"
+		},
+		{
+			"componentType":5126,
+			"count":8,
+			"type":"VEC2"
+		},
+		{
+			"componentType":5123,
+			"count":8,
+			"normalized":true,
+			"type":"VEC4"
+		},
+		{
+			"componentType":5123,
+			"count":12,
+			"type":"SCALAR"
+		},
+		{
+			"componentType":5126,
+			"count":512,
+			"max":[
+				-3387.09619140625,
+				21.04783058166504,
+				-820.7720947265625
+			],
+			"min":[
+				-3418.427490234375,
+				13.0632963180542,
+				-995.33203125
+			],
+			"type":"VEC3"
+		},
+		{
+			"componentType":5126,
+			"count":512,
+			"type":"VEC3"
+		},
+		{
+			"componentType":5126,
+			"count":512,
+			"type":"VEC2"
+		},
+		{
+			"componentType":5123,
+			"count":512,
+			"normalized":true,
+			"type":"VEC4"
+		},
+		{
+			"componentType":5123,
+			"count":768,
+			"type":"SCALAR"
+		},
+		{
+			"componentType":5126,
+			"count":32,
+			"max":[
+				-3387.09619140625,
+				19.399999618530273,
+				-820.7720947265625
+			],
+			"min":[
+				-3418.427490234375,
+				13.0632963180542,
+				-995.33203125
+			],
+			"type":"VEC3"
+		},
+		{
+			"componentType":5126,
+			"count":32,
+			"type":"VEC3"
+		},
+		{
+			"componentType":5126,
+			"count":32,
+			"type":"VEC2"
+		},
+		{
+			"componentType":5123,
+			"count":32,
+			"normalized":true,
+			"type":"VEC4"
+		},
+		{
+			"componentType":5123,
+			"count":84,
+			"type":"SCALAR"
+		},
+		{
+			"componentType":5126,
+			"count":48,
+			"max":[
+				-3394.20458984375,
+				21.54783058166504,
+				-824.0819091796875
+			],
+			"min":[
+				-3415.165771484375,
+				15.463296890258789,
+				-988.2080688476562
+			],
+			"type":"VEC3"
+		},
+		{
+			"componentType":5126,
+			"count":48,
+			"type":"VEC3"
+		},
+		{
+			"componentType":5126,
+			"count":48,
+			"type":"VEC2"
+		},
+		{
+			"componentType":5123,
+			"count":48,
+			"normalized":true,
+			"type":"VEC4"
+		},
+		{
+			"componentType":5123,
+			"count":72,
+			"type":"SCALAR"
+		},
+		{
+			"componentType":5126,
+			"count":8988,
 			"max":[
 				-3142,
 				81.75090026855469,
@@ -467,28 +927,28 @@
 		},
 		{
 			"componentType":5126,
-			"count":8920,
+			"count":8988,
 			"type":"VEC3"
 		},
 		{
 			"componentType":5126,
-			"count":8920,
+			"count":8988,
 			"type":"VEC2"
 		},
 		{
 			"componentType":5126,
-			"count":8920,
+			"count":8988,
 			"type":"VEC2"
 		},
 		{
 			"componentType":5123,
-			"count":8920,
+			"count":8988,
 			"normalized":true,
 			"type":"VEC4"
 		},
 		{
 			"componentType":5123,
-			"count":13380,
+			"count":13482,
 			"type":"SCALAR"
 		},
 		{
@@ -567,33 +1027,58 @@
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":8499,
+			"byteLength":8621,
 			"byteOffset":0
 		},
 		{
 			"buffer":0,
-			"byteLength":8401,
-			"byteOffset":8500
+			"byteLength":8461,
+			"byteOffset":8624
 		},
 		{
 			"buffer":0,
-			"byteLength":19247,
-			"byteOffset":16904
+			"byteLength":19606,
+			"byteOffset":17088
 		},
 		{
 			"buffer":0,
-			"byteLength":76944,
-			"byteOffset":36152
+			"byteLength":666,
+			"byteOffset":36696
+		},
+		{
+			"buffer":0,
+			"byteLength":309,
+			"byteOffset":37364
+		},
+		{
+			"buffer":0,
+			"byteLength":6735,
+			"byteOffset":37676
+		},
+		{
+			"buffer":0,
+			"byteLength":597,
+			"byteOffset":44412
+		},
+		{
+			"buffer":0,
+			"byteLength":798,
+			"byteOffset":45012
+		},
+		{
+			"buffer":0,
+			"byteLength":77166,
+			"byteOffset":45812
 		},
 		{
 			"buffer":0,
 			"byteLength":9878,
-			"byteOffset":113096
+			"byteOffset":122980
 		},
 		{
 			"buffer":0,
 			"byteLength":87418,
-			"byteOffset":122976
+			"byteOffset":132860
 		}
 	],
 	"samplers":[
@@ -604,7 +1089,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":210396,
+			"byteLength":220280,
 			"uri":"t_1_5.bin"
 		}
 	]

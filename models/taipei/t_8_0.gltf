@@ -432,7 +432,7 @@
 		},
 		{
 			"buffer":0,
-			"byteLength":42934,
+			"byteLength":42731,
 			"byteOffset":19404
 		}
 	],
@@ -444,7 +444,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":62340,
+			"byteLength":62136,
 			"uri":"t_8_0.bin"
 		}
 	]

@@ -14,6 +14,9 @@
 	"scene":0,
 	"scenes":[
 		{
+			"extras":{
+				"civic":"tp:14146 tp:14148 tp:14149 tp:14168 tp:14170 tp:14187 tp:14200 tp:14201 tp:14202 tp:14203 tp:14207 tp:14229 tp:14233 tp:14248 tp:14300 tp:14372 tp:14465 tp:14469 tp:14470 tp:30598 tp:30599 tp:30600 tp:30601 tp:30602 tp:30821 tp:32069 tp:33546 tp:34024 tp:34025 tp:34026"
+			},
 			"name":"Scene",
 			"nodes":[
 				0,
@@ -28,15 +31,15 @@
 	"nodes":[
 		{
 			"mesh":0,
-			"name":"buildings_roof_ai_0"
-		},
-		{
-			"mesh":1,
 			"name":"buildings_roof_ai_1"
 		},
 		{
-			"mesh":2,
+			"mesh":1,
 			"name":"buildings_concrete"
+		},
+		{
+			"mesh":2,
+			"name":"buildings_roof_ai_0"
 		},
 		{
 			"mesh":3,
@@ -54,7 +57,7 @@
 	"materials":[
 		{
 			"doubleSided":true,
-			"name":"roof_ai_0",
+			"name":"roof_ai_1",
 			"normalTexture":{
 				"index":0,
 				"scale":0.800000011920929
@@ -62,21 +65,6 @@
 			"pbrMetallicRoughness":{
 				"baseColorTexture":{
 					"index":1
-				},
-				"metallicFactor":0,
-				"roughnessFactor":0.8999999761581421
-			}
-		},
-		{
-			"doubleSided":true,
-			"name":"roof_ai_1",
-			"normalTexture":{
-				"index":2,
-				"scale":0.800000011920929
-			},
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":3
 				},
 				"metallicFactor":0,
 				"roughnessFactor":0.8999999761581421
@@ -94,6 +82,21 @@
 				],
 				"metallicFactor":0,
 				"roughnessFactor":0.800000011920929
+			}
+		},
+		{
+			"doubleSided":true,
+			"name":"roof_ai_0",
+			"normalTexture":{
+				"index":2,
+				"scale":0.800000011920929
+			},
+			"pbrMetallicRoughness":{
+				"baseColorTexture":{
+					"index":3
+				},
+				"metallicFactor":0,
+				"roughnessFactor":0.8999999761581421
 			}
 		},
 		{
@@ -121,7 +124,7 @@
 	],
 	"meshes":[
 		{
-			"name":"buildings_roof_ai_0",
+			"name":"buildings_roof_ai_1",
 			"primitives":[
 				{
 					"attributes":{
@@ -148,7 +151,7 @@
 			]
 		},
 		{
-			"name":"buildings_roof_ai_1",
+			"name":"buildings_concrete",
 			"primitives":[
 				{
 					"attributes":{
@@ -175,7 +178,7 @@
 			]
 		},
 		{
-			"name":"buildings_concrete",
+			"name":"buildings_roof_ai_0",
 			"primitives":[
 				{
 					"attributes":{
@@ -279,7 +282,7 @@
 						}
 					},
 					"indices":30,
-					"material":2,
+					"material":1,
 					"mode":4
 				}
 			]
@@ -322,16 +325,6 @@
 	"images":[
 		{
 			"mimeType":"image/webp",
-			"name":"roof_ai_0_n",
-			"uri":"tex/roof_ai_0_n.webp"
-		},
-		{
-			"mimeType":"image/webp",
-			"name":"roof_ai_0",
-			"uri":"tex/roof_ai_0.webp"
-		},
-		{
-			"mimeType":"image/webp",
 			"name":"roof_ai_1_n",
 			"uri":"tex/roof_ai_1_n.webp"
 		},
@@ -339,48 +332,22 @@
 			"mimeType":"image/webp",
 			"name":"roof_ai_1",
 			"uri":"tex/roof_ai_1.webp"
+		},
+		{
+			"mimeType":"image/webp",
+			"name":"roof_ai_0_n",
+			"uri":"tex/roof_ai_0_n.webp"
+		},
+		{
+			"mimeType":"image/webp",
+			"name":"roof_ai_0",
+			"uri":"tex/roof_ai_0.webp"
 		}
 	],
 	"accessors":[
 		{
 			"componentType":5126,
-			"count":2245,
-			"max":[
-				2459,
-				119.7686996459961,
-				1391
-			],
-			"min":[
-				1735,
-				12.728621482849121,
-				681
-			],
-			"type":"VEC3"
-		},
-		{
-			"componentType":5126,
-			"count":2245,
-			"type":"VEC3"
-		},
-		{
-			"componentType":5126,
-			"count":2245,
-			"type":"VEC2"
-		},
-		{
-			"componentType":5123,
-			"count":2245,
-			"normalized":true,
-			"type":"VEC4"
-		},
-		{
-			"componentType":5123,
-			"count":5451,
-			"type":"SCALAR"
-		},
-		{
-			"componentType":5126,
-			"count":2236,
+			"count":2103,
 			"max":[
 				2458,
 				100.63886260986328,
@@ -395,35 +362,35 @@
 		},
 		{
 			"componentType":5126,
-			"count":2236,
+			"count":2103,
 			"type":"VEC3"
 		},
 		{
 			"componentType":5126,
-			"count":2236,
+			"count":2103,
 			"type":"VEC2"
 		},
 		{
 			"componentType":5123,
-			"count":2236,
+			"count":2103,
 			"normalized":true,
 			"type":"VEC4"
 		},
 		{
 			"componentType":5123,
-			"count":5388,
+			"count":5073,
 			"type":"SCALAR"
 		},
 		{
 			"componentType":5126,
-			"count":3936,
+			"count":3624,
 			"max":[
 				2445.27001953125,
 				70.77058410644531,
 				1397.7373046875
 			],
 			"min":[
-				1770.1162109375,
+				1780.54736328125,
 				12.384516716003418,
 				703.914794921875
 			],
@@ -431,28 +398,64 @@
 		},
 		{
 			"componentType":5126,
-			"count":3936,
+			"count":3624,
 			"type":"VEC3"
 		},
 		{
 			"componentType":5126,
-			"count":3936,
+			"count":3624,
 			"type":"VEC2"
 		},
 		{
 			"componentType":5123,
-			"count":3936,
+			"count":3624,
 			"normalized":true,
 			"type":"VEC4"
 		},
 		{
 			"componentType":5123,
-			"count":5904,
+			"count":5436,
 			"type":"SCALAR"
 		},
 		{
 			"componentType":5126,
-			"count":19884,
+			"count":2058,
+			"max":[
+				2459,
+				119.7686996459961,
+				1391
+			],
+			"min":[
+				1735,
+				12.728621482849121,
+				681
+			],
+			"type":"VEC3"
+		},
+		{
+			"componentType":5126,
+			"count":2058,
+			"type":"VEC3"
+		},
+		{
+			"componentType":5126,
+			"count":2058,
+			"type":"VEC2"
+		},
+		{
+			"componentType":5123,
+			"count":2058,
+			"normalized":true,
+			"type":"VEC4"
+		},
+		{
+			"componentType":5123,
+			"count":4986,
+			"type":"SCALAR"
+		},
+		{
+			"componentType":5126,
+			"count":18564,
 			"max":[
 				2459,
 				119.7686996459961,
@@ -467,28 +470,28 @@
 		},
 		{
 			"componentType":5126,
-			"count":19884,
+			"count":18564,
 			"type":"VEC3"
 		},
 		{
 			"componentType":5126,
-			"count":19884,
+			"count":18564,
 			"type":"VEC2"
 		},
 		{
 			"componentType":5126,
-			"count":19884,
+			"count":18564,
 			"type":"VEC2"
 		},
 		{
 			"componentType":5123,
-			"count":19884,
+			"count":18564,
 			"normalized":true,
 			"type":"VEC4"
 		},
 		{
 			"componentType":5123,
-			"count":29826,
+			"count":27846,
 			"type":"SCALAR"
 		},
 		{
@@ -567,33 +570,33 @@
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":16469,
+			"byteLength":14878,
 			"byteOffset":0
 		},
 		{
 			"buffer":0,
-			"byteLength":15697,
-			"byteOffset":16472
+			"byteLength":26873,
+			"byteOffset":14880
 		},
 		{
 			"buffer":0,
-			"byteLength":28887,
-			"byteOffset":32172
+			"byteLength":15154,
+			"byteOffset":41756
 		},
 		{
 			"buffer":0,
-			"byteLength":144160,
-			"byteOffset":61060
+			"byteLength":141401,
+			"byteOffset":56912
 		},
 		{
 			"buffer":0,
 			"byteLength":2474,
-			"byteOffset":205220
+			"byteOffset":198316
 		},
 		{
 			"buffer":0,
 			"byteLength":16095,
-			"byteOffset":207696
+			"byteOffset":200792
 		}
 	],
 	"samplers":[
@@ -604,7 +607,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":223792,
+			"byteLength":216888,
 			"uri":"t_9_2.bin"
 		}
 	]

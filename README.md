@@ -36,6 +36,8 @@ F1 風格的瀏覽器賽車，場景是臺北市：市區環線賽道，或開�
 - 沿街立面（2026-12）：三條臺北賽道沿路看得到的牆面，由 `street.js` 依 `models/taipei/<區塊>.walls.json` 畫出。934 個街面以 Mapillary 照片逐一判讀（樓層、窗型、牆色、店面、招牌），看不清楚的牆沿用鄰近同類建物的樣式，屬推測而非實況，逐面來源見 `data/street_facts/walls_report.json`。
   判讀資料與招牌以 **CC BY-SA 4.0** 釋出，攝影者名單在 `data/street_facts/CREDITS.md`；窗戶與店面圖是 AI 生成（Google Gemini 圖像模型，經 Antigravity），提示詞在 `tools/streetview/cells/`。
 - 補缺樓（2026-12-28）：`data/street_facts/extra_buildings.json` 補上 148 棟臺北市 3D 近似模型沒有的樓（建出 146 棟）。輪廓取自 OpenStreetMap（ODbL，經 Overture Maps），高度依 OSM 樓層、OSM 高度或街景照片量測，逐棟註明來源；沒有可靠高度的不補。
+- 學校與公共機構（2026-12-31）：271 處依輪廓、樓層資料與照片判讀重建外觀（35 處單獨建模，其餘用共用零件），資料在 `data/civic/`，每個數字都註明取得方式；模型 `models/taipei/civic/` 由 `tools/blender/build_civic.py` 產生，`civic.js` 顯示，`tools/test/civic_check.py`、`civic_run.py` 檢查。只做外部看得到的樣子，背面與未拍到的面是推估。參考照片未收錄，作者與授權見 `data/civic/CREDITS.md`。
+- 舊範圍補樓（2026-12-30）：`tools/fill_old_part.py` 在舊範圍（5600 × 4200 公尺）補上 5,213 棟原本沒畫的一般建物：永和、中和靠河一帶，以及中正、萬華、大安因廊道檔而空掉的街廓。高度逐棟註明來源（`bsrc` 與 `src`），其中 591 棟只能取鄰近建物的高度，是推測。OSM 沒畫的樓仍然空著。留給機關學校模型的地點列在 `tools/fill_left_out.json`。
 - 招牌與一樓（2026-12-28）：照片裡讀到的招牌之外，沒有讀到招牌的店面由 `street.js` 補上通用行業名（牛肉麵、五金行、補習班……，`tools/streetview/shop_signs.py`），**這些是推測，不是該處真實商家**；看不清楚的店面，店種也是推測。騎樓下的店面較暗、門口有箱子貨物。
   沿街成排的機車由 `parking.js` 依停車格圖資擺放（模型在 `kerb.js`），`tools/test/clutter_check.py` 確認賽道旁人行道上的機車不在車道或建物內，其餘由 `parked_check.py` 在漫步模式檢查。新增的老街店面圖為 AI 生成（Google Gemini 圖像模型，經 Antigravity），提示詞 `tools/streetview/cells/jobs_shops2.json`。
 - 萬華外牆（2026-12-29）：萬華車站兩棟大樓依 2021、2024 年街景照片改成淺灰石板、直條窗與玻璃基座（`tools/streetview/wall_fixes.py`，在 `walls.py` 之後執行）；全部老公寓的窗、鐵窗與陽台加上遮雨棚，冷氣改成有風扇的室外機。**哪一戶有遮雨棚、冷氣是推測**，依屋齡機率決定。

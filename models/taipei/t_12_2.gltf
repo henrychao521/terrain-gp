@@ -432,7 +432,7 @@
 		},
 		{
 			"buffer":0,
-			"byteLength":115087,
+			"byteLength":122369,
 			"byteOffset":59656
 		}
 	],
@@ -444,7 +444,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":174744,
+			"byteLength":182028,
 			"uri":"t_12_2.bin"
 		}
 	]

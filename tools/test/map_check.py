@@ -6,6 +6,7 @@
   python3 tools/test/map_check.py sweep [--secs 600] [--old-too] [--part 0/3]             browser, stepped by hand: the cruise in every new district, faster than real time
   python3 tools/test/map_check.py drive [--part 0/3] [--phone] [--shots DIR]  browser, real time: over the seams and into every new district, a picture every --every metres
   python3 tools/test/map_check.py edge  [--shots DIR]                         browser, real time: against the border from the east, the north and the south
+  python3 tools/test/map_check.py seen  [--phone] [--step 50]                 browser, no driving: what a driver sees on the carriageway 3 to 40 m ahead, on every street of the map
   python3 tools/test/map_check.py perf  [--base DIR] [--phone]                browser: load time, frame time and JS heap, the same way driven in the version in DIR as well
 
 Shared: --src DIR (the checkout to test), --size 9100x5600 --old-size 5600x4200 (metres; the default is tools/area.py), --out FILE (the whole result as JSON).
@@ -18,6 +19,8 @@ data    the size of the grid; every tile there, a readable glTF with its files, 
         streets one can drive; what refers to streets by number (parking.json) refers to the right ones; what each list holds in the old part and in the new
 roads   the same ground as the game has it, after it has smoothed it for the roads; each starting place on a lane; the five police cars, and how far the nearest is from anywhere
 sweep   off the road, stuck, through the ground, thrown about; the traffic lights are not looked at (roam/sim.py does)
+seen    js/road_seen.js: every --step metres of every street, in each direction one may drive in, the ground is rendered as the game does it and 55 points of the carriageway ahead are looked up: asphalt and
+        paint, or lawn and bare ground that lie over it. The three circuits of the race as well. Not: cars, trees, people, and what is beyond a rise
 drive   page errors, files not found, tiles that are not there when the car is, the height of the car over the ground
 """
 import argparse, base64, collections, json, math, os, re, struct, subprocess, sys, time, traceback
@@ -29,8 +32,20 @@ LIM = dict(grade=0.20, cliff_new_part=0.55,  # a street steeper than this betwee
            live_lost_km=2.0,   # km of streets of the old part that could be driven before and cannot any more
            late_s=0.5,         # a tile the car is in, or within 60 m of, may be missing for so long
            under=0.6,          # m between the car and the ground
-           stuck_s=100, off_share=0.03)
+           stuck_s=100, off_share=0.03,
+           covered=0.0002, covered_view=5,  # carriageway hidden by lawn or bare ground: share of all points looked at, and points of the 55 of one view (what is left with the ground cut to fit: single pixels on the crest of a rise)
+           dressing=0.0008)    # carriageway under the kerbs, paving and planted dividers of the circuit's own surroundings, where another street runs into them (0.0006 since before the map was enlarged)
 KNOWN_OFF = {'信義路五段150巷': 0.1} # hairpins of a 6.4 m hill lane: the line of the lane itself leaves the asphalt for 44 m there (all other lanes of that class: 0.2 % of their length)
+REPLACED = {  # meshes of the old tiles that went with the last building or landmark that had them, because an institution model stands there now (data/civic/claims.json)
+    't_3_4': 'buildings_facade_ai_red_brick_old buildings_roof_metal_blue landmarks_facade_ai_cream landmarks_facade_ai_white_tile_apts landmarks_lattice landmarks_tile_green',
+    't_3_5': 'landmarks_gold landmarks_lacquer landmarks_lattice landmarks_stone landmarks_tile_orange',
+    't_4_4': 'buildings_facade_ai_white_tile_apts buildings_tile_green landmarks_tile_orange',
+    't_4_5': 'landmarks_lacquer landmarks_lattice landmarks_stone landmarks_tile_gold landmarks_tile_orange',
+    't_6_3': 'buildings_tile_green',
+    't_7_5': 'buildings_roof_concrete_a landmarks_facade_concrete landmarks_roof',
+    't_4_7': 'landmarks_facade_concrete landmarks_gold landmarks_lattice landmarks_tile_blue',  # 台北當代藝術館 -> moca
+    't_10_5': 'landmarks_facade_concrete landmarks_gold landmarks_lattice landmarks_roof landmarks_tile_gold',  # 國父紀念館 -> sys_hall
+}
 NAMES = ('taipei.json', 'taipei_osm.json', 'parking.json', 'furniture.json', 'ground.json')
 RES, BAD = {}, []
 
@@ -284,7 +299,7 @@ def data(a):
         if len(fp.get(k, {}).get('b', [])) and not any('build' in s or 'land' in s for s in q['names']): thin.append(k)
         if k in fp0:
             q0, _ = gltf(old, 'models/taipei/', k + '.gltf'); tris[2] += q0['tris'] if q0 else 0
-            if q0 and set(q0['names']) - set(q['names']): rd.setdefault(k, []).append(f'meshes gone: {sorted(set(q0["names"]) - set(q["names"]))[:4]}')
+            if q0 and (lost_ := set(q0['names']) - set(q['names']) - set(REPLACED.get(k, '').split())): rd.setdefault(k, []).append(f'meshes gone: {sorted(lost_)[:12]}')
     say(not rd, 'every tile is a readable glTF with its files and the meshes it had', rd); say(not off, 'the meshes of every tile are where the tile is', dict(off=off, furthest_out_m=round(max(far.values(), default=0)))); say(not thin, 'no tile with buildings on the list and none in the model', thin)
     if sizes: top = sorted(sizes.items(), key=lambda q: -q[1])[:4]; note('tiles', dict(MB=round(sum(sizes.values()) / 1e6, 1), largest={k: round(v / 1e6, 2) for k, v in top}, triangles=dict(old_part=tris[0], old_part_before=tris[2], new_part=tris[1])))
     f0 = set(old.ls('models/taipei')); gone = sorted(f0 - files); say(not gone, 'no file of the old tiles gone (inst.json, walls.json)', gone[:8]); e = [k for k in want if k not in miss and k + '.inst.json' not in files]; note('tiles without inst.json (the game asks for it, gets 404 and goes on)', len(e))
@@ -419,6 +434,19 @@ def driven(name, r, q):
     say(r['nan'] == 0 and not r['crash'] and r['m'] > math.dist(q['from'], q['to']) - 40 and r['over_the_ground_m'] <= LIM['under'] and r['tile_late_s'] <= LIM['late_s'] and r['still_s'] <= LIM['stuck_s'] and r['off_s'] <= max(2, next((v for k, v in KNOWN_OFF.items() if k in name), LIM['off_share']) * r['s']) and (r['to_go'] is None or r['to_go'] < 25), name, r)
 
 
+def seen(pg, H, a, name):
+    """the ground as it is drawn, against the streets as they are laid out"""
+    q = pg.evaluate(H.js('road_seen.js'), dict(step=a.step)); note(f'{name}: places looked from', q); T = collections.Counter(); S = [0] * 6; bad = []; oth = {}
+    for i in range(0, q['places'], 200):
+        r = pg.evaluate(H.js('road_seen.js'), {'from': i, 'to': i + 200}); T.update({k: r[k] for k in ('views', 'pts', 'hidden', 'above', 'crest', 'bare')}); S = [x + y for x, y in zip(S, r['seen'])]; bad += r['bad']
+        for k, v in r['other'].items(): o = oth.setdefault(k, dict(n=0, at=[])); o['n'] += v['n']; o['at'] = (o['at'] + v['at'])[:3]
+    cov = lambda b: b['what'].get('grass', 0) + b['what'].get('terrain', 0); C = sorted((b for b in bad if cov(b)), key=cov, reverse=True); old = lambda b: b['X'] < a.old_size[0] and b['Y'] < a.old_size[1]; n = max(1, T['pts'])
+    f = lambda L: dict(places=len(L), metres_of_way=round(sum(b['m'] * cov(b) / b['bad'] for b in L)), with_lawn=sum('grass' in b['what'] for b in L))
+    note(f'{name}: points', dict(T, road=S[1], paint=S[2], lawn=S[3], bare_ground=S[4], other=S[5])); note(f'{name}: carriageway hidden by lawn or ground', dict(old_part=f([b for b in C if old(b)]), new_part=f([b for b in C if not old(b)]))); note(f'{name}: other things on it', oth)
+    say(T['views'] == q['places'] > 0 and n > 20 * T['views'] and q['bits'] == q['wanted_bits'] and (S[3] + S[4]) / n <= LIM['covered'] and not (C and cov(C[0]) > LIM['covered_view']), f'{name}: the road is seen where the road is', dict(share=round((S[3] + S[4]) / n, 6), most_in_one_view=cov(C[0]) if C else 0, worst=[dict(id=f'seen{b["i"]}', X=b['X'], Y=b['Y'], heading=b['heading'], points=b['pts'], what=b['what'], street=b['n']) for b in C[:8]]))
+    if name.startswith('streets'): say(S[5] / n <= LIM['dressing'], f'{name}: no more paving and dividers on it than there were', round(S[5] / n, 6))
+
+
 def game(a):
     import harness as H, instrument
     root = instrument.DEFAULT_OUT_ROOT; made = []
@@ -429,6 +457,11 @@ def game(a):
         dst = copy(a.src, 'new')
         with H.serve(dst) as url, H.chrome(headless=not a.window) as br:
             if mode == 'perf': perf(a, br, url, copy, H); return
+            if mode == 'seen':
+                p = Page(br, url, a, a.phone); say(p.count['size'] == list(a.size), 'the game has the map of this size', p.count); seen(p.pg, H, a, f'streets ({tag})'); E = p.g.errors; p.pg.close()
+                for q in range(3):
+                    g = H.Game(type('Phone', (), {'new_page': lambda _, **k: br.new_page(**k, has_touch=True, is_mobile=True)})() if a.phone else br, url, ['W', 'camera', 'renderer'], **(dict(viewport=(390, 844), dpr=2) if a.phone else dict(viewport=(1280, 720), dpr=1))); g.open(None if a.phone else 'high'); nm = g.taipei(q).split('\n')[0]; g.start(timeout=300000); g.settle(timeout=300000); seen(g.pg, H, a, f'circuit {q} ({tag})'); E = E + g.errors; g.pg.close()
+                say(not E, 'no errors in the page', E[:5]); return
             p = Page(br, url, a, a.phone); pg = p.pg; E = pg.evaluate; say(p.count['size'] == list(a.size), 'the game has the map of this size', p.count); note('loaded', p.t)
             if mode == 'roads':
                 r = E(STREETS); L = r.pop('list'); note('the ground under the lanes as the game has it, [old part, new part]', r); note('over 20 %', L[:20]); say(not r['broken'] and r['steepest_pct'][1] <= 100 * LIM['cliff_new_part'], 'every lane on solid ground, none in the new part over 35 %', [q for q in L if q['new_part'] and q['pct'] > 35][:10])
@@ -488,9 +521,9 @@ def perf(a, br, url, copy, H):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0]); ap.add_argument('mode', choices=['data', 'roads', 'sweep', 'drive', 'edge', 'perf']); ap.add_argument('--src', default=os.path.join(HERE, '..', '..')); ap.add_argument('--old', default='origin/main'); ap.add_argument('--size'); ap.add_argument('--old-size'); ap.add_argument('--out'); ap.add_argument('--shots')
+    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0]); ap.add_argument('mode', choices=['data', 'roads', 'sweep', 'seen', 'drive', 'edge', 'perf']); ap.add_argument('--src', default=os.path.join(HERE, '..', '..')); ap.add_argument('--old', default='origin/main'); ap.add_argument('--size'); ap.add_argument('--old-size'); ap.add_argument('--out'); ap.add_argument('--shots')
     ap.add_argument('--part', default='0/1', help='k/n: every n-th drive from the k-th, for n at a time'); ap.add_argument('--phone', action='store_true'); ap.add_argument('--window', action='store_true', help='with a window'); ap.add_argument('--every', type=float, default=300); ap.add_argument('--limit', type=float, default=300, help='s for one drive'); ap.add_argument('--seams', type=int, default=3, help='streets over each seam')
-    ap.add_argument('--secs', type=float, default=600); ap.add_argument('--old-too', action='store_true', help='sweep: the squares of the old part as well, to see what is usual'); ap.add_argument('--sides', default='east,north,south'); ap.add_argument('--spots', type=int, default=2); ap.add_argument('--base', help='checkout of the version to compare with'); ap.add_argument('--runs', type=int, default=3); ap.add_argument('--throttle', type=float, default=4)
+    ap.add_argument('--step', type=float, default=50, help='seen: m of street from one look to the next'); ap.add_argument('--secs', type=float, default=600); ap.add_argument('--old-too', action='store_true', help='sweep: the squares of the old part as well, to see what is usual'); ap.add_argument('--sides', default='east,north,south'); ap.add_argument('--spots', type=int, default=2); ap.add_argument('--base', help='checkout of the version to compare with'); ap.add_argument('--runs', type=int, default=3); ap.add_argument('--throttle', type=float, default=4)
     a = ap.parse_args(); a.src = os.path.realpath(a.src); xy = lambda s: tuple(map(int, s.split('x')))
     if not a.size or not a.old_size:
         import importlib.util

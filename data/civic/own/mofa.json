@@ -1,0 +1,378 @@
+{
+ "id": "w610480235",
+ "name": "外交部",
+ "slug": "mofa",
+ "kind": "own",
+ "outline": {
+  "osm": [
+   "w610480235"
+  ],
+  "src": "OpenStreetMap 2026-12-29 (ODbL)"
+ },
+ "az": 16.0,
+ "axis": {
+  "v": [
+   3095.65,
+   3765.2,
+   164.0
+  ],
+  "how": "measured",
+  "src": "OpenStreetMap 2026-12-29 (ODbL)：原點與正面方向（由東逆時針，度；正面朝凱達格蘭大道）"
+ },
+ "ring": [
+  [
+   3039.88,
+   3752.88
+  ],
+  [
+   3060.21,
+   3747.05
+  ],
+  [
+   3061.03,
+   3749.9
+  ],
+  [
+   3116.88,
+   3733.89
+  ],
+  [
+   3116.01,
+   3730.89
+  ],
+  [
+   3136.33,
+   3725.08
+  ],
+  [
+   3141.25,
+   3742.04
+  ],
+  [
+   3135.18,
+   3743.78
+  ],
+  [
+   3139.78,
+   3759.65
+  ],
+  [
+   3145.82,
+   3757.91
+  ],
+  [
+   3153.18,
+   3783.32
+  ],
+  [
+   3132.82,
+   3789.15
+  ],
+  [
+   3128.52,
+   3774.32
+  ],
+  [
+   3108.89,
+   3779.95
+  ],
+  [
+   3092.43,
+   3784.71
+  ],
+  [
+   3072.59,
+   3790.4
+  ],
+  [
+   3076.92,
+   3805.31
+  ],
+  [
+   3056.82,
+   3811.07
+  ],
+  [
+   3049.83,
+   3786.98
+  ],
+  [
+   3049.45,
+   3785.66
+  ],
+  [
+   3055.45,
+   3783.94
+  ],
+  [
+   3050.93,
+   3768.36
+  ],
+  [
+   3044.87,
+   3770.1
+  ]
+ ],
+ "holes": [],
+ "claims": {
+  "by": "outline",
+  "landmarks": []
+ },
+ "storeys": {
+  "v": 5,
+  "how": "measured",
+  "src": "OpenStreetMap 2026-12-29 (ODbL) building:levels=5；照片：中段 4 排窗＋肋間 1 層，端塊多 1 層"
+ },
+ "eave": {
+  "v": 18.0,
+  "how": "measured",
+  "src": "中段：內政部 DSM−DTM 17.6–18.6 m；臺北市 3D 建物全棟 18.5 m",
+  "pm": 0.6
+ },
+ "top": {
+  "v": 21.4,
+  "how": "measured",
+  "src": "端塊：內政部 DSM−DTM 20.7–21.8 m",
+  "pm": 0.6
+ },
+ "pitch": {
+  "v": 0.94,
+  "how": "photo",
+  "src": "Commons 中華民國外交部大樓正面_20120726.jpg：端塊 21 根肋、20 間；Commons 外交部辦公大樓162951.jpg 中段肋距＝窗距",
+  "pm": 0.06
+ },
+ "crown": {
+  "overhang": {
+   "v": 1.2,
+   "how": "estimate",
+   "src": "Commons 中華民國外交部大樓正面_20120726.jpg 轉角的挑出",
+   "pm": 0.3
+  },
+  "rib_foot": {
+   "v": 4.2,
+   "how": "photo",
+   "src": "由 Commons 外交部辦公大樓162951.jpg 正面照的肋距與層距換算，總高取 18.0 m",
+   "pm": 0.3
+  },
+  "sill": {
+   "v": 3.65,
+   "how": "photo",
+   "src": "由 Commons 外交部辦公大樓162951.jpg 正面照的肋距與層距換算，總高取 18.0 m",
+   "pm": 0.3
+  },
+  "corbel": {
+   "v": 2.1,
+   "how": "photo",
+   "src": "由 Commons 外交部辦公大樓162951.jpg 正面照的肋距與層距換算，總高取 18.0 m",
+   "pm": 0.3
+  },
+  "fascia": {
+   "v": 1.25,
+   "how": "photo",
+   "src": "由 Commons 外交部辦公大樓162951.jpg 正面照的肋距與層距換算，總高取 18.0 m",
+   "pm": 0.2
+  }
+ },
+ "window": {
+  "width": {
+   "v": 0.6,
+   "how": "photo",
+   "src": "由 Commons 外交部辦公大樓162951.jpg 正面照的肋距與層距換算，總高取 18.0 m",
+   "pm": 0.08
+  },
+  "height": {
+   "v": 2.0,
+   "how": "photo",
+   "src": "由 Commons 外交部辦公大樓162951.jpg 正面照的肋距與層距換算，總高取 18.0 m",
+   "pm": 0.2
+  },
+  "floor": {
+   "v": 3.4,
+   "how": "photo",
+   "src": "由 Commons 外交部辦公大樓162951.jpg 正面照的肋距與層距換算，總高取 18.0 m",
+   "pm": 0.15
+  },
+  "top_below_crown": {
+   "v": 5.0,
+   "how": "photo",
+   "src": "由 Commons 外交部辦公大樓162951.jpg 正面照的肋距與層距換算，總高取 18.0 m",
+   "pm": 0.2
+  },
+  "groups": {
+   "v": "5 in the middle, then 3 every 5 pitches",
+   "how": "photo",
+   "src": "Commons 中華民國外交部大樓正面_20120726.jpg、Commons 外交部辦公大樓162951.jpg"
+  }
+ },
+ "inner_edge": {
+  "v": 29.05,
+  "how": "measured",
+  "src": "OpenStreetMap 2026-12-29 (ODbL)"
+ },
+ "middle": {
+  "front": {
+   "v": -17.85,
+   "how": "measured",
+   "src": "OpenStreetMap 2026-12-29 (ODbL)"
+  },
+  "back": {
+   "v": 24.3,
+   "how": "measured",
+   "src": "OpenStreetMap 2026-12-29 (ODbL)"
+  }
+ },
+ "notch": {
+  "front": {
+   "v": -6.85,
+   "how": "measured",
+   "src": "OpenStreetMap 2026-12-29 (ODbL)"
+  },
+  "back": {
+   "v": 9.5,
+   "how": "measured",
+   "src": "OpenStreetMap 2026-12-29 (ODbL)"
+  },
+  "u": {
+   "v": 43.9,
+   "how": "measured",
+   "src": "OpenStreetMap 2026-12-29 (ODbL)"
+  }
+ },
+ "screen": {
+  "left": {
+   "v": -17,
+   "how": "estimate",
+   "src": "Commons 中華民國外交部大樓正面_20120726.jpg、Commons 中華民國外交部_凱達格蘭大道_20200731.jpg：中段屋頂的淺色格柵，前後照片交會推估",
+   "pm": 4
+  },
+  "right": {
+   "v": 17,
+   "how": "estimate",
+   "src": "同上",
+   "pm": 4
+  },
+  "front": {
+   "v": -12,
+   "how": "estimate",
+   "src": "同上",
+   "pm": 3
+  },
+  "back": {
+   "v": -3,
+   "how": "estimate",
+   "src": "同上",
+   "pm": 4
+  },
+  "top": {
+   "v": 19.9,
+   "how": "estimate",
+   "src": "同上",
+   "pm": 0.4
+  }
+ },
+ "canopy": {
+  "half_width": {
+   "v": 8.55,
+   "how": "measured",
+   "src": "OpenStreetMap 2026-12-29 (ODbL) way 610480238"
+  },
+  "front": {
+   "v": -29.7,
+   "how": "measured",
+   "src": "OpenStreetMap 2026-12-29 (ODbL) way 610480238"
+  },
+  "top": {
+   "v": 8.4,
+   "how": "photo",
+   "src": "Commons 外交部辦公大樓162951.jpg（以寬 17.1 m 換算）",
+   "pm": 0.6
+  }
+ },
+ "masts": {
+  "v": 12,
+  "how": "photo",
+  "src": "Commons 外交部辦公大樓162951.jpg；只做桿，不做旗"
+ },
+ "flagpole": {
+  "v": 25.0,
+  "how": "photo",
+  "src": "Commons 中華民國外交部大樓正面_20120726.jpg",
+  "pm": 1.5
+ },
+ "sides": {
+  "facade": {
+   "v": "same crown and window groups",
+   "how": "estimate",
+   "src": "東、西、南三面沒有清楚照片；Commons 中華民國外交部大樓正面_20120726.jpg 可見端塊東側同樣是肋與挑簷"
+  }
+ },
+ "colours": {
+  "wall": {
+   "v": "#d2d4d3",
+   "how": "estimate",
+   "src": "Commons 中華民國外交部大樓正面_20120726.jpg 取樣 #858988（陰天逆光）；Commons 中華民國外交部_凱達格蘭大道_20200731.jpg 日照面近白"
+  },
+  "crown": {
+   "v": "#77777a",
+   "how": "photo",
+   "src": "Commons 外交部辦公大樓162951.jpg 取樣 #606065（背光），調亮"
+  },
+  "rib": {
+   "v": "#a09f9b",
+   "how": "photo",
+   "src": "Commons 中華民國外交部大樓正面_20120726.jpg 肋面比簷口亮"
+  },
+  "sill": {
+   "v": "#bdbdb9",
+   "how": "photo",
+   "src": "Commons 外交部辦公大樓162951.jpg"
+  },
+  "glass": {
+   "v": "#3a3f42",
+   "how": "estimate",
+   "src": "Commons 中華民國外交部大樓正面_20120726.jpg"
+  },
+  "crown_glass": {
+   "v": "#3b4a55",
+   "how": "photo",
+   "src": "Commons 外交部辦公大樓162951.jpg 肋間窗帶藍灰色玻璃"
+  },
+  "green_edge": {
+   "v": "#4c7461",
+   "how": "photo",
+   "src": "Commons 中華民國外交部大樓正面_20120726.jpg 簷頂綠色細邊"
+  },
+  "stone": {
+   "v": "#8b8984",
+   "how": "estimate",
+   "src": "Commons 外交部辦公大樓162951.jpg"
+  },
+  "flat_roof": {
+   "v": "#8f8b84",
+   "how": "default",
+   "src": "平屋頂，街上看不到"
+  }
+ },
+ "text": [],
+ "poses": [
+  {
+   "id": "kaidao_e",
+   "X": 3176.75,
+   "Y": 3823.09,
+   "heading": 234.0,
+   "pitch": 11,
+   "fov": 62,
+   "eye": 1.5
+  },
+  {
+   "id": "front",
+   "X": 3109.98,
+   "Y": 3815.19,
+   "heading": 196.0,
+   "pitch": 13,
+   "fov": 72,
+   "eye": 1.5
+  }
+ ],
+ "status": "ready"
+}

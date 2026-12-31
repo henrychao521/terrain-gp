@@ -274,7 +274,8 @@ def cut_gate_passages(objs):
 def build_landmarks():
     bld = Builder(); done = set()
     by_name = {}
-    for l, r in zip(LM, lm_rings): by_name.setdefault(l['n'], []).append((l, r))
+    for l, r in zip(LM, lm_rings):  # not those an institution model stands for (tools/blender/civic); their outlines still keep ordinary buildings out
+        if not (CIVIC_ON and any(pip(*map(float, k[1:].split(',')), r) if k[0] == '@' else k == l['n'] for k in TAKEN['landmarks'])): by_name.setdefault(l['n'], []).append((l, r))
     for name, items in by_name.items():
         z0 = min(dem(x, y) for _, r in items for x, y in r) - 0.3
         if name == '臺北府城東門' or name in ('臺北府城南門', '臺北府城小南門'):
@@ -411,6 +412,7 @@ CEMENT = (0.66, 0.64, 0.60)
 WALL_RGB = ['b9b2a4', 'c9c0ae', 'a8a49b', 'c4b49c', 'b3aca2', 'cfc8ba', 'ab9f90', 'bfae9f', '9f9d97', 'c7bda9']  # until a photo says otherwise
 def hexrgb(c): return tuple(int(c[k:k + 2], 16) / 255 for k in (0, 2, 4))
 def back_wall(a, b, z0, z1, zg, kind, seed, rgb, shops):
+    if not shops: zg = min(zg, z1 - 3.2)  # a gatehouse of one storey: one row of windows (the first floor of a house starts above its top)
     L = math.dist(a, b); A, Bp = B(*a), B(*b); fl = max(1, round((z1 - zg) / 3.2)); fh = (z1 - zg) / fl; lo = zg if shops else z0; m = max(1, round(L / BAY[kind]))
     BACK.append((((*A, lo), (*Bp, lo), (*Bp, z1), (*A, z1)), ((0, (lo - zg) / fh), (m, (lo - zg) / fh), (m, fl), (0, fl)), kind + seed, rgb))
     if shops: m = max(1, round(L / BAY[SHOPS])); BACK.append((((*A, z0), (*Bp, z0), (*Bp, zg), (*A, zg)), ((0, (z0 - zg) / 4.5), (m, (z0 - zg) / 4.5), (m, 0), (0, 0)), SHOPS + seed, rgb))
@@ -460,19 +462,44 @@ def parked(rnd, s, end):
         if rnd.random() < 0.5: s += rnd.uniform(1.5, 4.0); continue
         out.append((s, (math.pi if rnd.random() < 0.5 else 0) + rnd.uniform(-0.15, 0.15))); s += rnd.uniform(0.68, 0.8)
     return out
+# ---------- buildings an institution model stands for (data/civic/claims.json, tools/blender/civic)
+_gr = os.path.join(DATA, 'civic', 'grounds.json'); GROUNDS = {i for v in json.load(open(_gr, encoding='utf-8'))['inside'].values() for i in v} if os.path.exists(_gr) else set()  # ordinary buildings behind the wall of a school or hospital: no shops (tools/in_grounds.py)
+_be = os.path.join(DATA, 'civic', 'beside.json'); BESIDE = json.load(open(_be, encoding='utf-8'))['buildings'] if os.path.exists(_be) else {}  # metro entrances, shafts, gatehouses beside an institution: neither shops nor flats
+_cl = os.environ.get('TGP_CLAIMS') or os.path.join(DATA, 'civic', 'claims.json'); CIVIC_ON = os.environ.get('TGP_CIVIC') != '0'
+TAKEN = json.load(open(_cl)) if os.path.exists(_cl) else {'buildings': {}, 'landmarks': {}}
+def faces_in(b): return sum(len(q.faces) for q in b.bm.values())
 def one_building(bld, stats, bi, h, ring, gx, gy, P=None):
+    """An ordinary building, or nothing where an institution stands for it: then the work is done as always, so that the same random numbers are used up,
+    the footprint list keeps its order and every other building stays as it was, but what is drawn is thrown away."""
+    global OCC
+    key = P['id'] if P else f'tp:{bi}'; t = TAKEN['buildings'].get(key)
+    if not t: draw_building(bld, stats, bi, h, ring, gx, gy, P); return
+    r = ccw(ring); a = abs(sum(r[i][0] * r[(i + 1) % len(r)][1] - r[(i + 1) % len(r)][0] * r[i][1] for i in range(len(r)))) / 2
+    if abs(a - t['area']) > 1 or abs(h - t['h']) > 0.15: sys.exit(f"Error: {key} is not the building {t['slug']} took over ({a:.1f} m2, {h} m; claims.json says {t['area']}, {t['h']}). Run tools/blender/build_civic.py prep again")
+    n0, i0, f0, keep = len(BACK), {k: len(v) for k, v in INST.items()}, faces_in(bld), OCC
+    if CIVIC_ON: OCC = Builder()
+    tmp = Builder() if CIVIC_ON else bld; draw_building(tmp, stats, bi, h, ring, gx, gy, P); d = DUMP[-1]
+    d['civic'] = {'slug': t['slug'], 'back': [n0, len(BACK)], 'inst': {k: [i0[k], len(v)] for k, v in INST.items()}, 'faces': faces_in(tmp) - (0 if CIVIC_ON else f0)}
+    if not CIVIC_ON: return
+    del BACK[n0:]
+    for k, v in INST.items(): del v[i0[k]:]
+    for b in (OCC, tmp): [q.free() for q in b.bm.values()]
+    OCC = keep
+    if not d.get('dropped'):  # its walls still shade the neighbours, as the model that stands there would
+        for p, q in zip(d['ring'], d['ring'][1:] + d['ring'][:1]): OCC.quad('concrete', (*B(*p), d['base']), (*B(*q), d['base']), (*B(*q), d['top']), (*B(*p), d['top']))
+def draw_building(bld, stats, bi, h, ring, gx, gy, P=None):
     """One ordinary building. P: corridor parameters (footprint already clear of the roads), or None for data/taipei.json."""
     ring0 = ccw(ring); ring = clear_roads(ring0) if P is None else ring0
     if ring is None or len(ring) < 3: stats['dropped'] = stats.get('dropped', 0) + 1; DUMP.append({'bid': bi, 'id': P and P['id'], 'dropped': True, 'ring0': ring0, 'h': h}); return
     ring = ccw(ring); hsh = (bi * 2654435761) & 0xffffffff; key = P['id'] if P else f'tp:{bi}'; front = set(FRONT_EDGES.get(key, ()))
-    use = P['use'] if P else None; lmk = P.get('landmark') if P else None
+    bs = BESIDE.get(key); use = 'institutional' if bs else P['use'] if P else 'institutional' if bi in GROUNDS and not front else None; lmk = P.get('landmark') if P else None
     own = 'facade_ai_' + LANDMARK_FACADE[lmk] if lmk in LANDMARK_FACADE and 'facade_ai_' + LANDMARK_FACADE[lmk] in MAT else None  # landmarks keep a facade of their own
-    base = min(dem(x, y) for x, y in ring) - 1.5; top = dem(gx, gy) + h; n = len(ring); street = []; norm = []
+    base = min(dem(x, y) for x, y in ring) - 1.5; top = dem(gx, gy) + (bs or {}).get('h', h); n = len(ring); street = []; norm = []
     for i in range(n):
         (ax, ay), (bx, by) = ring[i], ring[(i + 1) % n]; L = math.hypot(bx - ax, by - ay) or 1e-6; norm.append(((by - ay) / L, -(bx - ax) / L, L))  # outward normal of a CCW ring
         street.append(L >= 3 and street_dist((ax + bx) / 2 + norm[i][0] * 4, (ay + by) / 2 + norm[i][1] * 4) < 6)
-    shops = P is None or use == 'storefront'; details = P is None or use in ('storefront', 'residential')
-    arcade = 7 <= h <= 40 if P is None else bool(P['arcade']) and h >= 7
+    shops = P is None and not use or use == 'storefront'; details = P is None or use in ('storefront', 'residential')
+    arcade = 7 <= h <= 40 and not use if P is None else bool(P['arcade']) and h >= 7 and not bs
     g0 = base + 1.5 + 4.5  # top of the ground floor
     inner = offset_ring(ring, [3.0 if (arcade and street[i]) else 0 for i in range(n)]) if arcade and any(street) else ring
     if inner is not ring and (not simple_ring(inner) or not all(pip(x, y, ring) or near_ring(x, y, ring) for x, y in inner)):
@@ -483,7 +510,7 @@ def one_building(bld, stats, bi, h, ring, gx, gy, P=None):
     shop = arcade_lines.fit(ring, want) if read else {i: (inner[i], inner[(i + 1) % n], False, False, 3.0) for i in now}
     if read: stats['arcades_read'] = stats.get('arcades_read', 0) + 1; stats['arcade_no_room'] = stats.get('arcade_no_room', 0) + len(want - set(shop))
     DUMP.append({'bid': bi, 'id': P and P['id'], 'src': P and P['src'], 'params': P and {k: P.get(k) for k in ('roof', 'use', 'landmark', 'floors', 'arcade')}, 'ring0': ring0, 'ring': ring, 'inner': inner if inner is not ring else None, 'h': h, 'base': base, 'top': top, 'arcade': arcade and any(street), 'shop': {i: [*v[0], *v[1]] for i, v in sorted(shop.items())}, 'street': street, 'shops': bool(shops)})
-    look = LOOKS.get(key) or LOOKS.get(key.split('#')[0]); rgb = hexrgb(look[0] if look else WALL_RGB[(hsh // 11) % len(WALL_RGB)])
+    look = [bs.get('c', '#b8b5ad')[1:], {'blank': PARTY, 'public': PUBLIC, 'glass': CURTAIN}[bs['wall']]] if bs else LOOKS.get(key) or LOOKS.get(key.split('#')[0]); rgb = hexrgb(look[0] if look else WALL_RGB[(hsh // 11) % len(WALL_RGB)])
     kind = look[1] if look else PUBLIC if use in ('institutional', 'religious') else (CURTAIN if hsh % 3 == 0 else OFFICE) if h > 45 else (OFFICE if hsh % 3 == 0 else APT) if h > 24 else APT
     lead = max(front, key=lambda i: norm[i][2]) if front and all(i < n for i in front) else max((i for i in range(n) if street[i]), key=lambda i: norm[i][2], default=None); per = 0.0
     for i in range(n):
@@ -500,6 +527,7 @@ def one_building(bld, stats, bi, h, ring, gx, gy, P=None):
                     d = min(1.55, deep - 1.15); px, py = a[0] - ny_ * t - nx_ * d, a[1] + nx_ * t - ny_ * d; inst('scooter', *B(px, py), dem(px, py), math.atan2(-ny_, -nx_) + yaw); stats['scooters'] = stats.get('scooters', 0) + 1
             if read and i in now and shops: parked(R, 0.9, L - 0.9)  # the numbers these took before: the rest of the tile stays as it was
         elif own: bld.quad(own, (*A, base), (*Bp, base), (*Bp, top), (*A, top), [(per / 12.0, 0), ((per + L) / 12.0, 0), ((per + L) / 12.0, (top - base) / 12.8), (per / 12.0, (top - base) / 12.8)])
+        elif bs and bs['wall'] == 'blank': bld.quad('stone', (*A, base), (*Bp, base), (*Bp, top), (*A, top))  # clean: the shader of the back walls would run dirt down it
         elif L > 0.05:
             seed = 0.02 + 0.9 * (((hsh >> 3) + i * 7919) % 211) / 211; k, c = kind, rgb
             flat = kind == APT and (abs(nx_ * norm[lead][0] + ny_ * norm[lead][1]) < 0.6 if lead is not None else (hsh >> 5) % 5 < 2)  # side walls between neighbours have few windows
@@ -510,7 +538,7 @@ def one_building(bld, stats, bi, h, ring, gx, gy, P=None):
     # flat roof, rooftop water tank and stair hut
     roofs = [k for k in ('roof_ai_0', 'roof_ai_1') if k in AI]
     rm, rs = (roofs[hsh % len(roofs)], 16) if roofs else ('roof', 8)
-    rk = P['roof'] if P else 'flat_green'
+    rk = 'flat_concrete' if bs else P['roof'] if P else 'flat_green'
     pick = lambda names: [k for k in names if k in MAT]
     if rk in ('flat_concrete', 'mixed', 'dome') and pick(('roof_concrete_a', 'roof_concrete_b', 'roof_concrete_c')): ks = pick(('roof_concrete_a', 'roof_concrete_b', 'roof_concrete_c')); rm, rs = ks[hsh % len(ks)], 16
     elif rk == 'metal_sheet' and pick(('roof_metal_red', 'roof_metal_blue', 'roof_metal_green', 'roof_metal_grey')): ks = pick(('roof_metal_red', 'roof_metal_blue', 'roof_metal_green', 'roof_metal_grey')); rm, rs = ks[(hsh // 5) % len(ks)], 8
@@ -526,10 +554,10 @@ def one_building(bld, stats, bi, h, ring, gx, gy, P=None):
         if rk == 'dome':
             (cx, cy), hl, hw, ang = obb(ring); cb = B(cx, cy); rr = min(hl, hw) * 0.85
             bld.cyl('tile_green' if 'tile_green' in MAT else 'tile_blue', cb[0], cb[1], top, rr, rr * 0.45, 16, r2=rr * 0.75); bld.cyl('tile_green' if 'tile_green' in MAT else 'tile_blue', cb[0], cb[1], top + rr * 0.45, rr * 0.75, rr * 0.4, 16, r2=0.4)
-        elif h < 60 and details and R.random() < 0.6: inst('tank', *B(gx + R.uniform(-2, 2), gy + R.uniform(-2, 2)), top + 0.3, 0.0)
+        elif h < 60 and details and R.random() < 0.6: at = B(gx + R.uniform(-2, 2), gy + R.uniform(-2, 2)); bs or inst('tank', *at, top + 0.3, 0.0)
         if rk == 'mixed' and 'roof_metal_grey' in MAT:  # 鐵皮加蓋 on part of the roof
             (cx, cy), hl, hw, ang = obb(ring); bld.box('roof_metal_grey', *B(cx, cy), top, hl * 1.1, hw * 1.1, 2.6, ang)
-        elif h < 60 and rk != 'dome' and R.random() < 0.4: bld.box('concrete', *B(gx, gy), top, 3.0, 2.6, 2.8, R.uniform(0, math.pi))
+        elif h < 60 and rk != 'dome' and R.random() < 0.4: turn = R.uniform(0, math.pi); bs or bld.box('concrete', *B(gx, gy), top, 3.0, 2.6, 2.8, turn)
     stats['n'] += 1
 
 # Piers keep off the carriageways under the bridge. Where real piers stand is in no open source: a pier every 30 m is a rule, and one that
@@ -617,7 +645,8 @@ os.makedirs(os.path.dirname(os.path.abspath(OUT)), exist_ok=True)
 json.dump({'x0': X0, 'x1': X1, 'y0': Y0, 'y1': Y1, 'b': [[round(d['h'] * 10)] + [round(v * 10) for p in d['ring'] for v in p] for d in DUMP if not d.get('dropped')]},
           open(OUT[:-5] + '.foot.json', 'w'), separators=(',', ':'))
 if os.environ.get('TGP_DUMP'):
-    json.dump({'x0': X0, 'x1': X1, 'y0': Y0, 'y1': Y1, 'buildings': DUMP}, open(os.environ['TGP_DUMP'], 'w'))
+    parts = {'back': BACK, 'inst': INST, 'faces': sum(len(o.data.polygons) for o in b_objs if not o.name.endswith('back_wall'))} if os.environ.get('TGP_DUMP_PARTS') == '1' else {}  # for tools/test/civic_check.py
+    json.dump({'x0': X0, 'x1': X1, 'y0': Y0, 'y1': Y1, 'buildings': DUMP, **parts}, open(os.environ['TGP_DUMP'], 'w'))
     if os.environ.get('TGP_DUMP_ONLY') == '1': print('dumped', len(DUMP)); sys.exit(0)
 
 # ---------- ambient occlusion baked into vertex colours (needs a ground to occlude against; the ground is not exported)
@@ -630,6 +659,9 @@ if os.environ.get('TGP_BAKE_GPU') == '1':  # parallel Blender instances deadlock
     except Exception as e: print('cpu bake', e)
 occ = OCC.to_object('street_js')  # shades the rest, is not baked or exported
 scn.world = bpy.data.worlds.new('w'); scn.world.light_settings.distance = 12.0
+if CIVIC_ON:  # said in the file, so that tools/test/civic_check.py can tell a tile that still has to be rebuilt
+    gone = sorted([b.get('id') or f"tp:{b['bid']}" for b in DUMP if b.get('civic')] + [k for k in TAKEN['landmarks'] if any(pip(*map(float, k[1:].split(',')), r) if k[0] == '@' else k == l['n'] for l, r in zip(LM, lm_rings))])
+    if gone: bpy.context.scene['civic'] = ' '.join(gone)
 for o in lm_objs + b_objs:
     o.data.color_attributes.new('Col', 'BYTE_COLOR', 'POINT'); o.data.color_attributes.active_color = o.data.color_attributes['Col']
     bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o

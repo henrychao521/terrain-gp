@@ -1,0 +1,120 @@
+{
+ "id": "w244001544",
+ "name": "臺北小巨蛋",
+ "slug": "arena",
+ "kind": "own",
+ "outline": {
+  "osm": [
+   "w244001544"
+  ],
+  "src": "OpenStreetMap 2026-12-29 (ODbL)"
+ },
+ "az": 340,
+ "ring": [
+  [6428.19, 5103.1],
+  [6428.51, 5089.76],
+  [6431.35, 5076.7],
+  [6436.61, 5064.4],
+  [6444.1, 5053.32],
+  [6453.56, 5043.83],
+  [6464.64, 5036.28],
+  [6476.95, 5030.94],
+  [6490.06, 5027.99],
+  [6503.48, 5027.55],
+  [6516.75, 5029.63],
+  [6529.38, 5034.15],
+  [6540.94, 5040.96],
+  [6551.0, 5049.8],
+  [6560.11, 5060.21],
+  [6567.22, 5069.43],
+  [6571.36, 5074.8],
+  [6586.65, 5108.63],
+  [6586.8, 5159.2],
+  [6575.43, 5159.23],
+  [6547.52, 5159.31],
+  [6539.13, 5168.88],
+  [6529.13, 5176.78],
+  [6517.86, 5182.75],
+  [6505.69, 5186.61],
+  [6493.03, 5188.21],
+  [6480.28, 5187.51],
+  [6467.86, 5184.54],
+  [6456.19, 5179.37],
+  [6445.65, 5172.21],
+  [6436.58, 5163.26],
+  [6451.01, 5150.17],
+  [6442.01, 5140.25],
+  [6435.07, 5128.82],
+  [6430.4, 5116.28]
+ ],
+ "near_times": {"v": 2, "how": "estimate", "src": "large and seen from far down the roads"},
+ "on_outline": {"v": 0.3, "how": "estimate", "src": "the glass towards 南京東路 leans back up to 8 m from the edge of the roof, which is the outline there; the rink has a belly over a recessed foot"},
+ "axis": {"v": [ 6507.495, 5107.88, -18.45 ], "how": "measured", "src": "OpenStreetMap 2026-12-29 (ODbL): middle and direction of the longest straight side (degrees from east)"},
+ "eave": {"v": 29.4, "how": "measured", "src": "height model: half of the 45 points in the outline are lower; the point of the roof at the street corner"},
+ "top": {"v": 41.2, "how": "measured", "src": "height model, highest of 45 points; no published height was found"},
+ "shell": {
+  "peak": {"v": [-4.0, -4.0], "how": "estimate", "src": "Wikimedia Commons File:Taipei Arena and Taipei Stadium Aerialphoto (cropped).jpg: highest a little behind the middle"},
+  "north": {"v": [ [ 52.0, 42.0, 23.0 ], [ 45.0, 54.0, 23.5 ], [ 35.0, 62.0, 24.5 ], [ 21.7, 67.2, 25.5 ], [ 10.7, 70.5, 26.0 ], [ -1.3, 73.2, 26.5 ], [ -13.9, 74.3, 27.0 ], [ -26.6, 74.1, 27.5 ], [ -39.1, 71.6, 28.0 ], [ -51.0, 66.9, 28.4 ], [ -61.9, 60.2, 28.8 ], [ -71.3, 51.6, 29.0 ], [ -79.0, 41.5, 29.2 ], [ -84.8, 30.1, 29.4 ] ], "how": "measured", "src": "OpenStreetMap 2026-12-29 (ODbL) for x and y west of x = 11 (the edge of the roof), east of it a guess under the rink; z estimated between the values of the height model"},
+  "rest": {"v": [ [ -84.8, 30.1, 29.4 ], [ -66.0, 20.0, 30.0 ], [ -60.0, 4.0, 29.5 ], [ -60.0, -16.0, 28.0 ], [ -55.0, -36.0, 25.5 ], [ -42.0, -54.0, 22.5 ], [ -22.0, -66.0, 20.0 ], [ 0.0, -70.0, 19.0 ], [ 22.0, -65.0, 19.0 ], [ 42.0, -52.0, 19.5 ], [ 56.0, -34.0, 20.0 ], [ 63.0, -12.0, 21.0 ], [ 62.0, 16.0, 22.0 ], [ 52.0, 42.0, 23.0 ] ], "how": "estimate", "src": "by eye from Wikimedia Commons File:Taipei Arena and Taipei Stadium Aerialphoto (cropped).jpg and Wikimedia Commons File:Taipei Arena 20230529.jpg: the edge turns in at the point, runs back beside the lower ring and sinks towards the south"}
+ },
+ "glass": {
+  "foot": {"v": 8.0, "how": "estimate", "src": "Wikimedia Commons File:Taipei Arena 20230529.jpg: how far the foot of the glass stands behind the edge of the roof", "pm": 2},
+  "head": {"v": 4.5, "how": "estimate", "src": "Wikimedia Commons File:Taipei Arena 20230529.jpg: the pale underside of the edge is broad", "pm": 1}
+ },
+ "lower": {
+  "line": {"v": [ [-67.0, 22.2], [-72.4, 10.0], [-75.3, -3.1], [-75.8, -16.4], [-73.7, -29.6], [-69.2, -42.2], [-62.4, -53.7], [-53.5, -63.7], [-42.9, -71.8], [-30.9, -77.8], [-18.0, -81.5], [-4.6, -82.7], [8.7, -81.3], [21.6, -77.5], [33.5, -71.3], [44.1, -63.0], [52.9, -52.9], [59.6, -41.3], [65.0, -28.6] ], "how": "measured", "src": "OpenStreetMap 2026-12-29 (ODbL)"},
+  "stone_share": {"v": 0.22, "how": "estimate", "src": "Wikimedia Commons File:Taipei Arena 20230529.jpg: grey stone below the glass beside the point; farther on hidden by trees"}
+ },
+ "heights": {
+  "ring": {"v": 14.5, "how": "estimate", "src": "height model, lowest tenth of the points 15.8 m; Wikimedia Commons File:Taipei Arena 20230529.jpg", "pm": 1.5},
+  "cup": {"v": 22.0, "how": "estimate", "src": "Wikimedia Commons File:Taipei Arena 20230529.jpg", "pm": 2},
+  "rink_front": {"v": 14.0, "how": "estimate", "src": "Wikimedia Commons File:Taipei Arena and Taipei Stadium Aerialphoto (cropped).jpg", "pm": 2},
+  "rink_back": {"v": 19.0, "how": "measured", "src": "data/taipei.json 20.0 m"},
+  "rink_edge": {"v": 8.0, "how": "estimate", "src": "Wikimedia Commons File:Taipei Arena and Taipei Stadium Aerialphoto (cropped).jpg", "pm": 1.5}
+ },
+ "cup": {
+  "at": {"v": [-58.0, -46.0], "how": "estimate", "src": "Wikimedia Commons File:Taipei Arena and Taipei Stadium Aerialphoto (cropped).jpg and Wikimedia Commons File:Taipei Arena 20230529.jpg: on the lower ring at its south-west", "pm": 6},
+  "radius": {"v": 7.0, "how": "estimate", "src": "Wikimedia Commons File:Taipei Arena and Taipei Stadium Aerialphoto (cropped).jpg", "pm": 1.5}
+ },
+ "rink": {
+  "east": {"v": [ [59.0, 73.8], [74.8, 25.8], [71.1, -11.2], [65.0, -28.6] ], "how": "measured", "src": "OpenStreetMap 2026-12-29 (ODbL)"},
+  "west": {"v": [ [21.7, 61.5], [36.0, 18.0], [36.0, -10.0], [34.0, -26.0] ], "how": "estimate", "src": "hidden under the main roof"},
+  "step": {"v": 0.2, "how": "photo", "src": "Wikimedia Commons File:Taipei Arena and Taipei Stadium Aerialphoto (cropped).jpg"},
+  "belly": {"v": 5.5, "how": "estimate", "src": "Wikimedia Commons File:Taipei Arena and Taipei Stadium Aerialphoto (cropped).jpg: the lower edge of the eye hangs down in the middle"}
+ },
+ "colours": {
+  "roof": {"v": "#a9abae", "how": "photo", "src": "Wikimedia Commons File:Taipei Arena and Taipei Stadium Aerialphoto (cropped).jpg"},
+  "roof_dark": {"v": "#a1a3a6", "how": "photo", "src": "Wikimedia Commons File:Taipei Arena and Taipei Stadium Aerialphoto (cropped).jpg"},
+  "under": {"v": "#b9b8b0", "how": "photo", "src": "Wikimedia Commons File:Taipei Arena 20230529.jpg"},
+  "steel": {"v": "#3f7f7c", "how": "photo", "src": "Mapillary 562101132720379"},
+  "glass": {"v": "#41606e", "how": "photo", "src": "Mapillary 562101132720379"},
+  "block": {"v": "#8595a3", "how": "photo", "src": "Wikimedia Commons File:Taipei Arena 20230529.jpg"},
+  "stone": {"v": "#a3a29e", "how": "photo", "src": "Wikimedia Commons File:Taipei Arena 20230529.jpg"},
+  "low_roof": {"v": "#6d6e6c", "how": "photo", "src": "Wikimedia Commons File:Taipei Arena and Taipei Stadium Aerialphoto (cropped).jpg"}
+ },
+ "poses": [
+  {
+   "id": "crossing",
+   "X": 6412.0,
+   "Y": 5215.0,
+   "heading": 135,
+   "pitch": 12,
+   "fov": 90
+  },
+  {
+   "id": "nanjing",
+   "X": 6530.0,
+   "Y": 5215.0,
+   "heading": 185,
+   "pitch": 12,
+   "fov": 95
+  }
+ ],
+ "claims": {
+  "by": "outline",
+  "also": [
+   "tp:23907"
+  ]
+ },
+ "status": "ready"
+}

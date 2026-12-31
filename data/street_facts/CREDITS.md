@@ -39,3 +39,6 @@
 ## extra_buildings.json（補列的建物）
 
 建物輪廓與部分樓層、高度：© OpenStreetMap contributors，[ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)，經 Overture Maps 取得；本檔為其衍生資料庫，同樣以 ODbL 1.0 釋出。部分高度由 Mapillary 街景照片量測。
+
+2026-12-30 由 `tools/fill_old_part.py` 在檔尾再加 2,691 棟（`id` 以 `tpe3d:` 或 `osm:` 開頭），逐棟的 `src`、`how` 註明高度怎麼來：
+`tpe3d:` 的輪廓與高度取自臺北市 3D 近似建物模型（臺北市政府，政府資料開放授權條款第 1 版）；`osm:` 的輪廓取自 OpenStreetMap（Geofabrik 的臺灣檔，2026-12-29），高度依序用 OSM 高度、內政部 20 公尺 DSM 減 DTM、OSM 樓層（每層 3.2 公尺加 2 公尺），都沒有的取鄰近建物中位數，那是推測。同一支程式加在 `data/taipei.json` 檔尾的 2,587 棟來源相同（見該檔 `bsrc`），也是 OpenStreetMap 的衍生資料（ODbL 1.0）。

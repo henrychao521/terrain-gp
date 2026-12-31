@@ -1,0 +1,671 @@
+{
+ "id": "w1050624691",
+ "name": "國立臺灣博物館本館",
+ "slug": "ntm",
+ "kind": "own",
+ "outline": {
+  "osm": [
+   "w1050624691",
+   "w1050624690"
+  ],
+  "src": "OpenStreetMap 2026-12-29 (ODbL)"
+ },
+ "az": 0.9,
+ "axis": {
+  "v": [
+   2966.7,
+   4211.1,
+   179.1
+  ],
+  "how": "measured",
+  "src": "OpenStreetMap 2026-12-29 (ODbL)：由兩翼與端館的線擬合，原點與正面方向（由東逆時針，度；正面朝襄陽路、館前路）"
+ },
+ "ring": [
+  [
+   2921.33,
+   4207.91
+  ],
+  [
+   2922.24,
+   4207.9
+  ],
+  [
+   2922.22,
+   4205.37
+  ],
+  [
+   2922.2,
+   4202.88
+  ],
+  [
+   2923.12,
+   4202.88
+  ],
+  [
+   2923.11,
+   4201.03
+  ],
+  [
+   2934.74,
+   4200.94
+  ],
+  [
+   2934.76,
+   4202.92
+  ],
+  [
+   2935.24,
+   4202.92
+  ],
+  [
+   2935.25,
+   4203.52
+  ],
+  [
+   2955.25,
+   4203.38
+  ],
+  [
+   2955.21,
+   4197.86
+  ],
+  [
+   2956.96,
+   4197.85
+  ],
+  [
+   2956.94,
+   4195.22
+  ],
+  [
+   2961.43,
+   4195.19
+  ],
+  [
+   2967.05,
+   4195.15
+  ],
+  [
+   2972.2,
+   4195.11
+  ],
+  [
+   2976.28,
+   4195.08
+  ],
+  [
+   2976.3,
+   4197.68
+  ],
+  [
+   2978.35,
+   4197.66
+  ],
+  [
+   2978.39,
+   4202.65
+  ],
+  [
+   2998.21,
+   4202.5
+  ],
+  [
+   2998.2,
+   4201.87
+  ],
+  [
+   2998.72,
+   4201.87
+  ],
+  [
+   2998.71,
+   4199.69
+  ],
+  [
+   3010.96,
+   4199.59
+  ],
+  [
+   3010.98,
+   4201.4
+  ],
+  [
+   3011.44,
+   4201.4
+  ],
+  [
+   3011.45,
+   4203.05
+  ],
+  [
+   3011.47,
+   4205.77
+  ],
+  [
+   3011.48,
+   4206.64
+  ],
+  [
+   3012.25,
+   4206.63
+  ],
+  [
+   3012.33,
+   4218.36
+  ],
+  [
+   3011.81,
+   4218.36
+  ],
+  [
+   3011.82,
+   4219.28
+  ],
+  [
+   3011.11,
+   4219.29
+  ],
+  [
+   3011.11,
+   4220.85
+  ],
+  [
+   2999.01,
+   4220.93
+  ],
+  [
+   2998.99,
+   4219.23
+  ],
+  [
+   2998.6,
+   4219.24
+  ],
+  [
+   2998.6,
+   4218.63
+  ],
+  [
+   2985.64,
+   4218.72
+  ],
+  [
+   2978.47,
+   4218.78
+  ],
+  [
+   2978.5,
+   4223.07
+  ],
+  [
+   2978.52,
+   4224.54
+  ],
+  [
+   2976.82,
+   4224.56
+  ],
+  [
+   2976.84,
+   4226.91
+  ],
+  [
+   2966.99,
+   4226.98
+  ],
+  [
+   2957.44,
+   4227.06
+  ],
+  [
+   2957.42,
+   4225.07
+  ],
+  [
+   2955.34,
+   4225.09
+  ],
+  [
+   2955.3,
+   4219.68
+  ],
+  [
+   2949.37,
+   4219.73
+  ],
+  [
+   2935.51,
+   4219.83
+  ],
+  [
+   2935.51,
+   4220.9
+  ],
+  [
+   2935.03,
+   4220.91
+  ],
+  [
+   2935.04,
+   4222.39
+  ],
+  [
+   2923.12,
+   4222.47
+  ],
+  [
+   2923.1,
+   4220.76
+  ],
+  [
+   2922.22,
+   4220.76
+  ],
+  [
+   2922.22,
+   4219.94
+  ],
+  [
+   2921.42,
+   4219.95
+  ]
+ ],
+ "holes": [],
+ "parts": [
+  {
+   "id": "w1050624690",
+   "name": "方形鼓座",
+   "ring": [
+    [
+     2958.93,
+     4203.0
+    ],
+    [
+     2960.19,
+     4202.98
+    ],
+    [
+     2960.18,
+     4201.81
+    ],
+    [
+     2973.21,
+     4201.65
+    ],
+    [
+     2973.22,
+     4202.7
+    ],
+    [
+     2974.38,
+     4202.69
+    ],
+    [
+     2974.65,
+     4215.57
+    ],
+    [
+     2973.37,
+     4215.6
+    ],
+    [
+     2973.38,
+     4216.79
+    ],
+    [
+     2960.36,
+     4216.95
+    ],
+    [
+     2960.35,
+     4215.86
+    ],
+    [
+     2959.2,
+     4215.89
+    ]
+   ]
+  }
+ ],
+ "claims": {
+  "by": "outline",
+  "landmarks": [
+   "國立臺灣博物館"
+  ]
+ },
+ "storeys": {
+  "v": 2,
+  "how": "photo",
+  "src": "Commons 國立臺灣博物館正門.jpg：正面兩層窗，加基座"
+ },
+ "near_times": {
+  "v": 2,
+  "how": "default",
+  "src": "館前路端景，近版距離加倍（與臺北車站、市政府同一規則）"
+ },
+ "eave": {
+  "v": 14.3,
+  "how": "photo",
+  "src": "Commons 國定古蹟-臺灣總督府博物館.jpg（館前路望遠）：以柱心距 3.55 m 換算 22.1 px/m；沒有查到官方高度",
+  "pm": 1.0
+ },
+ "top": {
+  "v": 30.6,
+  "how": "photo",
+  "src": "Commons 國定古蹟-臺灣總督府博物館.jpg（館前路望遠）：以柱心距 3.55 m 換算 22.1 px/m；沒有查到官方高度；圓頂小圓台頂，不含尖針",
+  "pm": 2.0
+ },
+ "spike": {
+  "v": 33.8,
+  "how": "photo",
+  "src": "Commons 國定古蹟-臺灣總督府博物館.jpg（館前路望遠）：以柱心距 3.55 m 換算 22.1 px/m；沒有查到官方高度",
+  "pm": 2.0
+ },
+ "levels": {
+  "floor": {
+   "v": 2.3,
+   "how": "photo",
+   "src": "Commons 國定古蹟-臺灣總督府博物館.jpg（館前路望遠）：以柱心距 3.55 m 換算 22.1 px/m；沒有查到官方高度；門前石階 15 級",
+   "pm": 0.3
+  },
+  "column_top": {
+   "v": 11.5,
+   "how": "photo",
+   "src": "Commons 國定古蹟-臺灣總督府博物館.jpg（館前路望遠）：以柱心距 3.55 m 換算 22.1 px/m；沒有查到官方高度",
+   "pm": 0.7
+  },
+  "gable_top": {
+   "v": 17.9,
+   "how": "photo",
+   "src": "Commons 國定古蹟-臺灣總督府博物館.jpg（館前路望遠）：以柱心距 3.55 m 換算 22.1 px/m；沒有查到官方高度",
+   "pm": 1.0
+  },
+  "attic": {
+   "v": 18.2,
+   "how": "photo",
+   "src": "Commons 國定古蹟-臺灣總督府博物館.jpg（館前路望遠）：以柱心距 3.55 m 換算 22.1 px/m；沒有查到官方高度；與 DSM−DTM 17.5–18.2 m 相符",
+   "pm": 0.8
+  },
+  "square": {
+   "v": 22.9,
+   "how": "photo",
+   "src": "Commons 國定古蹟-臺灣總督府博物館.jpg（館前路望遠）：以柱心距 3.55 m 換算 22.1 px/m；沒有查到官方高度",
+   "pm": 1.5
+  },
+  "drum": {
+   "v": 25.1,
+   "how": "photo",
+   "src": "Commons 國定古蹟-臺灣總督府博物館.jpg（館前路望遠）：以柱心距 3.55 m 換算 22.1 px/m；沒有查到官方高度",
+   "pm": 1.5
+  },
+  "dome": {
+   "v": 29.9,
+   "how": "photo",
+   "src": "Commons 國定古蹟-臺灣總督府博物館.jpg（館前路望遠）：以柱心距 3.55 m 換算 22.1 px/m；沒有查到官方高度",
+   "pm": 2.0
+  }
+ },
+ "columns": {
+  "pitch": {
+   "v": 3.55,
+   "how": "photo",
+   "src": "Commons 國立臺灣博物館正門.jpg：六柱五間，柱心距占柱廊寬 19.4 m（OSM）的比例",
+   "pm": 0.12
+  },
+  "radius": {
+   "v": 0.76,
+   "how": "photo",
+   "src": "Commons 國立臺灣博物館正門.jpg",
+   "pm": 0.06
+  },
+  "count": {
+   "v": 6,
+   "how": "photo",
+   "src": "Commons 國立臺灣博物館正門.jpg"
+  }
+ },
+ "portico": {
+  "front": {
+   "v": -15.9,
+   "how": "measured",
+   "src": "OpenStreetMap 2026-12-29 (ODbL)"
+  },
+  "steps": {
+   "v": 15,
+   "how": "photo",
+   "src": "Commons 國立臺灣博物館正門.jpg：約 14–15 級"
+  }
+ },
+ "centre": {
+  "half_width": {
+   "v": 11.6,
+   "how": "measured",
+   "src": "OpenStreetMap 2026-12-29 (ODbL)"
+  },
+  "front": {
+   "v": -13.4,
+   "how": "measured",
+   "src": "OpenStreetMap 2026-12-29 (ODbL)"
+  },
+  "back": {
+   "v": 13.4,
+   "how": "measured",
+   "src": "OpenStreetMap 2026-12-29 (ODbL)"
+  }
+ },
+ "rear": {
+  "back": {
+   "v": 15.95,
+   "how": "measured",
+   "src": "OpenStreetMap 2026-12-29 (ODbL)"
+  },
+  "half_width": {
+   "v": 9.7,
+   "how": "measured",
+   "src": "OpenStreetMap 2026-12-29 (ODbL)"
+  },
+  "facade": {
+   "v": "one arched and two round windows",
+   "how": "photo",
+   "src": "Commons 國立臺灣博物館01.jpg（大廳內可見的窗）；其餘推估"
+  }
+ },
+ "wing": {
+  "front": {
+   "v": -8.2,
+   "how": "measured",
+   "src": "OpenStreetMap 2026-12-29 (ODbL)"
+  },
+  "back": {
+   "v": 8.1,
+   "how": "measured",
+   "src": "OpenStreetMap 2026-12-29 (ODbL)"
+  },
+  "bays": {
+   "v": 5,
+   "how": "photo",
+   "src": "Commons 國立臺灣博物館正門.jpg、Commons National_Taiwan_Museum_20170803.jpg（館方空拍）"
+  },
+  "roof_rise": {
+   "v": 1.7,
+   "how": "estimate",
+   "src": "Commons National_Taiwan_Museum_20170803.jpg（館方空拍） 低坡屋頂",
+   "pm": 0.6
+  }
+ },
+ "pavilion": {
+  "inner": {
+   "v": 31.9,
+   "how": "measured",
+   "src": "OpenStreetMap 2026-12-29 (ODbL)"
+  },
+  "outer": {
+   "v": 44.4,
+   "how": "measured",
+   "src": "OpenStreetMap 2026-12-29 (ODbL)"
+  },
+  "bay": {
+   "v": 45.45,
+   "how": "measured",
+   "src": "OpenStreetMap 2026-12-29 (ODbL)"
+  },
+  "bay_front": {
+   "v": -8.0,
+   "how": "measured",
+   "src": "OpenStreetMap 2026-12-29 (ODbL)"
+  },
+  "bay_back": {
+   "v": 3.85,
+   "how": "measured",
+   "src": "OpenStreetMap 2026-12-29 (ODbL)"
+  },
+  "front": {
+   "v": -10.6,
+   "how": "measured",
+   "src": "OpenStreetMap 2026-12-29 (ODbL)"
+  },
+  "back": {
+   "v": 10.6,
+   "how": "measured",
+   "src": "OpenStreetMap 2026-12-29 (ODbL)"
+  },
+  "attic": {
+   "v": 16.4,
+   "how": "estimate",
+   "src": "Commons National_Taiwan_Museum_20170803.jpg（館方空拍） 端館略高於兩翼",
+   "pm": 0.8
+  },
+  "facade": {
+   "v": "gabled front",
+   "how": "photo",
+   "src": "Commons National_Taiwan_Museum_20170803.jpg（館方空拍）"
+  }
+ },
+ "dome": {
+  "centre_v": {
+   "v": 1.8,
+   "how": "measured",
+   "src": "OpenStreetMap 2026-12-29 (ODbL) way 1050624690 中心"
+  },
+  "square": {
+   "v": 15.4,
+   "how": "measured",
+   "src": "OpenStreetMap 2026-12-29 (ODbL) way 1050624690"
+  },
+  "window_foot": {
+   "v": 19.4,
+   "how": "photo",
+   "src": "Commons 國定古蹟-臺灣總督府博物館.jpg（館前路望遠）：以柱心距 3.55 m 換算 22.1 px/m；沒有查到官方高度",
+   "pm": 1.0
+  },
+  "drum_radius": {
+   "v": 6.45,
+   "how": "photo",
+   "src": "Commons 國定古蹟-臺灣總督府博物館.jpg（館前路望遠）：以柱心距 3.55 m 換算 22.1 px/m；沒有查到官方高度",
+   "pm": 0.3
+  },
+  "radius": {
+   "v": 6.05,
+   "how": "photo",
+   "src": "Commons 國定古蹟-臺灣總督府博物館.jpg（館前路望遠）：以柱心距 3.55 m 換算 22.1 px/m；沒有查到官方高度",
+   "pm": 0.3
+  },
+  "top_radius": {
+   "v": 2.0,
+   "how": "photo",
+   "src": "Commons 國定古蹟-臺灣總督府博物館.jpg（館前路望遠）：以柱心距 3.55 m 換算 22.1 px/m；沒有查到官方高度",
+   "pm": 0.2
+  },
+  "ribs": {
+   "v": 32,
+   "how": "estimate",
+   "src": "Commons 國定古蹟-臺灣總督府博物館.jpg（館前路望遠） 直肋數，正面約見 15 條",
+   "pm": 4
+  }
+ },
+ "colours": {
+  "stone": {
+   "v": "#c4bfb5",
+   "how": "photo",
+   "src": "Commons 國立臺灣博物館正門.jpg 取樣 #c2c2c7（陰天，偏藍）、Commons National_Taiwan_Museum_20170803.jpg（館方空拍） 日照偏暖"
+  },
+  "stone_dark": {
+   "v": "#a19d95",
+   "how": "estimate",
+   "src": "Commons 國立臺灣博物館正門.jpg 基座"
+  },
+  "copper": {
+   "v": "#94b3a4",
+   "how": "photo",
+   "src": "Commons 國立臺灣博物館正門.jpg 取樣 #adcbbf（天光）、Commons National_Taiwan_Museum_20170803.jpg（館方空拍） #afb7a9"
+  },
+  "copper_rib": {
+   "v": "#b2cabd",
+   "how": "photo",
+   "src": "Commons 國立臺灣博物館正門.jpg 圓頂肋條較亮"
+  },
+  "lead": {
+   "v": "#4a5558",
+   "how": "photo",
+   "src": "Commons 國定古蹟-臺灣總督府博物館.jpg（館前路望遠） 圓頂下的深色環帶"
+  },
+  "glass": {
+   "v": "#2e3230",
+   "how": "photo",
+   "src": "Commons 國立臺灣博物館正門.jpg"
+  },
+  "frame": {
+   "v": "#5a5148",
+   "how": "estimate",
+   "src": "Commons 國立臺灣博物館正門.jpg 深色木窗框"
+  },
+  "steps": {
+   "v": "#8f8d88",
+   "how": "photo",
+   "src": "Commons 國立臺灣博物館正門.jpg 取樣 #69696d（背光），調亮"
+  },
+  "wing_roof": {
+   "v": "#a2a89c",
+   "how": "photo",
+   "src": "Commons National_Taiwan_Museum_20170803.jpg（館方空拍） 取樣 #bfbaae（反光）"
+  },
+  "pavilion_roof": {
+   "v": "#8f9a8b",
+   "how": "photo",
+   "src": "Commons National_Taiwan_Museum_20170803.jpg（館方空拍） 階梯屋頂，灰綠帶深色接縫"
+  },
+  "letters": {
+   "v": "#d8b650",
+   "how": "photo",
+   "src": "Commons 國立臺灣博物館正門.jpg"
+  }
+ },
+ "text": [
+  {
+   "v": "館物博灣臺立國",
+   "how": "photo",
+   "src": "Commons 國立臺灣博物館正門.jpg：簷下金字「國立臺灣博物館」由右至左書寫"
+  }
+ ],
+ "poses": [
+  {
+   "id": "guanqian",
+   "X": 2968.74,
+   "Y": 4341.08,
+   "heading": 180.9,
+   "pitch": 5,
+   "fov": 26,
+   "eye": 1.5
+  },
+  {
+   "id": "front",
+   "X": 2967.49,
+   "Y": 4261.09,
+   "heading": 180.9,
+   "pitch": 13,
+   "fov": 58,
+   "eye": 1.5
+  }
+ ],
+ "status": "ready"
+}
