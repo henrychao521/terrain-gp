@@ -69,14 +69,14 @@
     hooks = hooks || h; const cell = cellOf(file);
     return sc.userData.civicLoad = load().then(j => { const items = j.tiles[cell]; if (!items || !T.GLTFLoader) return;
       return fetchTile(cell, 3).then(s => { const c = build(s, items, hooks.coarse); if (sc.userData.gone) { c.group.traverse(o => { if (o.geometry) o.geometry.dispose(); }); return; } c.group.userData.tile = true; sc.add(c.group); sc.userData.institutions = { cell, sets: c.sets, M }; })
-        .catch(e => { console.warn('civic', cell, e); if (!sc.userData.gone) { sc.add(boxes(items, x => x - M.sx / 2, y => M.sz / 2 - y)); S.fallback++; } }); });
+        .catch(e => { console.warn('civic', cell, e); if (!sc.userData.gone) { sc.add(boxes(items, x => x - M.sx / 2, y => M.z0 - y)); S.fallback++; } }); });
   }
   function show(set, on) { // the far mesh stays one draw: the triangles of an institution whose near mesh shows are taken out of its index
     set.on = on; for (const m of set.near) m.visible = on; for (const [x, i, q] of set.far) { if (on) x.array.fill(0, i, i + q.length); else x.array.set(q, i); x.needsUpdate = true; }
   }
   function update(tiles, cam, q) { // tiles: W.tiles; q: 0.5..1, the quality ladder's share
     const p = hooks && hooks.coarse ? 1 : 0, all = [], x = cam.position.x, z = cam.position.z;
-    for (const t of tiles) { const c = t.sc.userData.institutions; /* userData.civic is the list of replaced buildings the tile file carries */ if (!c) continue; const sx = c.M.sx / 2, sz = c.M.sz / 2;
+    for (const t of tiles) { const c = t.sc.userData.institutions; /* userData.civic is the list of replaced buildings the tile file carries */ if (!c) continue; const sx = c.M.sx / 2, sz = c.M.z0;
       for (const s of c.sets) { let best = 9; for (const it of s.items) { const [x0, y0, x1, y1] = it.b, dx = Math.max(x0 - sx - x, 0, x - x1 + sx), dz = Math.max(sz - y1 - z, 0, z - sz + y0), d = Math.hypot(dx, dz) / (RANGE[p] * q * it.k); if (d < best) best = d; }
         if (s.near.length && best < (s.on ? 1.12 : 1)) all.push([best * (s.on ? 0.95 : 1), s]); else if (s.on) show(s, false); } } // a little reluctance to change, or it would flicker at the border
     all.sort((a, b) => a[0] - b[0]); all.forEach(([, s], i) => { const on = i < MAX[p]; if (on !== s.on) show(s, on); }); S.near = Math.min(all.length, MAX[p]); return S;

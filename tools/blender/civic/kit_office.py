@@ -2,13 +2,14 @@
 
 A record gives "pieces" (outline and height; the higher one counts where two overlap) and "facades" (measures of a window wall, DEF fills the rest). A wall is drawn only
 where the piece is the highest one, and starts on the roof of whatever stands in front of it, so towers on podiums need no further description.
-"feats" is the list of special things: canopy, name, portal, arch, folds, fins, eaves, hip, mast, dome, box, sign, rims, temple, cap.
+"feats" is the list of special things: canopy, name, portal, arch, folds, fins, eaves, hip, shrine, mast, dome, box, sign, rims, temple, cap.
 Walls that no road looks at get flat windows. A record without photos uses the defaults and says so in "how": "default".
 """
 import math
 from .core import Frame, arch_pane, arch_ring, arch_wall, balustrade, block, ccw, centre, column, flagpole, grow, pediment, pip, ring_band, wall
 from .parts_edge import post
 from .parts_office import entrance, mix, plant, relief
+from .parts_temple import upturned_roof
 from .roofs import dome, hip_roof, mansard
 
 DEF = {'floor': 3.6, 'bay': 3.6, 'pier': 0.9, 'sill': 0.95, 'head': 0.55, 'deep': 0.3, 'pv': 0.06, 'mull': 1, 'lead': None, 'ground': 4.2, 'par': 1.1, 'gpier': 0.9, 'gsill': 0.5, 'gbay': 0, 'cope': None, 'blank': False, 'gblank': False, 'lines': None,
@@ -122,6 +123,35 @@ def f_eaves(k, f, q):
     for x, y in q.get('columns') or []: k.near.cyl(q['c'], x, y, k.foot, q['r'], z - t - k.foot, 10, cap=False); k.far.box(q['c'], x, y, k.foot, q['r'] * 2, q['r'] * 2, z - t - k.foot, faces='nesw')
 def f_hip(k, f, q):
     for m in (k.near, k.far): hip_roof(m, f, 0, f.L, -q['d'], 0, q['z'], q['h'], q['c'], q.get('over', 0.8), seams=q.get('seams', 0) if m is k.near else 0, seam_c=q.get('seam_c'), soffit=q.get('soffit'))
+def f_shrine(k, f, q):
+    """a temple hall by rule: on every wall of piece 0 that a street looks at red pilasters on a stone foot under a painted beam, leaf doors in the middle of the longest one, stone lattice windows in the other bays; more storeys
+    have a skirt of tiles between them; over the rectangle of its own piece (f, d deep) a hollow roof of tiles with turned-up corners and swallow tails"""
+    m, far = k.near, k.far; r = q['walls']; W, S, R, B, D, T = (q['c'][c] for c in ('wall', 'stone', 'post', 'beam', 'door', 'tile')); e = q['z']; n = max(1, round(e / 4.6)); H = e / n
+    F = [(i, Frame(r[i], r[(i + 1) % len(r)])) for i in q['front']]; F = [(i, g) for i, g in F if g.L > 3.0]; main = max(F, key=lambda t: t[1].L)[0] if F else -1
+    for i, g in F:
+        L = g.L; b = max(1, round(L / 3.4)); b += 1 - b % 2; w = L / b; lo = max(0.0, *(k.ground(*g.at(u, 0.3)[:2]) for u in (0.2, L / 2, L - 0.2)))
+        for j in range(n):
+            z0, z1 = (lo if j == 0 else H * j + 0.55), H * (j + 1) - 0.15
+            if z1 - z0 < 2.0: continue
+            wall(m, g, 0, L, z1 - 0.55, z1, B, 0.11); wall(m, g, 0, L, z1 - 0.66, z1 - 0.55, T, 0.15); wall(m, g, 0, L, k.foot if j == 0 else z0, z0 + 0.7, S, 0.03)
+            for a in range(b + 1): u = min(max(w * a, 0.17), L - 0.17); block(m, g, u - 0.17, u + 0.17, k.foot if j == 0 else z0, z1 - 0.66, R, 0.2, faces='flr' if j == 0 else 'f')
+            for a in range(b):
+                u = w * (a + 0.5); door = i == main and j == 0 and abs(a - b // 2) <= (1 if b > 3 else 0); ww = w - 0.9 if door else min(1.7, w - 1.3)
+                if ww < 0.7: continue
+                if door:
+                    h = min(z0 + 2.9, z1 - 0.8); wall(m, g, u - ww / 2 - 0.12, u + ww / 2 + 0.12, z0, h + 0.12, S, 0.07); wall(m, g, u - ww / 2, u + ww / 2, z0 + 0.15, h, D, 0.11); wall(m, g, u - 0.03, u + 0.03, z0 + 0.15, h, W, 0.15); wall(far, g, u - ww / 2, u + ww / 2, z0, h, D, 0.06)
+                else:
+                    h = min(z0 + 2.5, z1 - 0.9); j == 0 and wall(m, g, u - ww / 2 - 0.12, u + ww / 2 + 0.12, z0 + 0.88, h + 0.12, S, 0.07); wall(m, g, u - ww / 2, u + ww / 2, z0 + 1.0, h, D, 0.11); c = max(2, round(ww / 0.34)) if j == 0 else 1; [wall(m, g, u - ww / 2 + ww * (t + 0.5) / c - 0.05, u - ww / 2 + ww * (t + 0.5) / c + 0.05, z0 + 1.0, h, S, 0.15) for t in range(c)]
+            wall(far, g, 0, L, z1 - 0.6, z1, B, 0.05)
+    for j in range(1, n):  # the skirts of tiles
+        O = grow(r, q['skirt']); z = H * j
+        for x in (m, far):
+            for a in range(len(r)): p, t, g, h = r[a], r[(a + 1) % len(r)], O[a], O[(a + 1) % len(r)]; x.quad(T, (*g, z - 0.05), (*h, z - 0.05), (*t, z + 0.5), (*p, z + 0.5)); x is m and x.quad(R, (*p, z - 0.05), (*t, z - 0.05), (*h, z - 0.05), (*g, z - 0.05))
+    v = q.get('over', 0.8); G = dict(over=v, gable=0.45, inset=min(q['d'] / 2 + v, f.L * 0.22) , lift=0.7, flare=0.15, bow=0.35)
+    at = len(m.f), len(far.f)
+    upturned_roof(m, f, 0, f.L, -q['d'], 0, e, q['h'], q['tint'], nu=8, nt=3, mat='tile_orange', ridge=q['ridge'], rw=0.3, rh=0.6, corner=0.3, tail=0.9, edge=T, eh=0.18, soffit=R, gable_c=W, **G); upturned_roof(far, f, 0, f.L, -q['d'], 0, e, q['h'], T, nu=2, nt=2, ns=2, ridge=None, gable_c=W, **G)
+    up = (q["h"] + 0.4) / (max(p[2] for o in m.f[at[0]:] for p in o[1]) - e)  # the ridge at the height of the data, the swallow tails at most 0.4 m over it
+    for x, a in zip((m, far), at): x.f[a:] = [(*o[:1], [(p[0], p[1], e + (p[2] - e) * (up if p[2] > e else 1)) for p in o[1]], *o[2:]) for o in x.f[a:]]
 def f_mast(k, f, q):
     """a lattice mast seen from below: a slender tapering body in red and white with platforms"""
     x, y = q['at']; z, h, r, n = q['z'], q['h'], q['r'], q['n']

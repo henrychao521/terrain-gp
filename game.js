@@ -310,18 +310,21 @@ function boxIndex(list, cell = 350) {
   return (x, z) => (G.get(at(x, z)) || []).filter(b => x >= b[0] && x <= b[1] && z >= b[2] && z <= b[3]);
 }
 const boxOf = p => { let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity; for (let i = 0; i < p.length; i += 2) { x0 = Math.min(x0, p[i]); x1 = Math.max(x1, p[i]); z0 = Math.min(z0, p[i + 1]); z1 = Math.max(z1, p[i + 1]); } return [x0, x1, z0, z1]; };
+// Depth of a map: z0 metres from the origin of the world to its north edge, z1 to its south edge, sz = z0 + z1 altogether. North counts as minus: z runs from -z0 to z1. Only the
+// Taipei map with its strip in the south has two different ones (loadTaipei): data coordinates become z = z0 - Y, whatever row the data begin with
 function finishCity(M) {
+  if (M.z0 === undefined) M.z0 = M.z1 = M.sz / 2;
   // street graph for snapping and routing; expressways, bus lanes and ramps are left out of routing
   const key = new Map(), X = [], Z = [], adj = [], adjE = [], major = [], onViaduct = [];
   const node = (x, z) => { const k = Math.round(x * 2) + ',' + Math.round(z * 2); let id = key.get(k); if (id === undefined) { id = X.length; key.set(k, id); X.push(x); Z.push(z); adj.push([]); adjE.push([]); } return id; };
   const COST = [1, 1, 1.12, 1.3, 2.2, 3];
   for (const r of M.roads) {
-    if (/專用道/.test(r.n)) continue; // bus lanes stay out
+    if (r.al || /專用道/.test(r.n)) continue; // bus lanes stay out, and so do the lanes of 永和: a circuit keeps to the streets it knew before they came
     const elev = r.lay > 0 || /快速/.test(r.n), A = elev ? adjE : adj;
     let prev = -1;
     for (let i = 0; i < r.p.length; i += 2) {
       const id = node(r.p[i], r.p[i + 1]); if (r.c <= 3 && !(r.one && r.ln === 1) && !elev) major[id] = 1; if (r.lay > 0) onViaduct[id] = 1; // on a bridge or viaduct, not just an expressway at street level
-      const inMap = Math.abs(X[id]) < M.sx / 2 - 20 && Math.abs(Z[id]) < M.sz / 2 - 20; // routes never leave the map
+      const inMap = Math.abs(X[id]) < M.sx / 2 - 20 && Z[id] > 20 - M.z0 && Z[id] < M.z1 - 20; // routes never leave the map
       if (!inMap) { prev = -1; continue; }
       if (prev >= 0 && prev !== id) { const w = Math.hypot(X[id] - X[prev], Z[id] - Z[prev]) * COST[r.c] * (r.one && r.ln === 1 ? 1.6 : 1); A[prev].push(id, w); if (!(elev && r.one)) A[id].push(prev, r.one ? w * 8 : w); } // single-lane frontage roads only when needed; viaducts strictly one way
       prev = id;
@@ -333,8 +336,8 @@ function finishCity(M) {
   for (const b of M.blds) {
     const p = b.p, n = p.length / 2; let z0 = Infinity, z1 = -Infinity;
     for (let i = 0; i < n; i++) { z0 = Math.min(z0, p[i * 2 + 1]); z1 = Math.max(z1, p[i * 2 + 1]); }
-    for (let j = Math.max(0, Math.floor((z0 + M.sz / 2) / cs)); j <= Math.min(rh - 1, Math.floor((z1 + M.sz / 2) / cs)); j++) {
-      const zc = -M.sz / 2 + (j + 0.5) * cs, xs = [];
+    for (let j = Math.max(0, Math.floor((z0 + M.z0) / cs)); j <= Math.min(rh - 1, Math.floor((z1 + M.z0) / cs)); j++) {
+      const zc = -M.z0 + (j + 0.5) * cs, xs = [];
       for (let i = 0, k = n - 1; i < n; k = i++) { const za = p[k * 2 + 1], zb = p[i * 2 + 1]; if ((za > zc) !== (zb > zc)) xs.push(p[k * 2] + (zc - za) / (zb - za) * (p[i * 2] - p[k * 2])); }
       xs.sort((a, b) => a - b);
       for (let q = 0; q + 1 < xs.length; q += 2) for (let i = Math.max(0, Math.floor((xs[q] + M.sx / 2) / cs)); i <= Math.min(rw - 1, Math.floor((xs[q + 1] + M.sx / 2) / cs)); i++) occ[j * rw + i] = 1;
@@ -351,30 +354,32 @@ function loadTaipei() {
       o.trees = o.trees.map(t => { const c = cr.get(t[0] + ',' + t[1]); return c ? [t[0], t[1], t[2], t[3] || 0, c[2], c[3]] : t; }).concat(canopy.add.map(a => [a[0], a[1], 0, a[2], a[3], a[4]])); }
     if (o && foot && foot.trees) o.trees = o.trees.concat(foot.trees.map(a => [a[0], a[1], 0, a[2], a[3], a[4]])); // the row in front of the roofed walkway, as the photos show it
     if (NEW_TREES && PROPS) Object.assign(PROPS, NEW_TREES);
-    const sx = d.nx * d.d, sz = d.ny * d.d, cell = 10, nx = sx / cell + 1, nz = sz / cell + 1;
+    const y0 = d.y0 || 0 /* data: the Y its first row begins with */, sx = d.nx * d.d, sz = d.ny * d.d, z0 = (y0 + sz) / 2 /* the origin of the world stays the middle of the map as it was when Y began with 0, so that whatever was kept in world coordinates stays where it is */, z1 = sz - z0, cell = 10, nx = sx / cell + 1, nz = sz / cell + 1;
     const zr = atob(d.z), mr = atob(d.mask), dz = new Float32Array(d.nx * d.ny), dm = new Uint8Array(d.nx * d.ny);
     // heights: centimetres, 16 bit, little endian. With d.zo they are unsigned and count from zo metres (the hills in the south-east are higher than a signed one can say), without it signed from 0
     const zo = typeof d.zo === 'number' ? d.zo : null;
     for (let k = 0; k < dz.length; k++) { let v = zr.charCodeAt(2 * k) | (zr.charCodeAt(2 * k + 1) << 8); if (zo === null) { if (v > 32767) v -= 65536; } else v += Math.round(zo * 100); dz[k] = v / 100; dm[k] = mr.charCodeAt(k); }
     const raw = new Float32Array(nx * nz), mask = new Uint8Array(nx * nz);
     for (let J = 0; J < nz; J++) for (let I = 0; I < nx; I++) {
-      const X = I * cell, Y = sz - J * cell; // data: x east, y north
-      const fi = clamp(X / d.d - 0.5, 0, d.nx - 1.001), fj = clamp(Y / d.d - 0.5, 0, d.ny - 1.001), i = fi | 0, j = fj | 0, a = fi - i, b = fj - j, o = j * d.nx + i;
+      const X = I * cell, Y = y0 + sz - J * cell; // data: x east, y north
+      const fi = clamp(X / d.d - 0.5, 0, d.nx - 1.001), fj = clamp((Y - y0) / d.d - 0.5, 0, d.ny - 1.001), i = fi | 0, j = fj | 0, a = fi - i, b = fj - j, o = j * d.nx + i;
       raw[J * nx + I] = dz[o] * (1 - a) * (1 - b) + dz[o + 1] * a * (1 - b) + dz[o + d.nx] * (1 - a) * b + dz[o + d.nx + 1] * a * b;
       mask[J * nx + I] = dm[Math.round(fj) * d.nx + Math.round(fi)];
     }
-    const toW = arr => { const out = new Float32Array(arr.length); for (let i = 0; i < arr.length; i += 2) { out[i] = arr[i] - sx / 2; out[i + 1] = sz / 2 - arr[i + 1]; } return out; };
-    const dW = a => toW(a.map(v => v / 10)), pt = (x, y) => [x / 10 - sx / 2, sz / 2 - y / 10];
+    const toW = arr => { const out = new Float32Array(arr.length); for (let i = 0; i < arr.length; i += 2) { out[i] = arr[i] - sx / 2; out[i + 1] = z0 - arr[i + 1]; } return out; };
+    const dW = a => toW(a.map(v => v / 10)), pt = (x, y) => [x / 10 - sx / 2, z0 - y / 10];
     let roads = d.roads.map(r => ({ c: r[0], n: r[1], p: toW(r.slice(2).map(v => v / 10)) }));
     let blds = d.buildings.map(b => ({ h: b[0] / 10, p: toW(b.slice(1)) })), env = null;
     if (fp && fp.tiles) { // rebuilt Blender tiles: their final footprints replace data/taipei.json inside them (minimap, tree spots; D3)
-      const boxes = boxIndex(Object.values(fp.tiles).map(t => [t.x0 - sx / 2, t.x1 - sx / 2, sz / 2 - t.y1, sz / 2 - t.y0]));
+      const boxes = boxIndex(Object.values(fp.tiles).map(t => [t.x0 - sx / 2, t.x1 - sx / 2, z0 - t.y1, z0 - t.y0]));
       const inBox = b => { const p = b.p, m = p.length / 2; let gx = 0, gz = 0; for (let i = 0; i < m; i++) { gx += p[i * 2]; gz += p[i * 2 + 1]; } gx /= m; gz /= m; return boxes(gx, gz).some(([, x1, , z1]) => gx < x1 && gz < z1); };
       blds = blds.filter(b => !inBox(b));
       for (const t of Object.values(fp.tiles)) for (const b of t.b) blds.push({ h: b[0] / 10, p: dW(b.slice(1)) });
     }
     if (o) { // OpenStreetMap detail: carriageway widths and lanes, one-way streets, street furniture and landmarks
       roads = o.roads.map(r => ({ c: r[0], n: r[1], one: r[2], ln: r[3], w: r[4] / 10, lay: r[5], p: dW(r.slice(6)) }));
+      // the named lanes of 永和 (highway=service) come behind the streets, so every street keeps its number (parking.json counts them). al: a lane, no line on it, no pavement, no lights of its own; roam.js says who drives there
+      if (o.alleys) for (const r of o.alleys) roads.push({ c: 4, n: r[1], one: r[2], ln: r[3] || 1, w: r[4] / 10, lay: r[5], al: 1, p: dW(r.slice(6)) });
       const bridges = (o.bridges || []).map(r => { const p = dW(r.slice(6)), m = p.length / 2, S = [0]; for (let i = 1; i < m; i++) S.push(S[i - 1] + Math.hypot(p[i * 2] - p[i * 2 - 2], p[i * 2 + 1] - p[i * 2 - 1]));
         const L = S[m - 1], full = 6.5 * r[1], hv = Float32Array.from(S, s => deckProfile(s, L, full, r[3], r[4]));
         return { lay: r[1], w: r[2] / 10, name: r[5], p, hv }; });
@@ -390,12 +395,12 @@ function loadTaipei() {
     }
     if (fp && fp.civic) for (const b of fp.civic) blds.push({ h: b[0] / 10, p: dW(b.slice(1)), civic: true }); // institutions no building of the list stands for (tools/blender/civic): something to run into, also inside a landmark's outline
     // the photo readings at the kerb (xsec.json) were written in the world coordinates of the 5600 x 4200 m map
-    if (xsec) for (const r of xsec) { r[0] += (OLD_MAP[0] - sx) / 2; r[1] += (sz - OLD_MAP[1]) / 2; }
+    if (xsec) for (const r of xsec) { r[0] += (OLD_MAP[0] - sx) / 2; r[1] += z0 - OLD_MAP[1] / 2; }
     // Blender-built scenery tiles replace the generated buildings and landmarks inside their bounds
-    const tiles = tl && window.THREE.GLTFLoader ? tl.tiles.map(t => ({ file: 'models/taipei/' + t.file, x0: t.x0 - sx / 2, x1: t.x1 - sx / 2, z0: sz / 2 - t.y1, z1: sz / 2 - t.y0 })) : [];
+    const tiles = tl && window.THREE.GLTFLoader ? tl.tiles.map(t => ({ file: 'models/taipei/' + t.file, x0: t.x0 - sx / 2, x1: t.x1 - sx / 2, z0: z0 - t.y1, z1: z0 - t.y0 })) : [];
     addPackTracks(packs);
     const fx = $('#tpFacts'); if (fx) fx.textContent = ` ${sx / 1000} × ${sz / 1000} km，${blds.length.toLocaleString('en-US')} 棟建物`;
-    return (CITY.taipei = finishCity({ kind: 'city', id: 'taipei', name: d.name, sx, sz, nx, nz, raw, mask, base: 0, water: 0.35, roads, blds, env, tiles, xsec, foot, skyline: sky, credits: d.credits + (o ? '；' + o.credits : '') + (sky ? '；' + sky.note : '') }));
+    return (CITY.taipei = finishCity({ kind: 'city', id: 'taipei', name: d.name, sx, sz, z0, z1, nx, nz, raw, mask, base: 0, water: 0.35, roads, blds, env, tiles, xsec, foot, skyline: sky, credits: d.credits + (o ? '；' + o.credits : '') + (sky ? '；' + sky.note : '') }));
   });
 }
 // lat/lon → metres east (x) / south (z) of (lat0, lon0): local equirectangular with WGS84 metres per degree at lat0
@@ -473,6 +478,7 @@ const CZ_PLACES = [{ n: '中正紀念堂' }, { n: '萬華艋舺' }, { n: '大安
   { n: '信義計畫區', loop: [[7873, 3760], [7870, 3472], [8060, 3470], [8070, 3828], [7874, 3832]] },
   { n: '松山車站西側', loop: [[8600, 5010], [8735, 5035], [8738, 4951], [8725, 4612], [8551, 4561], [8447, 4930], [8472, 4985]] },
   { n: '南京敦化', loop: [[6280, 5230], [5903, 5240], [5878, 4833], [6112, 4833], [6362, 4829], [6390, 5100], [6390, 5229]] },
+  { n: '永和頂溪站', loop: [[3060, 1132], [2975, 800], [2729, 938], [2718, 1170]] }, // across the river: the bridges are closed, the streets there are a part of their own (roam.js)
 ]; CZ_PLACES.forEach((q, i) => { q.at = () => (q.loop || TP_CIRCUITS[i])[0]; });
 const walkFrom = (M, i) => cityPreset(M, i, CZ_PLACES[i].loop); // the three presets have no loop of their own here
 const TP_ELEVATED = [false, false, false]; // presets that need elevated roads in the route (none: no viaduct in the map can be driven as a loop in its own direction)
@@ -494,7 +500,7 @@ const viewSize = M => Math.max(M.sx, M.sz);
 function cityPoint(M, x, z) { const id = snapNode(M, x, z), V = viewSize(M); return { u: M.graph.x[id] / V + 0.5, v: M.graph.z[id] / V + 0.5, node: id }; }
 function cityPreset(M, i, C = TP_CIRCUITS[i]) {
   const g = M.graph;
-  return C.map(([X, Y]) => { const x = X - M.sx / 2, z = M.sz / 2 - Y, p = cityPoint(M, x, z), c = [], near = k => (g.x[k] - x) ** 2 + (g.z[k] - z) ** 2 < 45 * 45;
+  return C.map(([X, Y]) => { const x = X - M.sx / 2, z = M.z0 - Y, p = cityPoint(M, x, z), c = [], near = k => (g.x[k] - x) ** 2 + (g.z[k] - z) ** 2 < 45 * 45;
     if (TP_ELEVATED[i] && g.viaduct) for (let k = 0; k < g.x.length; k++) if (g.viaduct[k] && near(k)) c.push(k); // elevated presets: the viaduct over the street, not the street
     if (!c.length) for (let k = 0; k < g.x.length; k++) if ((!g.major || g.major[k]) && near(k)) c.push(k);
     c.sort((a, b) => ((g.x[a] - x) ** 2 + (g.z[a] - z) ** 2) - ((g.x[b] - x) ** 2 + (g.z[b] - z) ** 2));
@@ -586,7 +592,7 @@ function resampleLoop(P, step) {
 function chordOnRoad(M, a, b) {
   if (!M.roads.length || !M.roads[0].w) return false;
   const cs = 25, cell = (x, z) => Math.floor(x / cs) + ',' + Math.floor(z / cs);
-  if (!M._chordGrid) { M._chordGrid = new Map(); M.roads.forEach((r, ri) => { if (r.lay > 0) return; for (let i = 0; i + 3 < r.p.length; i += 2) { const k = cell((r.p[i] + r.p[i + 2]) / 2, (r.p[i + 1] + r.p[i + 3]) / 2); if (!M._chordGrid.has(k)) M._chordGrid.set(k, []); M._chordGrid.get(k).push(ri, i); } }); }
+  if (!M._chordGrid) { M._chordGrid = new Map(); M.roads.forEach((r, ri) => { if (r.lay > 0 || r.al) return; for (let i = 0; i + 3 < r.p.length; i += 2) { const k = cell((r.p[i] + r.p[i + 2]) / 2, (r.p[i + 1] + r.p[i + 3]) / 2); if (!M._chordGrid.has(k)) M._chordGrid.set(k, []); M._chordGrid.get(k).push(ri, i); } }); }
   const L = Math.hypot(b[0] - a[0], b[1] - a[1]), steps = Math.max(1, Math.ceil(L / 2));
   for (let s = 0; s <= steps; s++) {
     const x = a[0] + (b[0] - a[0]) * s / steps, z = a[1] + (b[1] - a[1]) * s / steps, cx = Math.floor(x / cs), cz = Math.floor(z / cs); let ok = false;
@@ -775,7 +781,7 @@ const ATMO_P = {
   night: { dir: [0.3, 0.72, -0.25], sun: 0x9fb4e6, si: 0.3, hs: 0x34435f, hg: 0x5a4a3a, hi: 1.5, hor: [0.05, 0.07, 0.12], zen: [0.008, 0.012, 0.035], fog: 0.0002, exp: 1.15, cl: 0.1, glow: 0.12, bloom: 0.45, lum: 0.12, night: 1 },
 };
 const headlight = new THREE.SpotLight(0xfff4e0, 0, 90, 0.45, 0.6, 1.2); headlight.position.set(1.6, 0.7, 0); headlight.target.position.set(40, -2, 0);
-const SKY_R = 10800 /* beyond the farthest corner of the map (9.1 x 5.6 km), within the camera's far plane */, SKYLINE_U = { lum: { value: 1 }, haze: { value: new THREE.Color(1, 1, 1) } }; // far skyline impostors (skylineImpostors)
+const SKY_R = 10800 /* beyond the farthest corner of the map (a larger one: its diagonal, skylineImpostors), within the camera's far plane */, SKYLINE_U = { lum: { value: 1 }, haze: { value: new THREE.Color(1, 1, 1) } }; // far skyline impostors (skylineImpostors)
 function applyAtmo() {
   const P = ATMO_P[ATMO.tod] || ATMO_P.day, r = ATMO.rain, grey = new THREE.Color(0.5, 0.53, 0.56).multiplyScalar(P.lum);
   SUN_DIR.set(...P.dir).normalize(); sun.color.copy(lin(P.sun)); sun.intensity = P.si * (r ? 0.3 : 1);
@@ -837,9 +843,9 @@ function resize() {
 addEventListener('resize', resize); resize();
 
 /* ================= World build ================= */
-const W = { H: null, dist: null, group: null, n: 0, sx: 2400, sz: 2400, nx: N, nz: N, base: 0, wall: Infinity };
+const W = { H: null, dist: null, group: null, n: 0, sx: 2400, sz: 2400, z0: 1200, z1: 1200, nx: N, nz: N, base: 0, wall: Infinity };
 function gridSample(arr, x, z) {
-  const fx = clamp((x + W.sx / 2) / W.sx * (W.nx - 1), 0, W.nx - 1.0001), fz = clamp((z + W.sz / 2) / W.sz * (W.nz - 1), 0, W.nz - 1.0001);
+  const fx = clamp((x + W.sx / 2) / W.sx * (W.nx - 1), 0, W.nx - 1.0001), fz = clamp((z + W.z0) / W.sz * (W.nz - 1), 0, W.nz - 1.0001);
   const i = fx | 0, j = fz | 0, a = fx - i, b = fz - j, o = j * W.nx + i;
   const p = arr[o], q = arr[o + 1], c = arr[o + W.nx], d = arr[o + W.nx + 1];
   return p + (q - p) * a + (c - p) * b + (p - q - c + d) * a * b;
@@ -848,7 +854,7 @@ function gridSample(arr, x, z) {
 // buildMeshes), so heights come from the triangle under (x, z), not a bilinear blend of the four corners (on the steep
 // generated terrain the two differed by up to 0.115 m and the drawn ground poked through the asphalt; tools/test/js/height_mesh.js)
 function gridTri(arr, x, z) {
-  const fx = clamp((x + W.sx / 2) / W.sx * (W.nx - 1), 0, W.nx - 1.0001), fz = clamp((z + W.sz / 2) / W.sz * (W.nz - 1), 0, W.nz - 1.0001);
+  const fx = clamp((x + W.sx / 2) / W.sx * (W.nx - 1), 0, W.nx - 1.0001), fz = clamp((z + W.z0) / W.sz * (W.nz - 1), 0, W.nz - 1.0001);
   const i = fx | 0, j = fz | 0, a = fx - i, b = fz - j, o = j * W.nx + i;
   const p = arr[o], q = arr[o + 1], c = arr[o + W.nx], d = arr[o + W.nx + 1];
   return a + b <= 1 ? p + (q - p) * a + (c - p) * b   // triangle (i, j), (i+1, j), (i, j+1)
@@ -879,7 +885,7 @@ function smoothCirc(a, rad, passes) {
   }
 }
 function activeMap() {
-  if (setup.map === 'terrain') { applyTerrainScale(); return { kind: 'terrain', sx: TER.size, sz: TER.size, nx: N, nz: N, raw: TER.raw, mask: null, base: TER.base, water: null }; }
+  if (setup.map === 'terrain') { applyTerrainScale(); return { kind: 'terrain', sx: TER.size, sz: TER.size, z0: TER.size / 2, z1: TER.size / 2, nx: N, nz: N, raw: TER.raw, mask: null, base: TER.base, water: null }; }
   const M = CITY[setup.map]; if (M.id === 'osm') M.base = TER.base; return M;
 }
 function centreline(M) {
@@ -903,7 +909,7 @@ function realWidths(M, hw) {
     for (let k = 0; k < n; k++) {
       let best = Infinity, bw = hw * 2, bl = 0, bt = 0, bn = ''; const tx = -W.lz[k], tz = W.lx[k], cx0 = Math.floor(X[k] / cs), cz0 = Math.floor(Z[k] / cs);
       for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const lst = grid.get((cx0 + a) + ',' + (cz0 + b)); if (!lst) continue;
-        for (let e = 0; e < lst.length; e += 2) { const r = M.roads[lst[e]], i = lst[e + 1], x0 = r.p[i], z0 = r.p[i + 1], dx = r.p[i + 2] - x0, dz = r.p[i + 3] - z0, l2 = dx * dx + dz * dz || 1;
+        for (let e = 0; e < lst.length; e += 2) { const r = M.roads[lst[e]]; if (r.al) continue; const i = lst[e + 1], x0 = r.p[i], z0 = r.p[i + 1], dx = r.p[i + 2] - x0, dz = r.p[i + 3] - z0, l2 = dx * dx + dz * dz || 1;
           const f = clamp(((X[k] - x0) * dx + (Z[k] - z0) * dz) / l2, 0, 1), d = Math.hypot(X[k] - x0 - dx * f, Z[k] - z0 - dz * f), par = Math.abs(dx * tx + dz * tz) / Math.sqrt(l2);
           const score = d + (1 - par) * 20 + (r.lay > 0 ? 0 : 0.5); if (score < best) { best = score; bw = r.w; bl = r.ln; bt = r.one ? 0 : 1; bn = r.n; } } }
       wid[k] = bw; ln[k] = bl; two[k] = bt; W.rname[k] = bn;
@@ -1101,7 +1107,7 @@ function normalS(x, z, k, out) {
 }
 function buildWorld() {
   const M = activeMap();
-  Object.assign(W, { M, sx: M.sx, sz: M.sz, nx: M.nx, nz: M.nz, base: M.base, city: M.kind === 'city' });
+  Object.assign(W, { M, sx: M.sx, sz: M.sz, z0: M.z0, z1: M.z1, nx: M.nx, nz: M.nz, base: M.base, city: M.kind === 'city' });
   document.body.classList.toggle('nocity', M.id !== 'taipei'); W.roam = !!setup.roam && M.id === 'taipei'; if (W.roam) TGPRoam.open(M); // free driving: the whole map's streets, the circuit only marks where it starts
   const raw = M.raw, hw = setup.width / 2, NX = W.nx, NZ = W.nz, cx = W.sx / (NX - 1), cz = W.sz / (NZ - 1);
   W.wall = setup.walls && W.city ? hw + 3.2 : Infinity; // refined once the real widths are known
@@ -1146,12 +1152,12 @@ function buildWorld() {
   const H = W.H = new Float32Array(raw), D = W.dist = new Float32Array(NX * NZ).fill(1e9);
   const tgt = new Float32Array(NX * NZ), HW = new Float32Array(NX * NZ), R = W.hwMax + (W.city ? 28 : 48), R2 = R * R, rci = Math.ceil(R / cx), rcj = Math.ceil(R / cz);
   for (let k = 0; k < n; k++) {
-    const gi = Math.round((X[k] + W.sx / 2) / cx), gj = Math.round((Z[k] + W.sz / 2) / cz);
+    const gi = Math.round((X[k] + W.sx / 2) / cx), gj = Math.round((Z[k] + W.z0) / cz);
     // grid nodes take the height of their nearest sample k; carry it on along the track at k's grade (the nearest sample is
     // up to half a sample spacing ahead or behind: without this the carved road steps by grade × ds, which twists the cells)
     const tx = -LZ[k], tz = LX[k], gr = (TH[(k + 1) % n] - TH[(k - 1 + n) % n]) / (2 * W.ds);
     for (let j = Math.max(0, gj - rcj); j <= Math.min(NZ - 1, gj + rcj); j++) {
-      const dz = -W.sz / 2 + j * cz - Z[k];
+      const dz = -W.z0 + j * cz - Z[k];
       for (let i = Math.max(0, gi - rci); i <= Math.min(NX - 1, gi + rci); i++) {
         const dx = -W.sx / 2 + i * cx - X[k], d2 = dx * dx + dz * dz, o = j * NX + i;
         if (d2 < R2 && d2 < D[o]) { D[o] = d2; HW[o] = Math.max(W.hwL[k], W.hwR[k]); tgt[o] = W.elev[k] > 0 ? NaN : TH[k] + gr * (dx * tx + dz * tz) + BK[k] * clamp(dx * LX[k] + dz * LZ[k], -HW[o] - 5, HW[o] + 5); }
@@ -1223,8 +1229,8 @@ function widenCorners() {
   const n = W.n, ds = W.ds, occ = W.M.occ, K = Float32Array.from(W.kappa); smoothCirc(K, 2, 2);
   const L = new Float32Array(n), R = new Float32Array(n), EXTRA = W.city ? 4 : 6, before = Math.round(10 / ds), after = Math.round(30 / ds);
   for (let k = 0; k < n; k++) if (Math.abs(K[k]) > 1 / 45) { const A = K[k] > 0 ? R : L; for (let o = -before; o <= after; o++) A[(k + o + n) % n] = EXTRA; } // outside of a left bend: the right side
-  const blocked = (x, z) => { if (Math.abs(x) > W.sx / 2 - 10 || Math.abs(z) > W.sz / 2 - 10) return true; if (!occ) return false;
-    const i = Math.floor((x + W.sx / 2) / occ.cs), j = Math.floor((z + W.sz / 2) / occ.cs); return i < 0 || j < 0 || i >= occ.rw || j >= occ.rh || !!occ.a[j * occ.rw + i]; };
+  const blocked = (x, z) => { if (Math.abs(x) > W.sx / 2 - 10 || z < 10 - W.z0 || z > W.z1 - 10) return true; if (!occ) return false;
+    const i = Math.floor((x + W.sx / 2) / occ.cs), j = Math.floor((z + W.z0) / occ.cs); return i < 0 || j < 0 || i >= occ.rw || j >= occ.rh || !!occ.a[j * occ.rw + i]; };
   const sl = 0.25 * ds;
   for (const [A, sd, wall] of [[L, 1, W.wallL], [R, -1, W.wallR]]) {
     for (let k = 0; k < n; k++) {
@@ -1496,7 +1502,7 @@ function buildTaipeiStreet(grp, ribbon, S, roadG, AC) {
   const lanesAt = k => { const hl = W.hwL[k], hr = W.hwR[k], two = W.two[k], ln = Math.max(1, W.lanes[k] || Math.round((hl + hr) / 3.4)), main = hl + hr >= 11, [pl, pr] = W.roam ? TGPRoam.band(X[k], Z[k], -W.lz[k], W.lx[k]) : [0, 0], cc = (pr - pl) / 2;
     const a = -hr + (pr || (main ? 1.6 : 0)), b = two ? cc - 0.2 : hl - pl, m = two ? Math.max(1, Math.round(ln / 2)) : ln; return Array.from({ length: m }, (_, j) => [a + (b - a) * (j + 0.5) / m, (b - a) / m]); };
   const NOMOTO = /^(和平東路一段|新生南路|羅斯福路|艋舺大道|西園路一段|西藏路|重慶南路|金山南路)/, noMoto = []; // streets whose photos show 禁行機車 on the inner lane
-  const at50 = k => { let b = null, bd = 1e9; for (const r of W.M.roads) { if (r.lay > 0 || r.c > 4) continue; const p = r.p; for (let i = 0; i + 3 < p.length; i += 2) { const dx = p[i + 2] - p[i], dz = p[i + 3] - p[i + 1], l = Math.hypot(dx, dz) || 1; if (Math.abs(dz * W.lx[k] - dx * W.lz[k]) / l < 0.9) continue; const f = clamp(((X[k] - p[i]) * dx + (Z[k] - p[i + 1]) * dz) / l / l, 0, 1), d = Math.hypot(X[k] - p[i] - dx * f, Z[k] - p[i + 1] - dz * f); if (d < bd) { bd = d; b = r; } } } return !b || TGPRoam.limit({ one: !!b.one, ln: b.ln || 1, c: b.c, w: b.w || 6 }) === 50; }; // the limit the open streets have here
+  const at50 = k => { let b = null, bd = 1e9; for (const r of W.M.roads) { if (r.lay > 0 || r.c > 4 || r.al) continue; const p = r.p; for (let i = 0; i + 3 < p.length; i += 2) { const dx = p[i + 2] - p[i], dz = p[i + 3] - p[i + 1], l = Math.hypot(dx, dz) || 1; if (Math.abs(dz * W.lx[k] - dx * W.lz[k]) / l < 0.9) continue; const f = clamp(((X[k] - p[i]) * dx + (Z[k] - p[i + 1]) * dz) / l / l, 0, 1), d = Math.hypot(X[k] - p[i] - dx * f, Z[k] - p[i + 1] - dz * f); if (d < bd) { bd = d; b = r; } } } return !b || TGPRoam.limit({ one: !!b.one, ln: b.ln || 1, c: b.c, w: b.w || 6 }) === 50; }; // the limit the open streets have here
   const limits = [], atX = k => crossList.some(v => { const d = Math.abs(v - k); return Math.min(d, n - d) * ds < 2.2; }), over = [0, 0]; for (let k = 0; k < n; k++) if (solid[k] && atX(k)) over[0]++; for (const ks of ahead) for (const [back, what] of [[7, 0], [38, 0], [52, 1]]) { const k = (ks - Math.round(back / ds) + n) % n; if (onDeck(k) || (near[k] || near[(k - Math.round(5 / ds) + n) % n]) && back > 10 || back < 10 && clearBack[ks] < 13.5 || turns.some(t => (k - t.entry + n) % n <= (t.exit - t.entry + n) % n) || W.hwL[k] + W.hwR[k] < 7) continue;
     const L = lanesAt(k); for (let o = 0; o * ds < 5; o++) if (atX((k - o + n) % n)) { over[1]++; break; } if (what) { if (L.length > 1 && at50(k)) for (const [t] of L) limits.push([k, t]); continue; }
     for (const [j, [t, w]] of L.entries()) { if (w < 2.2) continue; const fx = -W.lz[k], fz = W.lx[k], b = pos.length / 3; // 5 m long, as wide as 指向線 are painted
@@ -1565,11 +1571,11 @@ const colOf = (c, d) => c ? (CSS_COL[c.toLowerCase()] ?? (/^#[0-9a-f]{6}$/i.test
 // everything nearby. Their own haze uses the scene fog colour and a thinner density, so ridgelines read on a clear day.
 function skylineImpostors(grp, S) {
   const sx = W.sx, sz = W.sz, cx = S.centre[0], cy = S.centre[1], A = 360 / S.az_step, R = S.radii, pos = [], col = [], idx = [], c = new THREE.Color();
-  const inside = (x, z) => Math.abs(x) < sx / 2 - 50 && Math.abs(z) < sz / 2 - 50;
+  const inside = (x, z) => Math.abs(x) < sx / 2 - 50 && z > 50 - W.z0 && z < W.z1 - 50;
   const lo = lin(0x8f8b83), mid = lin(0x4f6447), hi = lin(0x3a4d36);
   for (let i = 0; i < R.length; i++) for (let a = 0; a < A; a++) {
     const az = a * S.az_step * Math.PI / 180, X = cx + R[i] * Math.sin(az), Y = cy + R[i] * Math.cos(az), h = S.h[i][a];
-    pos.push(X - sx / 2, h, sz / 2 - Y); c.copy(h < 25 ? lo : h < 250 ? mid : hi); col.push(c.r, c.g, c.b);
+    pos.push(X - sx / 2, h, W.z0 - Y); c.copy(h < 25 ? lo : h < 250 ? mid : hi); col.push(c.r, c.g, c.b);
   }
   for (let i = 0; i + 1 < R.length; i++) for (let a = 0; a < A; a++) {
     const p = i * A + a, q = i * A + (a + 1) % A, r = p + A, t = q + A;
@@ -1579,13 +1585,13 @@ function skylineImpostors(grp, S) {
   const towerC = lin(0x8d97a2);
   for (const tw of S.towers || []) { // extruded footprint, flat roof
     const ring = tw.ring, m = ring.length, top = tw.base + tw.h, b = pos.length / 3;
-    for (const [X, Y] of ring) { pos.push(X - sx / 2, tw.base, sz / 2 - Y, X - sx / 2, top, sz / 2 - Y); col.push(towerC.r, towerC.g, towerC.b, towerC.r * 1.1, towerC.g * 1.1, towerC.b * 1.1); }
+    for (const [X, Y] of ring) { pos.push(X - sx / 2, tw.base, W.z0 - Y, X - sx / 2, top, W.z0 - Y); col.push(towerC.r, towerC.g, towerC.b, towerC.r * 1.1, towerC.g * 1.1, towerC.b * 1.1); }
     for (let k = 0; k < m; k++) { const k2 = (k + 1) % m; idx.push(b + k * 2, b + k2 * 2, b + k * 2 + 1, b + k2 * 2, b + k2 * 2 + 1, b + k * 2 + 1); }
     for (let k = 1; k + 1 < m; k++) idx.push(b + 1, b + k * 2 + 1, b + (k + 1) * 2 + 1);
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
   const mat = new THREE.ShaderMaterial({
-    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { sunDir: { value: SUN_DIR }, R: { value: SKY_R } }]), fog: true, side: THREE.DoubleSide, vertexColors: true,
+    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { sunDir: { value: SUN_DIR }, R: { value: Math.max(SKY_R, Math.hypot(sx, sz) + 100) } }]), fog: true, side: THREE.DoubleSide, vertexColors: true,
     vertexShader: `uniform float R; uniform vec3 sunDir; varying vec3 vCol; varying float vL; varying float vSun;
       void main(){ vec4 wp = modelMatrix * vec4(position, 1.0); vec3 d = wp.xyz - cameraPosition; float L = length(d); vL = L;
         if (L > R) wp.xyz = cameraPosition + d * (R / L);
@@ -1626,7 +1632,7 @@ function buildingPush(x, z, r) { // out of the nearest wall within r metres: [no
 }
 function clutterFree(x, z, margin = 0.6) {
   if (inBuilding(x, z, 0.4)) return false;
-  const occ = W.M.occ, i = Math.floor((x + W.sx / 2) / occ.cs), j = Math.floor((z + W.sz / 2) / occ.cs);
+  const occ = W.M.occ, i = Math.floor((x + W.sx / 2) / occ.cs), j = Math.floor((z + W.z0) / occ.cs);
   if (i < 0 || j < 0 || i >= occ.rw || j >= occ.rh || occ.a[j * occ.rw + i]) return false;
   if (gridSample(W.dist, x, z) < gridSample(W.hwGrid, x, z) + 1.0 + margin) return false;
   const G = W.roadGrid; if (!G) return true;
@@ -1643,7 +1649,7 @@ function clutterFree(x, z, margin = 0.6) {
 }
 function buildingBehind(x, z, ox, oz, d0, d1) { // a building within d0..d1 m along (ox, oz): a frontage, not a side street mouth
   const occ = W.M.occ;
-  for (let d = d0; d <= d1; d += 1) { const i = Math.floor((x + ox * d + W.sx / 2) / occ.cs), j = Math.floor((z + oz * d + W.sz / 2) / occ.cs); if (i >= 0 && j >= 0 && i < occ.rw && j < occ.rh && occ.a[j * occ.rw + i]) return true; }
+  for (let d = d0; d <= d1; d += 1) { const i = Math.floor((x + ox * d + W.sx / 2) / occ.cs), j = Math.floor((z + oz * d + W.z0) / occ.cs); if (i >= 0 && j >= 0 && i < occ.rw && j < occ.rh && occ.a[j * occ.rw + i]) return true; }
   return false;
 }
 function buildClutter(grp, trees = []) {
@@ -1933,7 +1939,7 @@ function tileParts() {
 }
 const SCOOTER_COLORS = [0xf2f2ee, 0xf2f2ee, 0x1c1c1e, 0xa9adb2, 0xb3262b, 0x2a5aa8, 0xe8c547, 0x6f8f62].map(c => new THREE.Color(c).convertSRGBToLinear());
 function tileInstances(js, M) {
-  const grp = new THREE.Group(), parts = tileParts(), ox = js.x0 - M.sx / 2, oz = M.sz / 2 - js.y0, m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), sc = new THREE.Vector3(1, 1, 1);
+  const grp = new THREE.Group(), parts = tileParts(), ox = js.x0 - M.sx / 2, oz = M.z0 - js.y0, m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), sc = new THREE.Vector3(1, 1, 1);
   for (const k of Object.keys(parts)) {
     if (!js[k]) continue;
     const bin = atob(js[k]), a = new Int16Array(bin.length / 2); for (let i = 0; i < a.length; i++) a[i] = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8);
@@ -2127,7 +2133,7 @@ function buildMeshes() {
   const cUrban = lin(0xa9a49a), cUrban2 = lin(0x938f87), cPark = lin(0x5f8a3a), cRiver = lin(0x6b6a55), cWalk = lin(0x8e8c86);
   const hr = mulberry32(99);
   for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) {
-    const o = j * NX + i, x = -W.sx / 2 + i * cx, z = -W.sz / 2 + j * cz;
+    const o = j * NX + i, x = -W.sx / 2 + i * cx, z = -W.z0 + j * cz;
     pos[o * 3] = x; pos[o * 3 + 1] = H[o]; pos[o * 3 + 2] = z; uv[o * 2] = x / 9; uv[o * 2 + 1] = z / 9;
     let wg = 1, wd = 0, wr = 0, ws = 0; // grass, dirt, rock, special (snow in the hills, paving in the city)
     if (W.city) {
@@ -2154,7 +2160,7 @@ function buildMeshes() {
     const j1 = Math.min(NZ - 1, J + GQ), i1 = Math.min(NX - 1, I + GQ), p0 = p;
     for (let j = J; j < j1; j++) for (let i = I; i < i1; i++) { const a = j * NX + i, b = a + 1, cc = a + NX, d = cc + 1; idx[p++] = a; idx[p++] = cc; idx[p++] = b; idx[p++] = b; idx[p++] = cc; idx[p++] = d; }
     let y0 = Infinity, y1 = -Infinity; for (let j = J; j <= j1; j++) for (let i = I; i <= i1; i++) { const h = H[j * NX + i]; y0 = Math.min(y0, h); y1 = Math.max(y1, h); }
-    parts.push([p0, p - p0, new THREE.Box3(new THREE.Vector3(-W.sx / 2 + I * cx, y0, -W.sz / 2 + J * cz), new THREE.Vector3(-W.sx / 2 + i1 * cx, y1, -W.sz / 2 + j1 * cz))]);
+    parts.push([p0, p - p0, new THREE.Box3(new THREE.Vector3(-W.sx / 2 + I * cx, y0, -W.z0 + J * cz), new THREE.Vector3(-W.sx / 2 + i1 * cx, y1, -W.z0 + j1 * cz))]);
   }
   const tg = new THREE.BufferGeometry();
   tg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); tg.setAttribute('color', new THREE.BufferAttribute(col, 3)); tg.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); tg.setAttribute('splat', new THREE.BufferAttribute(spl, 4)); tg.setIndex(new THREE.BufferAttribute(idx, 1)); tg.computeVertexNormals();
@@ -2167,7 +2173,7 @@ function buildMeshes() {
     for (let j = 0; j < NZ - 1; j++) for (let i = 0; i < NX - 1; i++) {
       const o = j * NX + i; if (M.mask[o] !== 0 && M.mask[o + 1] !== 0 && M.mask[o + NX] !== 0) continue;
       if (Math.min(H[o], H[o + 1], H[o + NX], H[o + NX + 1]) > wl + 0.5) continue;
-      const b = wp.length / 3, x = -W.sx / 2 + i * cx, z = -W.sz / 2 + j * cz;
+      const b = wp.length / 3, x = -W.sx / 2 + i * cx, z = -W.z0 + j * cz;
       wp.push(x, wl, z, x + cx, wl, z, x, wl, z + cz, x + cx, wl, z + cz); wi.push(b, b + 2, b + 1, b + 1, b + 2, b + 3);
     }
     const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute(wp, 3)); wg.setIndex(wi); wg.computeVertexNormals();
@@ -2328,7 +2334,7 @@ function buildMeshes() {
       for (let i = 0; i < m; i++) { gx += p[i * 2]; gz += p[i * 2 + 1]; } gx /= m; gz /= m;
       if (near(gx, gz) || inTile(M, gx, gz)) return;
       for (let i = 0; i < m; i++) { const j = (i + 1) % m; if (near(p[i * 2], p[i * 2 + 1]) || near((p[i * 2] + p[j * 2]) / 2, (p[i * 2 + 1] + p[j * 2 + 1]) / 2)) return; }
-      const key = Math.floor((gx + W.sx / 2) / tile) + ',' + Math.floor((gz + W.sz / 2) / tile);
+      const key = Math.floor((gx + W.sx / 2) / tile) + ',' + Math.floor((gz + W.z0) / tile);
       if (!tiles.has(key)) tiles.set(key, { F: [0, 1, 2].map(() => ({ P: [], U: [], C: [], I: [] })), S: { P: [], U: [], C: [], I: [] }, RP: [], RC: [], RI: [] });
       const T = tiles.get(key), hsh = (bi * 2654435761) >>> 0, tint = pal[hsh % pal.length];
       const fam = b.h > 42 ? (hsh % 3 === 0 ? 2 : 1) : b.h > 24 ? [0, 2, 1][hsh % 3] : (hsh % 5 === 0 ? 2 : 0), F = T.F[fam];
@@ -2408,11 +2414,11 @@ function buildMeshes() {
   }
   if (W.real) {
     const street = [], park = [], occ = M.occ, HWg = W.hwGrid;
-    const free = (x, z) => { const i = Math.floor((x + W.sx / 2) / occ.cs), j = Math.floor((z + W.sz / 2) / occ.cs); return i >= 0 && j >= 0 && i < occ.rw && j < occ.rh && !occ.a[j * occ.rw + i] && !inBuilding(x, z, 0); }; // the raster of 4 m misses thin buildings and the ends of others
+    const free = (x, z) => { const i = Math.floor((x + W.sx / 2) / occ.cs), j = Math.floor((z + W.z0) / occ.cs); return i >= 0 && j >= 0 && i < occ.rw && j < occ.rh && !occ.a[j * occ.rw + i] && !inBuilding(x, z, 0); }; // the raster of 4 m misses thin buildings and the ends of others
     const kerb = (x, z) => { let b = 1e18, k = 0; for (let i = 0; i < n; i++) { const d = (X[i] - x) ** 2 + (Z[i] - z) ** 2; if (d < b) { b = d; k = i; } } // a surveyed tree on ground our wider carriageway covers stands at its kerb
       const l = (x - X[k]) * W.lx[k] + (z - Z[k]) * W.lz[k], s = l > 0 ? 1 : -1, t = s * ((l > 0 ? W.hwL[k] : W.hwR[k]) + 1.75); return Math.abs(l) > Math.abs(t) * 0.35 ? [X[k] + W.lx[k] * t, Z[k] + W.lz[k] * t] : null; };
     for (let [x, z, pk, kind, h, r] of M.env.trees) {
-      if (Math.abs(x) > W.sx / 2 - 4 || Math.abs(z) > W.sz / 2 - 4 || !free(x, z)) continue;
+      if (Math.abs(x) > W.sx / 2 - 4 || z < 4 - W.z0 || z > W.z1 - 4 || !free(x, z)) continue;
       if (gridSample(D, x, z) < gridSample(HWg, x, z) + 1.4) { const q = kerb(x, z); if (!q || !free(q[0], q[1]) || gridSample(D, q[0], q[1]) < gridSample(HWg, q[0], q[1]) + 1.3) continue; [x, z] = q; } // keep the carriageway and barrier line clear
       if (W.roam && TGPRoam.near(x, z, 0.35)) continue; (pk ? park : street).push([x, z, h / 9, kind, r]); // surveyed height; the stand-in card is 8.5 m at scale 1
     }
@@ -2446,18 +2452,18 @@ function buildMeshes() {
       q4.identity();
     }
     const first = []; taipeiScenery(grp, (make, done) => first.push(bit(make, done)));
-    if (window.TGPFootbridge && W.M.foot) TGPFootbridge.build({ grp, data: W.M.foot, sx: W.sx, sz: W.sz, H: Hq, blocked: (x, z) => !clutterFree(x, z, 0.3) });
+    if (window.TGPFootbridge && W.M.foot) TGPFootbridge.build({ grp, data: W.M.foot, sx: W.sx, z0: W.z0, H: Hq, blocked: (x, z) => !clutterFree(x, z, 0.3) });
     const ours = W.M.occ && W.M.env; // the rest in this order, a little at a time: each has to know where the ones before it stand
     const line = [...first, bit(() => TGPGround.lamps(street.concat(park)), r => { W.lit = r; }), // the city's own lamps, before what has to stand clear of them
       () => { if (W.lit) rest(); }, () => { if (ours) buildClutter(grp, street); }]; // C: clutter at the crossings
     if (ours && window.TGPFurniture) line.push(bit(() => TGPFurniture.build({ W, grp, roam: W.roam, H: Hq, G: Gq, edge: (x, z) => gridSample(W.dist, x, z) - gridSample(W.hwGrid, x, z), nearest: nearestSample, inBld: inBuilding, trees: street.concat(park), taken: CLUTTER.spots, crossings: W.M.env.crossings, masts: W.masts, coarse: COARSE || qLevel === 'low' , last: it => later.push(bit(() => it)) }), s => CLUTTER.spots.push(...s))); // shelters, cabinets, signs, YouBike docks at their real places
-    if (ours && window.TGPLife) line.push(() => TGPLife.build({ noCars: W.roam, open: !setup.walls, inBld: (x, z) => inBuilding(x, z, 0), W, grp, spots: CLUTTER.spots, free: clutterFree, onDeck, edge: (x, z) => Math.abs(x) > W.sx / 2 - 5 || Math.abs(z) > W.sz / 2 - 5 ? -99 : gridSample(W.dist, x, z) - gridSample(W.hwGrid, x, z), H: Hq, G: Gq, Gr, coarse: COARSE || qLevel === 'low' })); // people and side-street cars
+    if (ours && window.TGPLife) line.push(() => TGPLife.build({ noCars: W.roam, open: !setup.walls, inBld: (x, z) => inBuilding(x, z, 0), W, grp, spots: CLUTTER.spots, free: clutterFree, onDeck, edge: (x, z) => Math.abs(x) > W.sx / 2 - 5 || z < 5 - W.z0 || z > W.z1 - 5 ? -99 : gridSample(W.dist, x, z) - gridSample(W.hwGrid, x, z), H: Hq, G: Gq, Gr, coarse: COARSE || qLevel === 'low' })); // people and side-street cars
     line.push(() => { if (W.M.skyline) skylineImpostors(grp, W.M.skyline); FACADE.promise = loadFacadePhotos(grp); }, () => { if (!W.lit) rest(); });
     later.unshift(...line.map(f => () => { if (W.group === grp) return f(); }));
   }
   function rest() {
   if (W.city && !W.real) {
-    const spots = [], occ = M.occ, free = (x, z) => { const i = Math.floor((x + W.sx / 2) / occ.cs), j = Math.floor((z + W.sz / 2) / occ.cs); return i >= 0 && j >= 0 && i < occ.rw && j < occ.rh && !occ.a[j * occ.rw + i]; };
+    const spots = [], occ = M.occ, free = (x, z) => { const i = Math.floor((x + W.sx / 2) / occ.cs), j = Math.floor((z + W.z0) / occ.cs); return i >= 0 && j >= 0 && i < occ.rw && j < occ.rh && !occ.a[j * occ.rw + i]; };
     for (const r of M.roads) {
       if (r.c > 3) continue; const pts = r.p, off = ROAD_W[r.c] / 2 + 2.2;
       for (let i = 0; i + 1 < pts.length / 2; i++) {
@@ -2465,8 +2471,8 @@ function buildMeshes() {
         const lx = (z1 - z0) / L, lz = -(x1 - x0) / L;
         for (let s = tr() * 12; s < L; s += 11 + tr() * 4) for (const sd of [1, -1]) {
           const x = x0 + (x1 - x0) * s / L + lx * off * sd, z = z0 + (z1 - z0) * s / L + lz * off * sd;
-          if (!free(x, z) || gridSample(D, x, z) < (isFinite(W.wall) ? W.wall + 2 : hw + 4) || Math.abs(x) > W.sx / 2 - 5 || Math.abs(z) > W.sz / 2 - 5) continue;
-          const mk = M.mask[Math.round((z + W.sz / 2) / cz) * NX + Math.round((x + W.sx / 2) / cx)]; if (mk === 0) continue;
+          if (!free(x, z) || gridSample(D, x, z) < (isFinite(W.wall) ? W.wall + 2 : hw + 4) || Math.abs(x) > W.sx / 2 - 5 || z < 5 - W.z0 || z > W.z1 - 5) continue;
+          const mk = M.mask[Math.round((z + W.z0) / cz) * NX + Math.round((x + W.sx / 2) / cx)]; if (mk === 0) continue;
           spots.push([x, z, 0.8 + tr() * 0.4]); if (spots.length > 5000) break;
         }
       }
@@ -2474,7 +2480,7 @@ function buildMeshes() {
     placeTrees(spots, true);
   }
   if (W.city) {
-    if (W.real && W.lit) TGPLamps.build(W.sx, W.sz, TGPGround.ctx.spots, Hq); // the city's own lamps, where they stand
+    if (W.real && W.lit) TGPLamps.build(W, TGPGround.ctx.spots, Hq); // the city's own lamps, where they stand
     else {
     // street lights along the circuit
     const lamps = [], lampG = new THREE.CylinderGeometry(0.09, 0.12, 9, 6); lampG.translate(0, 4.5, 0);
@@ -2487,8 +2493,8 @@ function buildMeshes() {
     poles.castShadow = heads.castShadow = true; q4.identity();
     if (window.TGPLamps) { // lamp light after dark (lamps.js): under each lamp head, and dimmer along the streets around the circuit
       const spots = lamps.map(([k, sd]) => { const h = sd > 0 ? W.hwL[k] : W.hwR[k], off = (W.real ? h + 2.4 : (isFinite(W.wall) ? W.wall : h) + 1.6) - 2.3; return [X[k] + W.lx[k] * off * sd, Z[k] + W.lz[k] * off * sd, 1, 22]; });
-      if (W.real) for (const { p } of W.M.roads) for (let i = 0, run = 17; i + 3 < p.length; i += 2) { const dx = p[i + 2] - p[i], dz = p[i + 3] - p[i + 1], l = Math.hypot(dx, dz) || 1; for (; run < l; run += 34) { const x = p[i] + dx * run / l, z = p[i + 1] + dz * run / l; if (Math.abs(x) < W.sx / 2 && Math.abs(z) < W.sz / 2 && gridSample(D, x, z) > 26) spots.push([x, z, 0.6, 20]); } run -= l; }
-      TGPLamps.build(W.sx, W.sz, spots, Hq);
+      if (W.real) for (const { p } of W.M.roads) for (let i = 0, run = 17; i + 3 < p.length; i += 2) { const dx = p[i + 2] - p[i], dz = p[i + 3] - p[i + 1], l = Math.hypot(dx, dz) || 1; for (; run < l; run += 34) { const x = p[i] + dx * run / l, z = p[i + 1] + dz * run / l; if (Math.abs(x) < W.sx / 2 && z > -W.z0 && z < W.z1 && gridSample(D, x, z) > 26) spots.push([x, z, 0.6, 20]); } run -= l; }
+      TGPLamps.build(W, spots, Hq);
     }
     if (PROPS && PROPS.street_lamp) { // Blender lamp: same transforms, arm along local +x over the road
       for (const { g, m } of PROPS.street_lamp) { const im = new THREE.InstancedMesh(g, m, lamps.length); for (let i = 0; i < lamps.length; i++) { poles.getMatrixAt(i, m4); im.setMatrixAt(i, m4); } im.castShadow = true; im.userData.keep = true; grp.add(im); }
@@ -2829,10 +2835,10 @@ function physicsStep(dt, inp) {
   }
   }
   }
-  const limE = W.sx / 2 - EDGE_STOP, limZ = W.sz / 2 - EDGE_STOP;
-  if (Math.abs(c.x) > limE || Math.abs(c.z) > limZ) { // the end of the map: it goes no further out, along the edge and back inwards it does
+  const limE = W.sx / 2 - EDGE_STOP, limN = EDGE_STOP - W.z0, limS = W.z1 - EDGE_STOP;
+  if (Math.abs(c.x) > limE || c.z < limN || c.z > limS) { // the end of the map: it goes no further out, along the edge and back inwards it does
     const cp3 = Math.cos(c.psi), sn3 = Math.sin(c.psi); let Vx = c.vx * cp3 - c.vy * sn3, Vz = -c.vx * sn3 - c.vy * cp3;
-    if (Math.abs(c.x) > limE) { if (Vx * c.x > 0) Vx = 0; c.x = clamp(c.x, -limE, limE); } if (Math.abs(c.z) > limZ) { if (Vz * c.z > 0) Vz = 0; c.z = clamp(c.z, -limZ, limZ); }
+    if (Math.abs(c.x) > limE) { if (Vx * c.x > 0) Vx = 0; c.x = clamp(c.x, -limE, limE); } if (c.z < limN || c.z > limS) { if (c.z > limS ? Vz > 0 : Vz < 0) Vz = 0; c.z = clamp(c.z, limN, limS); }
     c.vx = Vx * cp3 - Vz * sn3; c.vy = -Vx * sn3 - Vz * cp3; c.atEdge = state.t;
   }
   c.wheelRot += c.vx / sp.rw * dt;
@@ -3473,14 +3479,14 @@ function setBestIdx(idx) { try { while (idx.length > BEST_MAX) localStorage.remo
 function saveBest() {
   if (!W.tid || !(state.best < Infinity) || !state.bestTimes) return;
   try {
-    const rec = JSON.stringify({ v: 1, best: state.best, sec: state.secBest, n: W.n, bt: b64(state.bestTimes), g: packGhost(state.ghostBest || []), ...(setup.map === 'taipei' ? { f: [W.sx, W.sz] } : {}) }), idx = bestIdx().filter(x => x !== W.tid);
+    const rec = JSON.stringify({ v: 1, best: state.best, sec: state.secBest, n: W.n, bt: b64(state.bestTimes), g: packGhost(state.ghostBest || []), ...(setup.map === 'taipei' ? { f: [W.sx, 2 * W.z0] } : {}) }), idx = bestIdx().filter(x => x !== W.tid);
     for (;;) { try { localStorage.setItem(BEST_KEY + W.tid, rec); break; } catch (e) { if (!idx.length) return; localStorage.removeItem(BEST_KEY + idx.pop()); } } // full: drop the least recently driven track and retry
     idx.unshift(W.tid); setBestIdx(idx);
   } catch (e) { /* storage unavailable */ }
 }
 // Best laps from before the map was enlarged (2026-12): the id is a hash of world coordinates, which count from the middle of the map, and a
 // street may have been drawn a little differently since. So an old record is known by its ghost: if that drove along this circuit, all the way
-// round and in this direction, it is this circuit's. It moves to the new id. f: the size of the map its ghost was written on (none: OLD_MAP).
+// round and in this direction, it is this circuit's. It moves to the new id. f: twice the way from the origin to the west and the north border of the map its ghost was written on: its size, before the strip in the south came, which moved nothing (none: OLD_MAP).
 // Whether the boundary was on cannot be seen from a ghost. For the presets the old ids say it: first with it, then without (first row: the last version with the small
 // map; the others: before the road fixes of 2026-10, noted then with the default settings). For any other circuit the record is taken whichever way it was driven
 const OLD_WALLS = {}; '1ryz1hl 1rozfsm 1o0gci9 1nqgqta dfqws1 d5rb32 1fqdctv 1fgdr4w 1rizzf 1hjeag 1tiakky 1tsa69x fo6wqn fe7b1o 1p875b5 1oy7jm6 1jdwle7 1j3wzp8 xial2w xsa6rv'.split(' ').forEach((h, i) => { OLD_WALLS[h] = i % 2 === 0; });
@@ -3488,17 +3494,17 @@ function oldBest() {
   const N = W.n, wide = !!W.apronL;
   for (const id of bestIdx()) {
     if (!id.startsWith('taipei-') || id === W.tid || /_wide$/.test(id) !== wide || (OLD_WALLS[id.split('-')[2]] ?? !!setup.walls) !== !!setup.walls) continue;
-    const r = JSON.parse(localStorage.getItem(BEST_KEY + id) || 'null'); if (!r || r.v !== 1 || !(r.best > 0) || !(Math.abs(r.n - N) <= N * 0.01) || !r.g || r.f && r.f[0] === W.sx && r.f[1] === W.sz) continue;
+    const r = JSON.parse(localStorage.getItem(BEST_KEY + id) || 'null'); if (!r || r.v !== 1 || !(r.best > 0) || !(Math.abs(r.n - N) <= N * 0.01) || !r.g || r.f && r.f[0] === W.sx && r.f[1] === 2 * W.z0) continue;
     const g = shiftGhost(unpackGhost(r.g), r.f), step = Math.max(1, Math.floor(g.length / 400)); let on = 0, m = 0, fwd = 0, last = -1;
     for (let i = 0; i < g.length; i += step) { let k = 0, bd = Infinity; for (let j = 0; j < N; j++) { const d = (W.x[j] - g[i][1]) ** 2 + (W.z[j] - g[i][3]) ** 2; if (d < bd) { bd = d; k = j; } } m++; if (bd < (Math.max(W.hwL[k], W.hwR[k]) + 6) ** 2) on++; if (last >= 0) { const d = ((k - last) % N + N) % N; fwd += d > N / 2 ? d - N : d; } last = k; }
     if (m < 50 || on < m * 0.98 || fwd < N * 0.9) continue;
     const bt = unb64(r.bt, Float32Array); if (bt.length !== r.n) continue; // the time at every sample: laid out anew if the circuit has a few samples more or less
     if (r.n !== N) { const q = new Float32Array(N); for (let k = 0; k < N; k++) { const f = k / N * r.n, i = Math.min(r.n - 1, f | 0), j = Math.min(r.n - 1, i + 1); q[k] = bt[i] > 0 && bt[j] > 0 ? bt[i] + (bt[j] - bt[i]) * (f - i) : bt[i]; } r.bt = b64(q); }
-    r.n = N; r.g = packGhost(g); r.f = [W.sx, W.sz]; const s = JSON.stringify(r); localStorage.removeItem(BEST_KEY + id); localStorage.setItem(BEST_KEY + W.tid, s); setBestIdx([W.tid, ...bestIdx().filter(x => x !== W.tid && x !== id)]); return r;
+    r.n = N; r.g = packGhost(g); r.f = [W.sx, 2 * W.z0]; const s = JSON.stringify(r); localStorage.removeItem(BEST_KEY + id); localStorage.setItem(BEST_KEY + W.tid, s); setBestIdx([W.tid, ...bestIdx().filter(x => x !== W.tid && x !== id)]); return r;
   }
   return null;
 }
-function shiftGhost(g, f) { const [sx, sz] = f || OLD_MAP, dx = (sx - W.sx) / 2, dz = (W.sz - sz) / 2; for (const r of g) { r[1] += dx; r[3] += dz; } return g; }
+function shiftGhost(g, f) { const [sx, sz] = f || OLD_MAP, dx = (sx - W.sx) / 2, dz = W.z0 - sz / 2; for (const r of g) { r[1] += dx; r[3] += dz; } return g; }
 function loadBest() {
   if (!W.tid) return;
   try {
@@ -3525,7 +3531,7 @@ let edgeT = 0, edgeMsg = 0;
 function edgeNotice(dt) {
   edgeMsg -= dt; if (!W.city || !W.M || W.M.id !== 'taipei' || (edgeT -= dt) > 0 || CZ.on && CZ.auto) return; edgeT = 0.25;
   const c = car, at = c.atEdge >= 0 && state.t - c.atEdge < 0.4 && state.t >= c.atEdge, cp = Math.cos(c.psi), sn = Math.sin(c.psi), Vx = c.vx * cp - c.vy * sn, Vz = -c.vx * sn - c.vy * cp;
-  const ax = W.sx / 2 - Math.abs(c.x), az = W.sz / 2 - Math.abs(c.z), ox = Vx * Math.sign(c.x), oz = Vz * Math.sign(c.z), near = (a, v) => a < 40 + Math.max(0, v) * 3 && v > 2; // 3 s ahead
+  const ax = W.sx / 2 - Math.abs(c.x), az = Math.min(c.z + W.z0, W.z1 - c.z), ox = Vx * Math.sign(c.x), oz = c.z + W.z0 < W.z1 - c.z ? -Vz : Vz /* towards the nearer of the two borders */, near = (a, v) => a < 40 + Math.max(0, v) * 3 && v > 2; // 3 s ahead
   if (!at && !near(ax, ox) && !near(az, oz)) { if (Math.min(ax, az) > 120) edgeMsg = 0; return; }
   if (edgeMsg > 0) return; edgeMsg = 6; banner(at ? '這裡是地圖邊界，請掉頭' : '快到地圖邊界了，請轉彎或掉頭', 'info');
 }
@@ -3848,12 +3854,12 @@ function drawEditorBase() {
     img.data.set([...c, 255], i * 4);
   }
   mg.putImageData(img, 0, 0);
-  const [ax, az] = T(-M.sx / 2, -M.sz / 2); g.imageSmoothingEnabled = true; g.drawImage(mc, ax, az, M.sx / V * s, M.sz / V * s);
+  const [ax, az] = T(-M.sx / 2, -M.z0); g.imageSmoothingEnabled = true; g.drawImage(mc, ax, az, M.sx / V * s, M.sz / V * s);
   g.fillStyle = 'rgba(150,158,172,.55)';
   for (const b of M.blds) { const p = b.p; g.beginPath(); for (let i = 0; i < p.length; i += 2) { const [x, z] = T(p[i], p[i + 1]); i ? g.lineTo(x, z) : g.moveTo(x, z); } g.fill(); }
   g.lineCap = g.lineJoin = 'round';
   for (const r of [...M.roads].sort((a, b) => b.c - a.c)) {
-    g.strokeStyle = r.c <= 1 ? '#f2e6c4' : r.c <= 3 ? '#d6dbe3' : 'rgba(200,206,216,.55)'; g.lineWidth = Math.max(0.7, ROAD_W[r.c] / V * s);
+    g.strokeStyle = r.c <= 1 ? '#f2e6c4' : r.c <= 3 ? '#d6dbe3' : 'rgba(200,206,216,.55)'; g.lineWidth = Math.max(r.al ? 0.4 : 0.7, (r.al ? 4 : ROAD_W[r.c]) / V * s);
     g.beginPath(); for (let i = 0; i < r.p.length; i += 2) { const [x, z] = T(r.p[i], r.p[i + 1]); i ? g.lineTo(x, z) : g.moveTo(x, z); } g.stroke();
   }
   edBase = cv;
@@ -3864,7 +3870,7 @@ function refreshRoute() {
 }
 // Points of a circuit are kept as u, v: parts of the map's longer side, 0.5 in the middle. The canvas shows the map alone, so a map that is wider than high
 // uses the whole width: u, v of its corner and its size in the same measure
-function edFrame() { const M = setup.map === 'terrain' ? null : CITY[setup.map], V = M ? viewSize(M) : 1, w = M ? M.sx / V : 1, h = M ? M.sz / V : 1; return { u: 0.5 - w / 2, v: 0.5 - h / 2, w, h }; }
+function edFrame() { const M = setup.map === 'terrain' ? null : CITY[setup.map], V = M ? viewSize(M) : 1, w = M ? M.sx / V : 1, h = M ? M.sz / V : 1; return { u: 0.5 - w / 2, v: M ? 0.5 - M.z0 / V : 0, w, h }; }
 function edResize() { const F = edFrame(), a = F.w / F.h; if (ed.edA !== a) { ed.edA = a; ed.style.aspectRatio = String(a); } const w = Math.round(ed.clientWidth * dpr), s = w / F.w; if (w && (s !== edSize || ed.width !== w || ed.height !== Math.round(s * F.h))) { edSize = s; ed.width = w; ed.height = Math.round(s * F.h); } } // edSize: pixels to the longer side
 function drawEditor() {
   edResize(); if (!edSize) return;
@@ -3903,7 +3909,7 @@ function drawEditor() {
     : `<b>${trackPts.length}</b> 個${city ? '路口' : '控制點'} · 約 <b>${(approx / 1000).toFixed(2)} km</b>。拖曳點可調整，藍色箭頭是行駛方向與起跑線。`;
 }
 // walking: the places to start from, the chosen one in blue with its name; a tap on one takes it
-const edPlaces = M => CZ_PLACES.map(q => { const [X, Y] = q.at(); return { n: q.n, x: X / M.sx, y: 1 - Y / M.sz }; }); // parts of the canvas
+const edPlaces = M => CZ_PLACES.map(q => { const [X, Y] = q.at(); return { n: q.n, x: X / M.sx, y: (2 * M.z0 - Y) / M.sz }; }); // parts of the canvas
 function drawPlaces(g, M) {
   const w = ed.width, h = ed.height; g.textBaseline = 'middle';
   edPlaces(M).forEach((q, i) => { const on = i === CZ.from, x = q.x * w, y = q.y * h, r = (on ? 7 : 5) * dpr; g.fillStyle = on ? '#57c4ff' : '#10141b'; g.strokeStyle = '#e9edf3'; g.lineWidth = 2 * dpr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.stroke();
@@ -4625,7 +4631,7 @@ const F1_SPEC = Object.assign({}, SPEC), setSpec = s => { for (const k in SPEC) 
 // one short line while driving; everything that has to be named, and under which licence, is behind the button (also in the pause and the map menus)
 function hudCredit() { $('#hudCredit').innerHTML = (W.credit ? W.credit + ' · ' : '') + '<button type="button" tabindex="-1">資料來源</button>'; $('#hudCredit').firstElementChild.onclick = e => { e.currentTarget.blur(); showCredits(); }; }
 const CREDITS = () => { const gov = '政府資料開放授權條款第 1 版', by = f => `<a href="${f}" target="_blank" rel="noopener">名單</a>`, esc = v => String(v).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';'), rows = [...(TGPGround.data && TGPGround.data.j.sources || []), ...(window.TGPFurniture && TGPFurniture.sources || [])];
-  return [['地圖', ['道路、號誌、公園、地標、測速照相與圍欄：© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>（ODbL 1.0）', `地形與部分建物高度：內政部 20 公尺網格數值地形模型、數值地表模型（${gov}）`, '建物：臺北市 3D 近似建物模型（sheethub/tpe3d）；部分輪廓 © OpenStreetMap contributors（ODbL），部分高度為推估', '遠景：Copernicus DEM GLO-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; © OpenStreetMap contributors / Overture Maps Foundation（ODbL）']],
+  return [['地圖', ['道路、號誌、公園、地標、測速照相與圍欄：© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>（ODbL 1.0）', `地形與部分建物高度：內政部 20 公尺網格數值地形模型、數值地表模型（${gov}）`, '建物：臺北市 3D 近似建物模型（sheethub/tpe3d）；部分輪廓 © OpenStreetMap contributors（ODbL），部分高度為推估', '永和、中和、新店與文山的部分建物高度：East Asian buildings，<a href="https://doi.org/10.5281/zenodo.8174931" target="_blank" rel="noopener">doi:10.5281/zenodo.8174931</a>（CC BY 4.0），經 Overture Maps Foundation，已修改', `人行道寬度：內政部國土管理署人行道資料（${gov}）；永和的狹小巷道、路燈、公車站、YouBike 站點、停車格、測速照相與消防栓：新北市政府開放資料（${gov}）`, '遠景：Copernicus DEM GLO-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; © OpenStreetMap contributors / Overture Maps Foundation（ODbL）']],
     [`臺北市的公開圖資（${gov}）`, ['行道樹、公園樹木、路燈：臺北市政府工務局公園路燈工程管理處', '人手孔、樹穴、人行道桿類與箱類設施、公共管線設施：臺北市政府工務局、工務局新建工程處', '站牌、候車亭、計程車招呼站：臺北市公共運輸處', '標誌與號誌：臺北市交通管制工程處；YouBike 站點：臺北市政府交通局', '路邊停車格位：臺北市停車管理工程處', '行人專用清潔箱：臺北市政府環境保護局', '消防栓：臺北自來水事業處；捷運出入口：臺北大眾捷運股份有限公司；郵筒：中華郵政股份有限公司',
       ...(rows.length ? [`<details><summary>逐份清單（${rows.length} 份）</summary><ul>${rows.map(r => `<li>${esc(r[0])}，${esc(r[1])}：<a href="${esc(r[2])}" target="_blank" rel="noopener">${esc(r[2])}</a></li>`).join('')}</ul></details>`] : [])]],
     ['照片（CC BY-SA 4.0）', [`沿街立面、招牌與外牆貼圖：Mapillary 貢獻者（${by('models/taipei/street/photo/CREDITS.md')}）`, `照片外牆（實驗功能）：Mapillary 貢獻者（${by('data/facades/CREDITS.md')}）`, `樹葉：Mapillary 貢獻者（${by('models/props/leaves/CREDITS.md')}）`, '人行道鋪面、標線與路旁設施的樣式：判讀自 Mapillary 貢獻者的街景照片']],

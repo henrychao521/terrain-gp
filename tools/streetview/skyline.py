@@ -5,7 +5,7 @@ The map's rectangle comes from tools/area.py: the rings of terrain are centred o
 draws those itself). The first ring lies just inside the nearest edge; grid points inside the map are lowered below its ground
 (data/taipei.json) so that the far terrain does not come up through the streets near the edges.
 The live file: python3 tools/streetview/skyline.py --out-game data/skyline.json --out-landmarks <file> --cache <dir>
-(run 2026-12-30, Overture 2026-12-16.0; Overture keeps only its last releases online, older ones cannot be fetched again)
+(run 2026-12-31, Overture 2026-12-16.0; Overture keeps only its last releases online, older ones cannot be fetched again)
 """
 
 import argparse
@@ -24,10 +24,10 @@ import shapely.ops
 import tifffile
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from area import E0, N0, SX, SY
+from area import E0, N0, SX, SY, Y0
 
-CX, CY = SX / 2, SY / 2  # centre of the rings, data coordinates
-R0, R1, RINGS = min(CX, CY) - 60, 40000, 60  # the reader skips cells whose corners are all more than 50 m inside the map
+CX, CY, HY = SX / 2, (Y0 + SY) / 2, (SY - Y0) / 2  # centre of the rings, data coordinates; half the map's height
+R0, R1, RINGS = min(CX, HY) - 60, 40000, 60  # the reader skips cells whose corners are all more than 50 m inside the map
 
 
 def download_tile(lat: int, lon: int, cache_dir: str) -> str:
@@ -160,20 +160,20 @@ def build_dem(cache_dir: str):
 def lower_inside(h, X, Y, path='data/taipei.json'):
     """Lower the grid points inside the map until the drawn cells stay under the map's ground; returns h and what is left."""
     d = json.load(open(path))
-    nx, ny, s = d['nx'], d['ny'], d['d']
-    if nx * s < SX or ny * s < SY:
+    nx, ny, s, y0 = d['nx'], d['ny'], d['d'], d.get('y0', 0)
+    if nx * s < SX or y0 > Y0 or y0 + ny * s < SY:
         raise SystemExit(path + ' does not cover the map of tools/area.py')
     z = np.frombuffer(base64.b64decode(d['z']), '<u2' if 'zo' in d else '<i2').reshape(ny, nx) / 100 + d.get('zo', 0)
 
     def ground(x, y):
-        fi, fj = np.clip(x / s - 0.5, 0, nx - 1.001), np.clip(y / s - 0.5, 0, ny - 1.001)
+        fi, fj = np.clip(x / s - 0.5, 0, nx - 1.001), np.clip((y - y0) / s - 0.5, 0, ny - 1.001)
         i, j = fi.astype(int), fj.astype(int)
         a, b = fi - i, fj - j
         return (z[j, i] * (1 - a) + z[j, i + 1] * a) * (1 - b) + (z[j + 1, i] * (1 - a) + z[j + 1, i + 1] * a) * b
 
-    ins = (X > 0) & (X < SX) & (Y > 0) & (Y < SY)
+    ins = (X > 0) & (X < SX) & (Y > Y0) & (Y < SY)
     h = np.where(ins, np.minimum(h, ground(X, Y)) - 5, h)
-    deep = (np.abs(X - CX) < CX - 50) & (np.abs(Y - CY) < CY - 50)  # the reader's own test
+    deep = (np.abs(X - CX) < CX - 50) & (np.abs(Y - CY) < HY - 50)  # the reader's own test
     n = 12
     uv = [(u / n, v / n) for u in range(n + 1) for v in range(n + 1 - u)]
     U, V = np.array(uv).T[:, :, None, None]
@@ -185,7 +185,7 @@ def lower_inside(h, X, Y, path='data/taipei.json'):
         out = np.zeros(px.shape) - 1e9
         for ax, ay, ah, bx, by, bh, cx, cy, ch in ((px, py, ph, rx, ry, rh, qx, qy, qh), (qx, qy, qh, rx, ry, rh, tx, ty, th)):
             x, y, w = (a + (b - a) * U + (c - a) * V for a, b, c in ((ax, bx, cx), (ay, by, cy), (ah, bh, ch)))
-            m = (x > 0) & (x < SX) & (y > 0) & (y < SY)
+            m = (x > 0) & (x < SX) & (y > Y0) & (y < SY)
             out = np.maximum(out, np.where(m, w - ground(x, y), -1e9).max(axis=0))
         return np.where(np.logical_and.reduce(corner(deep)), -1e9, out)
 
@@ -408,7 +408,7 @@ def main():
         Y_c = float(centroid.y)
 
         # Centroid outside the map and within 25 km of its centre
-        inside_game = (0.0 <= X_c <= SX) and (0.0 <= Y_c <= SY)
+        inside_game = (0.0 <= X_c <= SX) and (Y0 <= Y_c <= SY)
         dist_c = math.hypot(X_c - CX, Y_c - CY)
 
         if inside_game or dist_c > 25000.0:
@@ -539,7 +539,7 @@ def main():
             bldg_h = None
 
         top_elev = round(base_elev + (bldg_h if bldg_h is not None else 0.0), 1)
-        inside_game = bool(0.0 <= X_c <= SX and 0.0 <= Y_c <= SY)
+        inside_game = bool(0.0 <= X_c <= SX and Y0 <= Y_c <= SY)
 
         landmarks_list.append({
             "name": row["name"],
@@ -588,7 +588,7 @@ def main():
 
         base_elev = round(float(dem(pt.x, pt.y)), 1)
         elev = float(row["elevation"])
-        inside_game = bool(0.0 <= X_val <= SX and 0.0 <= Y_val <= SY)
+        inside_game = bool(0.0 <= X_val <= SX and Y0 <= Y_val <= SY)
 
         landmarks_list.append({
             "name": row["name"] if row["name"] else None,

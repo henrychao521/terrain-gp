@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import harness as H  # noqa: E402
 import instrument  # noqa: E402
 
-POSE_JS = """([p, w, h]) => { const M = TGP.CITY.taipei, x = p.X - M.sx / 2, z = M.sz / 2 - p.Y, hd = p.heading * Math.PI / 180, W = TGP.W;
+POSE_JS = """([p, w, h]) => { const M = TGP.CITY.taipei, x = p.X - M.sx / 2, z = (M.z0 ?? M.sz / 2) - p.Y, hd = p.heading * Math.PI / 180, W = TGP.W;
   let bk = 0, bd = 1e18; for (let k = 0; k < W.n; k++) { const d = (W.x[k] - x) ** 2 + (W.z[k] - z) ** 2; if (d < bd) { bd = d; bk = k; } }
   TGP.placeCar(bk, 0); TGP.state.mode = 'shot'; if (W.roam) { TGP.car.x = x; TGP.car.z = z; } // unseen; the shadow map and, in the free map, the loaded tiles follow the car: far from the circuit there is only bare ground otherwise
   const hide = () => { TGP.carModel.root.visible = false; if (window.TGP_CLEAN) { if (W.lineMesh) W.lineMesh.visible = false; for (const o of (TGP.RACE.cars || [])) { const m = o.model || o.mdl; if (m && m.root) m.root.visible = false; } W.group.traverse(o => { if (o.userData.race) o.visible = false; }); } }; hide(); clearInterval(window.TGP_HIDE); window.TGP_HIDE = setInterval(hide, 100);

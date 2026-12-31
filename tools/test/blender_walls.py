@@ -93,7 +93,7 @@ for t, path in zip(tracks, TRACKS):
             if best:
                 at.append({'k': k, 'side': 'L' if sd > 0 else 'R', 'road': t['rname'][k], 'm': round(best[0], 1), 'halfWidth': round(hs, 1),
                            'mesh': best[1][1], 'tile': best[1][0], 'world': [round(best[2].x, 1), round(-best[2].y, 1)],
-                           'data': [round(best[2].x + t['sx'] / 2, 1), round(t['sz'] / 2 + best[2].y, 1)]})
+                           'data': [round(best[2].x + t['sx'] / 2, 1), round(t.get('z0', t['sz'] / 2) + best[2].y, 1)]})
     # upper floors over the carriageway, and arcade columns standing in it
     over, colhits, pierhits = [], [], []
     for k in range(0, n, 2):
@@ -108,12 +108,12 @@ for t, path in zip(tracks, TRACKS):
                 loc, nrm, idx, dist = tr.ray_cast(o, d, hs)
                 if loc is not None and abs(loc.z - o.z) < 0.5:
                     pierhits.append({'k': k, 'side': 'L' if sd > 0 else 'R', 'road': t['rname'][k], 'm': round(dist, 1), 'halfWidth': round(hs, 1), 'tile': tf,
-                                     'data': [round(loc.x + t['sx'] / 2, 1), round(t['sz'] / 2 + loc.y, 1)]}); break
+                                     'data': [round(loc.x + t['sx'] / 2, 1), round(t.get('z0', t['sz'] / 2) + loc.y, 1)]}); break
             for tf, tr in cols:
                 loc, nrm, idx, dist = tr.ray_cast(o, d, hs)
                 if loc is not None:
                     colhits.append({'k': k, 'side': 'L' if sd > 0 else 'R', 'road': t['rname'][k], 'm': round(dist, 1), 'halfWidth': round(hs, 1), 'tile': tf,
-                                    'data': [round(loc.x + t['sx'] / 2, 1), round(t['sz'] / 2 + loc.y, 1)]}); break
+                                    'data': [round(loc.x + t['sx'] / 2, 1), round(t.get('z0', t['sz'] / 2) + loc.y, 1)]}); break
     tiles_here = near_tiles(t)
     results.append({'track': os.path.basename(path), 'spec': t['spec'], 'walls': len(at), 'wallsAt': at, 'rays': rays,
                     'overhang': len(over), 'overhangAt': over, 'columns': len(colhits), 'columnsAt': colhits, 'piers': len(pierhits), 'piersAt': pierhits,

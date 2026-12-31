@@ -138,6 +138,17 @@ def gate_slab(m, k, fr, w, h, c, post_c, thick=1.0, depth=3.2, name=None, name_c
     for p, q in ((a - 1.1, a), (b, b + 1.1)): block(m, fr, p, q, g - dig, g + h, post_c, 0.55, -0.55, faces='flrb'); k and k.solid([fr.at(p, -0.55)[:2], fr.at(q, -0.55)[:2], fr.at(q, 0.55)[:2], fr.at(p, 0.55)[:2]], h)
     block(m, fr, a - side, b + side, g + h, g + h + thick, c, depth / 2, -depth / 2, faces='flr+-b')
     if name and k: s = min(thick * 0.6, (w + 1.0) / len(name) / 1.12); k.text(name, fr, fr.L / 2, g + h + (thick - s) / 2, s, name_c, v=depth / 2 + 0.06)
+def arch(m, fr, w, h, c, g=0.0, n=12, thin=False, over=4.4, t=0.75, d=0.35, dig=0.4):
+    """a parabola over the gate, h high, standing over metres outside the opening, its feet going dig down; thin: only its front and back"""
+    P = lambda a, top: [(fr.L / 2 + a * (2 * i / n - 1), g + top * (1 - (2 * i / n - 1) ** 2)) for i in range(n + 1)]; O, I = P(w / 2 + over, h), P(w / 2 + over - t, h - t)
+    for (p, q), (r, s) in zip(zip(O, O[1:]), zip(I, I[1:])):
+        A = lambda e, v: fr.at(e[0], v, e[1]); m.quad(c, A(r, d), A(s, d), A(q, d), A(p, d)); m.quad(c, A(s, -d), A(r, -d), A(p, -d), A(q, -d))
+        if not thin: m.quad(c, A(p, d), A(q, d), A(q, -d), A(p, -d)); m.quad(c, A(s, d), A(r, d), A(r, -d), A(s, -d))
+    for e in (-1, 1): u = fr.L / 2 + e * (w / 2 + over - t / 2); block(m, fr, u - t / 2, u + t / 2, g - dig, g, c, d, -d, faces='flrb')
+def gate_arch(m, k, fr, w, h, c, post_c, name=None, g=0.0, name_c='#4a4a48', dig=0.4):
+    """Type R: a round arch over two pillars with a low beam that carries the name"""
+    gate_slab(m, k, fr, w, 3.7, c, post_c, thick=0.8, depth=0.7, name=name, name_c=name_c, side=1.1, g=g, dig=dig); arch(m, fr, w, h, c, g, dig=dig)
+    for e in (-1, 1): u = fr.L / 2 + e * (w / 2 + 4.0); k and k.solid([fr.at(u - 0.4, -0.35)[:2], fr.at(u + 0.4, -0.35)[:2], fr.at(u + 0.4, 0.35)[:2], fr.at(u - 0.4, 0.35)[:2]], 3.0)
 def gate_wall(m, k, fr, w, c, post_c, name=None, left=True, wl=7.0, wh=2.3, g=0.0, name_c='#c9a84e', dig=0.4):
     """Type B: a wall with the name beside an opening whose sliding gate stands folded behind it"""
     a, b = fr.L / 2 - w / 2, fr.L / 2 + w / 2; p, q = (a - wl, a) if left else (b, b + wl); block(m, fr, p, q, g - dig, g + wh, post_c, 0.3, -0.3, faces='flr+b'); block(m, fr, p - 0.1, q + 0.1, g + wh, g + wh + 0.14, c, 0.42, -0.42, faces='flr+-b')

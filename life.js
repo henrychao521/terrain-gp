@@ -220,7 +220,7 @@
   let RIDE = { flow: 0.8, wait: 0.8 }; // scooters: chance of some behind each car, and of some in front at a side street's line. A guess fitted to the number seen in 66 street photos
   function placeCars(c) {
     const { W, edge, onDeck, near } = c, r = rng(W.n + 77), lanes = [], cars = [], ends = [], flowing = flow(c, r);
-    for (const R of W.M.roads) { if (R.lay || !(R.w >= 5) || R.c > 5 || flowing.used.has(R)) continue; const D = []; // densify
+    for (const R of W.M.roads) { if (R.lay || R.al || !(R.w >= 5) || R.c > 5 || flowing.used.has(R)) continue; const D = []; // densify
       for (let i = 0; i + 3 < R.p.length; i += 2) { const dx = R.p[i + 2] - R.p[i], dz = R.p[i + 3] - R.p[i + 1], L = Math.hypot(dx, dz), m = Math.max(1, Math.ceil(L / 3)); for (let q = 0; q < m; q++) D.push([R.p[i] + dx * q / m, R.p[i + 1] + dz * q / m]); } D.push([R.p[R.p.length - 2], R.p[R.p.length - 1]]);
       const e = D.map(p => edge(p[0], p[1]));
       for (const dir of R.one ? [1] : [1, -1]) { const P = dir > 0 ? D : D.slice().reverse(), E = dir > 0 ? e : e.slice().reverse(); let run = [];

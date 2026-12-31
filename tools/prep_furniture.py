@@ -14,7 +14,8 @@ Output, whole decimetres, headings in degrees clockwise from north:
   bp     bus stop poles          [x, y, name (-1: none within reach), heading of the traffic they serve (-1)]
   cab    cabinets                [x, y, length, depth, heading (-1), kind] kind: index into cabk
   hyd    hydrants                [x, y]
-  dk     YouBike docks, in rows  [x0, y0, x1, y1, n]
+  dk     YouBike docks, in rows  [x0, y0, x1, y1, n]. Taipei: the surveyed docks; New Taipei: its list has the point and the number of docks of a station,
+         the one row along the nearest street is a rule (a guess)
   sg     signs the city lists by kind [x, y, code, supplementary text (-1)]; the list gives no direction
   sp     sign poles of the pavement survey [x, y]; what they carry is not in the source
   pl     signal poles of the pavement survey [x, y]
@@ -26,7 +27,7 @@ Output, whole decimetres, headings in degrees clockwise from north:
 """
 import collections, json, math, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
-from area import SX, SY
+from area import SX, SY, Y0
 # the signs of the city list that are drawn: text -> code. Left out: direction signs (the list gives no names for them), signs of the expressways, lane drops and other rare ones
 SIGN = {'禁止左轉': 'nl', '禁止右轉': 'nr', '禁止左右轉': 'nlr', '禁止迴車': 'nu', '禁止任何車輛進入': 'ne', '禁止機踏車進入': 'nm', '禁止大貨車及聯結車進入': 'nt', '禁止臨時停車': 'ns', '禁止停車': 'np', '最高速限30': 'l30',
         '最高速限40': 'l40', '最高速限50': 'l50', '最高速限60': 'l60', '多事故路段請小心駕駛': 'ac', '當心行人': 'pd', '靠右行駛': 'kr', '機慢車兩段左轉': 'tl'}
@@ -38,7 +39,7 @@ GANTRY = [ # 艋舺大道 eastbound, three boards on a bridge; lane boards on ar
 SEEN = {'sh': [[3352.0, 3055.5, 2.8, 1.5, 2.6, 143, '捷運中正紀念堂站(羅斯福)']], 'mrt': [[3354.6, 3049.2, '中正紀念堂站', '']]}
 
 def main(src, dst):
-    L = lambda n: json.load(open(os.path.join(src, n + '.json'), encoding='utf8')); d = lambda v: round(v * 10); on = lambda x, y: 0 < x < SX and 0 < y < SY
+    L = lambda n: json.load(open(os.path.join(src, n + '.json'), encoding='utf8')); d = lambda v: round(v * 10); on = lambda x, y: 0 < x < SX and Y0 < y < SY
     names, idx, cut = [], {}, collections.Counter()
     def name(s):
         if not s: return -1
@@ -82,6 +83,17 @@ def main(src, dst):
             if .35 < s < 1.3 and w < .3: run.append(p)
             else: runs.append(run); run = [p]
         for r in runs + [run]: dk.append([d(r[0][0]), d(r[0][1]), d(r[-1][0]), d(r[-1][1]), len(r)])
+    def along(x, y): # direction of the nearest street on the ground, lanes too
+        b, u = 1e9, (1, 0)
+        for p in ground:
+            for (ax, ay), (bx, by) in zip(p, p[1:]):
+                if min(ax, bx) - b > x or max(ax, bx) + b < x or min(ay, by) - b > y or max(ay, by) + b < y: continue
+                dx, dy = bx - ax, by - ay; l = math.hypot(dx, dy) or 1; f = max(0, min(1, ((x - ax) * dx + (y - ay) * dy) / l / l)); e = math.hypot(x - ax - dx * f, y - ay - dy * f)
+                if e < b: b, u = e, (dx / l, dy / l)
+        return u
+    ground = [p for _, lay, p in roads if lay == 0] + [[(r[i] / 10, r[i + 1] / 10) for i in range(6, len(r) - 1, 2)] for r in osm.get('alleys', [])]
+    for x, y, _, n in yb.get('stations_nwt', []):
+        if n > 1 and on(x, y): u = along(x, y); h = (min(n, 34) - 1) * .65 / 2; dk.append([d(x - u[0] * h), d(y - u[1] * h), d(x + u[0] * h), d(y + u[1] * h), min(n, 34)])
     sg = []; S = L('signs')
     for x, y, _, no, text, sup, _f in S['classed']:
         c = SIGN.get(text)
@@ -99,11 +111,12 @@ def main(src, dst):
         for x, y in p: f += [d(x), d(y)]
         fe.append(f)
     src_ = [] # every source once
-    for n in ('bus', 'cabinets', 'hydrants', 'youbike', 'signs', 'signals', 'mrt_taxi', 'pavement_items'):
+    for n in ('bus', 'cabinets', 'hydrants', 'youbike', 'signs', 'signals', 'mrt_taxi', 'pavement_items', 'osm_extra'):
         for s in L(n)['meta']['sources']:
+            if 'openstreetmap' in s['url']: continue
             t = [s['title'], s['org'], s['url'], s.get('metadata_updated', '')]
             if t not in src_: src_.append(t)
-    out = {'meta': {'made by': 'tools/prep_furniture.py', 'frame': 'dm, TWD97 E299000 / N2766400', 'licence': '政府資料開放授權條款-第1版 (https://data.gov.tw/license); cam and fe: © OpenStreetMap contributors, ODbL 1.0; ga: positions read off street photos', 'fetched': '2026-12-29', 'sources (title, office, address, date the data.gov.tw entry was last updated)': src_},
+    out = {'meta': {'made by': 'tools/prep_furniture.py', 'frame': 'dm, TWD97 E299000 / N2766400', 'licence': '政府資料開放授權條款-第1版 (https://data.gov.tw/license); cam and fe: © OpenStreetMap contributors, ODbL 1.0; ga: positions read off street photos', 'fetched': '2026-12-29/31', 'sources (title, office, address, date the data.gov.tw entry was last updated)': src_},
            'names': names, 'cabk': ['power', 'telecom', 'signals and lamps', 'battery swap'], 'sh': sh, 'pf': pf, 'bp': bp, 'cab': cab, 'hyd': hyd, 'dk': dk, 'sg': sg, 'sp': sp, 'pl': pl, 'mrt': mrt, 'bo': bo, 'bn': bn, 'be': be, 'pb': pb, 'cam': cam, 'fe': fe,
            'ga': [[d(g[0]), d(g[1])] + g[2:] for g in GANTRY]}
     for k in ('sh', 'pf', 'bp', 'cab', 'hyd', 'sg', 'sp', 'pl', 'mrt', 'bo', 'bn', 'be', 'pb', 'cam'): out[k] = [q for q in out[k] if on(q[0] / 10, q[1] / 10)]

@@ -1,14 +1,17 @@
 """Pack OpenStreetMap detail for the Taipei street circuit into data/taipei_osm.json.
 
-Input: a directory of OSM XML files covering the map, the rectangle of tools/area.py (TWD97 E 299000-308100 / N 2766400-2772000).
-Output coordinates are decimetres east / north of TWD97 E 299000 / N 2766400, the same frame as data/taipei.json.
+Input: a directory of OSM XML files covering the map, the rectangle of tools/area.py (TWD97 E 299000-308100 / N 2765000-2772000).
+Output coordinates are decimetres east / north of TWD97 E 299000 / N 2766400, the same frame as data/taipei.json;
+those south of N 2766400 are negative ("y0", metres: the south edge).
 
 Recommended source, the daily Geofabrik extract of Taiwan (ODbL), cut to the map with osmium-tool:
   curl -LO https://download.geofabrik.de/asia/taiwan-latest.osm.pbf
-  osmium extract -b 121.48346,25.00303,121.57784,25.05729 -s smart -o area.osm.pbf taiwan-latest.osm.pbf
+  osmium extract -b 121.48346,24.99096,121.57784,25.05729 -s smart -o area.osm.pbf taiwan-latest.osm.pbf
   mkdir xml && osmium cat area.osm.pbf -o xml/area.osm
   python3 tools/prep_taipei_osm.py xml [tree dir [--fresh-trees]]
+  (environment: IDS=file writes the OSM way of every record; WIDTHS=csv gives the lanes of tools/yonghe_outline.json the widths of data.gov.tw/dataset/126164, see alleys_of)
 (the file of 2026-12-30 comes from Geofabrik's extract of 2026-12-29; the cut was made with pyosmium: every way with a node in the box, whole)
+(2026-12-31: the same extract, cut 1.4 km further south)
 Overlapping tiles from api.openstreetmap.org/api/0.6/map also work.
 
 Tree dir (optional): Taipei City's street and park tree inventory, 政府資料開放授權條款第1版 (data.gov.tw/dataset/128274):
@@ -19,8 +22,9 @@ Each tree: [x dm, y dm, park 0/1, kind (0 broadleaf, 1 banyan, 2 golden rain tre
 
 Trees stay where they are: inside the rectangle that the data/taipei_osm.json already there covers ("size"; without it, the map
 before it was enlarged) its trees are kept as they stand, because data/street_facts/canopy.json refers to them by position and
-the scattered ones would all jump; --fresh-trees draws everything again. So the trees of the old rectangle are the
-inventory as downloaded in 2026-10, those of the rest as downloaded on 2026-12-30.
+the scattered ones would all jump (the 40 m of margin around it count as inside); --fresh-trees draws everything again. So the trees of the old rectangle are the
+inventory as downloaded in 2026-10, those of the rest as downloaded on 2026-12-30. The inventory ends at the city border: 永和, 中和 and 新店 have
+trees of OpenStreetMap only (New Taipei publishes how many trees of a kind a street has, not where they stand).
 Roads, bridges, signals, crossings, greens and landmarks are always built from the extract, in the order of the OSM ids (the pieces
 split off by the overrides last): data/parking.json refers to roads by index and has to be rebuilt after this script.
 IDS=<file> in the environment also writes the way ids of the roads and bridges and which roads have no lanes tag, for
@@ -31,7 +35,7 @@ Last step: data/taipei_overrides.json (official road widths, the 南海路 centr
 import base64, glob, json, math, os, random, sys, xml.etree.ElementTree as ET
 from pyproj import Transformer
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from area import E0 as X0, N0 as Y0, SX, SY, OLD_SX, OLD_SY
+from area import E0 as X0, N0, SX, SY, Y0, OLD_SX, OLD_SY  # Y0: the south edge
 
 PAD = 40
 FRESH = '--fresh-trees' in sys.argv
@@ -60,9 +64,9 @@ print('osm', len(nodes), 'nodes', len(ways), 'ways', len(rels), 'relations')
 proj = {}
 def xy(nid):
     if nid not in proj:
-        lo, la, _ = nodes[nid]; e, n = TM.transform(lo, la); proj[nid] = (e - X0, n - Y0)
+        lo, la, _ = nodes[nid]; e, n = TM.transform(lo, la); proj[nid] = (e - X0, n - N0)
     return proj[nid]
-inside = lambda p: -PAD <= p[0] <= SX + PAD and -PAD <= p[1] <= SY + PAD
+inside = lambda p: -PAD <= p[0] <= SX + PAD and Y0 - PAD <= p[1] <= SY + PAD
 dm = lambda v: int(round(v * 10))
 def flat(pts): return [dm(v) for p in pts for v in p]
 def num(v, d=None):
@@ -151,12 +155,12 @@ in_old = lambda p: -PAD <= p[0] <= OLD_SX + PAD and -PAD <= p[1] <= OLD_SY + PAD
 # rows and columns of the height grid's cell centres until they are not, and woods on such ground give trees only.
 Z = None
 if os.path.exists('data/taipei.json'):
-    T = json.load(open('data/taipei.json')); NX, NY, DD = T['nx'], T['ny'], T['d']
-    if NX * DD >= SX and NY * DD >= SY:
+    T = json.load(open('data/taipei.json')); NX, NY, DD, TY = T['nx'], T['ny'], T['d'], T.get('y0', 0)
+    if NX * DD >= SX and TY <= Y0 and TY + NY * DD >= SY:
         zb = base64.b64decode(T['z']); Z = [int.from_bytes(zb[2 * k:2 * k + 2], 'little', signed='zo' not in T) / 100 + T.get('zo', 0) for k in range(NX * NY)]
 if Z is None: print('data/taipei.json does not cover the map: greens on slopes are NOT cut')
 def dem(x, y):
-    fi, fj = min(max(x / DD - 0.5, 0), NX - 1.001), min(max(y / DD - 0.5, 0), NY - 1.001); i, j = int(fi), int(fj); a, b = fi - i, fj - j; o = j * NX + i
+    fi, fj = min(max(x / DD - 0.5, 0), NX - 1.001), min(max((y - TY) / DD - 0.5, 0), NY - 1.001); i, j = int(fi), int(fj); a, b = fi - i, fj - j; o = j * NX + i
     return Z[o] * (1 - a) * (1 - b) + Z[o + 1] * a * (1 - b) + Z[o + NX] * (1 - a) * b + Z[o + NX + 1] * a * b
 def drape(r):  # largest gap between the ground and the flat triangles over the ring
     import shapely; worst = 0
@@ -170,7 +174,7 @@ def drape(r):  # largest gap between the ground and the flat triangles over the 
             worst = max(worst, abs((ha + hb + hc) / 3 - dem((ax + bx + cx) / 3, (ay + by + cy) / 3)))
     return worst
 def cut_cells(r):  # halve the area along the grid lines until every piece lies on its ground
-    import shapely; todo, out = [shapely.Polygon(r).buffer(0).intersection(shapely.box(-PAD, -PAD, SX + PAD, SY + PAD))], []
+    import shapely; todo, out = [shapely.Polygon(r).buffer(0).intersection(shapely.box(-PAD, Y0 - PAD, SX + PAD, SY + PAD))], []
     while todo:
         for g in shapely.get_parts(todo.pop()):
             if g.geom_type != 'Polygon' or g.area < 4: continue
@@ -189,7 +193,7 @@ stat = {'woods': 0, 'wood trees': 0, 'cut': 0, 'pieces': 0, 'joined': 0, 'joined
 def add_wood(r, holes=()):
     """Hill woods of the enlarged part: one tree in 90 m2 beside the streets, a tenth of that farther off (a guess; a real wood would take tens of thousands)."""
     stat['woods'] += 1; own = random.Random(dm(r[0][0]) * 100003 + dm(r[0][1])); n0 = len(trees)
-    x0, x1 = max(-PAD, min(p[0] for p in r)), min(SX + PAD, max(p[0] for p in r)); y0, y1 = max(-PAD, min(p[1] for p in r)), min(SY + PAD, max(p[1] for p in r))
+    x0, x1 = max(-PAD, min(p[0] for p in r)), min(SX + PAD, max(p[0] for p in r)); y0, y1 = max(Y0 - PAD, min(p[1] for p in r)), min(SY + PAD, max(p[1] for p in r))
     if x1 <= x0 or y1 <= y0: return
     for _ in range(int((x1 - x0) * (y1 - y0) / 90)):
         x, y, far = own.uniform(x0, x1), own.uniform(y0, y1), own.random() > 0.1
@@ -262,7 +266,7 @@ if len(sys.argv) > 2:
     city = []
     for fn, park in (('TaipeiTree.csv', 0), ('TaipeiParkTree.csv', 1)):
         for r in csv.DictReader(open(f'{sys.argv[2]}/{fn}', encoding='utf-8', errors='replace')):
-            try: x, y = float(r['TWD97X']) - X0, float(r['TWD97Y']) - Y0
+            try: x, y = float(r['TWD97X']) - X0, float(r['TWD97Y']) - N0
             except (TypeError, ValueError): continue
             if not inside((x, y)): continue
             h = num(r.get('TreeHeight'), 0) or 0
@@ -279,11 +283,11 @@ if len(sys.argv) > 2:
 else:
     trees = [t + [0, 90] for t in trees]
 if not FRESH and os.path.exists('data/taipei_osm.json'):
-    prev = json.load(open('data/taipei_osm.json')); px, py = prev.get('size', [OLD_SX, OLD_SY]); kept = prev['trees']; there = {(t[0], t[1]) for t in kept}
-    trees = kept + [t for t in trees if not (t[0] <= dm(px + PAD) and t[1] <= dm(py + PAD) or (t[0], t[1]) in there or there.add((t[0], t[1])))]  # the inventory has some trees twice
+    prev = json.load(open('data/taipei_osm.json')); (px, py), pz = prev.get('size', [OLD_SX, OLD_SY]), prev.get('y0', 0); kept = prev['trees']; there = {(t[0], t[1]) for t in kept}
+    trees = kept + [t for t in trees if not (t[0] <= dm(px + PAD) and dm(pz - PAD) <= t[1] <= dm(py + PAD) or (t[0], t[1]) in there or there.add((t[0], t[1])))]  # the inventory has some trees twice
     print('trees kept from the file before', len(kept), 'new', len(trees) - len(kept))
     if Z:  # rows of the inventory that stand in the river
-        wet = lambda t: Z[min(NY - 1, max(0, t[1] // (10 * DD))) * NX + min(NX - 1, max(0, t[0] // (10 * DD)))] < WATER
+        wet = lambda t: Z[min(NY - 1, max(0, (t[1] - 10 * TY) // (10 * DD))) * NX + min(NX - 1, max(0, t[0] // (10 * DD)))] < WATER
         n = len(trees); trees = kept + [t for t in trees[len(kept):] if not wet(t)]; print('new trees under water left out', n - len(trees))
 print('green', len(green), 'trees', len(trees))
 
@@ -319,12 +323,86 @@ for wid, r, t in outlines:
                       'rc': pt.get('roof:colour') or t.get('roof:colour') or '', 'bc': pt.get('building:colour') or t.get('building:colour') or '', 'p': flat(pr[:-1])})
 print('landmark outlines', len(outlines), 'parts', len(parts), 'styled', sum(1 for p in parts if p['n'] in STYLE and p['rs'] != 'flat'))
 
+# --- 永和's lanes (list "alleys", same record layout as roads): the named public lanes (巷, 弄) of 永和區 that OSM tags highway=service. The game's
+# street list leaves service ways out everywhere; in 永和 that is most of the lanes, so they come as a list of their own and "roads" stays as it was.
+# Left out: private / no access, driveways, parking aisles, drive-throughs, passages under a building, tunnels, and ways closed to cars.
+# Widths: OSM width tag; else 新北市狹小巷道列管清冊 (narrow lanes the fire department lists by name, WIDTHS=<csv>, data.gov.tw/dataset/126164,
+# 政府資料開放授權條款第1版); else a GUESS, 巷 and streets 4.5 m, 弄 3.5 m. (The distance between the facades was tried as a measure: against the listed lanes it
+# says nothing about the width, r = 0.16.) Lanes = 1 always. "alley_src": one letter per alley, o OSM, l list, g guess.
+ALLEY, ALLEY_LONG = {'巷': 4.5, '弄': 3.5}, 80  # guessed widths; the longest detour over unnamed service ways that joins a lane to the network, m
+def alleys_of(district):
+    import csv, heapq, re, shapely
+    poly = shapely.Polygon(json.load(open('tools/yonghe_outline.json'))['ring'])  # the district's border, OSM: its relation is not whole in the cut
+    narrow = {}
+    if os.environ.get('WIDTHS'):
+        for r in csv.DictReader(open(os.environ['WIDTHS'], encoding='utf-8-sig')):
+            if r['district'] == district: narrow[r['address'].strip()] = float(r['width'])
+    def shut(t): return (t.get('access') in ('private', 'no') or t.get('service') in ('driveway', 'parking_aisle', 'drive-through', 'emergency_access') or t.get('tunnel') in ('yes', 'building_passage') or t.get('covered') in ('yes', 'arcade')
+                         or t.get('motor_vehicle') in ('no', 'private') or t.get('motorcar') == 'no' or t.get('area') == 'yes' or t.get('motorcycle') == 'designated' or t.get('bridge') and t.get('motorcycle') == 'yes')
+    base = {w for w in road_ids}; street = {n for w, r in zip(road_ids, roads) if r[5] == 0 for n in ways[w][0]}
+    full = lambda w: [n for n in ways[w][0] if n in nodes]
+    pick, outside = [], 0
+    for wid, (nds, t) in ways.items():
+        name = re.sub(r'\s*\(.*?\)', '', t.get('name', '')).strip()
+        if t.get('highway') != 'service' or not name or re.search('機車|自行車|公務|停車場', name) or shut(t) or len(full(wid)) < 2: continue
+        l = shapely.LineString([xy(n) for n in full(wid)]); i = l.intersection(poly).length
+        if i > l.length / 2: pick.append((wid, name)); outside += l.length - i
+    print('alleys', len(pick), 'metres outside the district', round(outside))
+    # beside a street already there: more than half of the lane lies on that street's carriageway
+    band = shapely.union_all([shapely.LineString([(r[i] / 10, r[i + 1] / 10) for i in range(6, len(r) - 1, 2)]).buffer(r[4] / 20) for r in roads if r[5] == 0])
+    line = {w: shapely.LineString([xy(n) for n in full(w)]) for w, _ in pick}; dbl = [(w, n) for w, n in pick if line[w].intersection(band).length > line[w].length / 2]
+    print('on a street already there, left out', [(w, n, round(line[w].length)) for w, n in dbl]); pick = [q for q in pick if q not in dbl]
+    # lanes that touch the network only over an unnamed service way: the shortest one joins them
+    link = {}
+    for wid, (nds, t) in ways.items():
+        if t.get('highway') in ('service', 'residential', 'living_street', 'unclassified') and wid not in base and not shut(t):
+            f = full(wid)
+            for a, b in zip(f, f[1:]): d = math.dist(xy(a), xy(b)); link.setdefault(a, []).append((b, d)); link.setdefault(b, []).append((a, d))
+    joints = []
+    while True:
+        up = {}
+        def root(a):
+            while up.setdefault(a, a) != a: up[a] = up[up[a]]; a = up[a]
+            return a
+        for q in [full(w) for w, _ in pick] + joints + [['net', n] for n in street]:
+            for b in q[1:]: up[root(b)] = root(q[0])
+        loose = {}
+        for w, _ in pick: loose.setdefault(root(full(w)[0]), []).append(w)
+        loose.pop(root('net'), None); done = False
+        for ws in loose.values():
+            own = {n for w in ws for n in full(w)}; H = [(0, n, None) for n in own]; heapq.heapify(H); seen = {}; hit = None
+            while H:
+                d, n, p = heapq.heappop(H)
+                if n in seen or d > ALLEY_LONG: continue
+                seen[n] = p
+                if n not in own and n in up and root(n) != root(next(iter(own))): hit = n; break
+                for b, e in link.get(n, ()): heapq.heappush(H, (d + e, b, n))
+            if hit:
+                path = [hit]
+                while seen[path[-1]] is not None: path.append(seen[path[-1]])
+                joints.append(path); done = True; break
+        if not done: break
+    print('joined over unnamed service ways', len(joints), 'metres', round(sum(math.dist(xy(a), xy(b)) for q in joints for a, b in zip(q, q[1:]))), '| not joined', [(len(ws), round(sum(line[w].length for w in ws)), ways[ws[0]][1]['name']) for ws in loose.values()])
+    out, src = [], []
+    for wid, name in pick:
+        nds, t = ways[wid]; pts = [xy(n) for n in full(wid)]; one = 1 if t.get('oneway') in ('yes', '1', 'true') else -1 if t.get('oneway') == '-1' else 0
+        if one == -1: pts, one = pts[::-1], 1
+        w, k = num(t.get('width')), 'o'
+        if not w: w, k = narrow.get(name), 'l'
+        if not w: w, k = ALLEY['弄' if name.endswith('弄') else '巷'], 'g'
+        out.append([4, name, one, 1, dm(w), 0] + flat(pts)); src.append(k)
+    for q in joints: out.append([4, '', 0, 1, dm(ALLEY['弄']), 0] + flat([xy(n) for n in q])); src.append('g')
+    return out, ''.join(src), [w for w, _ in pick]
+alleys, alley_src, alley_ids = alleys_of('永和區')
+L = lambda r: sum(math.dist(r[i:i + 2], r[i + 2:i + 4]) for i in range(6, len(r) - 2, 2)) / 1e4
+print('alleys km', round(sum(map(L, alleys)), 1), 'width from', {k: (alley_src.count(k), round(sum(L(r) for r, q in zip(alleys, alley_src) if q == k), 1)) for k in 'olg'})
+
 out = {'source': 'OpenStreetMap', 'credits': '道路、號誌、公園與地標：© OpenStreetMap contributors（ODbL）' + ('；行道樹與公園樹木：臺北市政府工務局公園路燈工程管理處（政府資料開放授權條款第1版）' if len(sys.argv) > 2 else '；樹木：OpenStreetMap'),
-       'size': [SX, SY], 'roads': roads, 'bridges': bridges, 'signals': signals, 'crossings': crossings, 'green': green, 'trees': trees, 'landmarks': parts}
+       'size': [SX, SY], 'y0': Y0, 'roads': roads, 'alleys': alleys, 'alley_src': alley_src, 'bridges': bridges, 'signals': signals, 'crossings': crossings, 'green': green, 'trees': trees, 'landmarks': parts}
 # --- corrections from official Taipei data (data/taipei_overrides.json: road widths, the 南海路 centreline), the same
 # code tools/taipei_overrides.py runs on already built data
 import taipei_overrides
-if os.environ.get('IDS'): json.dump({'roads': road_ids, 'bridges': bridge_ids, 'no lanes tag': no_lanes}, open(os.environ['IDS'], 'w'))
+if os.environ.get('IDS'): json.dump({'roads': road_ids, 'bridges': bridge_ids, 'no lanes tag': no_lanes, 'alleys': alley_ids}, open(os.environ['IDS'], 'w'))
 if os.path.exists(taipei_overrides.OVR): taipei_overrides.apply(out, json.load(open(taipei_overrides.OVR)))
 json.dump(out, open('data/taipei_osm.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 print('wrote data/taipei_osm.json', os.path.getsize('data/taipei_osm.json') // 1024, 'KB')

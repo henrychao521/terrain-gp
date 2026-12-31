@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 import build_civic as C  # noqa: E402
 
 ROOT = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
-LOOK = """([x,y,back]) => { const W=TGP.W, X=x-W.sx/2, Z=W.sz/2-y; let bk=0,bd=1e18; for(let k=0;k<W.n;k++){const d=(W.x[k]-X-back)**2+(W.z[k]-Z)**2; if(d<bd){bd=d;bk=k;}} TGP.placeCar(bk,0); TGP.state.mode='shot'; TGP.car.x=X+back; TGP.car.z=Z; window.TGP_CAM={p:[X+back,14,Z],l:[X,12,Z],fov:60}; }"""
+LOOK = """([x,y,back]) => { const W=TGP.W, X=x-W.sx/2, Z=W.z0-y; let bk=0,bd=1e18; for(let k=0;k<W.n;k++){const d=(W.x[k]-X-back)**2+(W.z[k]-Z)**2; if(d<bd){bd=d;bk=k;}} TGP.placeCar(bk,0); TGP.state.mode='shot'; TGP.car.x=X+back; TGP.car.z=Z; window.TGP_CAM={p:[X+back,14,Z],l:[X,12,Z],fov:60}; }"""
 STATE = """slug => { const out={near:0,far:0,tris:0,have:false,box:0}; for(const T of TGP.W.tiles||[]){ const c=T.sc.userData.institutions; if(c) for(const s of c.sets) if(s.items.some(i=>i.s===slug)){ out.have=true; out.on=s.on; out.near=s.near.filter(m=>m.visible).length; out.tris=s.near.reduce((a,m)=>a+m.geometry.index.count/3,0); out.far=s.far.reduce((a,[x,i,q])=>a+(x.array.slice(i,i+q.length).some(v=>v)?1:0),0); } } out.box=TGPCivic.stats.fallback; out.geo=TGP.renderer.info.memory.geometries; return out; }"""
 # every letter is one square: which cell of text.webp it shows (as the picture is loaded), and which way up it stands
 LETTERS = """([slug,chars,cols,rows]) => { const out={n:0,read:'',wrong:'',down:0,mirrored:0}; let pic=null; for(const T of TGP.W.tiles||[]){ const c=T.sc.userData.institutions; if(c) for(const s of c.sets) if(s.items.some(i=>i.s===slug)) for(const m of s.near) if(m.material.name==='civic_text'){

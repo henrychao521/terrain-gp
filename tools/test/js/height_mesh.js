@@ -11,7 +11,7 @@
 (arg = {}) => {
   const T = window.TGP, X = window.TGPX, W = T.W, n = W.n, step = arg.step || 0.5, nWorst = arg.worst || 8;
   const TEX = X && X.TEX;
-  const D = (x, z) => [Math.round((x + W.sx / 2) * 10) / 10, Math.round((W.sz / 2 - z) * 10) / 10]; // world → data coordinates
+  const D = (x, z) => [Math.round((x + W.sx / 2) * 10) / 10, Math.round(((W.z0 ?? W.sz / 2) - z) * 10) / 10]; // world → data coordinates
   // ---------------------------------------------------------------- triangles of each surface mesh, in a 4 m xz hash
   const CS = 4;
   function surface(mesh, yOff) {
@@ -85,7 +85,7 @@
         const x = cxp + lx * lat, z = czp + lz * lat, ph = T.Sq(x, z, kk); samples++;
         if (W.anyElev && W.elev[kk] > 0) onDeckN++;
         // grid twist
-        const fx = Math.min(Math.max((x + W.sx / 2) / W.sx * (W.nx - 1), 0), W.nx - 1.0001), fz = Math.min(Math.max((z + W.sz / 2) / W.sz * (W.nz - 1), 0), W.nz - 1.0001), o = (fz | 0) * W.nx + (fx | 0);
+        const fx = Math.min(Math.max((x + W.sx / 2) / W.sx * (W.nx - 1), 0), W.nx - 1.0001), fz = Math.min(Math.max((z + (W.z0 ?? W.sz / 2)) / W.sz * (W.nz - 1), 0), W.nz - 1.0001), o = (fz | 0) * W.nx + (fx | 0);
         twist.push(Math.abs(W.H[o] - W.H[o + 1] - W.H[o + W.nx] + W.H[o + W.nx + 1]));
         const here = { x: Math.round(x * 10) / 10, z: Math.round(z * 10) / 10, at: D(x, z), k: kk, lat: Math.round(lat * 10) / 10, road: W.rname ? W.rname[kk] : '' };
         let ha = NaN;

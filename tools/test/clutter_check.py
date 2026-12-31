@@ -82,7 +82,7 @@ def main():
                     os.makedirs(a.shots, exist_ok=True)
                     ks = g.pg.evaluate("() => { const W = TGP.W, out = []; for (const s of TGP.CLUTTER.spots) { if (!/^scooter/.test(s.kind)) continue; let bk = 0, bd = 1e18; for (let k = 0; k < W.n; k++) { const d = (W.x[k] - s.x) ** 2 + (W.z[k] - s.z) ** 2; if (d < bd) { bd = d; bk = k; } } if (!out.some(k => Math.abs(k - bk) < 40)) out.push(bk); } return out.slice(0, 4); }")
                     poses = g.pg.evaluate("""ks => { const W = TGP.W, M = TGP.CITY.taipei; return ks.map((k, i) => { const b = (k - Math.round(24 / W.ds) + W.n) % W.n, f = (k + 3) % W.n, lat = (W.hwR[b] || 4) * 0.4, x = W.x[b] - W.lx[b] * lat, z = W.z[b] - W.lz[b] * lat, dx = W.x[f] - x, dz = W.z[f] - z;
-                      return { id: 'p' + i, X: x + M.sx / 2, Y: M.sz / 2 - z, heading: Math.atan2(dx, -dz) * 180 / Math.PI, pitch: 0, fov: 70, eye: 1.3 }; }); }""", ks)
+                      return { id: 'p' + i, X: x + M.sx / 2, Y: M.z0 - z, heading: Math.atan2(dx, -dz) * 180 / Math.PI, pitch: 0, fov: 70, eye: 1.3 }; }); }""", ks)
                     pf = os.path.join(a.shots, f'poses_p{p}.json'); json.dump(poses, open(pf, 'w'))
                     shot_jobs.append((p, pf))
                 errs += g.errors; g.close()

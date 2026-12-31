@@ -15,10 +15,10 @@ def ground(d):
     if 'grid' not in j:
         for n, t in ((j['covers'], 'HHBBB'), (j['lamps'], 'HHBB')): o += o % 2; out.append(list(zip(*[col(q, n) for q in t])))
     else:
-        cs, nx, ny = j['grid']; cs = round(cs * 10)
+        cs, nx, ny, *y0 = j['grid']; y0 = round((y0 or [j.get('y0', 0)])[0] * 10); cs = round(cs * 10)
         for n, w in ((j['covers'], 3), (j['lamps'], 2)):
             M = col('B', (nx * ny + 7) // 8); full = [c for c in range(nx * ny) if M[c >> 3] >> (c & 7) & 1]; N = col('B', len(full)); assert sum(N) == n, 'ground.bin does not go with ground.json'
-            at = [c for c, k in zip(full, N) for _ in range(k)]; V = [col('B', n) for _ in range(2 + w)]; out.append([(c // ny * cs + x, c % ny * cs + y, *z) for c, x, y, *z in zip(at, *V)])
+            at = [c for c, k in zip(full, N) for _ in range(k)]; V = [col('B', n) for _ in range(2 + w)]; out.append([(c // ny * cs + x, y0 + c % ny * cs + y, *z) for c, x, y, *z in zip(at, *V)])
     assert o == len(r), 'ground.bin has another length than ground.json says'
     return out
 def spaces(d):

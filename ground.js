@@ -16,17 +16,17 @@
   function load() {
     if (D) return Promise.resolve(D);
     return Promise.all([fetch('data/ground.json').then(r => r.ok ? r.json() : null), fetch('data/ground.bin').then(r => r.ok ? r.arrayBuffer() : null)]).then(([j, b]) => {
-      if (!j || !b) return null; let o = 0; const [cs, nx, ny] = j.grid, u8 = k => { const a = new Uint8Array(b, o, k); o += k; return a; };
-      // things in squares of cs metres (tools/prep_ground.py): those of square c = i * ny + j are at[c] .. at[c + 1] - 1, x and y decimetres from its corner. Nothing is unpacked but the counts
-      const sets = (n, ...names) => { const M = u8(nx * ny + 7 >> 3), at = new Uint32Array(nx * ny + 1); let full = 0; for (let c = 0; c < nx * ny; c++) full += M[c >> 3] >> (c & 7) & 1; const N = u8(full), q = { n, at, cs, nx, ny }; for (let c = 0, k = 0; c < nx * ny; c++) at[c + 1] = at[c] + (M[c >> 3] >> (c & 7) & 1 ? N[k++] : 0); if (at[nx * ny] !== n) throw new Error('ground.bin does not go with ground.json'); for (const v of names) q[v] = u8(n); return q; };
+      if (!j || !b) return null; let o = 0; const [cs, nx, ny] = j.grid, y0 = j.grid[3] || j.y0 || 0, u8 = k => { const a = new Uint8Array(b, o, k); o += k; return a; };
+      // things in squares of cs metres (tools/prep_ground.py): those of square c = i * ny + j are at[c] .. at[c + 1] - 1, x and y decimetres from its corner. The first row begins at Y = y0. Nothing is unpacked but the counts
+      const sets = (n, ...names) => { const M = u8(nx * ny + 7 >> 3), at = new Uint32Array(nx * ny + 1); let full = 0; for (let c = 0; c < nx * ny; c++) full += M[c >> 3] >> (c & 7) & 1; const N = u8(full), q = { n, at, cs, nx, ny, y0 }; for (let c = 0, k = 0; c < nx * ny; c++) at[c + 1] = at[c] + (M[c >> 3] >> (c & 7) & 1 ? N[k++] : 0); if (at[nx * ny] !== n) throw new Error('ground.bin does not go with ground.json'); for (const v of names) q[v] = u8(n); return q; };
       return D = { j, cov: sets(j.covers, 'x', 'y', 'k', 'w', 'l'), lamp: sets(j.lamps, 'x', 'y', 'h', 'n') };
     }).catch(e => { console.warn('ground', e); return null; });
   }
-  const pick = (X, Y) => { const d = D.j.districts, [bx, by] = d.beyond; return X < bx && Y < by ? X < 2020 ? 'wanhua' : X > 3920 || X > 3640 && Y < 2600 ? 'daan' : 'zhongzheng' : d.of[d.at[Math.floor(Y / d.cell) * d.nx + Math.floor(X / d.cell)]] || 'zhongzheng'; }; // rough borders on the first map, squares of 100 m of the real ones beyond it
+  const pick = (X, Y) => { const d = D.j.districts, [bx, by] = d.beyond; return X < bx && Y < by && (Y >= 0 || !d.y0) ? X < 2020 ? 'wanhua' : X > 3920 || X > 3640 && Y < 2600 ? 'daan' : 'zhongzheng' : d.of[d.at[Math.floor((Y - (d.y0 || 0)) / d.cell) * d.nx + Math.floor(X / d.cell)]] || 'zhongzheng'; }; // rough borders on the first map, squares of 100 m of the real ones beyond it
   // the paving of a street at a place (x, z in the game's metres): the nearest photo of that street, else a draw from its district
   const kinds = new Map();
   function kind(name, x, z, M) {
-    if (!D) return 0; const X = x + M.sx / 2, Y = M.sz / 2 - z, key = name + Math.floor(X / 60) + ',' + Math.floor(Y / 60); let v = kinds.get(key); if (v !== undefined) return v;
+    if (!D) return 0; const X = x + M.sx / 2, Y = M.z0 - z, key = name + Math.floor(X / 60) + ',' + Math.floor(Y / 60); let v = kinds.get(key); if (v !== undefined) return v;
     const L = D.j.paving[name]; if (L) { let b = 1e18; for (const [a, c, k] of L) { const d = (a - X) ** 2 + (c - Y) ** 2; if (d < b) { b = d; v = k; } } }
     else { const s = D.j.shares[pick(X, Y)]; let h = 0; const id = name || 'n' + Math.floor(X / 250) + ',' + Math.floor(Y / 250); for (let i = 0; i < id.length; i++) h = h * 31 + id.charCodeAt(i) | 0; let u = hash(h % 9973, 3.7) * s.reduce((a, c) => a + c, 0); v = 0; while (v < s.length - 1 && (u -= s[v]) >= 0) v++; }
     kinds.set(key, v); return v;
@@ -40,7 +40,7 @@
   // drops below by more than down (metres), gets a vertex on the line of the grid where that is worst, and so on until it fits. Only the edge itself decides, so the triangles on both its sides get the same one: no gaps
   function fit(Q, W, H, up, down) { const it = fitting(Q, W, H, up, down); while (!it.next().done); return Q; }
   function* fitting(Q, W, H, up = 0.01, down = 0.02) { // the same in steps of 2500 triangles
-    const p = Q.p, X0 = W.sx / 2, Z0 = W.sz / 2, kx = (W.nx - 1) / W.sx, kz = (W.nz - 1) / W.sz, more = [['c', 3], ['u', 2], ['g', 4]].filter(([k]) => Q[k] && Q[k].length), mid = new Map(), old = Q.i, I = []; let bw = 0, bt = 0;
+    const p = Q.p, X0 = W.sx / 2, Z0 = W.z0, kx = (W.nx - 1) / W.sx, kz = (W.nz - 1) / W.sz, more = [['c', 3], ['u', 2], ['g', 4]].filter(([k]) => Q[k] && Q[k].length), mid = new Map(), old = Q.i, I = []; let bw = 0, bt = 0;
     const lift = []; const above = v => lift[v] === undefined ? lift[v] = p[v * 3 + 1] - H(p[v * 3], p[v * 3 + 2]) : lift[v];
     const at = (ax, ay, az, dx, dy, dz, t) => { const e = H(ax + dx * t, az + dz * t) - ay - dy * t, w = e > 0 ? e / up : -e / down; if (w > bw + 1e-6) { bw = w; bt = t; } };
     const cross = (a, b, f) => { const d = b - a; if (Math.abs(d) < 1e-9) return; for (let n = Math.floor(Math.min(a, b)) + 1; n < Math.max(a, b); n++) { const t = (n - a) / d; if (t > 1e-3 && t < 1 - 1e-3) f(t); } };
@@ -63,7 +63,7 @@
   // areas [{ p: [x, z, ...], c: colour }] as meshes on the ground, lift metres above it, in pieces of 128 cells as the ground itself. Where areas overlap the later one is on top (they do not write depth: see the material)
   // In steps of some 600 cells (a generator: the result comes with the last one)
   function* drape(areas, W, H, lift, uvs) { let work = 0;
-    const X0 = W.sx / 2, Z0 = W.sz / 2, kx = (W.nx - 1) / W.sx, kz = (W.nz - 1) / W.sz, GQ = 128, out = new Map(), h = (i, j) => W.H[clamp(j, 0, W.nz - 1) * W.nx + clamp(i, 0, W.nx - 1)];
+    const X0 = W.sx / 2, Z0 = W.z0, kx = (W.nx - 1) / W.sx, kz = (W.nz - 1) / W.sz, GQ = 128, out = new Map(), h = (i, j) => W.H[clamp(j, 0, W.nz - 1) * W.nx + clamp(i, 0, W.nx - 1)];
     const nor = (i, j) => { const a = (h(i - 1, j) - h(i + 1, j)) * kx / 2, b = (h(i, j - 1) - h(i, j + 1)) * kz / 2, l = Math.hypot(a, 1, b); return [a / l, 1 / l, b / l]; };
     for (const A of areas) { let P = []; for (let i = 0; i < A.p.length; i += 2) P.push([(A.p[i] + X0) * kx, (A.p[i + 1] + Z0) * kz]); for (const [k, n] of [[0, W.nx - 1], [1, W.nz - 1]]) P = side(side(P, k, 0, 1), k, n, -1); if (P.length < 3) continue; const seen = new Map();
       const vert = (G, u, v) => { const k = G.id + ':' + Math.round(u * 1e4) + ',' + Math.round(v * 1e4); let q = seen.get(k); if (q !== undefined) return q; seen.set(k, q = G.p.length / 3); const x = u / kx - X0, z = v / kz - Z0, i = Math.min(Math.floor(u), W.nx - 2), j = Math.min(Math.floor(v), W.nz - 2), a = u - i, b = v - j; G.p.push(x, H(x, z) + lift, z); G.c.push(A.c.r, A.c.g, A.c.b); G.u.push(x / uvs, z / uvs);
@@ -202,9 +202,9 @@
   function put(x, z, tx, tz, ci, a, b, y) { if (QN >= C.cap) return; const o = QN * 12, u = QN * 8, H = C.H, u0 = (ci % 4) / 4 + 0.004, v0 = 1 - ((ci >> 2) + 1) / 2 + 0.008, P = C.pos, V = C.uv; for (let q = 0; q < 4; q++) { const s = q & 1 ? 1 : -1, t = q & 2 ? 1 : -1, px = x + tx * a * s - tz * b * t, pz = z + tz * a * s + tx * b * t; P[o + q * 3] = px; P[o + q * 3 + 1] = H(px, pz) + y; P[o + q * 3 + 2] = pz; V[u + q * 2] = u0 + (q & 1 ? 0.242 : 0); V[u + q * 2 + 1] = v0 + (q & 2 ? 0.484 : 0); } QN++; }
   function level(x, z) { const e = C.edge(x, z); if (e < -0.1) return 0.08; if (C.roam) return C.onRoad(x, z, 0.2) ? 0.074 : NaN; if (e > 22) return NaN; const s = nearest(x, z); return s && s[1] < -0.2 && e > 0.6 ? 0.05 : NaN; } // how high the drawn carriageway lies above the ground here; NaN: none
   function covers(cx, cz) {
-    const M = C.W.M, V = D.cov, R = C.coarse ? 60 : 115, X0 = cx + M.sx / 2, Y0 = M.sz / 2 - cz; QN = 0;
+    const M = C.W.M, V = D.cov, R = C.coarse ? 60 : 115, X0 = cx + M.sx / 2, Y0 = M.z0 - V.y0 - cz; /* from the corner of the grid */ QN = 0;
     for (let i = Math.max(0, Math.floor((X0 - R) / V.cs)); i <= Math.min(V.nx - 1, Math.floor((X0 + R) / V.cs)); i++) for (let j = Math.max(0, Math.floor((Y0 - R) / V.cs)); j <= Math.min(V.ny - 1, Math.floor((Y0 + R) / V.cs)); j++) for (let q = V.at[i * V.ny + j], e = V.at[i * V.ny + j + 1]; q < e; q++) {
-      const x = i * V.cs + V.x[q] / 10 - M.sx / 2, z = M.sz / 2 - j * V.cs - V.y[q] / 10; if ((x - cx) ** 2 + (z - cz) ** 2 > R * R || C.ang[q] === 99) continue;
+      const x = i * V.cs + V.x[q] / 10 - M.sx / 2, z = M.z0 - V.y0 - j * V.cs - V.y[q] / 10; if ((x - cx) ** 2 + (z - cz) ** 2 > R * R || C.ang[q] === 99) continue;
       const y = level(x, z); if (y !== y) { C.ang[q] = 99; continue; } if (C.ang[q] !== C.ang[q]) { const s = nearest(x, z); C.ang[q] = s ? Math.atan2(s[0].tz, s[0].tx) : 0; }
       const k = V.k[q], a = C.ang[q] + (k < 2 ? hash(q) * 6.28 : 0), w = V.w[q] / 200, l = V.l[q] / 200, ci = k === 0 ? (q % 3 ? 0 : 6) : k, f = ci === 0 ? 1.28 : ci === 3 ? 1.5 : ci === 2 ? 1.12 : 1.06; put(x, z, Math.cos(a), Math.sin(a), ci, (k === 2 ? l : w) * f, w * f, y); }
     for (const l of C.extra.values()) for (const o of l) { const d = (o[0] - cx) ** 2 + (o[1] - cz) ** 2; if (d < R * R * 0.7) put(o[0], o[1], o[2], o[3], o[4], o[5], o[6], o[7]); }
@@ -241,15 +241,15 @@
   }
   const trunkKey = (x, z) => Math.floor(x / 4) * 4096 + Math.floor(z / 4);
   // what lights the ground (lamps.js), for the whole map: [x, z, strength, radius], from the surveyed place of each lamp; one at a street lights it from its arm
-  function* spots() { const V = D.lamp, M = C.W.M; for (let sq = 0; sq < V.nx * V.ny; sq++) { const e = V.at[sq + 1]; let low = 0; for (let i = V.at[sq]; i < e; i++) if (!V.h[i]) low++; const dim = Math.min(1, 6 / low); /* rows of lamps without a height, up to one a metre: the ceilings of underpasses and tunnels. Together they light no more than six (a choice) */ for (let i = V.at[sq]; i < e; i++) { const x = Math.floor(sq / V.ny) * V.cs + V.x[i] / 10 - M.sx / 2, z = M.sz / 2 - sq % V.ny * V.cs - V.y[i] / 10, h = V.h[i] / 10; if (Math.abs(x) > M.sx / 2 - 6 || Math.abs(z) > M.sz / 2 - 6) continue;
+  function* spots() { const V = D.lamp, M = C.W.M; for (let sq = 0; sq < V.nx * V.ny; sq++) { const e = V.at[sq + 1]; let low = 0; for (let i = V.at[sq]; i < e; i++) if (!V.h[i]) low++; const dim = Math.min(1, 6 / low); /* rows of lamps without a height, up to one a metre: the ceilings of underpasses and tunnels. Together they light no more than six (a choice) */ for (let i = V.at[sq]; i < e; i++) { const x = Math.floor(sq / V.ny) * V.cs + V.x[i] / 10 - M.sx / 2, z = M.z0 - V.y0 - sq % V.ny * V.cs - V.y[i] / 10, h = V.h[i] / 10; if (Math.abs(x) > M.sx / 2 - 6 || z < 6 - M.z0 || z > M.z1 - 6) continue;
     const tall = h >= 6, s = h >= 4.5 && nearest(x, z, tall); if (!s || s[1] > (tall ? 14 : 5)) { yield [x, z, h >= 4.5 ? 0.55 : h ? 0.35 : 0.35 * dim, h >= 4.5 ? 15 : 11]; continue; }
     const g = s[0], q = Math.max(0, 0.45 - s[1]) - (tall ? 2.1 : 1.2), sd = (x - g.x) * g.tz - (z - g.z) * g.tx > 0 ? 1 : -1, two = tall && V.n[i] > 1; if (two) yield [x + g.tz * sd * (q + 4.2), z - g.tx * sd * (q + 4.2), 0.85, 26]; yield [x + g.tz * sd * q, z - g.tx * sd * q, tall ? two ? 0.85 : 1 : 0.6, tall ? two ? 26 : 22 : 15]; } } }
   // the posts of the squares that reach into x0..x1, z0..z1, in steps of 1.5 ms; its value: how many are new. m: how far a post moves at most from its surveyed place
   function* lay(x0, z0, x1, z1) { if (!C || !C.lamps) return 0; const B = C, V = D.lamp, M = B.W.M, m = 10, n0 = B.lamps.length; let t0 = performance.now();
-    const i1 = Math.min(V.nx - 1, Math.floor((x1 + m + M.sx / 2) / V.cs)), j1 = Math.min(V.ny - 1, Math.floor((M.sz / 2 - z0 + m) / V.cs)); for (let i = Math.max(0, Math.floor((x0 - m + M.sx / 2) / V.cs)); i <= i1; i++) for (let j = Math.max(0, Math.floor((M.sz / 2 - z1 - m) / V.cs)); j <= j1; j++) { const sq = i * V.ny + j;
-      while (!B.laid[sq]) { B.laid[sq] = 1; for (let q = V.at[sq], e = V.at[sq + 1]; q < e; q++) post(i * V.cs + V.x[q] / 10 - M.sx / 2, M.sz / 2 - j * V.cs - V.y[q] / 10, V.h[q] / 10, V.n[q]); } if (performance.now() - t0 > 1.5) { yield; if (C !== B) return 0; t0 = performance.now(); } } return B.lamps.length - n0; }
+    const i1 = Math.min(V.nx - 1, Math.floor((x1 + m + M.sx / 2) / V.cs)), j1 = Math.min(V.ny - 1, Math.floor((M.z0 - V.y0 - z0 + m) / V.cs)); for (let i = Math.max(0, Math.floor((x0 - m + M.sx / 2) / V.cs)); i <= i1; i++) for (let j = Math.max(0, Math.floor((M.z0 - V.y0 - z1 - m) / V.cs)); j <= j1; j++) { const sq = i * V.ny + j;
+      while (!B.laid[sq]) { B.laid[sq] = 1; for (let q = V.at[sq], e = V.at[sq + 1]; q < e; q++) post(i * V.cs + V.x[q] / 10 - M.sx / 2, M.z0 - V.y0 - j * V.cs - V.y[q] / 10, V.h[q] / 10, V.n[q]); } if (performance.now() - t0 > 1.5) { yield; if (C !== B) return 0; t0 = performance.now(); } } return B.lamps.length - n0; }
   const trunk = (x, z) => { for (const a of [-0.55, 0.55]) for (const b of [-0.55, 0.55]) for (const t of C.trunks.get(trunkKey(x + a, z + b)) || []) if (Math.hypot(t[0] - x, t[1] - z) < 0.55) return true; return false; };
-  function post(x, z, h, n) { const M = C.W.M; if (h < 4.5 || Math.abs(x) > M.sx / 2 - 6 || Math.abs(z) > M.sz / 2 - 6) return; // the small lamps of parks and underpasses only give light
+  function post(x, z, h, n) { const M = C.W.M; if (h < 4.5 || Math.abs(x) > M.sx / 2 - 6 || z < 6 - M.z0 || z > M.z1 - 6) return; // the small lamps of parks and underpasses only give light
       const tall = h >= 6, s = nearest(x, z, tall); if (!s || s[1] > (tall ? 14 : 5)) return;
       const g = s[0], lat = (x - g.x) * g.tz - (z - g.z) * g.tx, sd = lat > 0 ? 1 : -1; let ox = g.tz * sd, oz = -g.tx * sd, move = 0, slip = 0, best = -1; // out of the carriageway, away from its middle
       const hh = tall ? h : 5, dk = C.deck && C.deck(x, z), under = (a, b) => { const q = C.deck && C.deck(a, b); return q && hh > q.h - 1.5; }; // a lamp that would reach through a viaduct: the data does not say where its foot is; it stands on the deck, beside the parapet

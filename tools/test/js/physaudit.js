@@ -7,8 +7,8 @@
 (arg) => {
   function crFitWalls(T) {
     var W = T.W, M = T.CITY && T.CITY.taipei, occ = M && M.occ; if (!W || !W.city || !occ || !W.wallL) return { changed: 0 };
-    var sx = W.sx, sz = W.sz, n = W.n, changed = 0, minLat = Infinity;
-    var inB = function (x, z) { var i = Math.floor((x + sx / 2) / occ.cs), j = Math.floor((z + sz / 2) / occ.cs); return i >= 0 && j >= 0 && i < occ.rw && j < occ.rh && occ.a[j * occ.rw + i] === 1; };
+    var sx = W.sx, z0 = W.z0, n = W.n, changed = 0, minLat = Infinity;
+    var inB = function (x, z) { var i = Math.floor((x + sx / 2) / occ.cs), j = Math.floor((z + z0) / occ.cs); return i >= 0 && j >= 0 && i < occ.rw && j < occ.rh && occ.a[j * occ.rw + i] === 1; };
     [[W.wallL, W.hwL, 1], [W.wallR, W.hwR, -1]].forEach(function (s) {
       var wall = s[0], hw = s[1], sd = s[2];
       for (var k = 0; k < n; k++) {
@@ -27,8 +27,8 @@
   
   const fitted = arg.fitWalls ? crFitWalls(window.TGP) : null;
   const T = window.TGP, X = window.TGPX, W = T.W, car = T.car, RACE = X.RACE, n = W.n, ds = W.ds, DT = 1 / 240;
-  const M = T.CITY.taipei, occ = M && M.occ, sx = W.sx, sz = W.sz;
-  const D = (x, z) => [Math.round(x + sx / 2), Math.round(sz / 2 - z)];                 // 世界座標 → 資料座標（TWD97 E 299000／N 2766400 起算）
+  const M = T.CITY.taipei, occ = M && M.occ, sx = W.sx, z0 = W.z0;
+  const D = (x, z) => [Math.round(x + sx / 2), Math.round(z0 - z)];                 // 世界座標 → 資料座標（TWD97 E 299000／N 2766400 起算）
   // 精確判斷：建物腳印多邊形（M.blds），20 m 格網加速；4 m 佔用格太粗，路邊會誤判
   const G = 20, grid = new Map();
   if (M && M.blds) M.blds.forEach((b, bi) => { const p = b.p, m = p.length / 2; let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;

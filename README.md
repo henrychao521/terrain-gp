@@ -5,7 +5,7 @@ F1 風格的瀏覽器賽車，場景是臺北市：市區環線賽道，或開�
 線上試玩：https://henrychao521.github.io/terrain-gp/
 
 - `index.html`、`game.js`：遊戲本體（three.js r128，從 cdnjs／jsDelivr 載入）。
-- `data/taipei.json`：臺北市中心 9.1 × 5.6 公里（2026-12-30 由 5.6 × 4.2 公里擴大，往東到信義、松山，往北到中山、大同南側）。原點是 TWD97 二度分帶 E 299000、N 2766400，單位公尺。
+- `data/taipei.json`：臺北市中心 9.1 × 5.6 公里（2026-12-30 由 5.6 × 4.2 公里擴大，往東到信義、松山，往北到中山、大同南側；2026-12-31 往南加 1.4 公里到永和，見下）。原點是 TWD97 二度分帶 E 299000、N 2766400，單位公尺。
   - 地形：內政部 20 公尺網格數值地形模型（https://data.gov.tw/dataset/178729 ，政府資料開放授權條款第 1 版），455 × 280 格。遊戲沒有隧道，擴大部分的地下道引道（辛亥路、基隆路）依旁邊地面填平（`tools/fill_underpass.py`）。
   - 建物：原有 12,626 棟（臺北市 3D 近似建物模型，sheethub/tpe3d）不變；擴大部分新增 21,917 棟，其中 16,047 棟取自同一模型，5,870 棟的輪廓取自 OpenStreetMap（ODbL）。
   - **推估、不是實測**：1,031 棟的高度取自鄰棟，1,462 棟由樓層數推算（每層 3.2 公尺加 2 公尺），17 座高樓的塔形由 20 公尺網格的地表模型（https://data.gov.tw/dataset/178728 ）推出，臺北大巨蛋與國父紀念館的屋頂是階梯狀的近似。
@@ -14,7 +14,7 @@ F1 風格的瀏覽器賽車，場景是臺北市：市區環線賽道，或開�
 - `data/taipei_osm.json`：臺北街道賽的實際道路細節（車道數、路寬、單行道、行道樹、公園、號誌與路名、斑馬線、地標 3D 造型），行道樹與公園樹木來自臺北市政府工務局公園路燈工程管理處的樹木資料（政府資料開放授權條款第1版，data.gov.tw/dataset/128274，含樹種與樹高）；圖資沒有的樹（山坡林地、部分公園）是隨機撒的，**位置是推測**。由 `tools/prep_taipei_osm.py` 從 OpenStreetMap 圖資（Geofabrik 2026-12-29 的臺灣檔）產生，再由 `tools/osm_finish.py` 把相接的橋面高度接平，並修正 13 處地標的高度。
   路寬：主要道路依臺北市的道路與人行道圖資量測，其餘是車道數 × 3.2 公尺加邊距；21 條路的車道數由路寬推估。隧道、地下道與中央公車專用道不在遊戲的道路裡。
 
-- `models/taipei/`：用 Blender 建模的臺北街景區塊（700 m 一塊，全圖 104 塊；遊戲只載入車子附近的區塊），包含建物的騎樓、鐵窗、冷氣、直立招牌、屋頂水塔，高架道路與橋，以及東門、中正紀念堂、國家戲劇院／音樂廳、自由廣場牌樓、台北101 等地標（台北101 的輪廓與高度依 OpenStreetMap，各節外傾的角度與轉角缺口是估計）。由 `tools/blender/` 的腳本產生：
+- `models/taipei/`：用 Blender 建模的臺北街景區塊（700 m 一塊，全圖 130 塊；遊戲只載入車子附近的區塊），包含建物的騎樓、鐵窗、冷氣、直立招牌、屋頂水塔，高架道路與橋，以及東門、中正紀念堂、國家戲劇院／音樂廳、自由廣場牌樓、台北101 等地標（台北101 的輪廓與高度依 OpenStreetMap，各節外傾的角度與轉角缺口是估計）。由 `tools/blender/` 的腳本產生：
   ```
   python3 tools/blender/make_textures.py <貼圖目錄>
   python3 tools/blender/build_tiles.py <貼圖目錄> tools/blender/all_tiles.json 700 4
@@ -37,6 +37,14 @@ F1 風格的瀏覽器賽車，場景是臺北市：市區環線賽道，或開�
   判讀資料與招牌以 **CC BY-SA 4.0** 釋出，攝影者名單在 `data/street_facts/CREDITS.md`；窗戶與店面圖是 AI 生成（Google Gemini 圖像模型，經 Antigravity），提示詞在 `tools/streetview/cells/`。
 - 補缺樓（2026-12-28）：`data/street_facts/extra_buildings.json` 補上 148 棟臺北市 3D 近似模型沒有的樓（建出 146 棟）。輪廓取自 OpenStreetMap（ODbL，經 Overture Maps），高度依 OSM 樓層、OSM 高度或街景照片量測，逐棟註明來源；沒有可靠高度的不補。
 - 學校與公共機構（2026-12-31）：271 處依輪廓、樓層資料與照片判讀重建外觀（35 處單獨建模，其餘用共用零件），資料在 `data/civic/`，每個數字都註明取得方式；模型 `models/taipei/civic/` 由 `tools/blender/build_civic.py` 產生，`civic.js` 顯示，`tools/test/civic_check.py`、`civic_run.py` 檢查。只做外部看得到的樣子，背面與未拍到的面是推估。參考照片未收錄，作者與授權見 `data/civic/CREDITS.md`。
+- 永和區與南側延伸（2026-12-31）：地圖往南加 1.4 公里（Y −1400～0，共 9.1 × 7.0 公里），新北市永和區完整收錄；中和、板橋、新店只有落在長方形內的部分。原點、原有座標與原有 37,130 棟建物不變，`data/taipei.json` 的 `y0` 是南緣。
+  - **地形**：同一份內政部 20 公尺網格，455 × 350 格。南側山坡路的格點改過，使街道在遊戲裡不超過 30 %（主要道路 19 %），**不是實測地面**。
+  - **巷弄**：永和 1,105 段（86.8 公里）在 OpenStreetMap 標為服務道路的有名巷弄可以開進去（`data/taipei_osm.json` 的 `alleys`）；不到 2.5 公尺寬的只能走路。寬度 8 段依 OpenStreetMap，80 段依「新北市狹小巷道列管清冊」（https://data.gov.tw/dataset/126164），**其餘 1,017 段是推測**：巷 4.5 公尺、弄 3.5 公尺。
+  - **路寬**：永和 50 條雙向道路的寬度由兩側人行道的距離**推估**（內政部國土管理署「人行道」，https://data.gov.tw/dataset/58791 ，2026 年 6 月版）。
+  - **一般建物**：`tools/fill_yonghe.py` 加 17,872 棟（`data_add/buildings.json`，`tools/append_buildings.py` 接在原有建物之後），逐筆來源在 `bsrc`。南側臺北市 4,897 棟取自臺北市 3D 近似建物模型與 OpenStreetMap；其中 1,246 棟的高度取自 20 公尺地表模型，299 棟由樓層數推算，659 棟取鄰棟高度，是推測。永和、中和 4,240 棟的輪廓是機器從空照圖判讀的（East Asian buildings，https://doi.org/10.5281/zenodo.8174931 ，CC BY 4.0，經 Overture Maps，位置修正過），高度取自 20 公尺地表模型。
+  - **8,735 棟是推測的房子**（永和、中和）：地表模型只告訴我們那裡有這麼高的東西；輪廓、戶界與間隔是依周圍真實建物的分布由規則排出的，沒有人看過這些房子，**不可當成實況**；擋住校門的兩棟切去一角（`tools/blender/civic/gates_clear.py`）。14 棟原有建物壓在巷弄上，退到路邊（`data/street_facts/lane_cuts.json`）。
+  - **街道設施**：新北市的公車站位（https://data.gov.tw/dataset/123091 ）、YouBike 2.0（146969）、路燈（123962）、測速照相（123740）、路邊停車格（122901）。YouBike 車架排列、停車方向與清冊沒有的路燈高度是推測；行道樹沒有新北市的位置資料，只有 OpenStreetMap 的樹，山坡林木是隨機撒的。新北市沒有公開的人手孔、電信箱、標誌與號誌桿不畫。人行道鋪面沒有照片判讀，也是推測。
+  - **學校與公共機構**：新增 75 處（24 所學校，51 處機關、消防與警察單位、醫院、捷運站、圖書館與廟宇，11 處單獨建模），全圖共 346 處。30 處機關與 15 所學校沒有可用的照片，立面與顏色是零件的預設值；7 座廟宇的紅柱、門窗、顏色與屋頂是臺灣廟宇的通式，不是實況；校門寬度（正門 6 公尺、其他 3.8 公尺）、4 處讓開鄰房的校門位置、永和國小校門與秀山國小拱門的大小、由樓層推算的高度、雙和醫院與財政部大樓的分棟、捷運永安市場站站名牌的位置都是推估。數字的取得方式寫在各筆資料的 `how` 與 `src`。
 - 舊範圍補樓（2026-12-30）：`tools/fill_old_part.py` 在舊範圍（5600 × 4200 公尺）補上 5,213 棟原本沒畫的一般建物：永和、中和靠河一帶，以及中正、萬華、大安因廊道檔而空掉的街廓。高度逐棟註明來源（`bsrc` 與 `src`），其中 591 棟只能取鄰近建物的高度，是推測。OSM 沒畫的樓仍然空著。留給機關學校模型的地點列在 `tools/fill_left_out.json`。
 - 招牌與一樓（2026-12-28）：照片裡讀到的招牌之外，沒有讀到招牌的店面由 `street.js` 補上通用行業名（牛肉麵、五金行、補習班……，`tools/streetview/shop_signs.py`），**這些是推測，不是該處真實商家**；看不清楚的店面，店種也是推測。騎樓下的店面較暗、門口有箱子貨物。
   沿街成排的機車由 `parking.js` 依停車格圖資擺放（模型在 `kerb.js`），`tools/test/clutter_check.py` 確認賽道旁人行道上的機車不在車道或建物內，其餘由 `parked_check.py` 在漫步模式檢查。新增的老街店面圖為 AI 生成（Google Gemini 圖像模型，經 Antigravity），提示詞 `tools/streetview/cells/jobs_shops2.json`。
@@ -89,4 +97,4 @@ F1 風格的瀏覽器賽車，場景是臺北市：市區環線賽道，或開�
 
 線上對戰使用 claude.ai Artifact 的即時房間功能，只在 claude.ai 上開啟時可用；GitHub Pages 版本支援單人計時與電腦對手。
 
-資料來源：內政部 20 公尺網格數值地形模型與數值地表模型（政府資料開放授權條款第 1 版，2026 年取得）；臺北市 3D 近似建物模型（sheethub/tpe3d）；道路與部分建物輪廓 © OpenStreetMap contributors（ODbL）；遠山：Copernicus DEM GLO-30（© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA）；遠處高樓：© OpenStreetMap contributors、Overture Maps Foundation（ODbL）；人手孔、路燈與樹穴：臺北市政府工務局（含公園路燈工程管理處、新建工程處）、臺北自來水事業處；街道設施：臺北市政府工務局、交通局、環境保護局、臺北市公共運輸處、臺北市交通管制工程處、臺北自來水事業處、臺北大眾捷運股份有限公司、中華郵政股份有限公司（以上為政府資料開放授權條款第 1 版，2026-12-29 取得，逐份清單在 `data/ground.json` 與 `data/furniture.json`）；路邊停車格位：臺北市停車管理工程處（政府資料開放授權條款第 1 版，https://data.gov.tw/dataset/128288，2026-12-18 版）。外牆照片貼圖（`data/facades/`）：Mapillary 貢獻者，CC BY-SA 4.0（名單見 `data/facades/CREDITS.md`）；實景外牆（`models/taipei/street/photo/`）：Mapillary 貢獻者，CC BY-SA 4.0（名單見該目錄 `CREDITS.md`）。物理引擎 Rapier：Dimforge，Apache-2.0。
+資料來源：內政部 20 公尺網格數值地形模型與數值地表模型（政府資料開放授權條款第 1 版，2026 年取得）；臺北市 3D 近似建物模型（sheethub/tpe3d）；道路與部分建物輪廓 © OpenStreetMap contributors（ODbL）；永和、中和部分建物輪廓：East Asian buildings（https://doi.org/10.5281/zenodo.8174931 ，CC BY 4.0，經 Overture Maps，位置與形狀有修改）；人行道（永和路寬推估）：內政部國土管理署；永和、中和的狹小巷道清冊、路燈、公車站位、YouBike、測速照相、路邊停車格：新北市政府及其交通局、消防局、警察局（以上政府資料開放授權條款第 1 版，2026-12-31 取得）；遠山：Copernicus DEM GLO-30（© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA）；遠處高樓：© OpenStreetMap contributors、Overture Maps Foundation（ODbL）；人手孔、路燈與樹穴：臺北市政府工務局（含公園路燈工程管理處、新建工程處）、臺北自來水事業處；街道設施：臺北市政府工務局、交通局、環境保護局、臺北市公共運輸處、臺北市交通管制工程處、臺北自來水事業處、臺北大眾捷運股份有限公司、中華郵政股份有限公司（以上為政府資料開放授權條款第 1 版，2026-12-29 取得，逐份清單在 `data/ground.json` 與 `data/furniture.json`）；路邊停車格位：臺北市停車管理工程處（政府資料開放授權條款第 1 版，https://data.gov.tw/dataset/128288，2026-12-18 版）。外牆照片貼圖（`data/facades/`）：Mapillary 貢獻者，CC BY-SA 4.0（名單見 `data/facades/CREDITS.md`）；實景外牆（`models/taipei/street/photo/`）：Mapillary 貢獻者，CC BY-SA 4.0（名單見該目錄 `CREDITS.md`）。物理引擎 Rapier：Dimforge，Apache-2.0。

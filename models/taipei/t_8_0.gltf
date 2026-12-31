@@ -382,7 +382,7 @@
 			],
 			"min":[
 				1050,
-				8.131999969482422,
+				8.197750091552734,
 				2075
 			],
 			"type":"VEC3"
@@ -427,13 +427,13 @@
 		},
 		{
 			"buffer":0,
-			"byteLength":9848,
+			"byteLength":9842,
 			"byteOffset":9556
 		},
 		{
 			"buffer":0,
-			"byteLength":42731,
-			"byteOffset":19404
+			"byteLength":42665,
+			"byteOffset":19400
 		}
 	],
 	"samplers":[
@@ -444,7 +444,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":62136,
+			"byteLength":62068,
 			"uri":"t_8_0.bin"
 		}
 	]

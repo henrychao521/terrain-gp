@@ -1,18 +1,23 @@
 #!/usr/bin/env python3
 """Cut the city's open data to the map's rectangle: the extracts tools/prep_ground.py and tools/prep_furniture.py read.
 
-  python3 -I tools/cut_opendata.py <raw folder> <taiwan.osm.pbf> <output folder> [--old]
+  python3 -I tools/cut_opendata.py <raw folder> <taiwan.osm.pbf> <output folder> [--nwt <raw folder of New Taipei>] [--old]
 
 raw folder  the city-wide downloads, one folder per data set (number of the data.gov.tw entry), each group with a manifest.json
             (title, office, licence, dates, address of every file): gov, gov2, gov3. None is cut to the map, so another rectangle needs no new download.
             All 政府資料開放授權條款-第1版. Only the columns named below are read; no field that holds a person's name or number is.
 osm.pbf     the extract the roads come from: speed cameras, fences and the borders of the districts (ODbL 1.0)
+--nwt       New Taipei's own lists (data.ntpc.gov.tw, same licence), one folder per number of data.gov.tw with 0.csv: 123962 street lamps, 123091 bus
+            stops, 146969 YouBike, 123740 speed cameras. They fill what the city's surveys do not reach: 永和, 中和 and the edges of 新店 and 板橋. New Taipei
+            publishes no cabinets, signs, signal poles, covers (but the hydrants of 128639, which also cover 永和 and 中和), benches, bollards or
+            bins, and trees only as numbers per street: there is none of that there. By rule, not from the lists: the height of a lamp the list
+            gives none for (the median of the lamps of the same power), one light per post, the place of a stop pole (the point of the live list).
 --old       the rectangle before 2026-12 (5600 x 4200 m), to compare with the extracts of that map
 
 Needs numpy, scipy, shapely, pyproj, osmium (pyosmium). About 2 minutes. Everything written is in metres of the map's frame (tools/area.py), headings in
 degrees clockwise from north. What two lists of the same thing have in common is taken once; how far they lie apart is printed.
 """
-import collections, csv, json, os, re, sys, zipfile
+import collections, csv, json, math, os, re, sys, zipfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python -I leaves it out
 import numpy as np
 import osmium
@@ -20,20 +25,32 @@ from pyproj import Transformer
 from scipy.spatial import cKDTree
 from shapely import contains_xy, wkb
 from shapely.geometry import shape
-from area import E0, N0, SX, SY, OLD_SX, OLD_SY
+from shapely.ops import unary_union
+from area import E0, N0, SX, SY, Y0, OLD_SX, OLD_SY
 
+NWT = sys.argv.pop(sys.argv.index('--nwt') + 1) if '--nwt' in sys.argv else None
 args = [a for a in sys.argv[1:] if a[:2] != '--']
 if len(args) != 3: sys.exit(__doc__)
-RAW, PBF, OUT = args; W, H = (OLD_SX, OLD_SY) if '--old' in sys.argv else (SX, SY)
+RAW, PBF, OUT = args; W, H, S0 = (OLD_SX, OLD_SY, 0) if '--old' in sys.argv else (SX, SY, Y0)
 Counter, defaultdict = collections.Counter, collections.defaultdict
 T = Transformer.from_crs(4326, 3826, always_xy=True); r2 = lambda v: round(float(v), 2)
 def xy(lo, la): x, y = T.transform(np.asarray(lo, float), np.asarray(la, float)); return x - E0, y - N0
-inn = lambda x, y: 0 <= x <= W and 0 <= y <= H
+inn = lambda x, y: 0 <= x <= W and S0 <= y <= H
 P = lambda q: np.array([[a['x'], a['y']] for a in q], float).reshape(-1, 2)
 man, at = {}, {}
 for g in ('gov', 'gov2', 'gov3'):
     for i, m in json.load(open(f'{RAW}/{g}/manifest.json', encoding='utf8')).items(): man[i] = m; at[i] = f'{RAW}/{g}/{i}'
 def src(*ids): return [dict(title=man[i]['title'], org=man[i]['org'], url='https://data.gov.tw/dataset/' + i, licence='政府資料開放授權條款-第1版 (https://data.gov.tw/license)', metadata_updated=man[i]['meta_updated'][:10], fetched=man[i]['fetched']) for i in ids]
+NEW = {'123962': ('新北市路燈資料', '新北市政府', '2026-11-02'), '123091': ('新北市公車站位資訊', '新北市政府交通局', '2026-12-28'), '146969': ('新北市YouBike2.0', '新北市政府交通局', '2026-12-22'), '123740': ('新北市固定式測速照相', '新北市政府警察局', '2026-12-07')}
+def nwt(i):  # rows of a list of New Taipei with their place
+    if not NWT: return []
+    o = []
+    for r in csv.DictReader(open(f'{NWT}/{i}/0.csv', encoding='utf-8-sig', errors='replace')):
+        try: x, y = (float(r['x']) - E0, float(r['y']) - N0) if 'x' in r else map(float, xy(r.get('longitude') or r['lng'], r.get('latitude') or r['lat']))
+        except (ValueError, KeyError): continue
+        if inn(x, y): o.append((x, y, r))
+    return o
+def nsrc(*ids): return [dict(title=NEW[i][0], org=NEW[i][1], url='https://data.gov.tw/dataset/' + i, licence='政府資料開放授權條款-第1版 (https://data.gov.tw/license)', metadata_updated=NEW[i][2], fetched='2026-12-30/31') for i in ids] if NWT else []
 def rows(i, k=0, enc='utf-8-sig'): return csv.DictReader(open(f'{at[i]}/{k}.csv', encoding=enc, errors='replace'), skipinitialspace=True)
 def survey(i):  # the pavement survey of the city, GeoJSON: what (Name), where, outline
     o = []
@@ -58,13 +75,13 @@ def rect(g):  # centre, long side, short side, heading of the long side (0-180) 
     c = np.array(q.exterior.coords); a, b = c[1] - c[0], c[2] - c[1]; la, lb = np.hypot(*a), np.hypot(*b); e = a if la >= lb else b; m = c[:4].mean(0) - [E0, N0]
     return [r2(m[0]), r2(m[1]), r2(max(la, lb)), r2(min(la, lb)), round(float(np.degrees(np.arctan2(e[0], e[1]))) % 180) % 180]
 def write(name, sources, **data):
-    d = dict(meta=dict(frame=f'metres, [E-{E0}, N-{N0}], TWD97 TM2 (EPSG:3826), {W} x {H} m; headings are degrees clockwise from north', sources=sources, counts={k: len(v) for k, v in data.items()}), **data)
+    d = dict(meta=dict(frame=f'metres, [E-{E0}, N-{N0}], TWD97 TM2 (EPSG:3826), {W} x {H} m from Y {S0}; headings are degrees clockwise from north', sources=sources, counts={k: len(v) for k, v in data.items()}), **data)
     s = json.dumps(d, ensure_ascii=False, separators=(',', ':')); open(f'{OUT}/{name}.json', 'w', encoding='utf8').write(s + '\n'); print(name, d['meta']['counts'], len(s.encode()) // 1024, 'KB', flush=True)
 only = lambda q, *n: [a for a in q if a['n'] in n]; pt = lambda q: [[r2(a['x']), r2(a['y'])] for a in q]
 def apart(A, B, name):  # median distance of the pairs that are each other's nearest within 5 m, inside the map of before and in what was added
     A, B = np.asarray(A, float).reshape(-1, 2), np.asarray(B, float).reshape(-1, 2)
     if not len(A) or not len(B): return
-    d, i = cKDTree(B).query(A); _, j = cKDTree(A).query(B); m = (j[i] == np.arange(len(A))) & (d < 5); old = (A[:, 0] <= OLD_SX) & (A[:, 1] <= OLD_SY)
+    d, i = cKDTree(B).query(A); _, j = cKDTree(A).query(B); m = (j[i] == np.arange(len(A))) & (d < 5); old = (A[:, 0] <= OLD_SX) & (A[:, 1] <= OLD_SY) & (A[:, 1] >= 0)
     for t, q in (('old rectangle', m & old), ('added', m & ~old)):
         if q.any(): v = B[i[q]] - A[q]; print(f'  {name}, {t}: {q.sum()} pairs, median {np.median(d[q]):.2f} m, median offset {np.median(v[:, 0]):+.2f} {np.median(v[:, 1]):+.2f}')
 
@@ -79,23 +96,29 @@ def osm():
     for t, q in fences:
         x, y = xy(*zip(*q))
         if inn(*xy((min(a[0] for a in q) + max(a[0] for a in q)) / 2, (min(a[1] for a in q) + max(a[1] for a in q)) / 2)): F.append([t, '', [[r2(a), r2(b)] for a, b in zip(x, y)]])
-    write('osm_extra', [dict(title='OpenStreetMap, ' + os.path.basename(PBF), org='© OpenStreetMap contributors', url='https://www.openstreetmap.org/copyright', licence='ODbL 1.0')], speed_cameras=C, fences=F)
+    n = len(C); C += [[r2(x), r2(y)] for x, y, r in nwt('123740') if not C or cKDTree(C).query([x, y])[0] > 30]; print('speed cameras of New Taipei that OSM has not', len(C) - n)
+    write('osm_extra', nsrc('123740') + [dict(title='OpenStreetMap, ' + os.path.basename(PBF), org='© OpenStreetMap contributors', url='https://www.openstreetmap.org/copyright', licence='ODbL 1.0')], speed_cameras=C, fences=F)
 
 def districts(cell=100):  # which district lies at the centre of every square: ny rows from the south, one letter each ('.': none of Taipei's)
-    B, fab = osmium.filter.TagFilter(('boundary', 'administrative')), osmium.geom.WKBFactory(); D = {}
-    for a in osmium.FileProcessor(PBF).with_areas(B).with_filter(B):
-        if a.is_area() and a.tags.get('admin_level') == '7' and a.tags.get('name') in TPE:
-            q = wkb.loads(fab.create_multipolygon(a), hex=True)
-            if 121.4 < q.centroid.x < 121.68: D[a.tags['name']] = q  # Keelung and Taichung have districts of the same names
-    assert len(D) == len(TPE), sorted(set(TPE) - set(D))
-    nx, ny = -(-W // cell), -(-H // cell); X, Y = np.meshgrid((np.arange(nx) + .5) * cell + E0, (np.arange(ny) + .5) * cell + N0); lo, la = Transformer.from_crs(3826, 4326, always_xy=True).transform(X, Y); g = np.full(X.shape, '.')
-    for i, n in enumerate(TPE): g[contains_xy(D[n], lo, la)] = chr(97 + i)
-    json.dump(dict(cell=cell, nx=nx, ny=ny, names=TPE, rows=[''.join(r) for r in g], source='© OpenStreetMap contributors, ODbL 1.0, ' + os.path.basename(PBF)), open(OUT + '/districts.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
-    c = Counter(''.join(''.join(r) for r in g)); print('districts, km2 of the map', {n: round(c[chr(97 + i)] * cell * cell / 1e6, 2) for i, n in enumerate(TPE) if c[chr(97 + i)]}, 'none', round(c['.'] * cell * cell / 1e6, 2))
+    ALL = TPE + NTP; assert len(D) == len(ALL), sorted(set(ALL) - set(D))
+    nx, ny = -(-W // cell), -(-(H - S0) // cell); X, Y = np.meshgrid((np.arange(nx) + .5) * cell + E0, (np.arange(ny) + .5) * cell + N0 + S0); lo, la = Transformer.from_crs(3826, 4326, always_xy=True).transform(X, Y); g = np.full(X.shape, '.')
+    for i, n in enumerate(ALL): g[contains_xy(D[n], lo, la)] = chr(97 + i)
+    json.dump(dict(cell=cell, nx=nx, ny=ny, y0=S0, names=ALL, rows=[''.join(r) for r in g], source='© OpenStreetMap contributors, ODbL 1.0, ' + os.path.basename(PBF)), open(OUT + '/districts.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
+    c = Counter(''.join(''.join(r) for r in g)); print('districts, km2 of the map', {n: round(c[chr(97 + i)] * cell * cell / 1e6, 2) for i, n in enumerate(ALL) if c[chr(97 + i)]}, 'none', round(c['.'] * cell * cell / 1e6, 2))
+NTP = ['永和區', '中和區', '新店區', '板橋區']
 TPE = ['中正區', '大同區', '中山區', '松山區', '大安區', '萬華區', '信義區', '士林區', '北投區', '內湖區', '南港區', '文山區']
 
+def border():  # the districts of both cities
+    global D, NTB
+    B, fab = osmium.filter.TagFilter(('boundary', 'administrative')), osmium.geom.WKBFactory(); D = {}
+    for a in osmium.FileProcessor(PBF).with_areas(B).with_filter(B):
+        if a.is_area() and a.tags.get('admin_level') == '7' and a.tags.get('name') in TPE + NTP:
+            q = wkb.loads(fab.create_multipolygon(a), hex=True)
+            if 121.4 < q.centroid.x < 121.68: D[a.tags['name']] = q  # Keelung and Taichung have districts of the same names
+    NTB = unary_union([D[n] for n in NTP])
+
 def main():
-    os.makedirs(OUT, exist_ok=True)
+    os.makedirs(OUT, exist_ok=True); border()
     pole, oth, othp, box, boxp, hole, tree = [survey(i) for i in ('134911', '134914', '134913', '134916', '134929', '135221', '134908')]
     # --- lamps: the list of the parks office lies 2.08 m south and 0.15 m east of the surveyed frame (found on the map of before; apart() shows whether it holds in the added part)
     L, n = [], lambda r, k: float(r[k]) if re.fullmatch(r'\d+(\.\d+)?', r[k].strip()) else None
@@ -107,7 +130,15 @@ def main():
     for i, l in enumerate(L):
         if d[i] < 2.5 and ia[ix[i]] == i: l[0], l[1], l[6] = sl[ix[i]][0], sl[ix[i]][1], 2; used.add(ix[i])
     dl = cKDTree(a).query(sl)[0]; L += [[sl[k][0], sl[k][1], None, None, None, None, 0] for k in range(len(sl)) if k not in used and dl[k] > 4]
-    print('lamps: 2 listed and surveyed, 1 listed only, 0 surveyed only', Counter(l[6] for l in L)); write('lamps', src('128270', '134911'), lamps=[[r2(l[0]), r2(l[1])] + l[2:] for l in L])
+    q, N = cKDTree([l[:2] for l in L]), {}
+    for x, y, r in nwt('123962'):
+        m = re.match(r'[\d.]+', r['height']); h = float(re.sub(r'\.+', '.', m[0])) if m else None; w = n(r, 'power')
+        if q.query([x, y])[0] > 3: N.setdefault((round(x), round(y)), [x, y, h if h and 2 <= h <= 20 else 0 if h else None, 1, w and round(w), None, 3])  # 1.5 m: the low lamps of parks and river banks; the list has some lamps twice
+    by = defaultdict(list); [by[l[4]].append(l[2]) for l in N.values() if l[2]]; miss = 0
+    for l in N.values():
+        if l[2] is None and l[4] and len(by[l[4]]) > 9: l[2] = float(np.median(by[l[4]])); l[6] = 4; miss += 1
+    L += [l[:2] + [l[2] or None] + l[3:] for l in N.values()]
+    print('lamps: 4 New Taipei, height by rule, 3 New Taipei, 2 listed and surveyed, 1 listed only, 0 surveyed only', Counter(l[6] for l in L)); write('lamps', src('128270', '134911') + nsrc('123962'), lamps=[[r2(l[0]), r2(l[1])] + l[2:] for l in L])
     # --- hydrants above ground
     hy = [(float(r['97X座標']) - E0, float(r['97Y座標']) - N0, r['型式']) for r in rows('128639') if r['97X座標']]; hy = [h for h in hy if inn(h[0], h[1])]
     A = [[x, y, 1] for x, y, t in hy if '地上' in t]; sh = P(only(pole, '立式消防栓')); apart([h[:2] for h in A], sh, 'hydrants against the survey'); dd, ii = cKDTree([h[:2] for h in A]).query(sh)
@@ -157,12 +188,18 @@ def main():
         if inn(x, y): st.setdefault(r['stopLocationId'], [r2(x), r2(y), r['nameZh'], r['nameEn'], r['bearing']])
     ST = list(st.values()); t = cKDTree([v[:2] for v in ST]); PO, SH, SD = [], [], []; near = lambda p, m: (lambda d, i: (ST[i][2], ST[i][4], round(float(d), 1)) if d < m else (None, None, None))(*t.query(p))
     for a in only(pole, '站牌'): PO.append([r2(a['x']), r2(a['y']), *near([a['x'], a['y']], 15)])
+    seen = {}; tp = cKDTree([p[:2] for p in PO]); ts = cKDTree([v[:2] for v in ST])
+    for x, y, r in nwt('123091'):
+        if (r['namezh'], round(x / 8), round(y / 8)) in seen or tp.query([x, y])[0] < 20 or any(math.hypot(x - a, y - b) < 8 for a, b in seen.values()): continue  # one pole a stop, however many lines; none where the city surveyed one
+        if not contains_xy(NTB, float(r['longitude']), float(r['latitude'])): continue
+        seen[r['namezh'], round(x / 8), round(y / 8)] = (x, y); d, j = ts.query([x, y]); PO.append([r2(x), r2(y), r['namezh'], ST[j][4] if d < 15 else None, None])
+    print('  stop poles of New Taipei', len(seen))
     for a in only(othp, '候車亭'): q = rect(a['g']); SH.append(q + [*near(q[:2], 20)[:2]])
     ts = cKDTree([q[:2] for q in SH])
     for a in sig:
         if a.get('設施名稱') not in ('候車亭', '長廊式候車亭') or a.get('使用狀態') == '1': continue
         e, j = ts.query([a['x'], a['y']]); SD.append([a['x'], a['y'], *(f(a, k) or None for k in ('設施長度', '設施寬度', '設施高度')), a['date'], *near([a['x'], a['y']], 25)[:2], int(j) if e < 8 else -1])
-    write('bus', src('128743', '134911', '134913', '156860'), shelters=SH, shelters_dated=SD, poles=PO, stops=ST)
+    write('bus', src('128743', '134911', '134913', '156860') + nsrc('123091'), shelters=SH, shelters_dated=SD, poles=PO, stops=ST)
     write('mrt_taxi', src('128428'), exits=[[r2(x), r2(y), r['出入口名稱'], r['出入口編號'], int(r['是否為無障礙用'] == '是')] for r in rows('128428', 0, 'cp950') for x, y in [xy(r['經度'], r['緯度'])] if inn(x, y)])
     # --- YouBike: one point for each dock post, with its station and the heading of its row
     Y = [[r2(x), r2(y), r['sna'].replace('YouBike2.0_', ''), r['Quantity'], 0] for r in json.load(open(at['137993'] + '/0.json', encoding='utf8')) for x, y in [xy(r['longitude'], r['latitude'])] if inn(x, y)]
@@ -173,7 +210,7 @@ def main():
         j = nn[1][i][1:][nn[0][i][1:] < 1.6]; j = [b for b in j if nn[0][i][list(nn[1][i]).index(b)] > .2]
         if len(j): v = dp[j[0]] - dp[i] if len(j) < 2 else dp[j[0]] - dp[j[1]]; h = round(float(np.degrees(np.arctan2(v[0], v[1])) % 180)) if np.hypot(*v) > .2 else None
         DK.append([a['x'], a['y'], k, h])
-    print('  stations with docks', sum(v[4] > 0 for v in Y), 'of', len(Y)); write('youbike', src('137993', '146014'), stations=Y, docks=DK)
+    print('  stations with docks', sum(v[4] > 0 for v in Y), 'of', len(Y)); write('youbike', src('137993', '146014') + nsrc('146969'), stations=Y, docks=DK, stations_nwt=[[r2(x), r2(y), r['sna'].replace('YouBike2.0_', ''), int(r['tot_quantity'])] for x, y, r in nwt('146969')])
     # --- small things on the pavement
     ph, eb = [], []; ods = zipfile.ZipFile(at['178399'] + '/0.ods').read('content.xml').decode()
     for w in re.findall(r'(?s)<table:table-row.*?</table:table-row>', ods)[1:]:

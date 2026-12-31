@@ -430,13 +430,13 @@
 		},
 		{
 			"buffer":0,
-			"byteLength":14550,
+			"byteLength":14541,
 			"byteOffset":12380
 		},
 		{
 			"buffer":0,
-			"byteLength":49488,
-			"byteOffset":26932
+			"byteLength":49871,
+			"byteOffset":26924
 		}
 	],
 	"samplers":[
@@ -447,7 +447,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":76420,
+			"byteLength":76796,
 			"uri":"t_10_0.bin"
 		}
 	]

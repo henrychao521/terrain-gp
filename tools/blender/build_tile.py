@@ -11,7 +11,7 @@ Repeated small parts (rooftop tanks, scooters under the arcades) are not modelle
 decimetres from the tile corner, yaw in 1e-4 rad, base64) and the game draws them as instanced meshes.
 
 X/Y: metres east / north of TWD97 E 299000 / N 2766400 (the frame of data/taipei.json).
-Blender axes: x east, y north, z up, origin at the map centre; glTF export turns that into the game's world frame.
+Blender axes: x east, y north, z up, origin at the centre of the map before its strip south of Y 0, (4550, 2800); glTF export turns that into the game's world frame.
 """
 import bpy, bmesh, collections, json, math, base64, random, sys, os
 from mathutils import Vector
@@ -21,17 +21,17 @@ import arcade as arcade_lines
 argv = sys.argv[sys.argv.index('--') + 1:]
 DATA, TEX, X0, X1, Y0, Y1, OUT = argv[0], argv[1], *map(float, argv[2:6]), argv[6]
 T = json.load(open(f'{DATA}/taipei.json')); O = json.load(open(f'{DATA}/taipei_osm.json'))
-SX, SY = T['nx'] * T['d'], T['ny'] * T['d']
+SX, SO, SY = T['nx'] * T['d'], T.get('y0', 0), T.get('y0', 0) + T['ny'] * T['d']  # east, south and north edge
 R = random.Random(5)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 
 # ---------- terrain height (same DEM the game uses)
 zr = base64.b64decode(T['z']); NX, NY, DD = T['nx'], T['ny'], T['d']; ZO = T.get('zo', 0)  # with an offset the cells are unsigned
 def dem(X, Y):
-    fi = min(max(X / DD - 0.5, 0), NX - 1.001); fj = min(max(Y / DD - 0.5, 0), NY - 1.001); i, j = int(fi), int(fj); a, b = fi - i, fj - j
+    fi = min(max(X / DD - 0.5, 0), NX - 1.001); fj = min(max((Y - SO) / DD - 0.5, 0), NY - 1.001); i, j = int(fi), int(fj); a, b = fi - i, fj - j
     def z(ii, jj): o = jj * NX + ii; v = zr[2 * o] | (zr[2 * o + 1] << 8); return v / 100 + ZO if ZO else (v - 65536 if v > 32767 else v) / 100
     return z(i, j) * (1 - a) * (1 - b) + z(i + 1, j) * a * (1 - b) + z(i, j + 1) * (1 - a) * b + z(i + 1, j + 1) * a * b
-B = lambda X, Y: (X - SX / 2, Y - SY / 2)  # data -> blender xy
+B = lambda X, Y: (X - SX / 2, Y - SY / 2)  # data -> blender xy; the origin stays (4550, 2800) with the strip south of Y 0
 inside = lambda X, Y: X0 <= X <= X1 and Y0 <= Y <= Y1
 
 # ---------- materials
@@ -123,6 +123,12 @@ for r in O['roads']:
     p = [(r[6 + 2 * i] / 10, r[7 + 2 * i] / 10) for i in range((len(r) - 6) // 2)]
     for a, b in zip(p, p[1:]):
         if X0 - 60 <= (a[0] + b[0]) / 2 <= X1 + 60 and Y0 - 60 <= (a[1] + b[1]) / 2 <= Y1 + 60: road_segs.append((a, b, r[4] / 10, r[0]))
+lane_segs = []  # the lanes of 永和 ("alleys"): houses keep off their own width, not off the 3.6 m a race track takes
+for r in O.get('alleys', []):
+    p = [(r[6 + 2 * i] / 10, r[7 + 2 * i] / 10) for i in range((len(r) - 6) // 2)]
+    for a, b in zip(p, p[1:]):
+        if min(a[0], b[0]) <= X1 + 60 and max(a[0], b[0]) >= X0 - 60 and min(a[1], b[1]) <= Y1 + 60 and max(a[1], b[1]) >= Y0 - 60: lane_segs.append((a, b, r[4] / 10, 4))
+LANE_EDGE = 0.4  # as in tools/fill_yonghe.py
 def clear_roads(ring):
     """Push footprint corners out of every carriageway (the 3D-model footprints and OSM roads don't line up exactly,
     and the game's track uses at least 3.6 m half width). Returns None when the building itself stands in a road."""
@@ -130,10 +136,10 @@ def clear_roads(ring):
     cx0 = sum(p[0] for p in ring) / len(ring); cy0 = sum(p[1] for p in ring) / len(ring)
     for _ in range(2):
         for v in out:
-            for (ax, ay), (bx, by), w, c in road_segs:
+            for k, ((ax, ay), (bx, by), w, c) in enumerate(road_segs + lane_segs):
                 if c > 5: continue
                 dx, dy = bx - ax, by - ay; l2 = dx * dx + dy * dy or 1; f = min(1, max(0, ((v[0] - ax) * dx + (v[1] - ay) * dy) / l2))
-                px, py = ax + dx * f, ay + dy * f; d = math.hypot(v[0] - px, v[1] - py); half = max(w / 2, 3.6) + 0.6
+                px, py = ax + dx * f, ay + dy * f; d = math.hypot(v[0] - px, v[1] - py); half = max(w / 2, 3.6) + 0.6 if k < len(road_segs) else w / 2 + LANE_EDGE
                 if d < half:
                     # push toward the side of the street the building stands on: a corner past the centreline used to be
                     # pushed to the far kerb, stretching the building across the road (南海路, tpe3d 2410)
@@ -142,10 +148,10 @@ def clear_roads(ring):
                     if 0 < f < 1 or d < 1e-3: v[0] = px + nx_ * sd * half; v[1] = py + ny_ * sd * half
                     else: v[0] = px + (v[0] - px) / d * half; v[1] = py + (v[1] - py) / d * half
     gx = sum(p[0] for p in out) / len(out); gy = sum(p[1] for p in out) / len(out)
-    return None if street_dist(gx, gy) < 0 else [tuple(p) for p in out]
-def street_dist(X, Y):
+    return None if min(street_dist(gx, gy), street_dist(gx, gy, lane_segs)) < 0 else [tuple(p) for p in out]
+def street_dist(X, Y, segs=road_segs):
     best = 1e9
-    for (ax, ay), (bx, by), w, c in road_segs:
+    for (ax, ay), (bx, by), w, c in segs:
         dx, dy = bx - ax, by - ay; l2 = dx * dx + dy * dy or 1; f = min(1, max(0, ((X - ax) * dx + (Y - ay) * dy) / l2))
         best = min(best, math.hypot(X - ax - dx * f, Y - ay - dy * f) - w / 2)
     return best
@@ -385,6 +391,7 @@ CORR_REPLACES = {bi for c in CORR for bi in c.get('replaces', [])}  # data/taipe
 SF = os.path.join(DATA, 'street_facts')
 def sf(name): p = os.path.join(SF, name); return json.load(open(p)) if os.path.exists(p) else {}
 FIXES, LOOKS, FRONT_EDGES, ARCADES = sf('buildings.json').get('buildings', {}), sf('looks.json'), sf('front_edges.json'), sf('arcades.json').get('edges', {})
+LANE_CUTS = sf('lane_cuts.json').get('buildings', {})  # buildings that stood on a lane of 永和, cut back (tools/fill_yonghe.py)
 def simple_ring(r):
     """no two non-adjacent edges cross (offset_ring can fold concave footprints)"""
     n = len(r)
@@ -435,10 +442,13 @@ def build_buildings():
     bld = Builder(); stats = dict(n=0, front=0, back=0, arcades=0)
     for bi, b in enumerate(T['buildings']):
         h = b[0] / 10; pts = b[1:]; ring = [(pts[2 * i], pts[2 * i + 1]) for i in range(len(pts) // 2)]
-        if len(ring) < 3: continue
+        if len(ring) < 3 or all(p[1] == 0 for p in ring): continue  # two entries are flat: cut off at Y 0 when that was the edge of the map
         gx = sum(p[0] for p in ring) / len(ring); gy = sum(p[1] for p in ring) / len(ring)
         if not inside(gx, gy) or any(pip(gx, gy, r) for r in lm_rings) or bi in CORR_REPLACES or any(pip(gx, gy, r) for r in CORR_AREAS): continue
-        one_building(bld, stats, bi, h, ring, gx, gy)
+        cut = LANE_CUTS.get(f'tp:{bi}')  # a lane goes through it: what is left of it on both sides
+        for k, q in enumerate(cut or [ring]):
+            if cut: gx = sum(p[0] for p in q) / len(q); gy = sum(p[1] for p in q) / len(q)
+            one_building(bld, stats, 4000000 + bi * 4 + k if k else bi, h, [tuple(p) for p in q], gx, gy)
     for c in CORR:
         for ci, P in enumerate(c['buildings']):
             ring = [tuple(p) for p in P['ring']]; gx = sum(p[0] for p in ring) / len(ring); gy = sum(p[1] for p in ring) / len(ring)
@@ -449,7 +459,7 @@ def build_buildings():
                 r = [tuple(p) for p in q['ring']] if 'ring' in q else ring; part = 'ring' in q
                 one_building(bld, stats, 2000000 + ci * 20 + k if part else 1000000 + ci, q.get('h', P['h']), r, sum(p[0] for p in r) / len(r), sum(p[1] for p in r) / len(r), {**P, 'id': f"{P['id']}#{k}" if part else P['id'], 'arcade': q.get('arcade', P['arcade'])})
     for ei, P in enumerate(sf('extra_buildings.json').get('buildings', [])):  # buildings the city model lacks
-        ring = clear_roads(ccw([tuple(p) for p in P['ring']])); gx = sum(p[0] for p in P['ring']) / len(P['ring']); gy = sum(p[1] for p in P['ring']) / len(P['ring'])
+        ring = clear_roads(ccw([tuple(p) for p in (LANE_CUTS.get(P['id']) or [P['ring']])[0]])); gx = sum(p[0] for p in P['ring']) / len(P['ring']); gy = sum(p[1] for p in P['ring']) / len(P['ring'])
         if ring is None or not simple_ring(ring) or not inside(gx, gy) or any(pip(gx, gy, r) for r in lm_rings): continue
         one_building(bld, stats, 3000000 + ei, P['h'], ring, gx, gy, P); stats['extra'] = stats.get('extra', 0) + 1
     print('buildings', stats)
@@ -495,9 +505,13 @@ def draw_building(bld, stats, bi, h, ring, gx, gy, P=None):
     bs = BESIDE.get(key); use = 'institutional' if bs else P['use'] if P else 'institutional' if bi in GROUNDS and not front else None; lmk = P.get('landmark') if P else None
     own = 'facade_ai_' + LANDMARK_FACADE[lmk] if lmk in LANDMARK_FACADE and 'facade_ai_' + LANDMARK_FACADE[lmk] in MAT else None  # landmarks keep a facade of their own
     base = min(dem(x, y) for x, y in ring) - 1.5; top = dem(gx, gy) + (bs or {}).get('h', h); n = len(ring); street = []; norm = []
+    if P is None and 37130 <= bi < 1000000:  # the entries south of Y 0 (tools/fill_yonghe.py), some on steep ground: no gap under a wall between two corners, and the roof at least one storey above the highest ground on the outline
+        gr = [dem(p[0] + (q[0] - p[0]) * k / 6, p[1] + (q[1] - p[1]) * k / 6) for p, q in zip(ring, ring[1:] + ring[:1]) for k in range(6)]; base = min(base, min(gr) - 0.5)
+        if top < max(gr) + 2.8: top = max(gr) + 2.8; stats['roof lifted above the slope'] = stats.get('roof lifted above the slope', 0) + 1
     for i in range(n):
         (ax, ay), (bx, by) = ring[i], ring[(i + 1) % n]; L = math.hypot(bx - ax, by - ay) or 1e-6; norm.append(((by - ay) / L, -(bx - ax) / L, L))  # outward normal of a CCW ring
         street.append(L >= 3 and street_dist((ax + bx) / 2 + norm[i][0] * 4, (ay + by) / 2 + norm[i][1] * 4) < 6)
+    lane = [bool(lane_segs) and not street[i] and norm[i][2] >= 3 and street_dist((ring[i][0] + ring[(i + 1) % n][0]) / 2 + norm[i][0] * 3, (ring[i][1] + ring[(i + 1) % n][1]) / 2 + norm[i][1] * 3, lane_segs) < 4 for i in range(n)]  # walls on a lane: windows; a shop in one house of four, a guess
     shops = P is None and not use or use == 'storefront'; details = P is None or use in ('storefront', 'residential')
     arcade = 7 <= h <= 40 and not use if P is None else bool(P['arcade']) and h >= 7 and not bs
     g0 = base + 1.5 + 4.5  # top of the ground floor
@@ -512,7 +526,7 @@ def draw_building(bld, stats, bi, h, ring, gx, gy, P=None):
     DUMP.append({'bid': bi, 'id': P and P['id'], 'src': P and P['src'], 'params': P and {k: P.get(k) for k in ('roof', 'use', 'landmark', 'floors', 'arcade')}, 'ring0': ring0, 'ring': ring, 'inner': inner if inner is not ring else None, 'h': h, 'base': base, 'top': top, 'arcade': arcade and any(street), 'shop': {i: [*v[0], *v[1]] for i, v in sorted(shop.items())}, 'street': street, 'shops': bool(shops)})
     look = [bs.get('c', '#b8b5ad')[1:], {'blank': PARTY, 'public': PUBLIC, 'glass': CURTAIN}[bs['wall']]] if bs else LOOKS.get(key) or LOOKS.get(key.split('#')[0]); rgb = hexrgb(look[0] if look else WALL_RGB[(hsh // 11) % len(WALL_RGB)])
     kind = look[1] if look else PUBLIC if use in ('institutional', 'religious') else (CURTAIN if hsh % 3 == 0 else OFFICE) if h > 45 else (OFFICE if hsh % 3 == 0 else APT) if h > 24 else APT
-    lead = max(front, key=lambda i: norm[i][2]) if front and all(i < n for i in front) else max((i for i in range(n) if street[i]), key=lambda i: norm[i][2], default=None); per = 0.0
+    lead = max(front, key=lambda i: norm[i][2]) if front and all(i < n for i in front) else max((i for i in range(n) if street[i]), key=lambda i: norm[i][2], default=max((i for i in range(n) if lane[i]), key=lambda i: norm[i][2], default=None)); per = 0.0
     for i in range(n):
         a, b = ring[i], ring[(i + 1) % n]; nx_, ny_, L = norm[i]; A, Bp = B(*a), B(*b)
         if i in front:  # street.js draws it; the arcade keeps its parked 機車, side by side, nose to the shops or to the street
@@ -531,9 +545,15 @@ def draw_building(bld, stats, bi, h, ring, gx, gy, P=None):
         elif L > 0.05:
             seed = 0.02 + 0.9 * (((hsh >> 3) + i * 7919) % 211) / 211; k, c = kind, rgb
             flat = kind == APT and (abs(nx_ * norm[lead][0] + ny_ * norm[lead][1]) < 0.6 if lead is not None else (hsh >> 5) % 5 < 2)  # side walls between neighbours have few windows
-            if flat and not street[i]: k = PARTY; c = tuple(0.5 * p + 0.5 * q for p, q in zip(rgb, CEMENT))
+            if flat and not street[i] and not lane[i]: k = PARTY; c = tuple(0.5 * p + 0.5 * q for p, q in zip(rgb, CEMENT))
             if kind in (OFFICE, CURTAIN, PUBLIC): seed = 0.02 + 0.9 * ((hsh >> 3) % 211) / 211  # one window type all round
-            back_wall(a, b, base, top, g0, k, seed, c, street[i] and shops); stats['back'] += 1
+            sells = (street[i] or lane[i] and (hsh >> 7) % 4 == 0) and shops; zg = g0
+            if sells and P is None and 37130 <= bi < 1000000:  # south of Y 0 there are hills: the shop front stands on the ground before this wall, not on the lowest of the house; on a steep one there is none
+                gr = [dem(a[0] + (b[0] - a[0]) * q / 4, a[1] + (b[1] - a[1]) * q / 4) for q in range(5)]
+                if max(gr) - min(gr) > 1.8: sells = False; stats['too steep for a shop'] = stats.get('too steep for a shop', 0) + 1
+                elif max(gr) - base > 2.5: zg = min(gr) + 4.5; stats['shop on its own ground'] = stats.get('shop on its own ground', 0) + 1
+                sells = sells and zg < top
+            back_wall(a, b, base, top, zg, k, seed, c, sells); stats['back'] += 1
         per += L
     # flat roof, rooftop water tank and stair hut
     roofs = [k for k in ('roof_ai_0', 'roof_ai_1') if k in AI]
@@ -563,7 +583,7 @@ def draw_building(bld, stats, bi, h, ring, gx, gy, P=None):
 # Piers keep off the carriageways under the bridge. Where real piers stand is in no open source: a pier every 30 m is a rule, and one that
 # would stand on a street is moved up to 14 m along the bridge, else made narrow, else replaced by a frame over the street, else left out.
 _under = {}
-for r in O['roads']:
+for r in O['roads'] + O.get('alleys', []):
     if r[5] > 0: continue
     p_ = [(r[k] / 10, r[k + 1] / 10) for k in range(6, len(r) - 1, 2)]
     for a_, b_ in zip(p_, p_[1:]):
