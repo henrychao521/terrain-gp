@@ -182,10 +182,12 @@ def gates_(m, k, rec, C, name=None):
     for i, g in enumerate(rec.get('gates') or []):
         x, y = g['at']; h = math.radians(g['az']); n = (math.sin(h), math.cos(h)); d = (-n[1], n[0]); w = val(g, 'opening'); e = 12.0; f = Frame((x - d[0] * e, y - d[1] * e), (x + d[0] * e, y + d[1] * e)); z = k.ground(x, y); side = g.get('board', 'both'); kind = 'C' if i or C['gate'] == 'B' and side == 'none' else C['gate']; nm = name if i == 0 else None
         low = min(k.ground(*f.at(e + u)[:2]) for u in (-w / 2 - 7, -w / 2 - 3.5, -w / 2, w / 2, w / 2 + 3.5, w / 2 + 7)); dig = 0.4 if z - low < 1.0 else round(z - low + 0.3, 2)  # on a slope the feet of the gate go down to the lowest ground beside it, or it hangs in the air
-        if kind == 'A': S.gate_slab(m, k, f, w, C['gate_h'], C['gate_c'], C['post_c'], name=nm, g=z, dig=dig)
+        if kind == 'A': S.gate_slab(m, k, f, w, C['gate_h'], C['gate_c'], C['post_c'], name=nm, name_c=k.v('look.name_c', '#c9a84e'), g=z, dig=dig)
+        elif kind == 'R': S.gate_arch(m, k, f, w, C['gate_h'], C['gate_c'], C['post_c'], name=nm, g=z, dig=dig)
         elif kind == 'B': S.gate_wall(m, k, f, w, C['gate_c'], C['post_c'], name=nm, left=k.pick(2, 'left') == 0 if side == 'both' else side == 'left', g=z, dig=dig)
         else: S.gate_posts(m, k, f, w, C['post_c'], C['gate_c'], h=2.9 if i == 0 else 2.3, s=1.0 if i == 0 else 0.6, name=nm, g=z, dig=dig)
         for mm in (k.far,) if i == 0 else ():
+            if kind == 'R': S.arch(mm, f, w, C['gate_h'], C['gate_c'], z, n=4, thin=True, dig=dig)
             if kind == 'A': block(mm, f, f.L / 2 - w / 2 - 2.2, f.L / 2 + w / 2 + 2.2, z + C['gate_h'], z + C['gate_h'] + 1.0, C['gate_c'], 1.5, -1.5, faces='flr+b')
 def build(k, rec, o):
     campus(k, rec)

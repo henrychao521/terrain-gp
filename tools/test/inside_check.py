@@ -14,10 +14,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ASK = """async () => { const F=TGPFurniture.state, M=TGP.W.M, P=TGPPark, R=TGPRoam, o={}; o.tree=F.c.trees.map(t=>[t[0],t[1]]);
  const L=TGPGround.lay(-1e4,-1e4,1e4,1e4); while(!L.next().done); o.lamp=TGPGround.ctx.lamps.filter(l=>l.y-TGPGround.ctx.H(l.x,l.z)<2.5).map(l=>[l.x,l.z]); o.unlit=TGPGround.ctx.unlit;
  o.scooter=M.park.scooters.map(s=>P.put(s)).filter(Boolean).map(p=>[p.x,p.z]); o.car=[]; for(const k of R.net.sm.runs.keys()) for(const b of R.bays(k)) if(b.o) o.car.push([b.o.x,b.o.z]);
- o.spot=TGP.CLUTTER.spots.filter(s=>!s.overhead).map(s=>[s.x,s.z]); const u=o.unlit, up=TGPGround.ctx.lamps.length-o.lamp.length; delete o.unlit; return {o,u,up,sx:M.sx,sz:M.sz}; }"""
-GO = """([x,y]) => { const W=TGP.W,X=x-W.sx/2,Z=W.sz/2-y; TGP.state.mode='shot'; TGP.car.x=X; TGP.car.z=Z; window.TGP_CAM={p:[X,30,Z],l:[X+10,20,Z+10],fov:60}; window.TGP_IDLE_K=null; }"""
+ o.spot=TGP.CLUTTER.spots.filter(s=>!s.overhead).map(s=>[s.x,s.z]); const u=o.unlit, up=TGPGround.ctx.lamps.length-o.lamp.length; delete o.unlit; return {o,u,up,sx:M.sx,z0:M.z0}; }"""
+GO = """([x,y]) => { const W=TGP.W,X=x-W.sx/2,Z=W.z0-y; TGP.state.mode='shot'; TGP.car.x=X; TGP.car.z=Z; window.TGP_CAM={p:[X,30,Z],l:[X+10,20,Z+10],fov:60}; window.TGP_IDLE_K=null; }"""
 IDLE = """() => { const B=[...TGPRoam.blocks.map.values()], n=TGPFurniture.state.all.length, k=B.length+':'+n+':'+B.some(o=>!o.done||!o.furn); if(window.TGP_IDLE_K!==k){window.TGP_IDLE_K=k;window.TGP_IDLE_T=performance.now();} return performance.now()-window.TGP_IDLE_T>6000; }"""
-FURN = """([x,y]) => { const W=TGP.W,X=x-W.sx/2,Z=W.sz/2-y; return TGPFurniture.state.all.filter(p=>!p.over&&Math.hypot(p.x-X,p.z-Z)<400).map(p=>[p.k,p.x,p.z]); }"""
+FURN = """([x,y]) => { const W=TGP.W,X=x-W.sx/2,Z=W.z0-y; return TGPFurniture.state.all.filter(p=>!p.over&&Math.hypot(p.x-X,p.z-Z)<400).map(p=>[p.k,p.x,p.z]); }"""
 
 
 def polygons(src):
@@ -58,7 +58,7 @@ def main():
         with H.serve(dst) as url, H.chrome(headless=True) as br:
             g = H.Game(br, url, ['CLUTTER', 'W', 'TGP_CAM', 'placeCar', 'car', 'state'], viewport=(640, 360)); g.open('high'); g.taipei(0); g.pg.click('#cityMode button[data-w="walk"]'); g.pg.click('#czFrom button[data-v="0"]'); g.start(until=('race',), timeout=120000)
             g.pg.wait_for_function('() => window.TGPFurniture && TGPFurniture.state && TGPGround.ctx && TGPGround.ctx.lamps && TGPRoam.net && TGPPark.ready(TGP.W.group) && !(TGP.W.later || []).length', timeout=240000)
-            r = g.pg.evaluate(ASK); xy = lambda L: [(x + r['sx'] / 2, r['sz'] / 2 - z) for x, z in L]
+            r = g.pg.evaluate(ASK); xy = lambda L: [(x + r['sx'] / 2, r['z0'] - z) for x, z in L]
             for k, L in r['o'].items(): tell(k, xy(L))
             print('     lamps on a viaduct, above what stands under it, not judged:', r['up'], '; lamps of the data with nowhere to stand:', r['u'])
             for s in a.places.split(','):

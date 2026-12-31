@@ -12,7 +12,7 @@ A check that takes longer than its limit is ended and counts as 124. Exit 0 when
 """
 import argparse, json, os, re, signal, subprocess, sys, threading, time
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.realpath(os.path.join(HERE, '..', '..'))
-# name, seconds it took last (Mac Studio, 2026-12-30, 3 at a time, the map 5600 x 4200 m), command. node/: run by node
+# name, seconds it took last (Mac Studio, 2026-12-30, 3 at a time, the map 5600 x 4200 m; about twice that on 9100 x 5600), command. node/: run by node
 JOBS = [l.split(None, 2) for l in """
 police-story       447 police_story.py all 0
 police-story-phone 275 police_story.py all 0 - phone
@@ -27,6 +27,10 @@ police-calls-1     105 police_check.py calls 1 30
 police-calls-2     104 police_check.py calls 2 30
 police-patrol-0     54 police_check.py patrol 0 1800
 police-patrol-2     54 police_check.py patrol 2 1800
+police-story-6     300 police_story.py stay,person,left,cruise,creep,second,mode 6
+police-flee-6      234 police_check.py flee 6
+police-calls-6     101 police_check.py calls 6 30
+police-patrol-6     56 police_check.py patrol 6 1800
 incident           164 incident_check.py all
 people-hit         114 people_hit_check.py all
 npc-hit             60 npc_hit_check.py 0

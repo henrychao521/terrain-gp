@@ -543,110 +543,110 @@
 	"accessors":[
 		{
 			"componentType":5126,
-			"count":226,
+			"count":1251,
 			"max":[
 				-3842,
 				109.61575317382812,
-				2774
+				2813.10009765625
 			],
 			"min":[
-				-4401,
-				12.944693565368652,
-				2127
+				-4550,
+				10.626921653747559,
+				2106.60009765625
 			],
 			"type":"VEC3"
 		},
 		{
 			"componentType":5126,
-			"count":226,
+			"count":1251,
 			"type":"VEC3"
 		},
 		{
 			"componentType":5126,
-			"count":226,
+			"count":1251,
 			"type":"VEC2"
 		},
 		{
 			"componentType":5123,
-			"count":226,
+			"count":1251,
 			"normalized":true,
 			"type":"VEC4"
 		},
 		{
 			"componentType":5123,
-			"count":504,
+			"count":2313,
 			"type":"SCALAR"
 		},
 		{
 			"componentType":5126,
-			"count":201,
+			"count":1269,
 			"max":[
 				-3843,
-				108.60479736328125,
-				2800
+				113.32205200195312,
+				2811.699951171875
 			],
 			"min":[
-				-4536,
+				-4550,
 				12.52495002746582,
-				2102
+				2083.800048828125
 			],
 			"type":"VEC3"
 		},
 		{
 			"componentType":5126,
-			"count":201,
+			"count":1269,
 			"type":"VEC3"
 		},
 		{
 			"componentType":5126,
-			"count":201,
+			"count":1269,
 			"type":"VEC2"
 		},
 		{
 			"componentType":5123,
-			"count":201,
+			"count":1269,
 			"normalized":true,
 			"type":"VEC4"
 		},
 		{
 			"componentType":5123,
-			"count":423,
+			"count":2349,
 			"type":"SCALAR"
 		},
 		{
 			"componentType":5126,
-			"count":432,
+			"count":4248,
 			"max":[
 				-3848.93798828125,
-				59.917457580566406,
-				2767.47705078125
+				68.11397552490234,
+				2801.19189453125
 			],
 			"min":[
-				-4528.96826171875,
-				13.334733963012695,
-				2150.88720703125
+				-4546.37841796875,
+				10.626921653747559,
+				2098.515625
 			],
 			"type":"VEC3"
 		},
 		{
 			"componentType":5126,
-			"count":432,
+			"count":4248,
 			"type":"VEC3"
 		},
 		{
 			"componentType":5126,
-			"count":432,
+			"count":4248,
 			"type":"VEC2"
 		},
 		{
 			"componentType":5123,
-			"count":432,
+			"count":4248,
 			"normalized":true,
 			"type":"VEC4"
 		},
 		{
 			"componentType":5123,
-			"count":648,
+			"count":6372,
 			"type":"SCALAR"
 		},
 		{
@@ -826,91 +826,91 @@
 		},
 		{
 			"componentType":5126,
-			"count":1872,
+			"count":11252,
 			"max":[
 				-3842,
-				109.61575317382812,
-				2800
+				113.32205200195312,
+				2813.10009765625
 			],
 			"min":[
-				-4536,
-				5.157124996185303,
-				2102
+				-4550,
+				0.6499999761581421,
+				2083.800048828125
 			],
 			"type":"VEC3"
 		},
 		{
 			"componentType":5126,
-			"count":1872,
+			"count":11252,
 			"type":"VEC3"
 		},
 		{
 			"componentType":5126,
-			"count":1872,
+			"count":11252,
 			"type":"VEC2"
 		},
 		{
 			"componentType":5126,
-			"count":1872,
+			"count":11252,
 			"type":"VEC2"
 		},
 		{
 			"componentType":5123,
-			"count":1872,
+			"count":11252,
 			"normalized":true,
 			"type":"VEC4"
 		},
 		{
 			"componentType":5123,
-			"count":2808,
+			"count":16878,
 			"type":"SCALAR"
 		}
 	],
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":2618,
+			"byteLength":12245,
 			"byteOffset":0
 		},
 		{
 			"buffer":0,
-			"byteLength":1944,
-			"byteOffset":2620
+			"byteLength":11654,
+			"byteOffset":12248
 		},
 		{
 			"buffer":0,
-			"byteLength":4370,
-			"byteOffset":4564
+			"byteLength":30645,
+			"byteOffset":23904
 		},
 		{
 			"buffer":0,
 			"byteLength":581,
-			"byteOffset":8936
+			"byteOffset":54552
 		},
 		{
 			"buffer":0,
 			"byteLength":265,
-			"byteOffset":9520
+			"byteOffset":55136
 		},
 		{
 			"buffer":0,
-			"byteLength":3881,
-			"byteOffset":9788
+			"byteLength":3888,
+			"byteOffset":55404
 		},
 		{
 			"buffer":0,
 			"byteLength":437,
-			"byteOffset":13672
+			"byteOffset":59292
 		},
 		{
 			"buffer":0,
 			"byteLength":505,
-			"byteOffset":14112
+			"byteOffset":59732
 		},
 		{
 			"buffer":0,
-			"byteLength":17221,
-			"byteOffset":14620
+			"byteLength":98911,
+			"byteOffset":60240
 		}
 	],
 	"samplers":[
@@ -921,7 +921,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":31844,
+			"byteLength":159152,
 			"uri":"t_0_0.bin"
 		}
 	]

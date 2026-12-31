@@ -199,7 +199,7 @@ function dumpScene(W, file, R) {
   const surf = new Float32Array(n); for (let k = 0; k < n; k++) surf[k] = TGP.Sq(W.x[k], W.z[k], k);
   const seq = []; for (let k = 0; k < n; k++) { const nm = (W.rname ? W.rname[k] : '') + (W.elev[k] > 0 ? '^' : ''); if (!seq.length || seq[seq.length - 1][0] !== nm) seq.push([nm, 0]); seq[seq.length - 1][1] += W.ds; }
   const out = {
-    spec, n, ds: W.ds, len: Math.round(W.len), sx: W.sx, sz: W.sz,
+    spec, n, ds: W.ds, len: Math.round(W.len), sx: W.sx, sz: W.sz, z0: W.z0,
     x: Array.from(W.x, r1), z: Array.from(W.z, r1), lx: Array.from(W.lx, r1), lz: Array.from(W.lz, r1), hwL: Array.from(W.hwL, r1), hwR: Array.from(W.hwR, r1),
     wallL: Array.from(W.wallL, v => (isFinite(v) ? r1(v) : null)), wallR: Array.from(W.wallR, v => (isFinite(v) ? r1(v) : null)), // barrier offsets (null: none); the car reaches barrier - 1 m
     surf: Array.from(surf, r1), elev: Array.from(W.elev, r1), rname: Array.from(W.rname || []), two: Array.from(W.two || []), lanes: Array.from(W.lanes || []),

@@ -107,6 +107,19 @@ echo '[[3,5],[4,4]]' > /tmp/cells-<you>.json; REPO=$PWD ~/tiles.sh /tmp/cells-<y
 
 Do not commit them. `/tmp/civic-look` and `/tmp/civic-game` are shared: `--out DIR` if two agents could use one slug.
 
+## 永和 and the strip south of Y = 0
+
+```bash
+schools_data.py ... --heights more.pkl --out data/civic/schools_south.json     # 24 schools; heights: city 3D model, else DSM - DTM, storeys, a rule
+offices_south.py --survey DIR --heights more.pkl                               # 51 offices, stations, halls, hospitals, temples; SPEC in it holds the photographs and colours
+off_lanes.py data/civic/schools.json data/civic/schools_south.json             # after each new data/taipei_osm.json: walls and buildings back off streets and named lanes
+gates_clear.py                                                                 # then: gates step aside from a neighbour's house, guessed houses are cut where they stand in the way of a gate
+```
+
+`more.pkl` (outside the repository) = {"tpe3d": [(ring, height)], "nodes": [(x, y, DSM - DTM)]}. The list "alleys" of `data/taipei_osm.json` (named lanes of 永和) counts as carriageway in
+`claims.road_segments`, at its real width. `core.Ground` takes the south edge from "y0" of `data/taipei.json`; the middle of the world stays at x 4550, y 2800. The school kit has a fourth gate, "R": a white arch
+over two pillars (秀山國小). No photograph means the defaults of the kit, with "how": "default"; the seven temples (feature "shrine" of the office kit: red posts, leaf doors, lattice windows, a tiled roof with swallow tails) are a **guess** by rule and say so. All 210 places for letters are used: a name with any other character gets no lettering.
+
 ## Budgets (near / far triangles, KB)
 
 own 12,000 / 600 / 110; big 18,000 / 1,000 / 160; school 6,000 / 300 / 50; campus 6,000 / 400 / 50; hospital 3,500 / 250 / 30; office 2,500 / 250 / 30; station (police, fire, metro) 900 / 60 / 8;

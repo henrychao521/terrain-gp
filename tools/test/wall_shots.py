@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import harness as H  # noqa: E402
 import instrument  # noqa: E402
 
-JS = """([f, o, w, h, ob, trees]) => { const T = TGP, M = T.CITY.taipei, X = x => x - M.sx / 2, Z = y => M.sz / 2 - y, W = T.W;
+JS = """([f, o, w, h, ob, trees]) => { const T = TGP, M = T.CITY.taipei, X = x => x - M.sx / 2, Z = y => (M.z0 ?? M.sz / 2) - y, W = T.W;
   const mu = f.L / 2, cx = X(f.o[0] + f.u[0] * mu), cz = Z(f.o[1] + f.u[1] * mu), nx = f.n[0], nz = -f.n[1], ux = f.u[0], uz = -f.u[1]; let bk = 0, bd = 1e18;
   for (let k = 0; k < W.n; k++) { const d = (W.x[k] - cx) ** 2 + (W.z[k] - cz) ** 2; if (d < bd) { bd = d; bk = k; } }
   T.placeCar((bk + 80) % W.n, 0); T.state.mode = 'shot'; T.car.k = bk; const cam = T.camera;

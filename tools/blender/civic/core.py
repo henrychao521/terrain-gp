@@ -63,10 +63,10 @@ def tess(ring, holes=()):
 # ---------- the ground: the same terrain model the game and build_tile.py use
 class Ground:
     def __init__(s, path=None):
-        T = json.load(open(path or os.path.join(REPO, 'data/taipei.json'))); s.z, s.nx, s.ny, s.d, s.zo = base64.b64decode(T['z']), T['nx'], T['ny'], T['d'], T.get('zo', 0); s.sx, s.sy = s.nx * s.d, s.ny * s.d
+        T = json.load(open(path or os.path.join(REPO, 'data/taipei.json'))); s.z, s.nx, s.ny, s.d, s.zo = base64.b64decode(T['z']), T['nx'], T['ny'], T['d'], T.get('zo', 0); s.y0 = T.get('y0', 0); s.sx, s.sy = s.nx * s.d, s.y0 + s.ny * s.d  # east and north edge; the rows of the grid begin at y0, the south edge (-1400 since the south of 永和 was added). The middle of the world stays half way between 0 and the north edge
     def _c(s, i, j): o = 2 * (j * s.nx + i); v = s.z[o] | s.z[o + 1] << 8; return v / 100 + s.zo if s.zo else (v - 65536 if v > 32767 else v) / 100
     def __call__(s, x, y):
-        fi = min(max(x / s.d - 0.5, 0), s.nx - 1.001); fj = min(max(y / s.d - 0.5, 0), s.ny - 1.001); i, j = int(fi), int(fj); a, b = fi - i, fj - j
+        fi = min(max(x / s.d - 0.5, 0), s.nx - 1.001); fj = min(max((y - s.y0) / s.d - 0.5, 0), s.ny - 1.001); i, j = int(fi), int(fj); a, b = fi - i, fj - j
         return s._c(i, j) * (1 - a) * (1 - b) + s._c(i + 1, j) * a * (1 - b) + s._c(i, j + 1) * (1 - a) * b + s._c(i + 1, j + 1) * a * b
 
 # ---------- one wall

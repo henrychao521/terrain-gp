@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The whole course of an accident in the leisure mode with everything real: roam.js (the blow), incident.js (telephone, panel), police.js, cops.js, life.js. Stepped by hand, 60 frames to the second.
-usage: police_story.py [case,case|all] [preset 0|1|2] [shots dir|-] [phone]
+usage: police_story.py [case,case|all] [starting place 0..6] [shots dir|-] [phone]
 stay:     a scooter is hit at 40 km/h, the player stays: braked, a call, one car comes, officer beside the car, the panel once, closed: all back on patrol
 person:   the same with somebody on foot
 left:     the player drives on 35 km/h for 20 s and then stands       cruise: drives on with the cruise, 40 km/h       creep: 20 s at 35 km/h, then 4 km/h
@@ -13,7 +13,7 @@ exit 1 on a failure"""
 import json, os, sys, time, traceback
 import harness as H, instrument
 CASES = ['stay', 'person', 'left', 'cruise', 'creep', 'second', 'back', 'district', 'mode', 'places']
-JAM = [(5267, 3691, 'person'), (2757, 3756, 'scooter')]; LOOP = [(3001, 3858, 'person')]; FAR = [(4105, 1107), (3031, 964), (3550, 1185), (1930, 918), (4132, 1067)]  # data coordinates, m east / north of TWD97 E 299000 / N 2766400
+JAM = [(5267, 3691, 'person'), (2757, 3756, 'scooter')]; LOOP = [(3001, 3858, 'person')]; FAR = [(4105, 1107), (3031, 964), (3550, 1185), (1930, 918), (4132, 1067)]; SHUT = [(8973, 3293), (9068, 3030), (79, 1602)]  # data coordinates, m east / north of TWD97 E 299000 / N 2766400
 LIB = r"""()=>{const T=TGP,c=T.car,R=TGPRoam,P=TGPPolice,X=window.ST={LOG:[],EV:[],t:0,n:0,ls:'',ly:'',nan:0,deep:9,deepAt:null};T.setup.autogas=false;document.body.classList.remove('autogas');
  const c0=TGPIncident.caught;TGPIncident.caught=e=>{X.EV.push([+X.t.toFixed(1),e]);return c0(e);};
  X.gap=o=>{const M={x:c.x,z:c.z,tx:Math.cos(c.psi),tz:-Math.sin(c.psi)};let g=9;for(const [A,B,h,w,H,W] of [[o,M,o.h,o.w,2.3,.9],[M,o,2.3,.9,o.h,o.w]])for(const e of[1,.5,0,-.5,-1])for(const i of[1,0,-1]){const x=A.x+A.tx*h*e-A.tz*w*i-B.x,z=A.z+A.tz*h*e+A.tx*w*i-B.z;g=Math.min(g,Math.max(Math.abs(x*B.tx+z*B.tz)-H,Math.abs(x*B.tz-z*B.tx)-W));}return g;};
@@ -56,12 +56,14 @@ def main():
                   begin(p); pg.evaluate(LIB); pg.evaluate("()=>{TGP.czAuto(false,true);TGP.state.mode='menu'}")
                   if name == 'places':
                       reps = next((int(q[1:]) for q in sys.argv if q[:1] == 'x' and q[1:].isdigit()), 2); info = "()=>{const k=TGPPolice.case,i=TGPIncident.case,A=k&&k.sent;return [Math.round(i.t),i.left,A&&[Math.round(Math.hypot(A.x-TGPIncident.info.x,A.z-TGPIncident.info.z)),A.v,A.stand],TGPPolice.state,ST.line()];}"
-                      for X, Y, kind in [q + ('person',) * (3 - len(q)) for q in JAM + LOOP + FAR]:
+                      far = FAR
+                      if pg.evaluate("()=>{const M=TGP.W.M;return !!M.z1&&M.z1!==M.z0;}"): far = [FAR[0], FAR[4]] + SHUT  # the map with 永和: three of the five lie there, and the police come to them now; streets that stay closed instead
+                      for X, Y, kind in [q + ('person',) * (3 - len(q)) for q in JAM + LOOP + [q for q in FAR if q not in far] + far]:
                           (x, z), = g.world((X, Y))
                           for i in range(reps):
                               w = next((q for q in (pg.evaluate("a=>{ST.fresh();return ST.hit(a[0],40,a[1]);}", [kind, [x, z, 40 + 13 * i + 5 * j]]) for j in range(3)) if not q), 'no blow in 3 tries'); at = f'({X}, {Y}) {i}'
                               if w: ok(at + ' the blow', False, w); continue
-                              if (X, Y) not in FAR: r = pg.evaluate("()=>ST.run(600,null,ST.still)"); ok(at + ' he stays: the police come', r[0] == 'panel', pg.evaluate(info)); continue
+                              if (X, Y) not in far: r = pg.evaluate("()=>ST.run(600,null,ST.still)"); ok(at + ' he stays: the police come', r[0] == 'panel', pg.evaluate(info)); continue
                               r = pg.evaluate("()=>ST.run(90,()=>TGPPolice.state==='coming',ST.still)"); pg.evaluate("()=>ST.run(2,null,ST.still)"); s = pg.evaluate("()=>ST.line()"); ok(at + ' the line says that they cannot get there', '警車開不到這裡' in s and '公' in s, s); i == 0 and shot(f'far{X}'); away = i == reps - 1 and reps > 1
                               m = pg.evaluate("a=>ST.go(14,12,a)", away); l = pg.evaluate("()=>[TGPIncident.case.left,ST.line()]"); ok(at + (' away from there as well: he has left' if away else ' on his way to them he has not left'), l[0] == away and ('正在尋找' in l[1]) == away, [m, l])
                               if away: continue
@@ -80,6 +82,12 @@ def main():
                       if name == 'mode':
                           g.race_mode('solo'); time.sleep(.5); g.taipei(0); time.sleep(.5); g.start(timeout=120000); time.sleep(4); ok('nothing of it on the circuit', pg.evaluate("()=>TGPPolice.state===''&&TGPIncident.phase===''&&!document.querySelector('#polLine:not([hidden])')&&!document.querySelector('#incSay:not([hidden])')"), pg.evaluate("()=>[TGPPolice.state,TGPIncident.phase,TGP.W.roam?1:0]")); pg.click('#menuBtn'); pg.click('#pSetup'); time.sleep(.5)
                       begin(1); pg.evaluate("()=>{TGP.czAuto(false,true);TGP.state.mode='menu'}"); s = pg.evaluate("()=>[ST.sum(),TGPPolice.state,TGPIncident.phase,TGPPolice.officers.length,Math.min(...TGPPolice.cars.map(o=>Math.hypot(o.x-TGP.car.x,o.z-TGP.car.z))),TGPPolice.cars.filter(o=>TGPRoam.traffic.cars.includes(o)!==!!o.in).length]"); ok('a new start: five cars on patrol, nothing left over', s[0]['cars'] == 5 and s[0]['out'] == 0 and s[1] == '' and s[2] == '' and s[3] == 10 and s[5] == 0 and not s[0]['line'] and s[0]['down'] == 0, s)
+                      def again(q): pg.evaluate("()=>{TGP.state.mode='race'}"); pg.click('#menuBtn'); pg.click('#pSetup'); time.sleep(.5); begin(q)
+                      SIDE = "()=>{const P=TGPPolice,c=TGP.car,at=(x,z,a,b)=>P.near(x,z,a,b).pt,me=at(c.x,c.z,Math.cos(c.psi),-Math.sin(c.psi));return {part:me,cars:P.cars.map(o=>o.R.list[0].pt),officers:P.officers.length};}"  # across the river the streets are a part of their own, the bridges are closed
+                      if pg.evaluate("()=>TGPRoam.net.parts") > 1:
+                          seen = []
+                          for q in (6, 1, 6): again(q); s = pg.evaluate(SIDE); seen.append(s['part']); ok(f'start {q}, one after the other: the five cars are on the side of the river where the player is', s['cars'] == [s['part']] * 5 and s['officers'] == 10, s)
+                          ok('the starts were on both sides', len(set(seen)) == 2, seen); again(1); pg.evaluate("()=>{TGP.czAuto(false,true);TGP.state.mode='menu'}")
                       w = pg.evaluate("()=>{ST.LOG.length=0;return ST.hit('scooter')}"); ok('and another accident there', not w, w)
                   part = 0
                   while part < 60 and pg.evaluate(f"()=>ST.run(30,null,{drive})")[0] != 'panel': part += 1; part == 1 and shot('later')

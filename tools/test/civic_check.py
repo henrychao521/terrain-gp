@@ -40,7 +40,8 @@ def t1(a, S):
     else:
         was = json.loads(r.stdout); kept = lambda o, n: (it := iter(n['b'])) and all(any(b == c for c in it) for b in o['b'])  # all of them, in this order; new ones may stand between
         d = [t for t in was['tiles'] if t not in now['tiles'] or not kept(was['tiles'][t], now['tiles'][t])]; extra = set(now) - set(was) - {'civic'}
-        if d or extra or len(now['tiles']) != len(was['tiles']): bad.append(f'footprints.json differs from {a.base}: tiles {d[:6]} {extra or ""}')
+        new = [t for t in now['tiles'] if t not in was['tiles'] and not t.split('_')[2].startswith('-')]  # tiles south of Y = 0 (t_3_-1) are the strip that came in the south; any other new one is a mistake
+        if d or extra or new: bad.append(f'footprints.json differs from {a.base}: tiles {(d + new)[:6]} {extra or ""}')
     with tempfile.TemporaryDirectory() as d:
         for t in S['tiles']:
             x = [tile_dump(t, d, TGP_DUMP_ONLY='1', TGP_CIVIC=v)['buildings'] for v in '01']

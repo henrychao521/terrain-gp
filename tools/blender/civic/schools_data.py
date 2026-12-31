@@ -1,6 +1,9 @@
 """Collects data/civic/schools.json once from the maps: outlines, heights, walls, gates, running tracks and courts of the schools of the kit.
 
   <python with shapely> tools/blender/civic/schools_data.py --survey DIR --packages packages.json --dump DIR [--out data/civic/schools.json] [--only name,...] [--own OUT.json name=slug ...]
+                                                            [--heights more.pkl]
+--heights: for ground where data/taipei.json has no buildings yet (data/civic/schools_south.json: 永和 and the strip south of Y = 0): {"tpe3d": [(ring, h)], "nodes": [(x, y, DSM - DTM)]}.
+Order there: height tag, tpe3d, DSM - DTM (median of the 20 m nodes 1.5 m inside), storeys, rule.
 
 DIR of the survey: osm.pkl (OpenStreetMap, taiwan-261229, cut to the map, metres of data/taipei.json) and out/kit.json (gates, car ramps, ways in). What is
 measured (outline, laser height, storeys tag), what is a rule for all schools ("default") and what is guessed from the plan ("estimate") is written beside each number.
@@ -10,7 +13,7 @@ space inside the school, towards the playground first.
 import argparse, json, math, os, pickle, sys
 from collections import defaultdict
 from shapely import STRtree
-from shapely.geometry import LineString, MultiPolygon, Point, Polygon
+from shapely.geometry import LineString, MultiPolygon, Point, Polygon, box
 from shapely.ops import linemerge, substring, unary_union
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from civic import claims  # noqa: E402
@@ -38,27 +41,40 @@ LOOK = {
     '興雅國中': dict(wall='#d2d3d0', trim='#9c7568', src=S + 'xingya'),
     '東門國小': dict(wall='#a39e95', trim='#8d8880', gate='A', gate_c='#e2e0da', post_c='#e2e0da', gate_w=10, gate_h=4.4, fence='wall', fence_c='#8a857b', fence_h=1.8, src=S + 'dongmen'),
     '仁愛國小': dict(fence='rail', fence_c='#4e8a72', post_fence_c='#a09a8e', rail_c='#b9bcbb', src=S + 'renai_es'),
+    # south of Y = 0 (schools_south.json); photographs in data/civic/CREDITS.md
+    '秀朗國小': dict(wall='#cfd2cd', trim='#5f7d6c', gate='A', gate_c='#b5a88c', post_c='#565852', name_c='#4a4a48', gate_w=9, gate_h=4.4, fence='wall', fence_c='#8f8074', fence_h=1.8, text='秀朗國民小學', src='Commons "Xiulang Elementary School 2021-05-09"'),
+    '秀山國小': dict(wall='#b9aca4', trim='#55585a', gate='R', gate_c='#dadad5', post_c='#8c8078', gate_w=14, gate_h=8.6, fence='rail', fence_c='#b3a899', src='Commons "新北市中和區秀山國民小學"; a white arch over the gate, its height and width by eye'),
+    '永和國小': dict(wall='#cdc8bb', trim='#8f9a92', gate='A', gate_c='#9c968c', post_c='#8f5a4c', gate_w=8, gate_h=3.8, fence='rail', fence_c='#97928a', src='Mapillary 1941775223166813, 1686566305666462'),
+    '復興商工': dict(wall='#a9a49c', trim='#8b867f', fence='wall', fence_c='#a5433f', fence_h=2.2, src='Mapillary 1021422213314677, 1006887591251655'),
+    '萬芳高中': dict(wall='#c2b3a0', trim='#8f8a86', gate='C', post_c='#b7aa9b', fence='rail', src='Commons "臺北市立萬芳高級中學"'),
+    '景美國中': dict(wall='#c6c1b8', trim='#a24a3c', gate='C', post_c='#cfccc6', fence='wall', fence_c='#cbc8c2', fence_h=1.6, src='Mapillary 445237477146998: white gate walls'),
+    '景興國中': dict(wall='#a78f86', trim='#7d6c66', fence='rail', fence_c='#8d7a72', src='Mapillary 1113181259202613: brown-pink tile, tall fins'),
+    '南山高中': dict(wall='#cfcbc0', trim='#9a958a', fence='wall', fence_c='#8d7365', fence_h=2.0, src='Mapillary 490063697063386, 522350920211616: brick wall on 廣福路, a cream round corner building'),
+    '興德國小': dict(wall='#d3c5a6', trim='#a5624c', gate='A', gate_c='#a5624c', post_c='#a5624c', gate_w=12, gate_h=3.6, fence='wall', fence_c='#c9c3b6', fence_h=1.4, src='Commons "興德國小全景", "興德國小大門"'),
 }
+GATE = {'永和國小': [(3218.2, -196.0, 'photo', 'Mapillary 1941775223166813: a gate on 中正路, placed by eye, within some 10 m')],
+        '復興商工': [(3385.7, -109.0, 'estimate', 'the gate of OpenStreetMap, 5.5 m further along the wall: at its own place a building stands behind it')]}  # gates the map lacks or that did not fit
 
 NOT = {'r4627595': ['龍安坡黃宅濂讓居'], 'w447867793': ['tp:18819'], 'r4640324': ['sv1:0052']}  # (sv1:0052: the corrections of the map have taken it out already); a neighbour's small house whose outline runs 12 m2 into the school: it stays
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('--survey', required=True); ap.add_argument('--packages', required=True); ap.add_argument('--dump', required=True); ap.add_argument('--out', default=os.path.join(REPO, 'data/civic/schools.json')); ap.add_argument('--only', default=''); ap.add_argument('--own', nargs='*', default=[]); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument('--survey', required=True); ap.add_argument('--packages', required=True); ap.add_argument('--dump', required=True); ap.add_argument('--out', default=os.path.join(REPO, 'data/civic/schools.json')); ap.add_argument('--only', default=''); ap.add_argument('--own', nargs='*', default=[]); ap.add_argument('--heights'); a = ap.parse_args()
     D = pickle.load(open(os.path.join(a.survey, 'osm.pkl'), 'rb')); AR = {q['id']: q for q in D['A']}; gm = lambda q: unary_union([Polygon(r, h).buffer(0) for r, h in q['g'] if len(r) > 3])
     KIT = {q['id']: q for q in json.load(open(os.path.join(a.survey, 'out/kit.json')))}; ag = [(q, gm(q)) for q in D['A']]; at = STRtree([g for _, g in ag])
     bars = [(w['t']['barrier'], LineString(w['p']), w['id']) for w in D['W'] if w['t'].get('barrier') in ('wall', 'fence', 'hedge') and len(w['p']) > 1]; have = {i for *_, i in bars}
     bars += [(q['t']['barrier'], g.exterior if g.geom_type == 'Polygon' else g.boundary, q['id']) for q, g in ag if q['t'].get('barrier') in ('wall', 'fence', 'hedge') and not g.is_empty and q['id'] not in have]; bt = STRtree([g for _, g, _ in bars])
     B, _ = claims.load_dumps(a.dump); T = json.load(open(os.path.join(REPO, 'data/taipei.json'))); src = []; [src.extend([k] * n) for n, k in T['bsrc']]
-    G = [(k, Polygon(r).buffer(0), h, src[int(k[3:])] if k.startswith('tp:') else 'corridor list') for k, (r, h, *_ ) in B.items() if len(r) > 2]; gt = STRtree([g for _, g, *_ in G])
-    O = json.load(open(os.path.join(REPO, 'data/taipei_osm.json'))); LM = [Polygon([(l['p'][2 * i] / 10, l['p'][2 * i + 1] / 10) for i in range(len(l['p']) // 2)]).buffer(0) for l in O['landmarks'] if len(l['p']) >= 6]; RD = [(r[0], max(r[4] / 20, 3.6), LineString([(r[6 + 2 * i] / 10, r[7 + 2 * i] / 10) for i in range((len(r) - 6) // 2)]), r[1]) for r in O['roads'] if r[5] <= 0 and r[0] <= 5 and len(r) >= 10]; rt = STRtree([r[2] for r in RD])
+    G = [(k, Polygon(r).buffer(0), h, src[int(k[3:])] if k.startswith('tp:') else 'corridor list') for k, (r, h, *_ ) in B.items() if len(r) > 2]; gt = STRtree([g for _, g, *_ in G]); X = pickle.load(open(a.heights, 'rb')) if a.heights else {'tpe3d': [], 'nodes': []}; X3 = [(Polygon(r).buffer(0), h) for r, h in X['tpe3d'] if len(r) > 2]; x3 = STRtree([g for g, _ in X3]); xn = STRtree([Point(q[:2]) for q in X['nodes']]); MAP = box(1, T.get('y0', 0) + 1, T['nx'] * T['d'] - 1, T.get('y0', 0) + T['ny'] * T['d'] - 1)
+    O = json.load(open(os.path.join(REPO, 'data/taipei_osm.json'))); LM = [Polygon([(l['p'][2 * i] / 10, l['p'][2 * i + 1] / 10) for i in range(len(l['p']) // 2)]).buffer(0) for l in O['landmarks'] if len(l['p']) >= 6]; RD = [(r[0], max(r[4] / 20, least), LineString([(r[6 + 2 * i] / 10, r[7 + 2 * i] / 10) for i in range((len(r) - 6) // 2)]), r[1]) for r, least in [*((r, 3.6) for r in O['roads']), *((r, 1.5) for r in O.get('alleys', []))] if r[5] <= 0 and r[0] <= 5 and len(r) >= 10]; rt = STRtree([r[2] for r in RD])
     P = [x for x in json.load(open(a.packages))['packages'] if x['id'] == 'B'][0]; todo = [(x['name'], x['osm'], x['rank'], None) for x in P['kit']['school']]
     if a.own: todo = []; own = dict(q.split('=') for q in a.own); ids = {'建國中學': 'r3392608', '北一女': 'r17885278', '中山女高': 'r4790859', '老松國小': 'r206467'}; todo = [(n, [ids[n]], 0, s) for n, s in own.items()]
     only = {s for s in a.only.split(',') if s}; out = []; taken = set()
 
     for name, osm, rank, slug in todo:
         if only and name not in only: continue
-        site = gm(AR[osm[0]]) if osm[0] in AR and AR[osm[0]]['t'].get('amenity') == 'school' else None; tags = AR[osm[0]]['t'] if osm[0] in AR else {}; src_ids = [osm[0]]
+        site = gm(AR[osm[0]]) if osm[0] in AR and AR[osm[0]]['t'].get('amenity') in (('school', 'college', 'university') if a.heights else ('school',)) else None; tags = AR[osm[0]]['t'] if osm[0] in AR else {}; src_ids = [osm[0]]
         if site is None:  # only buildings are listed: the smallest school or campus ground that holds them, if the map has one
             u = unary_union([gm(AR[i]) for i in osm if i in AR]); c = [(g.area, q['id'], g) for q, g in (ag[i] for i in at.query(u)) if (q['t'].get('amenity') in ('school', 'college', 'university', 'kindergarten') or q['t'].get('landuse') == 'education') and g.area > u.area * 1.3 and g.intersection(u).area > 0.9 * u.area and g.area < 60000]
+        if site is not None and not MAP.contains(site): site = max(polys(site.intersection(MAP)), key=lambda g: g.area)  # the ground runs over the edge of the map
         near = (site or gm(AR[osm[0]])).buffer(3)
         # ---- buildings
         L = []
@@ -72,7 +88,7 @@ def main():
         L.sort(key=lambda x: -x[2].area); keep = []
         for i, t, p in L:  # an outline inside another one is a part of it
             p = p.simplify(0.15); p = p if p.is_valid else p.buffer(0)
-            if p.geom_type != 'Polygon' or any(p.intersection(q).area > 0.5 * p.area for _, _, q in keep): continue
+            if p.geom_type != 'Polygon' or a.heights and not MAP.contains(p) or any(p.intersection(q).area > 0.5 * p.area for _, _, q in keep): continue
             if any(p.intersection(q).area > 0.1 * q.area for q in LM): continue  # an old house on the ground of the school that the game has already
             keep.append((i, t, p))
         fields = []; lots = []
@@ -130,7 +146,7 @@ def main():
                 P_ = Polygon(claims.clear_roads(q_, rs)).buffer(0).simplify(0.08); P_ = max(polys(P_), key=lambda g: g.area); ring = [(R2(x), R2(y)) for x, y in ccw(list(P_.exterior.coords))]; moved = max(moved, 1.0)
             holes = [[(R2(x), R2(y)) for x, y in ccw(list(h.coords))] for h in p.interiors if Polygon(h).area > 12]; mr = p.minimum_rotated_rectangle; e = sorted((math.dist(*mr.exterior.coords[j:j + 2]) for j in (0, 1))) if mr.geom_type == 'Polygon' else (1, 1); nm = t.get('name') or ''
             # height: a tag, the laser scan, the storeys, a rule
-            hit = [(G[j][1].intersection(p).area, G[j][2], G[j][3]) for j in gt.query(p)]; las = sorted((h, A_) for A_, h, s in hit if s.startswith('tpe3d') and A_ > 4); cov = sum(A_ for _, A_ in las) / p.area; lv = None
+            hit = [(G[j][1].intersection(p).area, G[j][2], G[j][3]) for j in gt.query(p)]; las = sorted((h, A_) for A_, h, s in hit if s.startswith('tpe3d') and A_ > 4) or sorted((X3[j][1], A_) for j in x3.query(p) if (A_ := X3[j][0].intersection(p).area) > 4); dn = sorted(float(X['nodes'][j][2]) for j in xn.query(p.buffer(-1.5), predicate='contains')) if len(X['nodes']) else []; dn = [q_ for q_ in dn if q_ > 2.4]; dh = dn[len(dn) // 2] if dn else None; cov = sum(A_ for _, A_ in las) / p.area; lv = None
             try: lv = int(float(str(t.get('building:levels')).split(';')[0]))
             except ValueError: pass
             hm = None
@@ -145,6 +161,7 @@ def main():
             elif tag and 2 < tag < 90: hh, sh = num(R1(tag), 'measured', OSM + ', height tag'), None
             elif hm and hm > 2.4 and (lv is None or 3.0 <= hm / max(lv, 1) <= 5.4): hh, sh = num(R1(hm), 'measured', 'tpe3d (city 3D buildings), median over the outline', pm=1.5), None
             elif hm and lv and (p.area >= 1000 and hm > 5.4 * lv or lv >= 10 and hm < 3 * lv): hh, sh = num(R1(hm), 'measured', f'tpe3d (city 3D buildings), median over the outline; the map says {lv} storeys, which does not fit', pm=2.5), None  # a big house measured as a whole: 老松國小 and the hall of 中山女高 showed in photos that the laser is right there
+            elif dh and p.area > 60 and (lv is None or 3.0 <= dh / lv <= 5.4): hh, sh = num(R1(dh), 'measured', f'DSM - DTM (20 m), median of {len(dn)} nodes inside the outline', pm=3), None
             elif lv: hh, sh = num(R1(lv * FLOOR + PARAPET), 'estimate', f'storeys x {FLOOR} + {PARAPET} m' + (f'; the laser height {hm:.1f} m does not fit {lv} storeys' if hm else '')), None
             elif p.area > 260: hh, sh = num(R1(4 * FLOOR + PARAPET), 'default', 'no height known: four storeys'), None
             else: hh, sh = num(3.6, 'default', 'no height known: a small building, one storey'), None
@@ -173,7 +190,7 @@ def main():
                     side[j] = ('e' if l < 18 and max(E[j - 1][0], E[(j + 1) % n][0]) > 1.6 * l else 'c') if best is None or best[0] > 24 else 'o' if (sc(j), j) > (sc(best[1]), best[1]) else 'c'
             else: side = ['e' if use == 'small' and hh['v'] > 7 else 'b'] * n  # a stair tower, a lift: rows of small windows
             q = {'id': i, 'role': 'building', 'use': use}
-            if nm: q['name'] = nm
+            if nm and osm[0] != 'r4602300': q['name'] = nm  # the police college: outlines only
             if moved: q['note'] = f'corners moved up to {moved:.1f} m out of the carriageway, as the game does with every building'
             c = t.get('building:colour', '')
             if len(c) == 7 and c[0] == '#': q['colour'] = num(c.lower(), 'stated', OSM + ', building:colour')
@@ -195,9 +212,10 @@ def main():
             def road_at(p): c = sorted((ln.distance(p), c, nm) for c, h, ln, nm in (RD[i] for i in rt.query(p.buffer(34)))); return min(((c, d, nm) for d, c, nm in c if d < 32), default=(9, 99, ''))
             cand = [(x, y, 'measured', OSM + ' barrier=gate') for _, _, x, y in kr['gate']] + [(x, y, 'measured', OSM + ' entrance') for *_, x, y in kr['entr']] if kr else []
             if kr and not cand: cand = [(x, y, 'estimate', 'car ramp of the city pavement survey (data.taipei 134909)') for x, y in kr['ramps']] or [(x, y, 'estimate', OSM + ', a way leads in here') for x, y, _ in kr['ways_in']]
-            if not cand:  # the middle of the side along the biggest road
+            cand = GATE.get(name, []) + cand
+            if not cand or a.heights:  # the middle of the side along the biggest road
                 pts = [rim.interpolate(d) if rim.geom_type != 'MultiLineString' else rim.interpolate(d) for d in range(0, int(rim.length), 6)]; pts = [(road_at(p), p) for p in pts if inside.distance(p) > 2]; m = min((q[0][0] for q in pts), default=9); q = [p for r, p in pts if r[0] == m and r[1] < 24]
-                if q: c = MultiPolygon([p.buffer(0.1) for p in q]).centroid; p = min(q, key=lambda z: z.distance(c)); cand = [(p.x, p.y, 'default', 'nothing known: the middle of the side along the biggest road')]
+                if q: c = MultiPolygon([p.buffer(0.1) for p in q]).centroid; p = min(q, key=lambda z: z.distance(c)); cand += [(p.x, p.y, 'default', 'nothing known: the middle of the side along the biggest road')]
             # wall lines beside the edge of the ground, each stretch once
             got = Polygon(); W = []
             for kind, ln, i in sorted(((bars[i][0], bars[i][1], bars[i][2]) for i in bt.query(site.buffer(5))), key=lambda q: (q[2] != osm[0], -q[1].intersection(rim.buffer(5)).length)):
@@ -205,11 +223,12 @@ def main():
                 if q.length < 3: continue
                 for l in lines(linemerge(q) if q.geom_type == 'MultiLineString' else q):
                     if l.length > 2.5: W.append((kind, l, 'measured', OSM + ' barrier=' + kind)); got = got.union(l.buffer(6.5, cap_style='flat'))
-            miss = rim.difference(got.buffer(0.6)).difference(body.buffer(2.0))
+            miss = rim.difference(got.buffer(0.6)).difference(body.buffer(2.0)).difference(MAP.boundary.buffer(1.0))
             for l in lines(linemerge(miss) if miss.geom_type == 'MultiLineString' else miss):
                 if l.length > 6: W.append(('wall', l, 'estimate', 'no wall on the map here: along the edge of the ground'))
             allw = unary_union([l for _, l, *_ in W]) if W else rim
             for x, y, how, s in cand:
+                if how == 'default' and gates: continue
                 p = Point(x, y); t_ = min(W, key=lambda q: q[1].distance(p))[1] if W and allw.distance(p) < 12 else rim if rim.geom_type == 'LineString' else rim; d = t_.project(p); c = t_.interpolate(d); f0, f1 = t_.interpolate(max(0, d - 2.5)), t_.interpolate(min(t_.length, d + 2.5)); l = f0.distance(f1)
                 if l < 0.5 or any(math.dist((c.x, c.y), g['at']) < 9 for g in gates): continue
                 n = ((f1.y - f0.y) / l, -(f1.x - f0.x) / l); n = n if not site.buffer(0.5).contains(Point(c.x + n[0] * 4, c.y + n[1] * 4)) else (-n[0], -n[1])
@@ -235,7 +254,7 @@ def main():
                     v = 0
                     for z in (0.15, 0.5, 0.85): w = q.interpolate(z, normalized=True); v = max(v, sum(wt * (1 - math.dist((w.x, w.y), (x, y)) / 60) for x, y, wt in V if math.dist((w.x, w.y), (x, y)) < 45))
                     walls.append({'kind': kind, 'see': str(min(9, int(math.ceil(v / 1.2)))), 'how': how, 'src': s, 'line': [(R2(x), R2(y)) for x, y in c]})
-        big = max((q for q in parts if q['role'] == 'building'), key=lambda q: abs(claims.area([tuple(p) for p in q['ring']])), default=None)
+        big = max((q for q in parts if q['role'] == 'building'), key=lambda q: (not (a.heights and q['use'] == 'roof'), abs(claims.area([tuple(p) for p in q['ring']]))), default=None)
         if big is None: print('no building:', name); continue
         lk = LOOK.get(name); c = site.centroid if site is not None else body.centroid
         rec = {'id': osm[0], 'name': name, 'slug': slug or 's_' + osm[0], 'rank': num(rank, 'measured', 'survey/ranking.json'), 'status': 'ready', 'at': [R1(c.x), R1(c.y)], 'outline': {'osm': [osm[0]] + [q['id'] for q in parts if q['id'][0] in 'rw' and q['id'] != osm[0]], 'src': OSM}, 'claims': {'by': 'outline', **({'also': sorted(also)} if also else {}), **({'not': NOT[osm[0]]} if osm[0] in NOT else {})},
@@ -243,7 +262,7 @@ def main():
         if gates:  # where to look from: the road in front of the main gate, and further along it
             x, y = gates[0]['at']; h = math.radians(gates[0]['az']); n = (math.sin(h), math.cos(h)); Q = [(abs(math.hypot(px - x, py - y) - 17), px, py) for px, py, _ in V if (px - x) * n[0] + (py - y) * n[1] > 0.75 * math.hypot(px - x, py - y) and 10 < math.hypot(px - x, py - y) < 45]; Q2 = [(abs(math.hypot(px - x, py - y) - 50) + (30 if (px - x) * n[0] + (py - y) * n[1] < 5 else 0), px, py) for px, py, _ in V if 30 < math.hypot(px - x, py - y) < 80]
             rec['poses'] = [{'id': i, 'X': R1(q[1]), 'Y': R1(q[2]), 'heading': round(math.degrees(math.atan2(tx - q[1], ty - q[2])) % 360), 'pitch': 6, 'fov': 75, 'eye': 1.5} for i, q, tx, ty in (('gate', min(Q, default=None), x, y), ('along', min(Q2, default=None), (x + c.x) / 2, (y + c.y) / 2)) if q]
-        if lk: rec['look'] = {k: num(v, 'photo' if k in ('gate', 'fence') or k.endswith('_c') or k in ('wall', 'trim') else 'estimate', lk['src']) for k, v in lk.items() if k != 'src'}
+        if lk: rec['look'] = {k: num(v, 'photo' if k in ('gate', 'fence') or k.endswith('_c') and k != 'name_c' or k in ('wall', 'trim') else 'estimate', lk['src']) for k, v in lk.items() if k != 'src'}
         nm = (lk or {}).get('text')
         if nm: rec['text'] = [num(nm, 'photo', lk['src'])]; rec['look'].pop('text')
         elif site is not None and gates and rank <= 90: rec['text'] = [num(tags['name'], 'measured', OSM + ', name')]  # the picture with the letters has room for 210 characters, so not every school gets its name

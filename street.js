@@ -314,9 +314,9 @@ vec4 pickT(sampler2D t, vec4 r, vec2 q, vec2 gx, vec2 gy){ vec2 s = r.zw - r.xy;
     A.load(A.files.signs[k], true).then(t => { m.map = m.emissiveMap = t; m.visible = true; m.needsUpdate = true; }).catch(e => console.warn('signs', k, e)); setLight(LIGHT); return m;
   }
 
-  // one tile: { group, detail } ; js: <tile>.walls.json, M: the map (sx, sz), parts: the game's instanced street parts
+  // one tile: { group, detail } ; js: <tile>.walls.json, M: the map (sx, z0), parts: the game's instanced street parts
   function build(js, M, parts, photo) { // photo: { dir, small, ...<tile>.photo.json } or null
-    const X = x => x - M.sx / 2, Z = y => M.sz / 2 - y, grp = new T.Group(), detail = [], put = (m, d) => { grp.add(m); if (d) { m.userData.detail = true; detail.push(m); } return m; };
+    const X = x => x - M.sx / 2, Z = y => M.z0 - y, grp = new T.Group(), detail = [], put = (m, d) => { grp.add(m); if (d) { m.userData.detail = true; detail.push(m); } return m; };
     const out = { base: new Quads(true), near: new Quads(true), shop: new Quads(false), shopIn: new Quads(false), signs: {}, photo: {}, inst: { ac: [], tank: [] } }, st = { walls: js.walls.length, signs: (js.signs || []).length };
     const G = new Map(), cell = (x, y) => Math.floor(x / 25) + ',' + Math.floor(y / 25); for (const g of js.signs || []) { const k = cell(g.p[0], g.p[1]); G.has(k) ? G.get(k).push(g) : G.set(k, [g]); }
     const readOn = w => { // signs read from photos on this wall: [left, right, bottom, top] in its frame

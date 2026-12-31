@@ -114,8 +114,8 @@ window.TGPFurniture = (() => {
 
   /* ================= the objects of a map, each with the street it stands at ================= */
   function* opening(M) {
-    if (M.furn) return M.furn; if (!D || !M.roads) return null; const sx = M.sx / 2, sz = M.sz / 2, O = [], X = v => v / 10 - sx, Z = v => sz - v / 10, rad = h => h * Math.PI / 180, nm = i => i < 0 ? '' : D.names[i];
-    const R = M.roads.map(r => ({ n: r.n || '', one: !!r.one, c: r.c, w: r.w || 6, hw: (r.w || 6) / 2, ln: r.ln, p: r.p, lay: r.lay, tun: /快速|地下道/.test(r.n || '') })), seg = [], grid = new Map();
+    if (M.furn) return M.furn; if (!D || !M.roads) return null; const sx = M.sx / 2, O = [], X = v => v / 10 - sx, Z = v => M.z0 - v / 10, rad = h => h * Math.PI / 180, nm = i => i < 0 ? '' : D.names[i];
+    const R = M.roads.map(r => ({ n: r.n || '', one: !!r.one, c: r.al ? 5 : r.c, w: r.w || 6, hw: (r.w || 6) / 2, ln: r.ln, p: r.p, lay: r.lay, tun: /快速|地下道/.test(r.n || '') })), seg = [], grid = new Map();
     for (let ri = 0; ri < R.length; ri++) { if (due()) yield; const r = R[ri]; if (r.lay > 0) continue; let S = 0, L = 0; for (let i = 0; i + 3 < r.p.length; i += 2) L += Math.hypot(r.p[i + 2] - r.p[i], r.p[i + 3] - r.p[i + 1]); for (let i = 0; i + 3 < r.p.length; i += 2) { const x = r.p[i], z = r.p[i + 1], dx = r.p[i + 2] - x, dz = r.p[i + 3] - z, l = Math.hypot(dx, dz); if (l < 0.05) continue; const id = seg.push({ r, ri, x, z, tx: dx / l, tz: dz / l, l, s: S, e: L - S }) - 1, m = r.hw + 14, seen = new Set(), q = Math.ceil(l / 20); S += l;
       for (let k = 0; k <= q; k++) for (let a = cell(x + dx * k / q - m); a <= cell(x + dx * k / q + m); a++) for (let b = cell(z + dz * k / q - m); b <= cell(z + dz * k / q + m); b++) { const g = key(a, b); if (!seen.has(g)) { seen.add(g); grid.has(g) ? grid.get(g).push(id) : grid.set(g, [id]); } } } }
     const add = (k, x, y, o = {}) => { const q = Object.assign({ k, x: X(x), z: Z(y), i: O.length }, o); O.push(q); return q; };

@@ -200,8 +200,8 @@ class Game:
         """[x, z, ...] in the game's world for places (X, Y, ...) in data coordinates (metres east / north of TWD97 E 299000 / N 2766400;
         what follows X, Y is handed through). Places are written into the tests in data coordinates only: the world's origin is the middle
         of the map, so a world position means another street as soon as the map gets another size."""
-        sx, sz = self.size()
-        return [[X - sx / 2, sz / 2 - Y, *more] for X, Y, *more in places]
+        sx, z0 = self.pg.evaluate("()=>{const M=TGP.CITY.taipei||TGP.W.M;return [M.sx,M.z0??M.sz/2]}")  # z0: from the origin to the north edge; more than half of the map lies south of it since the strip Y -1400..0 came
+        return [[X - sx / 2, z0 - Y, *more] for X, Y, *more in places]
 
     def run(self, name, arg=None):
         return self.pg.evaluate(js(name), arg)

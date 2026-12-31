@@ -9,8 +9,8 @@ window.TGPPark = (() => {
   const load = () => load.p || (load.p = fetch('data/parking.json').then(r => { if (!r.ok) throw new Error('parking.json ' + r.status); return r.json(); }).then(j => D = j).catch(e => { console.warn('parking', e); return null; }));
   const rnd = (i, q) => { let t = Math.imul(i * 7 + q * 131 + 11 ^ 0x5bd1e995, 0x6D2B79F5); t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   function open(M) {
-    if (M.park) return M.park; if (!D || !M.roads || D.roads !== M.roads.length) return null;
-    const R = M.roads.map(r => ({ ok: !(r.lay !== 0) && !/專用道/.test(r.n || ''), n: r.n || '', one: !!r.one, c: r.c, w: r.w || 6, hw: (r.w || 6) / 2, p: r.p })), sx = M.sx / 2, sz = M.sz / 2, len = [];
+    if (M.park) return M.park; if (!D || !M.roads || D.roads !== M.roads.filter(r => !r.al).length) return null; // its rows count the streets; lanes come behind them
+    const R = M.roads.map(r => ({ ok: !(r.lay !== 0) && !/專用道/.test(r.n || ''), n: r.n || '', one: !!r.one, c: r.c, w: r.w || 6, hw: (r.w || 6) / 2, p: r.p })), sx = M.sx / 2, sz = M.z0, len = [];
     const grid = new Map(), seg = [], from = new Int32Array(R.length + 1); R.forEach((r, ri) => { let S = 0; from[ri] = seg.length; if (r.ok) for (let i = 0; i + 3 < r.p.length; i += 2) { const x = r.p[i], z = r.p[i + 1], dx = r.p[i + 2] - x, dz = r.p[i + 3] - z, l = Math.hypot(dx, dz); if (l < 0.05) continue; const id = seg.push({ ri, hw: r.hw, x, z, tx: dx / l, tz: dz / l, l }) - 1, m = r.hw + 2, q = Math.ceil(l / 15);
       for (let k = 0; k <= q; k++) for (const a of [-m, m]) for (const b of [-m, m]) { const g = key(cell(x + dx * k / q + a), cell(z + dz * k / q + b)), L = grid.get(g); if (!L) grid.set(g, [id]); else if (L[L.length - 1] !== id) L.push(id); } S += l; } len.push(S); }); from[R.length] = seg.length;
     // tens of thousands of spaces: first where each lies along its street, as numbers, then, once it is known which streets keep a band, the objects

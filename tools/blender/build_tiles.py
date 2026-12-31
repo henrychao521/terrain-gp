@@ -2,8 +2,8 @@
 
   python3 tools/blender/build_tiles.py <texture dir> <tile list json> [tile size m] [parallel jobs]
 
-The tile list holds [i, j] grid cells (tile size metres, origin TWD97 E 299000 / N 2766400); pick the cells a
-circuit passes through. Textures come from tools/blender/make_textures.py.
+The tile list holds [i, j] grid cells (tile size metres, origin TWD97 E 299000 / N 2766400; j is negative south of it); it may be a part
+of the map: tiles.json keeps the tiles that are not built again, provided their files are there. Textures come from tools/blender/make_textures.py.
 """
 import json, os, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -17,6 +17,8 @@ def build(c):
     print(i, j, ' | '.join(line), flush=True)
     return {'file': os.path.basename(out), 'x0': x0, 'x1': x0 + TS, 'y0': y0, 'y1': y0 + TS} if os.path.exists(out) else None
 with ThreadPoolExecutor(JOBS) as ex: tiles = [t for t in ex.map(build, cells) if t]
+T = 'models/taipei/tiles.json'; have = json.load(open(T))['tiles'] if os.path.exists(T) else []; mine = {t['file']: t for t in tiles}; asked = {f't_{i}_{j}.gltf' for i, j in cells}
+tiles = [mine.pop(t['file'], t) for t in have if t['file'] in mine or t['file'] not in asked and os.path.exists('models/taipei/' + t['file'])] + list(mine.values())
 json.dump({'note': 'Blender-built scenery tiles (tools/blender/build_tiles.py). Bounds in metres east/north of TWD97 E 299000 / N 2766400.', 'tiles': tiles},
           open('models/taipei/tiles.json', 'w'), ensure_ascii=False, indent=1)
 print('tiles', len(tiles))

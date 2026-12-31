@@ -67,11 +67,11 @@ def find(recs, B):
 # ---------- outlines as colliders
 def road_segments(x0, x1, y0, y1, O):
     S = []
-    for r in O['roads']:
+    for r, least in [*((r, 3.6) for r in O['roads']), *((r, 1.5) for r in O.get('alleys', []))]:  # alleys: the named lanes of 永和, streets too, as wide as they are
         if r[5] > 0 or r[0] > 5: continue
         p = [(r[6 + 2 * i] / 10, r[7 + 2 * i] / 10) for i in range((len(r) - 6) // 2)]
         for a, b in zip(p, p[1:]):
-            if min(a[0], b[0]) < x1 and max(a[0], b[0]) > x0 and min(a[1], b[1]) < y1 and max(a[1], b[1]) > y0: S.append((a, b, max(r[4] / 20, 3.6)))
+            if min(a[0], b[0]) < x1 and max(a[0], b[0]) > x0 and min(a[1], b[1]) < y1 and max(a[1], b[1]) > y0: S.append((a, b, max(r[4] / 20, least)))
     return S
 def clear_roads(ring, S):
     """corners standing in a carriageway are moved to its edge, as build_tile.py does with every ordinary building"""

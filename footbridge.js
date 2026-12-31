@@ -1,12 +1,12 @@
 /* Covered footbridges, the roofed walkway beside them and the lantern street lamps of a station forecourt, from
    data/street_facts/footbridges.json (routes: OpenStreetMap; shapes and colours read off street photos). One merged mesh with
-   vertex colours, nothing collides. TGPFootbridge.build({ grp, data, sx, sz, H(x, z), blocked(x, z) }): blocked says where
+   vertex colours, nothing collides. TGPFootbridge.build({ grp, data, sx, z0, H(x, z), blocked(x, z) }), z0: from the origin to the north border: blocked says where
    no column may stand (a carriageway, inside a building). */
 window.TGPFootbridge = (() => {
   'use strict';
   const T = THREE, lin = h => { const c = new T.Color(h).convertSRGBToLinear(); return [c.r, c.g, c.b]; };
   const STEEL = lin(0x7f888e), DARK = lin(0x4b5156), DECK = lin(0x70767b), RED = lin(0xb8382c), PALE = lin(0xd9d6cc), FRAME = lin(0x2f3336), GLASS = lin(0x2a3238), POST = lin(0x3a3d40), LANT = lin(0xc0281e);
-  function build({ grp, data, sx, sz, H, blocked = () => false }) {
+  function build({ grp, data, sx, z0: north, H, blocked = () => false }) {
     if (!data) return null; const P = [], C = [], N = [];
     const tri = (a, b, c, k) => { const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n) || 1; for (const p of [a, b, c]) { P.push(p[0], p[1], p[2]); C.push(k[0], k[1], k[2]); N.push(n[0] / l, n[1] / l, n[2] / l); } };
     const quad = (a, b, c, d, k) => { tri(a, b, c, k); tri(a, c, d, k); };
@@ -15,7 +15,7 @@ window.TGPFootbridge = (() => {
       const q = (p, s, y) => [p[0] + px * s, p[1] + y, p[2] + pz * s], c = [q(a, -1, 0), q(a, 1, 0), q(b, 1, 0), q(b, -1, 0), q(a, -1, h), q(a, 1, h), q(b, 1, h), q(b, -1, h)];
       for (const [i, j, m, n] of [[0, 1, 2, 3], [7, 6, 5, 4], [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0]]) { tri(c[i], c[m], c[j], k); tri(c[i], c[n], c[m], k); } };
     const post = (x, y0, z, w, h, k) => beam([x - w / 2, y0, z], [x + w / 2, y0, z], w, h, k);
-    const w2 = ([X, Y]) => [X - sx / 2, sz / 2 - Y];
+    const w2 = ([X, Y]) => [X - sx / 2, north - Y];
     // points every `step` m along a polyline of world [x, z]
     const walk = (pts, step) => { const out = []; for (let i = 0; i + 1 < pts.length; i++) { const [x0, z0] = pts[i], [x1, z1] = pts[i + 1], l = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(l / step)); for (let j = 0; j < n; j++) out.push([x0 + (x1 - x0) * j / n, z0 + (z1 - z0) * j / n, i]); } out.push([...pts[pts.length - 1], pts.length - 2]); return out; };
     for (const d of data.decks || []) { // deck on columns, open rails, a roof of red awning panels

@@ -567,33 +567,33 @@
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":6248,
+			"byteLength":6311,
 			"byteOffset":0
 		},
 		{
 			"buffer":0,
-			"byteLength":6158,
-			"byteOffset":6248
+			"byteLength":6147,
+			"byteOffset":6312
 		},
 		{
 			"buffer":0,
-			"byteLength":14403,
-			"byteOffset":12408
+			"byteLength":14433,
+			"byteOffset":12460
 		},
 		{
 			"buffer":0,
-			"byteLength":45600,
-			"byteOffset":26812
+			"byteLength":45873,
+			"byteOffset":26896
 		},
 		{
 			"buffer":0,
-			"byteLength":285,
-			"byteOffset":72412
+			"byteLength":293,
+			"byteOffset":72772
 		},
 		{
 			"buffer":0,
-			"byteLength":747,
-			"byteOffset":72700
+			"byteLength":769,
+			"byteOffset":73068
 		}
 	],
 	"samplers":[
@@ -604,7 +604,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":73448,
+			"byteLength":73840,
 			"uri":"t_11_0.bin"
 		}
 	]

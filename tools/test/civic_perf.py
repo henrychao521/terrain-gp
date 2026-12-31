@@ -14,7 +14,7 @@ ROOT = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 AT = {'t_4_5 中山南路 at the hospital': (3283, 3990, 92), 't_4_5 凱達格蘭大道 at the ministry': (3176.8, 3823.1, 234), 't_4_6 忠孝西路 at the station': (3090, 4668, 42), 't_4_6 中山南路 crossing': (3445, 4517, 145)}
 RAF = """(() => { const raf = window.requestAnimationFrame.bind(window); window.PERF = null; window.requestAnimationFrame = f => raf(t => { const R = window.TGP && TGP.renderer, P = window.PERF; if (!R || !P) return f(t);
   const gl = R.getContext(), px = P.px, i = R.info; i.autoReset = false; i.reset(); const t0 = performance.now(); f(t); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); if (i.render.calls) { P.ms.push(performance.now() - t0); P.calls.push(i.render.calls); P.tris.push(i.render.triangles); } }); })()"""
-PUT = """([X,Y,h]) => { const W=TGP.W, x=X-W.sx/2, z=W.sz/2-Y, a=h*Math.PI/180; let bk=0,bd=1e18; for(let k=0;k<W.n;k++){const d=(W.x[k]-x)**2+(W.z[k]-z)**2; if(d<bd){bd=d;bk=k;}} TGP.placeCar(bk,0); TGP.state.mode='shot'; TGP.car.x=x; TGP.car.z=z; TGP.carModel.root.visible=false;
+PUT = """([X,Y,h]) => { const W=TGP.W, x=X-W.sx/2, z=(W.z0??W.sz/2)-Y, a=h*Math.PI/180; let bk=0,bd=1e18; for(let k=0;k<W.n;k++){const d=(W.x[k]-x)**2+(W.z[k]-z)**2; if(d<bd){bd=d;bk=k;}} TGP.placeCar(bk,0); TGP.state.mode='shot'; TGP.car.x=x; TGP.car.z=z; TGP.carModel.root.visible=false;
   const y=TGP.Sq(x,z,bk)+1.5; window.TGP_CAM={p:[x,y,z],l:[x+Math.sin(a)*10,y+1,z-Math.cos(a)*10],fov:60}; }"""
 IDLE = """(() => { const W=TGP.W, k=(W.later?W.later.length:0)+(W.tileBusy|0)+':'+(W.tiles?W.tiles.length:0); if(window.IK!==k){window.IK=k;window.IT=performance.now();} return performance.now()-window.IT>3000; })()"""
 
